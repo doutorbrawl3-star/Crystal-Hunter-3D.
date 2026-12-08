@@ -2245,6 +2245,10 @@ function rollMineral(zone){
 const NUCLEO_DE = { quartzo:'ametista', ametista:'safira', safira:'rubi', rubi:'solar' };
 const NUCLEO_CHANCE = .25;
 const DROP_SORTE = { chanceBase: 5 };
+/* Pesos do sorteio de tipo de evento: o abalo (comum) sempre pesa
+   pesoComum; veio raro e expedição pesam pesoRaroBase + pesoRaroPorSorte
+   por ponto de sorte da picareta — 2º uso da sorte (21e). */
+const EVENTO_SORTE_EM = { pesoComum: 1, pesoRaroBase: 1, pesoRaroPorSorte: 0.25 };
 function rollNucleo(mineralKey, giant){
   if (giant) return null;
   const alvo = NUCLEO_DE[mineralKey];
@@ -3139,8 +3143,7 @@ function dispararExpedicao(){
   return false;
 }
 function dispararEvento(){
-  const tipos = ['abalo', 'veio', 'expedicao'].filter(t => t !== eventos.ultimoTipo);
-  const tipo = tipos[Math.floor(Math.random() * tipos.length)];
+  const tipo = sortearTipoEventoEm(eventos.ultimoTipo, sortePicaretaEm());
   let ok = false;
   if (tipo === 'abalo') ok = dispararAbalo();
   else if (tipo === 'veio') ok = dispararVeioRaro();
@@ -4014,10 +4017,13 @@ function renderLapidar(b){
   // junto com o brilho e a qualidade — textoSorteEm devolve null quando a
   // lapidação guardada não é desta picareta ou não tem tempero
   const sorteLinha = (lvl > 0 && textoSorteEm()) ? ' · ' + textoSorteEm() : '';
+  // eventos raros da sorte (21e): linha própria embaixo — textoSorteEventosEm
+  // devolve null quando a picareta não tem tempero (sorte 0)
+  const eventosLinha = (lvl > 0 && textoSorteEventosEm()) ? '<br/>' + textoSorteEventosEm() : '';
   h += '<div class="shopitem"><div class="shead"><span class="sic">⛏️</span>' +
        '<span class="snm">' + PICARETAS[lvl].nome + '</span><span class="pips">' + pips + '</span></div>' +
        '<div class="sdesc">Agora: <b style="color:var(--txt)">' + u.efeito[lvl] + '</b>' +
-       '<br/>⚡ +25% de dano em ' + nomesAfinidade(lvl) + brilho + qualidadeLinha + sorteLinha + '</div></div>';
+       '<br/>⚡ +25% de dano em ' + nomesAfinidade(lvl) + brilho + qualidadeLinha + sorteLinha + eventosLinha + '</div></div>';
   if (!r){
     h += '<button class="buybtn" disabled>NÍVEL MÁXIMO ✓</button>';
   } else {
@@ -4250,6 +4256,46 @@ function textoSorteEm(){
   const s = sortePicaretaEm();
   if (s <= 0) return null;
   return '🍀 Sorte +' + s + '%';
+}
+/* O peso de um tipo de evento no sorteio: 'abalo' sempre pesa
+   EVENTO_SORTE_EM.pesoComum; 'veio' e 'expedicao' pesam
+   pesoRaroBase + pesoRaroPorSorte × sorte; qualquer outro tipo pesa 0.
+   Sorte inválida (NaN, <= 0 ou não-número) vale 0. */
+function pesoTipoEventoEm(tipo, sorte){
+  const s = (typeof sorte === 'number' && isFinite(sorte) && sorte > 0) ? sorte : 0;
+  if (tipo === 'abalo') return EVENTO_SORTE_EM.pesoComum;
+  if (tipo === 'veio' || tipo === 'expedicao') return EVENTO_SORTE_EM.pesoRaroBase + EVENTO_SORTE_EM.pesoRaroPorSorte * s;
+  return 0;
+}
+/* A fração estacionária de eventos raros (veio + expedição), em %:
+   com pesos 1 (abalo) e 1 + 0,25×s (cada raro) e o sorteio sem repetir
+   o tipo anterior, a cadeia de Markov estacionária dá (8 + s)/(12 + s).
+   Sorte inválida vale 0. Ex.: sorte 0 → 67, 2 → 71, 4 → 75, 6 → 78. */
+function chanceEventoRaroEm(sorte){
+  const s = (typeof sorte === 'number' && isFinite(sorte) && sorte > 0) ? sorte : 0;
+  return Math.round(100 * (8 + s) / (12 + s));
+}
+/* Sorteia o tipo do próximo evento: candidatos são os 3 tipos menos o
+   ultimoTipo (nunca repete); cada um pesa pesoTipoEventoEm. rng que não
+   é função usa Math.random. Total <= 0 devolve o 1º candidato; se o
+   passeio não achar ninguém, devolve o último candidato. */
+function sortearTipoEventoEm(ultimoTipo, sorte, rng){
+  const candidatos = ['abalo', 'veio', 'expedicao'].filter(t => t !== ultimoTipo);
+  let total = 0;
+  for (const t of candidatos) total += pesoTipoEventoEm(t, sorte);
+  if (total <= 0) return candidatos[0];
+  let r = ((typeof rng === 'function') ? rng() : Math.random()) * total;
+  for (const t of candidatos){
+    r -= pesoTipoEventoEm(t, sorte);
+    if (r < 0) return t;
+  }
+  return candidatos[candidatos.length - 1];
+}
+/* A linha '🌟 Eventos raros: 71% dos eventos' (null sem sorte). */
+function textoSorteEventosEm(){
+  const s = sortePicaretaEm();
+  if (s <= 0) return null;
+  return '🌟 Eventos raros: ' + chanceEventoRaroEm(s) + '% dos eventos';
 }
 /* A linha da Bancada para o painel: '🔨 Bancada Nv. 2 · 2 slots de
    tempero · 1 picareta lapidada — falta 1 lapidação para o Nv. 3'; no
