@@ -3714,6 +3714,7 @@ function renderSell(b){
   const info = VENDEDOR.niveis[nivelVendedor()];
   let h = '<div class="invrow"><span style="font-size:28px;line-height:1">🧑‍🌾</span>' +
     '<span class="nm">Bento — ' + info.titulo + '<small>"' + info.fala + '"</small></span></div>';
+  const rec = textoRecordeVendaEm(); if (rec) h += '<p style="color:var(--muted);font-size:13px;text-align:center;margin:9px 0">' + rec + '</p>';
   if (invTotal() === 0){
     h += '<div class="empty">Nada para vender. Volte depois de minerar!</div>';
   } else {
@@ -3893,6 +3894,7 @@ function tempoSessaoEm(inicio, agora){ if (typeof inicio !== 'number' || !isFini
 function sessaoVaziaEm(s){ if (!s) return true; return (s.coletados || 0) + (s.vendidos || 0) + (s.moedas || 0) + (s.rochas || 0) + (s.xp || 0) === 0; }
 function textoDestaqueMineralEm(){ const M = sessaoEm.melhorMineral ? MINERALS[sessaoEm.melhorMineral] : null; if (!M) return null; return '⭐ ' + M.nome + ' — o mineral mais valioso que você coletou hoje (' + formatarNumero(M.valor) + ' 🪙 por fragmento)'; }
 function textoDestaqueVendaEm(){ if (!sessaoEm.maiorVenda || sessaoEm.maiorVenda <= 0) return null; return '💰 Maior venda de uma vez: ' + formatarNumero(sessaoEm.maiorVenda) + ' 🪙'; }
+function textoRecordeVendaEm(){ const v = (typeof S.stats.maiorVenda === 'number' && isFinite(S.stats.maiorVenda)) ? S.stats.maiorVenda : 0; if (v <= 0) return null; return '🏆 Sua maior venda aqui: ' + formatarNumero(v) + ' 🪙'; }
 function linhasSessaoEm(agora){ const s = sessaoEm; const vazia = sessaoVaziaEm(s); const linhas = SESSAO_LINHAS.map(d => ({ icone: d.icone, rotulo: d.rotulo, texto: formatarNumero(s[d.campo] || 0) })); linhas.push({ icone: '🕐', rotulo: 'Tempo de sessão', texto: tempoSessaoEm(s.inicio, agora) }); return { vazia: vazia, headline: vazia ? 'Ainda nada nesta sessão — quebre a primeira rocha e os números aparecem aqui. ⛏️' : '💰 +' + formatarNumero(s.moedas || 0) + ' 🪙 nesta sessão', linhas: linhas, destaqueMineral: textoDestaqueMineralEm(), destaqueVenda: textoDestaqueVendaEm() }; }
 function renderMissions(b){
   garantirDiarias(); // o dia pode ter virado enquanto o jogador jogava
