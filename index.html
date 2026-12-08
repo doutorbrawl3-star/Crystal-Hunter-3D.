@@ -458,7 +458,7 @@ const UPGRADES = {
     custos:[200,500,900,1200] },
   capacete: { nome:'Capacete c/ Lanterna', icone:'🔦', max:3,
     efeito:['Sem lanterna','Lanterna fraca na mina','Lanterna média na mina','Lanterna forte na mina'],
-    desc:l=>'Uma lanterna no capacete que ilumina o caminho dentro da mina escura.',
+    desc:l=>'Nas regiões escuras — a caverna, a Caverna Congelada, a Mina Vulcânica, o Abismo Cristalino e a Mina Ancestral — o sol e o céu quase não entram: é a lanterna do seu capacete que revela os depósitos. Quanto maior o nível, mais forte e mais longe a luz alcança.',
     custos:[150,400,1000] },
   botas: { nome:'Botas de Trilha', icone:'🥾', max:4,
     efeito:['Velocidade normal','+12% de velocidade','+25% de velocidade','+40% de velocidade','+55% de velocidade'],
@@ -518,7 +518,8 @@ const MISSIONS = [
   { id:'m28', nome:'Segredos das regiões', desc:'Quebre os 4 cristais-mestres escondidos nas regiões.', meta:4, tipo:'segredo', recompensa:{moedas:600, xp:120} },
   { id:'m29', nome:'Ferramenta afinada', desc:'Quebre 3 rochas com a afinidade da sua picareta (a ferramenta certa para o mineral — o ⚡ na loja mostra quais são).', meta:3, tipo:'afinidade', recompensa:{moedas:300, xp:50} },
   { id:'m30', nome:'Golpe de sorte', desc:'Acerte 10 golpes críticos (1 em cada 10 golpes é um CRÍTICO — o dobro do dano, em dourado).', meta:10, tipo:'critico', recompensa:{moedas:350, xp:60} },
-  { id:'m31', nome:'Caçador de novidades', desc:'Descubra 5 minerais diferentes no catálogo — cada primeiro fragmento conta.', meta:5, tipo:'catalogo', recompensa:{moedas:300, xp:60} }
+  { id:'m31', nome:'Caçador de novidades', desc:'Descubra 5 minerais diferentes no catálogo — cada primeiro fragmento conta.', meta:5, tipo:'catalogo', recompensa:{moedas:300, xp:60} },
+  { id:'m32', nome:'Luz nas profundezas', desc:'Quebre 5 rochas dentro das regiões escuras — a luz do seu capacete revela os depósitos.', meta:5, tipo:'escuro', recompensa:{moedas:400, xp:80} }
 ];
 /* Metas diárias: todo dia o jogo sorteia 3 desafios desta tabela (sorteio
    determinístico pela data — ver sortearMetasDiarias) e eles aparecem no
@@ -567,7 +568,8 @@ const ACHIEVEMENTS = [
   { id:'a29', icone:'🔮', nome:'Caçador de segredos', desc:'Quebre um cristal-mestre escondido numa região.' },
   { id:'a30', icone:'⚡', nome:'Ferramenta afinada', desc:'Quebre uma rocha com a afinidade da sua picareta.', tipo:'afinidade', alvo:1 },
   { id:'a31', icone:'💥', nome:'CRÍT!', desc:'Acerte o seu primeiro golpe crítico.', tipo:'critico', alvo:1 },
-  { id:'a32', icone:'✨', nome:'Olho de caçador', desc:'Descubra 5 minerais diferentes no catálogo.', tipo:'catalogo', alvo:5 }
+  { id:'a32', icone:'✨', nome:'Olho de caçador', desc:'Descubra 5 minerais diferentes no catálogo.', tipo:'catalogo', alvo:5 },
+  { id:'a33', icone:'💡', nome:'Luz nas profundezas', desc:'Quebre uma rocha no escuro de uma região.', tipo:'escuro', alvo:1 }
 ];
 
 /* Bento, o vendedor da barraca: 4 níveis derivados do TOTAL de moedas
@@ -628,7 +630,7 @@ function freshState(){
     baus:{},
     segredos:{},
     npcs:{},
-    stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, travadas:0, afinidades:0, bausAbertos:0, abaloQuebradas:0, veiosRarosCompletos:0, expedicoesCompletas:0, segredosQuebrados:0, criticos:0, porMineral:{} },
+    stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, travadas:0, afinidades:0, bausAbertos:0, abaloQuebradas:0, veiosRarosCompletos:0, expedicoesCompletas:0, segredosQuebrados:0, criticos:0, escuros:0, porMineral:{} },
     tutorialConcluido:false,
     som:true,
     config:{ qualidadeAuto:true, mostrarFps:false, ordemMochila:'raridade' }
@@ -824,6 +826,7 @@ function missionProgress(m){
   if (m.tipo==='expedicao') return S.stats.expedicoesCompletas||0;
   if (m.tipo==='critico') return S.stats.criticos||0;
   if (m.tipo==='catalogo') return Object.keys(S.descoberto).length;
+  if (m.tipo==='escuro') return S.stats.escuros||0;
   return 0;
 }
 /* Coleções do catálogo: paga (uma única vez por conjunto) todo conjunto de
@@ -937,6 +940,24 @@ function updateObjective(){
    ============================================================ */
 let scene, camera, renderer, clock;
 let sunLight = null; // luz do sol (para ligar/desligar sombras na qualidade automática)
+let hemiLight = null; // luz do céu (a escuridão das regiões a reduz junto com o sol)
+/* Escuridão por região (ciclo 43): o vale continua claro, mas cada região tem
+   o seu breu — e aí a lanterna do capacete deixa de ser um número na loja e
+   vira o que revela os depósitos. Centros e raios são os dos discos que o
+   buildWorld constrói para cada região. escuridaoAtual é só de sessão (não
+   vai para o save) e zonasAvisadas guarda o aviso de entrada, uma vez por
+   zona por sessão. */
+let escuridaoAtual = 0;
+const zonasAvisadas = new Set();
+const ZONAS_ESCURAS = [
+  { nome:'Caverna Congelada', x:-70, z:-46, r:12, escuro:.35 },
+  { nome:'Mina Vulcânica',    x:74,  z:30,  r:10, escuro:.45 },
+  { nome:'Abismo Cristalino', x:-30, z:66,  r:6,  escuro:.55 },
+  { nome:'Mina Ancestral',    x:57,  z:62,  r:6,  escuro:.65 }
+];
+const FOG_CLARA = new THREE.Color(0xe3d2ab);  // névoa do vale claro
+const FOG_ESCURA = new THREE.Color(0x232c3d); // índigo profundo das regiões escuras
+
 let player, pBody, pArmR, pArmL, pLegR, pLegL, pHead, lamp, pickMat;
 let vendedor = null; // Bento, o NPC da barraca: { grupo, corpo, cabeca, bracoD, bracoE, decor, nivel }
 let ROUPAS_BENTO = null; // material do avental por nível do vendedor (preenchido ao construir a barraca)
@@ -986,6 +1007,7 @@ function buildWorld(){
 
   const hemi = new THREE.HemisphereLight(0xcfe8ff, 0x4a6b3a, .75);
   scene.add(hemi);
+  hemiLight = hemi;
   const sun = new THREE.DirectionalLight(0xfff2d8, 1.05);
   sun.position.set(45, 70, 25);
   sun.castShadow = true;
@@ -2721,6 +2743,7 @@ function breakRock(dep){
   dep.group.visible = false;
   if (dep.beacon) dep.beacon.group.visible = false; // o farol apaga junto com o gigante
   S.stats.rochas++;
+  if (escuridaoAtual >= .3){ S.stats.escuros = (S.stats.escuros||0) + 1; unlockAch('a33'); } // quebra no escuro: a estatística (missão m32) entra ANTES da conquista, para a a33 desbloquear nesta mesma quebra
   let nomesDiaria = avancarDiaria('rochas', null, 1); // metas diárias concluídas nesta quebra (o aviso vai no toast da quebra)
   if ((MINERALS[dep.mineral].picaretaMin || 0) > 0){ S.stats.travadas = (S.stats.travadas||0) + 1; unlockAch('a16'); }
   if (temAfinidade(S.up.picareta, dep.mineral)){ S.stats.afinidades = (S.stats.afinidades||0) + 1; unlockAch('a30'); }
@@ -3356,6 +3379,7 @@ function applyLoadedState(e){
   sincronizarChipFps(); // a config carregada pode ligar/desligar o chip de FPS
   atualizarVendedor(); // o nível do Bento é derivado do total vendido: save antigo já abre na banca certa
   if (nivelVendedor() >= 3) S.conquistas.a17 = true; // conquista tipo 'vendedor' de quem já chegou ao Empório (sem toast no carregamento)
+  if ((S.stats.escuros||0) >= 1) S.conquistas.a33 = true; // conquista tipo 'escuro' (a33) de quem já quebrou rocha no escuro; a missão m32 lê stats.escuros direto em missionProgress, então o progresso dela já nasce certo no save antigo
 }
 function loadAutoSave(){
   if (!autosaveOk) return false;
@@ -3674,6 +3698,54 @@ function registrarQuadro(agora, dt){
 let started = false, walkPhase = 0, lastT = 0;
 const tmpV = new THREE.Vector3();
 const shakeV = new THREE.Vector3();
+/* Escuridão da zona onde o jogador está (ciclo 43): devolve { nome, valor }
+   com o valor já atenuado pelo fade da borda — nos discos, os últimos 4u
+   escurecem aos poucos; na caverna, a boca (4u ao sul da entrada, o arco em
+   MINE_CENTER.z + MINE_R - 1) faz o mesmo papel. Fora de qualquer zona, null
+   (o vale é claro). */
+function zonaEscuraEm(x, z){
+  let melhor = null;
+  for (const zn of ZONAS_ESCURAS){
+    const d = Math.hypot(x - zn.x, z - zn.z);
+    if (d >= zn.r) continue;
+    const f = d <= zn.r - 4 ? 1 : (zn.r - d) / 4;
+    const v = zn.escuro * f;
+    if (!melhor || v > melhor.valor) melhor = { nome: zn.nome, valor: v };
+  }
+  const bocaZ = MINE_CENTER.z + MINE_R - 1; // z da entrada da caverna (o arco)
+  if (z <= bocaZ + 4 && Math.hypot(x - MINE_CENTER.x, z - MINE_CENTER.z) < MINE_R + 2){
+    const f = z <= bocaZ ? 1 : (bocaZ + 4 - z) / 4;
+    const v = .5 * f;
+    if (!melhor || v > melhor.valor) melhor = { nome:'A caverna', valor: v };
+  }
+  return melhor;
+}
+/* Roda todo quadro, logo depois do movimento: a escuridão atual converge
+   para o alvo da zona (lerp ~1,5/s, sem salto) e apaga o céu e o sol na
+   mesma proporção — céu 0,75×(1−0,7e), sol 1,05×(1−0,85e) — enquanto a névoa
+   vira índigo profundo e encurta (far 220−80e); o fundo acompanha a névoa.
+   Piso de visibilidade: mesmo na Mina Ancestral (e=0,65) o sol fica em
+   ~0,47 e o céu em ~0,41 — escuro, nunca apagado. As luzes coloridas fixas
+   de cada região NÃO mudam: são a cor do lugar no escuro. Nenhuma luz nova. */
+function atualizarEscuridao(dt){
+  const zona = zonaEscuraEm(player.position.x, player.position.z);
+  const alvo = zona ? zona.valor : 0;
+  escuridaoAtual += (alvo - escuridaoAtual) * Math.min(1, dt * 1.5);
+  if (Math.abs(alvo - escuridaoAtual) < .002) escuridaoAtual = alvo;
+  const e = escuridaoAtual;
+  if (hemiLight) hemiLight.intensity = .75 * (1 - .7 * e);
+  if (sunLight) sunLight.intensity = 1.05 * (1 - .85 * e);
+  if (scene && scene.fog){
+    scene.fog.color.lerpColors(FOG_CLARA, FOG_ESCURA, e);
+    scene.fog.far = 220 - 80 * e;
+    if (scene.background && scene.background.copy) scene.background.copy(scene.fog.color);
+  }
+  if (zona && alvo >= .3 && !zonasAvisadas.has(zona.nome)){
+    zonasAvisadas.add(zona.nome);
+    toast('🌑 ' + zona.nome + ' é escura — a luz do seu capacete (Nv. ' + S.up.capacete + ') revela os depósitos. Melhore o Capacete na Loja!');
+  }
+}
+
 function animate(t){
   requestAnimationFrame(animate);
   const dt = Math.min(.05, (t - lastT)/1000 || .016); lastT = t;
@@ -3723,6 +3795,7 @@ function animate(t){
     const dist = Math.hypot(dx, dz), min = d.radius + .5;
     if (dist > .001 && dist < min){ player.position.x = d.x + dx/dist*min; player.position.z = d.z + dz/dist*min; }
   }
+  atualizarEscuridao(dt); // a escuridão da zona acompanha a posição já resolvida do quadro
 
   /* --- animação do personagem --- */
   if (miningNow){
