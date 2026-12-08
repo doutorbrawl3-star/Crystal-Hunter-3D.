@@ -321,6 +321,7 @@
             <div id="xpbar"><div id="xpfill"></div></div>
           </div>
           <span class="chip">🎒 <span id="bagcount">0/10</span></span>
+          <span class="chip" id="sessionchip" style="display:none">📋 +<span id="sessioncoins">0</span> 🪙</span>
           <span class="chip" id="guidechip" style="display:none">🏠 <span id="guidearrow">➤</span> <span id="guidedist">Barraca 0u</span></span>
           <span class="chip" id="fpschip" style="display:none">-- FPS</span>
         </div>
@@ -1045,10 +1046,14 @@ function refreshHUD(){
   const anyMission = MISSIONS.some(m => !S.missoesResgatadas[m.id] && missionProgress(m) >= m.meta) ||
     (S.diarias && S.diarias.metas.some(m => m.concluida && !m.resgatada));
   $('misbdg').style.display = anyMission ? 'flex' : 'none';
+  const sesEm = sessaoAtualEm();
+  const chaveSessaoEm = sesEm.moedas + '|' + (sesEm.moedas > 0 ? '1' : '0');
+  if (chaveSessaoEm !== ultimoChipSessaoEm){ ultimoChipSessaoEm = chaveSessaoEm; $('sessioncoins').textContent = '+' + formatarNumero(sesEm.moedas); $('sessionchip').style.display = sesEm.moedas > 0 ? 'flex' : 'none'; }
   updateObjective();
 }
 function gainXP(n){
   S.xp += n;
+  somarSessaoEm('xp', n);
   while (S.xp >= xpNecessario()){
     S.xp -= xpNecessario(); S.nivel++;
     toast('🎉 Nível '+S.nivel+' de minerador!', true); sndLevel(); burst(player.position, 0xf2b134, 22);
@@ -2710,6 +2715,7 @@ function collectFragment(f){
   const k = f.mineral;
   S.inv[k] = (S.inv[k]||0) + 1;
   S.stats.coletados++; S.stats.porMineral[k] = (S.stats.porMineral[k]||0) + 1;
+  somarSessaoEm('coletados', 1);
   // metas diárias avançam ANTES da mensagem da coleta, para o aviso entrar nela
   let nomesDiaria = avancarDiaria('coletar', k, 1);
   if (f.fromRain){ // cristal que caiu do céu: conta p/ estatística, missão m9 e conquista a9
@@ -3198,6 +3204,7 @@ function breakRock(dep){
   dep.group.visible = false;
   if (dep.beacon) dep.beacon.group.visible = false; // o farol apaga junto com o gigante
   S.stats.rochas++;
+  somarSessaoEm('rochas', 1);
   if (escuridaoAtual >= .3){ S.stats.escuros = (S.stats.escuros||0) + 1; unlockAch('a33'); } // quebra no escuro: a estatística (missão m32) entra ANTES da conquista, para a a33 desbloquear nesta mesma quebra
   let nomesDiaria = avancarDiaria('rochas', null, 1); // metas diárias concluídas nesta quebra (o aviso vai no toast da quebra)
   if ((MINERALS[dep.mineral].picaretaMin || 0) > 0){ S.stats.travadas = (S.stats.travadas||0) + 1; unlockAch('a16'); }
@@ -3432,6 +3439,7 @@ function sellAll(bonus){
   if (bonus) val = Math.round(val * 1.1);
   S.moedas += val;
   S.stats.vendidoMoedas += val; S.stats.vendidoItens += total;
+  somarSessaoEm('moedas', val); somarSessaoEm('vendidos', total);
   const nomesDiaria = avancarDiaria('vendido', null, val); // metas diárias de venda concluídas nesta leva
   S.inv = {};
   sndCoin(); gainXP(Math.round(val * .15));
@@ -3744,6 +3752,7 @@ const ESTATISTICAS_DETALHES = [
   { campo:'travadas', icone:'🔒', rotulo:'Rochas travadas' },
   { campo:'afinidades', icone:'⚡', rotulo:'Rochas com afinidade' }
 ];
+const SESSAO_LINHAS = [ { campo:'coletados', icone:'💎', rotulo:'Fragmentos coletados' }, { campo:'vendidos', icone:'🪙', rotulo:'Minerais vendidos' }, { campo:'rochas', icone:'⛏️', rotulo:'Rochas quebradas' }, { campo:'xp', icone:'⭐', rotulo:'XP ganho' } ];
 // Inteiro com separador de milhar pt-BR ("1.234.567"). Não-inteiro,
 // negativo, NaN ou infinito vira '0' — o Quadro nunca mostra "NaN" por
 // causa de um save antigo ou corrompido.
@@ -3767,6 +3776,17 @@ function linhasEstatisticas(){
   };
   return { herois: ESTATISTICAS_HEROIS.map(linha), detalhes: ESTATISTICAS_DETALHES.map(linha) };
 }
+// Resumo da sessão: contadores que vivem SÓ na memória — nunca entram no
+// save; a sessão termina quando o jogo fecha e zera na próxima abertura.
+let sessaoEm = { coletados: 0, vendidos: 0, moedas: 0, rochas: 0, xp: 0, inicio: 0 };
+const CONTADORES_SESSAO = ['coletados', 'vendidos', 'moedas', 'rochas', 'xp'];
+let ultimoChipSessaoEm = null;
+function somarSessaoEm(tipo, qtd){ if (CONTADORES_SESSAO.indexOf(tipo) === -1) return; if (typeof qtd !== 'number' || !isFinite(qtd) || qtd <= 0) return; sessaoEm[tipo] += qtd; }
+function reiniciarSessaoEm(agora){ sessaoEm = { coletados: 0, vendidos: 0, moedas: 0, rochas: 0, xp: 0, inicio: 0 }; if (typeof agora === 'number' && isFinite(agora) && agora >= 0) sessaoEm.inicio = agora; }
+function sessaoAtualEm(){ return { coletados: sessaoEm.coletados, vendidos: sessaoEm.vendidos, moedas: sessaoEm.moedas, rochas: sessaoEm.rochas, xp: sessaoEm.xp, inicio: sessaoEm.inicio }; }
+function tempoSessaoEm(inicio, agora){ if (typeof inicio !== 'number' || !isFinite(inicio) || typeof agora !== 'number' || !isFinite(agora)) return '0 s'; const s = Math.floor((agora - inicio) / 1000); if (s <= 0) return '0 s'; if (s < 60) return s + ' s'; const min = Math.floor(s / 60); if (min < 60) return min + ' min'; const h = Math.floor(min / 60); const m = min % 60; return h + 'h ' + (m < 10 ? '0' : '') + m + 'min'; }
+function sessaoVaziaEm(s){ if (!s) return true; return (s.coletados || 0) + (s.vendidos || 0) + (s.moedas || 0) + (s.rochas || 0) + (s.xp || 0) === 0; }
+function linhasSessaoEm(agora){ const s = sessaoEm; const vazia = sessaoVaziaEm(s); const linhas = SESSAO_LINHAS.map(d => ({ icone: d.icone, rotulo: d.rotulo, texto: formatarNumero(s[d.campo] || 0) })); linhas.push({ icone: '🕐', rotulo: 'Tempo de sessão', texto: tempoSessaoEm(s.inicio, agora) }); return { vazia: vazia, headline: vazia ? 'Ainda nada nesta sessão — quebre a primeira rocha e os números aparecem aqui. ⛏️' : '💰 +' + formatarNumero(s.moedas || 0) + ' 🪙 nesta sessão', linhas: linhas }; }
 function renderMissions(b){
   garantirDiarias(); // o dia pode ter virado enquanto o jogador jogava
   let h = '';
@@ -3800,6 +3820,11 @@ function renderMissions(b){
   // heróis em destaque e o resto numa grade compacta, tudo lido de
   // linhasEstatisticas (S.stats + catálogo). Só exibir o que já existe:
   // nenhuma missão, conquista, regra ou valor muda.
+  const ses = linhasSessaoEm(Date.now());
+  h += '<div class="secttl">📋 Nesta sessão</div>';
+  h += '<div style="font-size:15px;font-weight:700;color:var(--amber)">' + ses.headline + '</div>';
+  if (!ses.vazia){ h += '<div class="estat-grade">'; for (const l of ses.linhas){ h += '<div class="estat-celula"><span class="eic">' + l.icone + '</span><span class="erot">' + l.rotulo + '</span><span class="eval">' + l.texto + '</span></div>'; } h += '</div>'; }
+  h += '<p style="color:var(--muted);font-size:13px;line-height:1.5;margin:8px 2px 0">Os números desta sessão — zeram quando você fecha o jogo. ⛏️</p>';
   const est = linhasEstatisticas();
   h += '<div class="secttl">📊 Suas estatísticas</div><div class="estat-herois">';
   for (const hero of est.herois){
@@ -4962,6 +4987,7 @@ buildTutMarker();
 lamp.intensity = 0;
 const restored = loadAutoSave();
 verificarColecoes(true); // acerto do boot: save antigo com conjunto já fechado recebe o prêmio atrasado sem toast (o jogador está na tela de abertura; o catálogo mostra ✅ Completo!)
+reiniciarSessaoEm(Date.now()); // a sessão começa agora — depois do acerto de boot (coleções pagam XP no boot e não são "desta sessão")
 if (garantirDiarias() && S.tutorialConcluido) toast('☀️ Metas de hoje no Quadro de Missões — 3 desafios novos todo dia!', true); // dia novo (ou 1ª vez): avisa uma vez por manhã; jogo novo não mostra, porque o tutorial já guia os primeiros passos
 if (S.nivel >= 4) openFrozenGate(false); // save já no Nv. 4+: o portão nasce aberto, sem toast
 if (S.nivel >= 6 && S.up.broca >= 1) openVolcanicGate(false); // save já no Nv. 6 com a Broca: o portão nasce aberto, sem toast
