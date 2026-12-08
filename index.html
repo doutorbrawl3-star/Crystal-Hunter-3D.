@@ -51,8 +51,10 @@
       #hud{ position:fixed; inset:0; pointer-events:none; z-index:5; }
       #topbar{ position:absolute; top:calc(8px + env(safe-area-inset-top)); left:10px; right:10px; display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
       #stats{ display:flex; flex-direction:column; gap:6px; }
-      .chip{ background:var(--chip); border:1px solid var(--line); border-radius:12px; padding:6px 12px; font-weight:600; font-size:15px; display:inline-flex; align-items:center; gap:7px; width:max-content; backdrop-filter: blur(3px); }
+      .chip{ background:var(--chip); border:1px solid var(--line); border-radius:12px; padding:6px 12px; font-weight:600; font-size:15px; display:inline-flex; align-items:center; gap:7px; width:max-content; backdrop-filter: blur(8px); text-shadow: 0 1px 2px rgba(0,0,0,.55); font-variant-numeric: tabular-nums; }
       .chip .coin{ color:var(--amber); }
+      #chipcoins{ border-color: rgba(242,177,52,.45); }
+      #coins{ font-size:17px; color:var(--amber); }
       #xpwrap{ width:190px; background:var(--chip); border:1px solid var(--line); border-radius:12px; padding:6px 10px; }
       #xplabel{ font-size:12px; font-weight:700; letter-spacing:.4px; display:flex; justify-content:space-between; color:var(--txt); }
       #xpbar{ height:8px; background:rgba(255,255,255,.15); border-radius:99px; margin-top:4px; overflow:hidden; }
@@ -261,7 +263,7 @@
       #btnplay{ background:var(--amber); color:#241a02; border:none; border-radius:99px; padding:15px 38px; font-size:18px; font-weight:800; font-family:'Chakra Petch',sans-serif; box-shadow:0 10px 26px rgba(0,0,0,.5); width:100%; }
       #btnload{ background:transparent; color:var(--txt); border:1px solid var(--line); border-radius:99px; padding:12px 26px; font-size:15px; font-weight:600; width:100%; margin-top:10px; }
       #toasts{ position:fixed; top:calc(70px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); z-index:40; display:flex; flex-direction:column; gap:7px; align-items:center; pointer-events:none; width:max-content; max-width:92vw; }
-      .toast{ background:var(--panel2); border:1px solid var(--amber); color:var(--txt); border-radius:99px; padding:9px 18px; font-size:14.5px; font-weight:600; box-shadow:0 8px 22px rgba(0,0,0,.45); animation:feedin .25s; text-align:center; }
+      .toast{ background:rgba(24,40,50,.82); border:1px solid var(--amber); color:var(--txt); border-radius:99px; padding:9px 18px; font-size:14.5px; font-weight:600; box-shadow:0 8px 22px rgba(0,0,0,.45); animation:feedin .25s; text-align:center; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); text-shadow: 0 1px 2px rgba(0,0,0,.55); }
       .toast.teal{ border-color:var(--teal); }
 
       /* ---------- Números de dano flutuantes ---------- */
@@ -361,7 +363,7 @@
     <div id="hud" style="display:none">
       <div id="topbar">
         <div id="stats">
-          <span class="chip"><span class="coin">🪙</span><span id="coins">0</span></span>
+          <span class="chip" id="chipcoins"><span class="coin">🪙</span><span id="coins">0</span></span>
           <div id="xpwrap">
             <div id="xplabel"><span id="lvl">Nv. 1</span><span id="xptext">0/100 XP</span></div>
             <div id="xpbar"><div id="xpfill"></div></div>
@@ -1067,8 +1069,12 @@ function atualizarMusica(dt){
 /* ---------------- UI helpers ---------------- */
 const $ = id => document.getElementById(id);
 function toast(msg, teal){
+  const box = $('toasts');
+  const last = box.lastElementChild;
+  if (last && last.textContent === msg) return;
+  while (box.children.length >= 3) box.firstElementChild.remove();
   const d = document.createElement('div'); d.className = 'toast'+(teal?' teal':''); d.textContent = msg;
-  $('toasts').appendChild(d); setTimeout(()=>{ d.style.opacity='0'; d.style.transition='opacity .4s'; }, 2400);
+  box.appendChild(d); setTimeout(()=>{ d.style.opacity='0'; d.style.transition='opacity .4s'; }, 2400);
   setTimeout(()=>d.remove(), 2900);
 }
 function feed(msg, cor){
