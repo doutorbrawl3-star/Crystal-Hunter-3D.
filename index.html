@@ -792,7 +792,7 @@ function freshState(){
     baus:{},
     segredos:{},
     npcs:{},
-    stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, travadas:0, afinidades:0, bausAbertos:0, abaloQuebradas:0, veiosRarosCompletos:0, expedicoesCompletas:0, segredosQuebrados:0, criticos:0, escuros:0, maiorCombo:0, maiorVenda:0, porMineral:{} },
+    stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, travadas:0, afinidades:0, bausAbertos:0, abaloQuebradas:0, veiosRarosCompletos:0, expedicoesCompletas:0, segredosQuebrados:0, criticos:0, escuros:0, maiorCombo:0, maiorVenda:0, dropsSorte:0, porMineral:{} },
     tutorialConcluido:false,
     som:true,
     config:{ qualidadeAuto:true, mostrarFps:false, ordemMochila:'raridade' }
@@ -2244,6 +2244,7 @@ function rollMineral(zone){
    de novo a cada respawn. */
 const NUCLEO_DE = { quartzo:'ametista', ametista:'safira', safira:'rubi', rubi:'solar' };
 const NUCLEO_CHANCE = .25;
+const DROP_SORTE = { chanceBase: 5 };
 function rollNucleo(mineralKey, giant){
   if (giant) return null;
   const alvo = NUCLEO_DE[mineralKey];
@@ -3338,6 +3339,8 @@ function strikeRock(dep){
   updateTargetPanel();
 }
 function breakRock(dep){
+  const dropSorte = sortearDropSorteEm(dep.mineral, sortePicaretaEm());
+  let descobertaTocou = false;
   dep.alive = false; dep.respawnAt = dep.mestre ? Infinity : performance.now() + 45000; // o mestre nunca renasce
   dep.group.visible = false;
   if (dep.beacon) dep.beacon.group.visible = false; // o farol apaga junto com o gigante
@@ -3407,6 +3410,7 @@ function breakRock(dep){
       S.moedas += sg.recompensaMoedas;
       unlockAch('a29');
       gainXP(sg.recompensaXp); // pelo caminho central: subir de nível abre os portões na hora
+      descobertaTocou = true;
       sndNucleo(); // som de descoberta, o mesmo do veio esgotado
       toast('🔮 ' + sg.nome + ' quebrado! +' + nFrags + ' fragmentos, +' + sg.recompensaMoedas + ' 🪙 e +' + sg.recompensaXp + ' XP!' + comboSufixo);
     }
@@ -3431,6 +3435,7 @@ function breakRock(dep){
           S.moedas += v.recompensaMoedas;
           gainXP(v.recompensaXp);
           unlockAch('a14');
+          descobertaTocou = true;
           sndNucleo();
           toast('⛏️ ' + v.nome + ' esgotado! +' + nFrags + ' fragmentos, +' + v.recompensaMoedas + ' 🪙 e +' + v.recompensaXp + ' XP!' + sufixoDiaria(nomesDiaria) + comboSufixo, true);
           nomesDiaria = []; // idem: aviso já dado no toast do veio
@@ -3467,6 +3472,25 @@ function breakRock(dep){
     toast('🗺️ Expedição completa! O sinal era ' + MINERALS[dep.mineral].nome + '! +300 🪙 e +60 XP!' + sufixoDiaria(nomesDiaria) + comboSufixo, true);
     nomesDiaria = []; // idem: aviso já dado no toast da expedição
     limparEventoAtivo();
+  }
+  if (dropSorte){
+    // drop de sorte: +1 fragmento do mineral um degrau mais raro, pelo
+    // mesmo pipeline do núcleo (mesma geometria, mesmo voo balístico)
+    const DM = MINERALS[dropSorte];
+    if (DM){
+      const fmDrop = new THREE.Mesh(fragGeo, new THREE.MeshStandardMaterial({ color:DM.cor, roughness:.2,
+        emissive:(DM.brilho !== undefined ? DM.brilho : DM.cor), emissiveIntensity:.55 }));
+      fmDrop.scale.y = 1.6;
+      const faDrop = rand(0, Math.PI*2), fhsDrop = rand(1.5, 3.2);
+      fmDrop.position.set(dep.x + Math.cos(faDrop)*rand(.15, .45), .7, dep.z + Math.sin(faDrop)*rand(.15, .45));
+      fmDrop.castShadow = true; scene.add(fmDrop);
+      fragments.push({ mesh:fmDrop, mineral:dropSorte, t: rand(0, 6), dieAt: performance.now() + 150000,
+        flying:true, vx: Math.cos(faDrop)*fhsDrop, vy: rand(2.2, 4.2), vz: Math.sin(faDrop)*fhsDrop, spin: rand(6, 11) });
+      S.stats.dropsSorte = (S.stats.dropsSorte||0) + 1;
+      burst(new THREE.Vector3(dep.x, 1, dep.z), DM.cor, 14, 2.4, 1.6, 1.4);
+      if (!descobertaTocou) sndNucleo();
+      toast('🍀 Sorte! +1 ' + DM.nome + ' raro caiu junto!');
+    }
   }
   // sufixo da cadeia: calculado DEPOIS do registro do veio acima — só na
   // 1ª quebra de um veio que ainda não completou
@@ -4149,6 +4173,29 @@ function sortePicaretaEm(){
 function chanceCriticoEm(){
   return (Math.round(CRITICO.chance * 100) + sortePicaretaEm()) / 100;
 }
+/* A chance de drop de sorte ao quebrar uma rocha do vale: base 5% +
+   sorte da picareta (2 pontos por tempero, teto natural de 6 com 3
+   slots — máximo 11%). Sem argumento, usa a sorte da picareta atual;
+   sorte inválida vale 0 e o total nunca passa de 11%. */
+function chanceDropSorteEm(sorte){
+  let s;
+  if (sorte === undefined) s = sortePicaretaEm();
+  else s = (typeof sorte === 'number' && isFinite(sorte) && sorte > 0) ? sorte : 0;
+  return Math.min(DROP_SORTE.chanceBase + s, 11) / 100;
+}
+/* Sorteia o drop de sorte: usa a mesma escada do núcleo (NUCLEO_DE);
+   retorna o mineral um degrau acima se rng() < chance, senão null.
+   Minerais de região, Solar e Cristal do Vazio não têm degrau acima
+   na escada e retornam null. Sorte inválida vale 0; rng que não é
+   função usa Math.random. */
+function sortearDropSorteEm(mineralKey, sorte, rng){
+  const alvo = NUCLEO_DE[mineralKey];
+  if (!alvo) return null;
+  const sValida = (typeof sorte === 'number' && isFinite(sorte) && sorte > 0) ? sorte : 0;
+  const chance = chanceDropSorteEm(sValida);
+  const r = (typeof rng === 'function') ? rng() : Math.random();
+  return r < chance ? alvo : null;
+}
 /* A linha '🍀 Sorte +4%' (null sem tempero). */
 function textoSorteEm(){
   const s = sortePicaretaEm();
@@ -4471,7 +4518,8 @@ const ESTATISTICAS_DETALHES = [
   { campo:'vendidoItens', icone:'🛒', rotulo:'Minerais vendidos' },
   { campo:'maiorVenda', icone:'🏆', rotulo:'Maior venda' },
   { campo:'travadas', icone:'🔒', rotulo:'Rochas travadas' },
-  { campo:'afinidades', icone:'⚡', rotulo:'Rochas com afinidade' }
+  { campo:'afinidades', icone:'⚡', rotulo:'Rochas com afinidade' },
+  { campo:'dropsSorte', icone:'🍀', rotulo:'Drops de sorte' }
 ];
 const SESSAO_LINHAS = [ { campo:'coletados', icone:'💎', rotulo:'Fragmentos coletados' }, { campo:'vendidos', icone:'🪙', rotulo:'Minerais vendidos' }, { campo:'rochas', icone:'⛏️', rotulo:'Rochas quebradas' }, { campo:'xp', icone:'⭐', rotulo:'XP ganho' } ];
 // Inteiro com separador de milhar pt-BR ("1.234.567"). Não-inteiro,
