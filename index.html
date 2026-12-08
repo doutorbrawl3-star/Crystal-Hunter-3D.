@@ -1096,12 +1096,44 @@ function toast(msg, teal){
   box.appendChild(d); setTimeout(()=>{ d.style.opacity='0'; d.style.transition='opacity .4s'; }, 2400);
   setTimeout(()=>d.remove(), 2900);
 }
-function feed(msg, cor){
+const AGREGAR_COLETA_MS = 1500;
+function agregarColetaEm(ag, idMineral, agoraMs){
+  if (typeof idMineral !== 'string' || !idMineral) return ag || null;
+  if (typeof agoraMs !== 'number' || !isFinite(agoraMs)) return ag || null;
+  if (ag && ag.mineral === idMineral && typeof ag.qtd === 'number' && ag.qtd > 0 &&
+      typeof ag.ultimoMs === 'number' && agoraMs - ag.ultimoMs <= AGREGAR_COLETA_MS){
+    return { mineral: idMineral, qtd: ag.qtd + 1, ultimoMs: agoraMs };
+  }
+  return { mineral: idMineral, qtd: 1, ultimoMs: agoraMs };
+}
+function textoToastColetaEm(ag, nomeMineral){
+  if (!ag || typeof ag.qtd !== 'number' || ag.qtd <= 0) return null;
+  if (typeof nomeMineral !== 'string' || !nomeMineral) return null;
+  return '+' + ag.qtd + ' ' + nomeMineral + ' 💎';
+}
+let agregadoColetaEm = null;
+function feed(msg, cor, chave){
+  const f = $('feed');
+  if (chave){
+    for (const el of f.children){
+      if (el.dataset.chave === chave){
+        el.textContent = msg;
+        if (cor) el.style.color = cor;
+        el.classList.remove('out');
+        clearTimeout(el._tFade); clearTimeout(el._tRemove);
+        el._tFade = setTimeout(()=>el.classList.add('out'), 2100);
+        el._tRemove = setTimeout(()=>el.remove(), 2600);
+        f.appendChild(el);
+        return;
+      }
+    }
+  }
   const d = document.createElement('div'); d.className='feeditem'; d.textContent = msg;
   if (cor) d.style.color = cor;
-  const f = $('feed'); f.appendChild(d);
+  if (chave) d.dataset.chave = chave;
+  f.appendChild(d);
   while (f.children.length > 5) f.firstChild.remove();
-  setTimeout(()=>d.classList.add('out'), 2100); setTimeout(()=>d.remove(), 2600);
+  d._tFade = setTimeout(()=>d.classList.add('out'), 2100); d._tRemove = setTimeout(()=>d.remove(), 2600);
 }
 /* ---------------- Números de dano flutuantes ----------------
    Pool fixo de 8 divs dentro de #dmgnums, criadas uma única vez no boot e
@@ -3075,7 +3107,8 @@ function collectFragment(f){
   if (first) S.descobertoEm[k] = new Date().toISOString().slice(0,10); // data da 1ª descoberta (catálogo)
   f.vooMochila = 0; f.inicioVoo = { x: f.mesh.position.x, y: f.mesh.position.y, z: f.mesh.position.z }; f.flying = false; f.rainFall = false;
   sndPick(); gainXP(Math.round(MINERALS[k].xp/3));
-  feed('+1 '+MINERALS[k].nome + sufixoDiaria(nomesDiaria), MINERALS[k].css);
+  agregadoColetaEm = agregarColetaEm(agregadoColetaEm, k, Date.now());
+  feed(textoToastColetaEm(agregadoColetaEm, MINERALS[k].nome) + sufixoDiaria(nomesDiaria), MINERALS[k].css, 'coleta:' + k);
   if (first) celebrarDescoberta(k, f.mesh.position);
   if (first) verificarColecoes();
   if (Object.keys(S.descoberto).length === 10) unlockAch('a24');
