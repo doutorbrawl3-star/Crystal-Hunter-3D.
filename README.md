@@ -15,8 +15,8 @@ Explore o Vale dos Cristais, encontre depósitos minerais, minere rochas com a p
 
 ## Salvamento
 
-O progresso é salvo exportando um arquivo `.json` no menu (⚙️) e importado ao voltar — a página é estática, sem servidor.
+O progresso é salvo automaticamente no navegador (a cada coleta, quebra, venda, compra e a cada 15 s) e continua depois de fechar e abrir o jogo. O menu (⚙️) também permite exportar um arquivo `.json` de backup e importá-lo depois.
 
 ## Versão
 
-Esta é a versão jogável enviada em 2026-12-07 (arquivo único, Three.js embutido). As fontes (Chakra Petch e Rubik) vêm do Google Fonts — sem internet o jogo usa a fonte do sistema.
+Esta é a versão jogável (arquivo único, Three.js embutido), atualizada continuamente. As fontes (Chakra Petch e Rubik) vêm do Google Fonts — sem internet o jogo usa a fonte do sistema.
