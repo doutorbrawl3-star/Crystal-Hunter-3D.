@@ -195,6 +195,31 @@
       #toasts{ position:fixed; top:calc(70px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); z-index:40; display:flex; flex-direction:column; gap:7px; align-items:center; pointer-events:none; width:max-content; max-width:92vw; }
       .toast{ background:var(--panel2); border:1px solid var(--amber); color:var(--txt); border-radius:99px; padding:9px 18px; font-size:14.5px; font-weight:600; box-shadow:0 8px 22px rgba(0,0,0,.45); animation:feedin .25s; text-align:center; }
       .toast.teal{ border-color:var(--teal); }
+
+      /* ---------- Paisagem (celular deitado, tela baixa) ---------- */
+      @media (orientation: landscape) and (max-height: 500px){
+        /* menu inicial: rola e alinha no topo, cartão compacto */
+        #start{ overflow-y:auto; align-items:flex-start; }
+        #startcard{ padding:4px 0 16px; }
+        #startcard .gem{ font-size:32px; }
+        #startcard h1{ font-size:26px; margin:2px 0 2px; }
+        #startcard .sub{ font-size:13.5px; line-height:1.45; margin-bottom:4px; }
+        #startcard .howto{ padding:9px 13px; margin:9px 0; font-size:13px; line-height:1.5; }
+        #btnplay{ padding:11px 30px; font-size:16px; }
+        #btnload{ padding:9px 22px; font-size:14px; margin-top:8px; }
+        /* botão de contexto rente ao rodapé */
+        #ctxwrap{ bottom:16px; }
+        /* botões de ação menores */
+        #rightbtns{ gap:8px; }
+        #btnmine{ width:76px; height:76px; font-size:13px; }
+        .roundbtn{ width:52px; height:52px; font-size:20px; }
+        #btnrow{ gap:8px; }
+        /* HUD superior mais enxuto */
+        .chip{ font-size:13px; padding:4px 9px; }
+        #xpwrap{ padding:4px 8px; }
+        #xplabel{ font-size:11px; }
+        .iconbtn{ width:42px; height:42px; font-size:19px; border-radius:12px; }
+      }
       @media (prefers-reduced-motion: reduce){ *{ animation:none !important; transition:none !important; } }
 
       /* ---------- Tela de abertura (splash) ---------- */
@@ -580,7 +605,7 @@ function buildWorld(){
   scene = new THREE.Scene();
   scene.background = new THREE.Color(0x8ec9e8);
   scene.fog = new THREE.Fog(0x8ec9e8, 70, 165);
-  camera = new THREE.PerspectiveCamera(58, innerWidth/innerHeight, .1, 400);
+  camera = new THREE.PerspectiveCamera(innerWidth > innerHeight ? 66 : 58, innerWidth/innerHeight, .1, 400);
 
   renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.8));
@@ -2053,7 +2078,9 @@ function setupInput(){
   });
   addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'Space' || e.code === 'KeyE') miningKey = false; });
   addEventListener('resize', () => {
-    camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
+    camera.aspect = innerWidth/innerHeight;
+    camera.fov = innerWidth > innerHeight ? 66 : 58;
+    camera.updateProjectionMatrix();
     renderer.setSize(innerWidth, innerHeight);
   });
 }
