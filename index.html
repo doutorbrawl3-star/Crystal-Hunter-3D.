@@ -1319,21 +1319,89 @@ function nivelVendedor(){
   VENDEDOR.niveis.forEach((nv, i) => { if (total >= nv.minimo) n = i; });
   return n;
 }
+/* Cartão "🎯 Próximo passo" (ciclo 81 — item 29): a cadeia de progressão
+   do updateObjective() ramo a ramo, devolvendo { texto, detalhe } — o
+   texto é a recomendação que o HUD já mostra (não muda nenhuma palavra) e
+   o detalhe é o que falta para o passo (moedas, fragmentos, XP ou o portão
+   já aberto). Uma só cadeia para o HUD e o cartão, para os dois nunca
+   discordarem. Espelho da proximoPasso() dos arquivos (js/logica.js),
+   adaptada aos nomes da hospedada: S.descoberto em vez de catalogo,
+   S.up.picareta 0 = madeira (nos arquivos o nível 1), UPGRADES.broca.custos[0]
+   = 800 (nos arquivos MELHORIAS.broca.custo[1]). */
+function xpAteNivelEm(alvo){
+  // XP que falta para chegar ao nível `alvo`: soma o resto do nível atual
+  // com os níveis inteiros até o alvo (a curva é 100 × nível —
+  // xpNecessario). Zero (nunca negativo) quando o nível já chegou.
+  let total = 0;
+  for (let n = S.nivel; n < alvo; n++) total += 100 * n;
+  return Math.max(0, total - S.xp);
+}
+function valorNaMochilaEm(){
+  // Valor base do que a mochila carrega (sem o +10% da barraca): soma
+  // fragmento a fragmento, como valorNaMochila() dos arquivos.
+  let total = 0;
+  for (const k in S.inv){ if (MINERALS[k]) total += (S.inv[k] || 0) * MINERALS[k].valor; }
+  return total;
+}
+function proximoPassoEm(){
+  const colecao = Object.keys(S.descoberto).length + '/10';
+  if (S.stats.rochas === 0) return { texto:'Encontre uma rocha com cristais brilhando e segure o botão ⛏ MINERAR para quebrá-la.',
+    detalhe:'Coleção 0/10 — a primeira rocha brilha a poucos passos do nascimento.' };
+  if (invTotal() > 0 && S.stats.vendidoItens === 0) return { texto:'Mineral na mochila! Volte à barraca no centro do Vale (ou abra a mochila) para vender. Na barraca você ganha +10%.',
+    detalhe:'Você carrega ' + invTotal() + ' fragmentos — valem ' + formatarNumero(Math.round(valorNaMochilaEm() * 1.1)) + ' 🪙 na barraca (+10%).' };
+  if (S.moedas >= UPGRADES.picareta.custos[0] && (S.inv.quartzo||0) >= 5 && S.up.picareta === 0) return { texto:'Você já pode lapidar a Picareta de Quartzo na Bancada de Lapidação 💎 — 5 Quartzos + 50 🪙!',
+    detalhe:'Você tem ' + (S.inv.quartzo||0) + ' Quartzos e ' + formatarNumero(S.moedas) + ' 🪙 — a receita pede 5 Quartzos + 50 🪙.' };
+  if (!S.descoberto.safira) return { texto:'Procure Safiras nas colinas ao norte e na entrada da mina. Use o detector 📡 para achar depósitos.' + (S.up.picareta === 0 ? ' A Safira só quebra com a Picareta de Quartzo — lapide na Bancada de Lapidação 💎.' : ''),
+    detalhe: S.up.picareta === 0
+      ? 'A Safira só quebra com a Picareta de Quartzo — você tem ' + (S.inv.quartzo||0) + ' Quartzos e ' + formatarNumero(S.moedas) + ' 🪙 para lapidar (5 + 50 🪙).'
+      : 'Coleção ' + colecao + ' — Picareta de Quartzo equipada.' };
+  if (!S.descoberto.rubi) return { texto:'Entre na mina (a caverna na montanha) e procure Rubis. Um capacete com lanterna 🔦 ajuda lá dentro.',
+    detalhe:'Capacete Nv. ' + S.up.capacete + ' — a mina é escura; a lanterna dele revela os depósitos lá dentro.' };
+  if (S.up.broca === 0){ const custoBroca = UPGRADES.broca.custos[0];
+    return { texto:'Junte ' + custoBroca + ' moedas e compre a Broca 🌀 na loja para liberar a câmara secreta do Cristal do Vazio.',
+      detalhe: S.moedas >= custoBroca
+        ? 'Você tem ' + formatarNumero(S.moedas) + ' 🪙 — já dá para comprar a Broca na Loja!'
+        : 'Você tem ' + formatarNumero(S.moedas) + ' 🪙 — faltam ' + formatarNumero(custoBroca - S.moedas) + ' 🪙 para a Broca.' }; }
+  if (!S.descoberto.gelo) return { texto:'A Caverna Congelada abre no Nv. 4 — lá dentro espera o Cristal de Gelo ❄️.',
+    detalhe: S.nivel >= 4 ? 'O portão da Caverna Congelada já está aberto — entre e procure o Gelo ❄️.' : 'Nv. ' + S.nivel + ' — faltam ' + formatarNumero(xpAteNivelEm(4)) + ' XP para o Nv. 4.' };
+  if (!S.descoberto.magma) return { texto:'A Mina Vulcânica abre no Nv. 6 com a Broca — lá dentro espera o Cristal de Magma 🌋.',
+    detalhe: S.nivel >= 6 ? 'O portão da Mina Vulcânica já está aberto — entre e procure o Magma 🌋.' : 'Nv. ' + S.nivel + ' — faltam ' + formatarNumero(xpAteNivelEm(6)) + ' XP para o Nv. 6.' };
+  if (!S.descoberto.abismo) return { texto:'O Abismo Cristalino abre no Nv. 8 — lá dentro espera o Cristal do Abismo 💠.',
+    detalhe: S.nivel >= 8 ? 'O portão do Abismo Cristalino já está aberto — entre e procure o Abismo 💠.' : 'Nv. ' + S.nivel + ' — faltam ' + formatarNumero(xpAteNivelEm(8)) + ' XP para o Nv. 8.' };
+  if (!S.descoberto.ancestral){
+    let detalheAncestral;
+    if (S.up.broca < 2){
+      detalheAncestral = S.nivel >= 10
+        ? 'Falta a Broca Nv. 2 — melhore na Loja para abrir a Mina Ancestral.'
+        : 'Nv. ' + S.nivel + ' — faltam ' + formatarNumero(xpAteNivelEm(10)) + ' XP para o Nv. 10, e a Broca Nv. 2.';
+    } else {
+      detalheAncestral = S.nivel >= 10
+        ? 'O portão da Mina Ancestral já está aberto — entre e procure o Ancestral 🏺.'
+        : 'Nv. ' + S.nivel + ' — faltam ' + formatarNumero(xpAteNivelEm(10)) + ' XP para o Nv. 10.';
+    }
+    return { texto:'A Mina Ancestral abre no Nv. 10 com a Broca Nv. 2 — lá dentro espera o Cristal Ancestral 🏺.',
+      detalhe: detalheAncestral };
+  }
+  if (!S.descoberto.solar) return { texto:'O Cristal Solar ☀️ é raro e aparece no fundo da mina — procure o brilho dourado.',
+    detalhe:'Coleção ' + colecao + ' — o Solar vale ' + formatarNumero(MINERALS.solar.valor) + ' 🪙.' };
+  if (!S.descoberto.vazio) return { texto:'Explore a câmara secreta da mina em busca do Cristal do Vazio 🌑 — o mineral mais valioso do Vale.',
+    detalhe:'Coleção ' + colecao + ' — o Vazio vale ' + formatarNumero(MINERALS.vazio.valor) + ' 🪙.' };
+  return { texto:'Coleção completa! Você descobriu os 10 minerais do Vale. 🏆',
+    detalhe:'Coleção 10/10 — todas as regiões abertas. Explore à vontade, caçador. ⛏️' };
+}
+/* O HTML do cartão do próximo passo — uma só função para o Quadro e o
+   menu, para os dois nunca discordarem. Borda dourada e fundo levemente
+   dourado, no estilo do export (inline, como o resto dos painéis). */
+function htmlCartaoProximoPassoEm(){
+  const passo = proximoPassoEm();
+  return '<div style="border:2px solid var(--amber);border-radius:12px;padding:10px 12px;margin:2px 2px 12px;background:rgba(242,177,52,.08)">' +
+    '<div style="font-size:15px;font-weight:700;margin-bottom:4px">🎯 Próximo passo</div>' +
+    '<div style="font-size:15px;font-weight:700;color:var(--amber);line-height:1.45">' + passo.texto + '</div>' +
+    '<div style="color:var(--muted);font-size:13px;line-height:1.5;margin-top:4px">' + passo.detalhe + '</div></div>';
+}
 function updateObjective(){
   const o = $('objtext');
-  if (S.stats.rochas === 0) o.textContent = 'Encontre uma rocha com cristais brilhando e segure o botão ⛏ MINERAR para quebrá-la.';
-  else if (invTotal() > 0 && S.stats.vendidoItens === 0) o.textContent = 'Mineral na mochila! Volte à barraca no centro do Vale (ou abra a mochila) para vender. Na barraca você ganha +10%.';
-  else if (S.moedas >= UPGRADES.picareta.custos[0] && (S.inv.quartzo||0) >= 5 && S.up.picareta === 0) o.textContent = 'Você já pode lapidar a Picareta de Quartzo na Bancada de Lapidação 💎 — 5 Quartzos + 50 🪙!';
-  else if (!S.descoberto.safira) o.textContent = 'Procure Safiras nas colinas ao norte e na entrada da mina. Use o detector 📡 para achar depósitos.' + (S.up.picareta === 0 ? ' A Safira só quebra com a Picareta de Quartzo — lapide na Bancada de Lapidação 💎.' : '');
-  else if (!S.descoberto.rubi) o.textContent = 'Entre na mina (a caverna na montanha) e procure Rubis. Um capacete com lanterna 🔦 ajuda lá dentro.';
-  else if (S.up.broca === 0) o.textContent = 'Junte ' + UPGRADES.broca.custos[0] + ' moedas e compre a Broca 🌀 na loja para liberar a câmara secreta do Cristal do Vazio.';
-  else if (!S.descoberto.gelo) o.textContent = 'A Caverna Congelada abre no Nv. 4 — lá dentro espera o Cristal de Gelo ❄️.';
-  else if (!S.descoberto.magma) o.textContent = 'A Mina Vulcânica abre no Nv. 6 com a Broca — lá dentro espera o Cristal de Magma 🌋.';
-  else if (!S.descoberto.abismo) o.textContent = 'O Abismo Cristalino abre no Nv. 8 — lá dentro espera o Cristal do Abismo 💠.';
-  else if (!S.descoberto.ancestral) o.textContent = 'A Mina Ancestral abre no Nv. 10 com a Broca Nv. 2 — lá dentro espera o Cristal Ancestral 🏺.';
-  else if (!S.descoberto.solar) o.textContent = 'O Cristal Solar ☀️ é raro e aparece no fundo da mina — procure o brilho dourado.';
-  else if (!S.descoberto.vazio) o.textContent = 'Explore a câmara secreta da mina em busca do Cristal do Vazio 🌑 — o mineral mais valioso do Vale.';
-  else o.textContent = 'Coleção completa! Você descobriu os 10 minerais do Vale. 🏆';
+  o.textContent = proximoPassoEm().texto;
 }
 
 /* ============================================================
@@ -5358,6 +5426,10 @@ function linhasSessaoEm(agora){ const s = sessaoEm; const vazia = sessaoVaziaEm(
 function renderMissions(b){
   garantirDiarias(); // o dia pode ter virado enquanto o jogador jogava
   let h = '';
+  // Cartão do próximo passo (ciclo 81 — item 29): abre o Quadro com a
+  // recomendação — quem abre o Quadro para ver as missões vê primeiro
+  // para onde ir, sem precisar ler a lista inteira.
+  h += htmlCartaoProximoPassoEm();
   // Metas diárias no TOPO do Quadro: 3 desafios novos todo dia
   const dp = S.diarias.data.split('-');
   h += '<div class="secttl" style="margin-top:2px">☀️ Metas de hoje — ' + dp[2] + '/' + dp[1] + '</div>';
@@ -5474,6 +5546,7 @@ function renderMenu(b){
   b.innerHTML =
     '<div class="help">' +
     saveStatus +
+    htmlCartaoProximoPassoEm() +
     '<button class="bigbtn" id="expbtn">⬇️ Exportar progresso (.json)</button>' +
     '<button class="ghostbtn" id="impbtn">⬆️ Importar progresso</button>' +
     '<button class="ghostbtn" id="sndbtn">' + (S.som ? '🔊 Som: ligado' : '🔇 Som: desligado') + '</button>' +
