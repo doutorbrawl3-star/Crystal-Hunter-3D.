@@ -8,8 +8,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Crystal Hunter" />
-<link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="manifest" href="manifest.json"> <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
     <script>
       /* Tela de abertura: some com fade quando o jogo inicia; se o boot falhar,
          some na hora para não cobrir a tela de erro. */
@@ -68,6 +67,7 @@
       @media (max-width:640px){ #rainchip{ top:calc(196px + env(safe-area-inset-top)); font-size:13.5px; padding:6px 13px; } }
       /* chip dos eventos do vale (veio raro / sinal misterioso): mesmo estilo visual do chip da chuva */
       #chip-evento{ position:absolute; top:calc(10px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); display:none; background:linear-gradient(180deg,#ffd968,#f2b134); color:#3a2a02; border:1px solid #ffe9a8; border-radius:99px; padding:7px 16px; font-family:'Chakra Petch',sans-serif; font-weight:700; font-size:15px; white-space:nowrap; z-index:6; animation:rainpulse 1.6s ease-in-out infinite; }
+      #fpschip{ font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12px; font-weight:600; padding:4px 9px; }
       @media (max-width:640px){ #chip-evento{ top:calc(196px + env(safe-area-inset-top)); font-size:13.5px; padding:6px 13px; } }
       #objective{ position:absolute; top:calc(118px + env(safe-area-inset-top)); left:10px; max-width:min(330px,72vw); background:var(--chip); border:1px solid var(--line); border-left:4px solid var(--amber); border-radius:10px; padding:8px 11px; font-size:13px; line-height:1.35; color:var(--txt); }
       #objective b{ color:var(--amber); display:block; font-size:11px; letter-spacing:.6px; text-transform:uppercase; margin-bottom:2px; }
@@ -259,6 +259,7 @@
             <div id="xpbar"><div id="xpfill"></div></div>
           </div>
           <span class="chip">🎒 <span id="bagcount">0/10</span></span>
+          <span class="chip" id="fpschip" style="display:none">-- FPS</span>
         </div>
         <div id="topbtns">
           <button class="iconbtn" id="btnbag" aria-label="Mochila">🎒<span class="bdg" id="bagbdg" style="display:none">!</span></button>
@@ -571,7 +572,8 @@ function freshState(){
     npcs:{},
     stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, travadas:0, bausAbertos:0, abaloQuebradas:0, veiosRarosCompletos:0, expedicoesCompletas:0, porMineral:{} },
     tutorialConcluido:false,
-    som:true
+    som:true,
+    config:{ qualidadeAuto:true, mostrarFps:false }
   };
 }
 let S = freshState();
@@ -811,6 +813,7 @@ function updateObjective(){
    MUNDO 3D — Vale dos Cristais
    ============================================================ */
 let scene, camera, renderer, clock;
+let sunLight = null; // luz do sol (para ligar/desligar sombras na qualidade automática)
 let player, pBody, pArmR, pArmL, pLegR, pLegL, pHead, lamp, pickMat;
 let vendedor = null; // Bento, o NPC da barraca: { grupo, corpo, cabeca, bracoD, bracoE, decor, nivel }
 let ROUPAS_BENTO = null; // material do avental por nível do vendedor (preenchido ao construir a barraca)
@@ -867,6 +870,7 @@ function buildWorld(){
   sun.shadow.camera.top = 70; sun.shadow.camera.bottom = -70;
   sun.shadow.camera.far = 220;
   scene.add(sun);
+  sunLight = sun;
   scene.add(new THREE.AmbientLight(0xffffff, .12));
   // flash da quebra: UMA PointLight reutilizável, criada só aqui — nunca por quebra
   flashLight = new THREE.PointLight(0xffffff, 0, 15, 1);
@@ -2940,6 +2944,8 @@ function renderMenu(b){
     '<button class="bigbtn" id="expbtn">⬇️ Exportar progresso (.json)</button>' +
     '<button class="ghostbtn" id="impbtn">⬆️ Importar progresso</button>' +
     '<button class="ghostbtn" id="sndbtn">' + (S.som ? '🔊 Som: ligado' : '🔇 Som: desligado') + '</button>' +
+    '<button class="ghostbtn" id="fpsbtn">' + (S.config.mostrarFps ? '📊 Mostrar FPS: LIGADO' : '📊 Mostrar FPS: DESLIGADO') + '</button>' +
+    '<button class="ghostbtn" id="qautobtn">' + (S.config.qualidadeAuto ? '⚙️ Qualidade automática: LIGADA' : '⚙️ Qualidade automática: DESLIGADA') + '</button>' +
     '<div class="secttl">🎮 Como jogar</div>' +
     '<p>🕹️ <b>Joystick</b> anda (empurre até o fim para correr) · arraste a tela para girar a câmera. (No PC: WASD + mouse, Espaço minera.)</p>' +
     '<p>⛏️ <b>Segure MINERAR</b> perto de uma rocha: cada golpe tira resistência, a rocha quebra soltando fragmentos. Ande sobre eles para coletar.</p>' +
@@ -2955,6 +2961,13 @@ function renderMenu(b){
   $('expbtn').onclick = exportSave;
   $('impbtn').onclick = () => $('savefile').click();
   $('sndbtn').onclick = () => { S.som = !S.som; renderPanel(); };
+  $('fpsbtn').onclick = () => { S.config.mostrarFps = !S.config.mostrarFps; sincronizarChipFps(); saveAuto(); renderPanel(); };
+  $('qautobtn').onclick = () => {
+    S.config.qualidadeAuto = !S.config.qualidadeAuto;
+    if (!S.config.qualidadeAuto) aplicarQualidade(0); // desligar restaura a qualidade total na hora
+    else reiniciarMedicao(); // ligar recomeça a medição do zero
+    sincronizarChipFps(); saveAuto(); renderPanel();
+  };
   $('resetbtn').onclick = e => {
     if (e.target.dataset.confirm){
       // novo jogo: zera tudo, mas preserva o flag de quem já concluiu o tutorial
@@ -3002,9 +3015,16 @@ function applyLoadedState(e){
   S.npcs = e.npcs || {}; // save antigo sem moradores
   S.diarias = (e.diarias && e.diarias.data && Array.isArray(e.diarias.metas) && e.diarias.metas.length === 3) ? e.diarias : null; // save antigo nasce sem metas diárias: o boot cria as de hoje
   S.descobertoEm = e.descobertoEm || {}; S.colecoes = e.colecoes || {}; // save antigo sem datas de descoberta/coleções
+  // migração da config de desempenho: save antigo sem config nasce com os padrões; valor não booleano volta ao padrão
+  const cfgSalva = (e.config && typeof e.config === 'object') ? e.config : {};
+  S.config = {
+    qualidadeAuto: typeof cfgSalva.qualidadeAuto === 'boolean' ? cfgSalva.qualidadeAuto : true,
+    mostrarFps: typeof cfgSalva.mostrarFps === 'boolean' ? cfgSalva.mostrarFps : false
+  };
   // save antigo sem o flag, mas já com progresso: veterano não refaz o tutorial
   if (e.tutorialConcluido === undefined && temProgresso(e)) S.tutorialConcluido = true;
   lamp.intensity = LANTERNA[S.up.capacete] * .09;
+  sincronizarChipFps(); // a config carregada pode ligar/desligar o chip de FPS
   atualizarVendedor(); // o nível do Bento é derivado do total vendido: save antigo já abre na banca certa
   if (nivelVendedor() >= 3) S.conquistas.a17 = true; // conquista tipo 'vendedor' de quem já chegou ao Empório (sem toast no carregamento)
 }
@@ -3243,6 +3263,84 @@ function updateTutorial(t){
   }
 }
 
+/* ---------------- Desempenho: medidor de FPS + qualidade automática ----------------
+   Mede o FPS em janelas de 1 s e, com a qualidade automática ligada, desce/sobe
+   o nível gráfico (pixelRatio + sombras) para manter o jogo fluido. O nível em
+   vigor é só da sessão: nunca é salvo — toda abertura começa na qualidade total. */
+const DESEMPENHO = {
+  janelaMs: 1000,
+  pisoBaixo: 26,
+  pisoAlto: 50,
+  janelasParaDescer: 2,
+  janelasParaSubir: 8,
+  aquecimentoMs: 3000,
+  niveis: [
+    { tetoPixelRatio: 2,    sombras: true  },
+    { tetoPixelRatio: 1.5,  sombras: true  },
+    { tetoPixelRatio: 1.25, sombras: false },
+    { tetoPixelRatio: 1,    sombras: false }
+  ]
+};
+const desempenho = {
+  nivel: 0,        // 0 = qualidade total
+  fps: 0,          // média da última janela de 1 s
+  pior: 0,         // pior média de janela da sessão
+  quadros: 0,
+  acumMs: 0,
+  janelasBaixas: 0,
+  janelasAltas: 0,
+  inicio: 0,
+  ultimoNivel: 0
+};
+function reiniciarMedicao(){
+  desempenho.quadros = 0; desempenho.acumMs = 0;
+  desempenho.janelasBaixas = 0; desempenho.janelasAltas = 0;
+  desempenho.inicio = performance.now();
+  desempenho.ultimoNivel = desempenho.inicio;
+}
+function aplicarQualidade(n){
+  desempenho.nivel = Math.max(0, Math.min(DESEMPENHO.niveis.length - 1, n|0));
+  const cfg = DESEMPENHO.niveis[desempenho.nivel];
+  // o teto do jogo é 1.8: no N0 (teto 2) nada muda em relação ao comportamento atual
+  renderer.setPixelRatio(Math.min(devicePixelRatio, Math.min(cfg.tetoPixelRatio, 1.8)));
+  renderer.shadowMap.enabled = cfg.sombras;
+  if (sunLight) sunLight.castShadow = cfg.sombras;
+  desempenho.janelasBaixas = 0; desempenho.janelasAltas = 0;
+}
+function sincronizarChipFps(){
+  const chip = $('fpschip'); if (!chip) return;
+  chip.style.display = S.config.mostrarFps ? '' : 'none';
+  chip.textContent = desempenho.fps + ' FPS' + (desempenho.nivel > 0 ? ' · Q' + desempenho.nivel : '');
+}
+function registrarQuadro(agora, dt){
+  desempenho.quadros++;
+  desempenho.acumMs += dt * 1000;
+  if (desempenho.acumMs < DESEMPENHO.janelaMs) return;
+  const fpsJanela = Math.round(desempenho.quadros * 1000 / desempenho.acumMs);
+  desempenho.fps = fpsJanela;
+  if (!desempenho.pior || fpsJanela < desempenho.pior) desempenho.pior = fpsJanela;
+  desempenho.quadros = 0; desempenho.acumMs = 0;
+  sincronizarChipFps(); // o chip acompanha cada janela (texto e visibilidade)
+  // a decisão só existe com a qualidade automática ligada e após o aquecimento
+  if (!S.config.qualidadeAuto) return;
+  if (agora - desempenho.inicio < DESEMPENHO.aquecimentoMs) return;
+  if (fpsJanela < DESEMPENHO.pisoBaixo){
+    desempenho.janelasBaixas++; desempenho.janelasAltas = 0;
+    if (desempenho.janelasBaixas >= DESEMPENHO.janelasParaDescer && desempenho.nivel < DESEMPENHO.niveis.length - 1){
+      aplicarQualidade(desempenho.nivel + 1);
+      desempenho.ultimoNivel = agora;
+    }
+  } else if (fpsJanela > DESEMPENHO.pisoAlto){
+    desempenho.janelasAltas++; desempenho.janelasBaixas = 0;
+    if (desempenho.janelasAltas >= DESEMPENHO.janelasParaSubir && desempenho.nivel > 0){
+      aplicarQualidade(desempenho.nivel - 1);
+      desempenho.ultimoNivel = agora;
+    }
+  } else {
+    desempenho.janelasBaixas = 0; desempenho.janelasAltas = 0; // janela no meio zera os dois contadores
+  }
+}
+
 /* ---------------- Loop principal ---------------- */
 let started = false, walkPhase = 0, lastT = 0;
 const tmpV = new THREE.Vector3();
@@ -3250,6 +3348,7 @@ const shakeV = new THREE.Vector3();
 function animate(t){
   requestAnimationFrame(animate);
   const dt = Math.min(.05, (t - lastT)/1000 || .016); lastT = t;
+  registrarQuadro(t, dt); // medidor de FPS roda em todo quadro, mesmo antes de começar
   if (!started) { renderer.render(scene, camera); return; }
 
   /* --- movimento --- */
@@ -3547,6 +3646,8 @@ if (S.nivel >= 8) openAbyssGate(false); // save já no Nv. 8+: o portão nasce a
 if (S.nivel >= 10 && S.up.broca >= 2) openAncestralGate(false); // save já no Nv. 10 com a Broca Nv. 2: o portão nasce aberto, sem toast
 setupInput();
 refreshHUD();
+reiniciarMedicao();   // a medição (e o aquecimento de 3 s) começa no boot
+sincronizarChipFps(); // o chip nasce conforme a preferência salva
 if (restored && temProgresso(S)) toast('✅ Progresso restaurado! Nv. ' + S.nivel + ' · 🪙 ' + S.moedas, true);
 requestAnimationFrame(animate);
 if (window.__hideSplash) window.__hideSplash(); /* boot concluído: a tela de abertura some com fade */
