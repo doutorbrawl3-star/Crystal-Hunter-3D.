@@ -698,7 +698,7 @@ function freshState(){
     baus:{},
     segredos:{},
     npcs:{},
-    stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, travadas:0, afinidades:0, bausAbertos:0, abaloQuebradas:0, veiosRarosCompletos:0, expedicoesCompletas:0, segredosQuebrados:0, criticos:0, escuros:0, maiorCombo:0, porMineral:{} },
+    stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, travadas:0, afinidades:0, bausAbertos:0, abaloQuebradas:0, veiosRarosCompletos:0, expedicoesCompletas:0, segredosQuebrados:0, criticos:0, escuros:0, maiorCombo:0, maiorVenda:0, porMineral:{} },
     tutorialConcluido:false,
     som:true,
     config:{ qualidadeAuto:true, mostrarFps:false, ordemMochila:'raridade' }
@@ -3440,6 +3440,9 @@ function sellAll(bonus){
   if (bonus) val = Math.round(val * 1.1);
   S.moedas += val;
   S.stats.vendidoMoedas += val; S.stats.vendidoItens += total;
+  const recAntigo = (typeof S.stats.maiorVenda === 'number' && isFinite(S.stats.maiorVenda)) ? S.stats.maiorVenda : 0;
+  const bateuRecorde = val > recAntigo;
+  if (bateuRecorde) S.stats.maiorVenda = val;
   somarSessaoEm('moedas', val); somarSessaoEm('vendidos', total);
   registrarDestaqueVendaEm(val);
   const nomesDiaria = avancarDiaria('vendido', null, val); // metas diárias de venda concluídas nesta leva
@@ -3452,6 +3455,8 @@ function sellAll(bonus){
   // a notícia da subida de nível vai NO MESMO toast, sem apagar o valor recebido
   let msg = '🧑 Bento: "Boa leva! ' + total + ' minerais por ' + val + ' 🪙"';
   if (nivelDepois > nivelAntes) msg += ' 🎉 A banca cresceu — agora é ' + VENDEDOR.niveis[nivelDepois].titulo + '!';
+  if (bateuRecorde) msg += ' 🏆 Novo recorde de venda!';
+  if (bateuRecorde) sndFanfarra(0);
   msg += sufixoDiaria(nomesDiaria); // o aviso da meta diária vai no fim do MESMO toast da venda
   toast(msg);
   if (tutStep === 3 && tutPhase === 'vender') tutEnd(true);
@@ -3751,6 +3756,7 @@ const ESTATISTICAS_DETALHES = [
   { campo:'veiosRarosCompletos', icone:'⭐', rotulo:'Veios raros' },
   { campo:'expedicoesCompletas', icone:'❓', rotulo:'Expedições' },
   { campo:'vendidoItens', icone:'🛒', rotulo:'Minerais vendidos' },
+  { campo:'maiorVenda', icone:'🏆', rotulo:'Maior venda' },
   { campo:'travadas', icone:'🔒', rotulo:'Rochas travadas' },
   { campo:'afinidades', icone:'⚡', rotulo:'Rochas com afinidade' }
 ];
