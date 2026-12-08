@@ -1675,7 +1675,7 @@ function buildWorld(){
       r.position.set(CX + Math.cos(a)*11.7, .32, CZ + Math.sin(a)*11.7);
       r.rotation.set(rand(0,3), rand(0,3), 0); r.castShadow = true; scene.add(r);
     }
-    coroaRegiao(CX, CZ, 12, iceMat, mat(0x7fa8b8, { roughness:.65 }));
+    coroaRegiao(CX, CZ, 12, iceMat, mat(0x7fa8b8, { roughness:.65 }), 'gelo');
   })();
 
   /* ----- Mina Vulcânica: oco de basalto a leste, além do portão (centro em (74,30)) ----- */
@@ -1709,7 +1709,7 @@ function buildWorld(){
         new THREE.MeshBasicMaterial({ color:0xff7b00 }));
       lava.rotation.x = -Math.PI/2; lava.position.set(p[0], .06, p[1]); scene.add(lava);
     });
-    coroaRegiao(CX, CZ, 10, magMat, mat(0x5a2e20, { roughness:.9 }));
+    coroaRegiao(CX, CZ, 10, magMat, mat(0x5a2e20, { roughness:.9 }), 'magma');
   })();
 
   /* ----- Abismo Cristalino: oco escuro ao sul, além do portão (centro em (-30,66)) ----- */
@@ -1743,7 +1743,7 @@ function buildWorld(){
         new THREE.MeshBasicMaterial({ color:0x2fd6c8 }));
       pool.rotation.x = -Math.PI/2; pool.position.set(p[0], .06, p[1]); scene.add(pool);
     });
-    coroaRegiao(CX, CZ, 6, abMat, mat(0x1f3a44, { roughness:.9 }));
+    coroaRegiao(CX, CZ, 6, abMat, mat(0x1f3a44, { roughness:.9 }), 'abismo');
   })();
 
   /* ----- Mina Ancestral: oco de pedra antiga a sudeste, além do portão (centro em (57,62)) ----- */
@@ -1777,7 +1777,7 @@ function buildWorld(){
         new THREE.MeshBasicMaterial({ color:0xf2d06b }));
       pool.rotation.x = -Math.PI/2; pool.position.set(p[0], .06, p[1]); scene.add(pool);
     });
-    coroaRegiao(CX, CZ, 6, anMat, mat(0x6b5a33, { roughness:.9 }));
+    coroaRegiao(CX, CZ, 6, anMat, mat(0x6b5a33, { roughness:.9 }), 'ancestral');
   })();
 
   construirArvoresRegiaoEm(); // árvores das regiões, cada uma com a silhueta da sua zona (ciclo 72)
@@ -2131,7 +2131,7 @@ function animarCeu(dt){
    ============================================================ */
 const LAGOA = { x:-34, z:30, raio:6.5, colisor:6.2, aneis:3, duracaoAnel:4, opacidadeAnel:.45, opacidadeBrilho:.12, velBrilho:.05, opacidadeAgua:.96, respiracaoAgua:.04 };
 const COROA = { clusters:[60,130,250], estalagmites:[110,185,300], raioExtra:2.5, cristalCentral:.5, cristalCentralAltura:1.8, cristalLado:[.32,.26], estalagmiteRaio:.7, estalagmiteAltura:2.2, estalactites:{ x:[35,38,41], y:5.4, z:-32, raio:.35, altura:1.2 } };
-function coroaRegiao(CX, CZ, raioDisco, matCristal, matPedra){
+function coroaRegiao(CX, CZ, raioDisco, matCristal, matPedra, mineralId){
   const R = raioDisco + COROA.raioExtra;
   COROA.clusters.forEach(ang=>{
     const a = ang * Math.PI / 180;
@@ -2140,12 +2140,14 @@ function coroaRegiao(CX, CZ, raioDisco, matCristal, matPedra){
     central.scale.y = COROA.cristalCentralAltura;
     central.position.set(px, COROA.cristalCentral * 1.6, pz);
     central.rotation.z = .12; scene.add(central);
+    criarCristalVivoDecorativoEm(central, COROA.cristalCentral, mineralId, 'central', px, pz);
     const tx = -Math.sin(a), tz = Math.cos(a);
     [{ s:COROA.cristalLado[0], d:.55, tilt:.25 }, { s:COROA.cristalLado[1], d:-.5, tilt:-.2 }].forEach(l=>{
       const c = new THREE.Mesh(new THREE.OctahedronGeometry(l.s), matCristal);
       c.scale.y = 1.5;
       c.position.set(px + tx * l.d, l.s * 1.4, pz + tz * l.d);
       c.rotation.z = l.tilt; scene.add(c);
+      criarCristalVivoDecorativoEm(c, l.s, mineralId, 'lado', px + tx * l.d, pz + tz * l.d);
     });
   });
   COROA.estalagmites.forEach(ang=>{
@@ -2426,6 +2428,55 @@ const PULSO_CRISTAL = { periodo: 2.4, amplitude: 0.25, amplitude2: 0.12 };
    fino na cor do mineral). As facetas são a primeira coisa a sumir no
    modo de economia (nível 2+); o núcleo nunca entra no gating. */
 const CRISTAL_VIVO = { escalaNucleo: 0.55, opacidadeBase: 0.75, ampNucleo: 0.6, opacidadeFaceta: 0.28, escalaFaceta: 1.03, suspenderNivel: 2 };
+/* Cristal vivo decorativo (item 27): o mesmo tratamento da 24b chega aos
+   cristais que NÃO são mineráveis — as coroas das regiões (coroaRegiao) e
+   o anel de cristais de cada veio (buildVeioVisuals). Cada um ganha um
+   núcleo brilhante filho (material próprio, pulsa no ritmo do mineral) e,
+   só no papel 'central' ou 'veio', as linhas das facetas em wireframe
+   (mesmo gating de qualidade dos depósitos). A casca continua com o
+   material compartilhado de sempre e NÃO pulsa — só o núcleo pulsa.
+   Nenhuma posição, escala, rotação ou material dos cristais existentes
+   muda; nenhuma luz nova. */
+const cristaisVivosEm = [];
+function temFacetasDecorativasEm(papel){
+  return papel === 'central' || papel === 'veio';
+}
+function criarCristalVivoDecorativoEm(cristalMesh, raio, mineralId, papel, x, z){
+  const M = MINERALS[mineralId];
+  const ID = ROCK_ID[mineralId];
+  if (!cristalMesh || !M || !ID || !ID.pulso) return null; // mineral ou pulso desconhecido: nada a fazer, sem lançar
+  const corBrilho = (M.brilho !== undefined ? M.brilho : M.cor);
+  const nucleo = new THREE.Mesh(
+    new THREE.OctahedronGeometry(raio * CRISTAL_VIVO.escalaNucleo, 0),
+    new THREE.MeshBasicMaterial({ color: corBrilho, transparent: true, opacity: CRISTAL_VIVO.opacidadeBase })
+  );
+  cristalMesh.add(nucleo);
+  let facetas = null;
+  if (temFacetasDecorativasEm(papel)){
+    facetas = new THREE.Mesh(
+      new THREE.OctahedronGeometry(raio, 0),
+      new THREE.MeshBasicMaterial({ color: corBrilho, wireframe: true, transparent: true, opacity: CRISTAL_VIVO.opacidadeFaceta })
+    );
+    facetas.scale.setScalar(CRISTAL_VIVO.escalaFaceta);
+    facetas.visible = desempenho.nivel < CRISTAL_VIVO.suspenderNivel;
+    cristalMesh.add(facetas);
+  }
+  const entrada = { nucleo, facetas, fase: fasePulso(x, z), periodo: ID.pulso.periodo, amp: ID.pulso.amp, mineral: mineralId, papel };
+  cristaisVivosEm.push(entrada);
+  return entrada;
+}
+/* Contagem pura das meshes novas do cristal vivo decorativo: todo cristal
+   decorativo ganha 1 núcleo; facetas só nos papéis 'central' e 'veio'
+   (os laterais da coroa não têm). Contagens inválidas valem 0.
+   Ex.: 12 centrais + 24 laterais + 15 de veio = 51 núcleos + 27 facetas
+   = 78 meshes novas. */
+function meshesDecorativosVivosEm(nCentrais, nLados, nVeios){
+  const conta = n => (typeof n === 'number' && isFinite(n) && n > 0) ? Math.floor(n) : 0;
+  const c = conta(nCentrais), l = conta(nLados), v = conta(nVeios);
+  const nucleos = c + l + v;
+  const facetas = c + v;
+  return { nucleos, facetas, total: nucleos + facetas };
+}
 /* Veio em cadeia: depois da 1ª quebra de um veio, o próximo elo (a próxima
    rocha intacta na ordem das posições do veio) pulsa com o dobro da
    amplitude e ganha um feixe fino na cor do mineral, guiando o jogador
@@ -2475,6 +2526,12 @@ function atualizarPulsoCristais(dt){
     d.cristalMat.emissiveIntensity = intensidadePulso(d.emissivaBase, tempoPulso, d.pulsoFase, amp, periodo);
     if (d.cristalMat2) d.cristalMat2.emissiveIntensity = intensidadePulso(d.emissivaBase - .1, tempoPulso, d.pulsoFase, amp * .5, periodo);
     if (d.nucleoMat) d.nucleoMat.opacity = intensidadePulso(CRISTAL_VIVO.opacidadeBase, tempoPulso, d.pulsoFase, amp * CRISTAL_VIVO.ampNucleo, periodo);
+  }
+  // núcleos decorativos (coroas das regiões e anéis dos veios): pulsam no
+  // ritmo do próprio mineral; a casca compartilhada não pulsa — só o
+  // núcleo, que tem material próprio
+  for (const cv of cristaisVivosEm){
+    if (cv.nucleo) cv.nucleo.material.opacity = intensidadePulso(CRISTAL_VIVO.opacidadeBase, tempoPulso, cv.fase, cv.amp * CRISTAL_VIVO.ampNucleo, cv.periodo);
   }
 }
 function makeDeposit(mineralKey, x, z, zone, giant, veio, mestre){
@@ -2616,6 +2673,9 @@ function buildVeioVisuals(){
       c.position.set(Math.cos(a)*d, .3, Math.sin(a)*d);
       c.rotation.set(i*.6, i*1.1, i*.35);
       grp.add(c);
+      // cristal vivo decorativo: a fase do pulso usa a posição MUNDIAL
+      // (centro do veio + deslocamento local), como nos depósitos
+      criarCristalVivoDecorativoEm(c, .28, v.mineral, 'veio', v.centro[0] + Math.cos(a)*d, v.centro[1] + Math.sin(a)*d);
     }
     let beam = null;
     if (v.tier === 'lendario'){
@@ -5587,6 +5647,11 @@ function aplicarQualidade(n){
   // (nível 2+) e voltam ao recuperar; o núcleo nunca entra no gating
   for (const d of deposits){
     if (d.facetas) d.facetas.visible = desempenho.nivel < CRISTAL_VIVO.suspenderNivel;
+  }
+  // o mesmo gating vale para as facetas dos cristais vivos decorativos
+  // (coroas das regiões e anéis dos veios); os núcleos nunca entram
+  for (const cv of cristaisVivosEm){
+    if (cv.facetas) cv.facetas.visible = desempenho.nivel < CRISTAL_VIVO.suspenderNivel;
   }
 }
 function sincronizarChipFps(){
