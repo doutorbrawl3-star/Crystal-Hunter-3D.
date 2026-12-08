@@ -8,10 +8,10 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Crystal Hunter" />
-  <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
-    
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0d1420">
     <script>
       /* Tela de abertura: some com fade quando o jogo inicia; se o boot falhar,
          some na hora para não cobrir a tela de erro. */
@@ -573,6 +573,7 @@ let scene, camera, renderer, clock;
 let player, pBody, pArmR, pArmL, pLegR, pLegL, pHead, lamp;
 let deposits = [], fragments = [], obstacles = [];
 let flashLight = null, flashT = 0, shakeT = 0; // efeitos da quebra (luz e tremor reutilizáveis)
+let impactT = 0; // micro-tremor de cada golpe da picareta (timer separado do tremor da quebra)
 let camYaw = Math.PI, camPitch = 0.42;
 const WORLD_R = 92;
 const MINE_CENTER = new THREE.Vector3(38, 0, -52); // centro da câmara da mina
@@ -2250,31 +2251,52 @@ function animate(t){
     while (diff > Math.PI) diff -= Math.PI*2;
     while (diff < -Math.PI) diff += Math.PI*2;
     player.rotation.y += diff * Math.min(1, dt*14);
-    if (swingT === 0){ strikeRock(target); struckThisSwing = true; } // 1º golpe é imediato
+    if (swingT === 0){ strikeRock(target); struckThisSwing = true; if (shakeT <= 0) impactT = .12; } // 1º golpe é imediato
+    const prevCyc = swingT % .46;
     swingT += dt;
     const cyc = swingT % .46, ph = cyc/.46;
-    pArmR.rotation.x = ph < .45 ? -2.3*(ph/.45) : -2.3 + 2.5*((ph-.45)/.55);
-    pBody.rotation.x = ph < .45 ? .06 : .22*((ph-.45)/.55);
+    if (cyc < prevCyc){ // virada do ciclo: a picareta chegou na rocha — dano, som e partículas caem aqui
+      if (target.alive) strikeRock(target);
+      struckThisSwing = true;
+      if (shakeT <= 0) impactT = .12; // micro-tremor do impacto (o tremor maior da quebra tem prioridade)
+    }
+    if (ph < .7){
+      // vento (70% do ciclo): braço sobe com easing de saída cúbico — desacelera e para no alto
+      const u = ph/.7, e = 1 - Math.pow(1-u, 3);
+      pArmR.rotation.x = -2.3 * e;
+      pBody.rotation.x = .05 * e;      // corpo recua levemente
+      pBody.rotation.y = .1 * e;       // leve torção do tronco
+    } else {
+      // golpe (30% finais): braço desce rápido e acelerando (easing de entrada quadrático),
+      // passando do repouso até +0,55 (follow-through); corpo inclina para frente até 0,18
+      const u = (ph-.7)/.3, e = u*u;
+      pArmR.rotation.x = -2.3 + 2.85 * e;
+      pBody.rotation.x = .05 + .13 * e;
+      pBody.rotation.y = .1 * (1 - e);
+    }
     pArmL.rotation.x = .25; pLegL.rotation.x = 0; pLegR.rotation.x = 0;
-    if (ph >= .45 && !struckThisSwing){ struckThisSwing = true; if (target.alive) strikeRock(target); }
-    if (ph < .45) struckThisSwing = false;
     target.group.position.y = Math.max(0, target.group.position.y - dt*1.4);
   } else {
     swingT = 0; struckThisSwing = false;
-    pBody.rotation.x = 0;
+    // ao soltar o botão de minerar, braço e corpo voltam suaves ao repouso/caminhada, sem salto
+    const blend = Math.min(1, dt*18);
+    let armTarget;
     if (moving){
       walkPhase += dt * (4 + speedNow*1.6);
       const s = Math.sin(walkPhase) * Math.min(.75, .3 + speedNow*.06);
       pLegL.rotation.x = s; pLegR.rotation.x = -s;
       pArmL.rotation.x = -s*.8;
-      pArmR.rotation.x = holding ? -1.2 + Math.sin(walkPhase*2)*.15 : s*.8;
+      armTarget = holding ? -1.2 + Math.sin(walkPhase*2)*.15 : s*.8;
       pBody.position.y = Math.abs(Math.cos(walkPhase)) * .07;
     } else {
       pLegL.rotation.x *= .8; pLegR.rotation.x *= .8;
       pArmL.rotation.x *= .8;
-      pArmR.rotation.x = holding ? -1.2 : pArmR.rotation.x * .8;
+      armTarget = holding ? -1.2 : 0;
       pBody.position.y = Math.sin(t*.002)*.03;
     }
+    pArmR.rotation.x += (armTarget - pArmR.rotation.x) * blend;
+    pBody.rotation.x += (0 - pBody.rotation.x) * blend;
+    pBody.rotation.y += (0 - pBody.rotation.y) * blend;
   }
 
   /* --- fragmentos --- */
@@ -2409,6 +2431,14 @@ function animate(t){
     shakeV.set(rand(-1,1)*k, rand(-1,1)*k*.7, rand(-1,1)*k);
     camera.position.add(shakeV);
     shaken = true;
+  } else if (impactT > 0){
+    // micro-tremor do impacto de cada golpe: amplitude 0,03 por 0,12 s —
+    // só roda quando o tremor da quebra não está ativo, para nunca sobrepor
+    impactT -= dt;
+    const k = .03 * Math.max(0, impactT / .12);
+    shakeV.set(rand(-1,1)*k, rand(-1,1)*k*.7, rand(-1,1)*k);
+    camera.position.add(shakeV);
+    shaken = true;
   }
 
   renderer.render(scene, camera);
@@ -2445,5 +2475,7 @@ if (restored && temProgresso(S)) toast('✅ Progresso restaurado! Nv. ' + S.nive
 requestAnimationFrame(animate);
 if (window.__hideSplash) window.__hideSplash(); /* boot concluído: a tela de abertura some com fade */
 </script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script> </body>
+
+<script>if ("serviceWorker" in navigator && (location.protocol === "http:" || location.protocol === "https:")) { navigator.serviceWorker.register("sw.js").catch(function(){}); }</script>
+</body>
 </html>
