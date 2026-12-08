@@ -601,7 +601,7 @@ function freshState(){
     stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, travadas:0, bausAbertos:0, abaloQuebradas:0, veiosRarosCompletos:0, expedicoesCompletas:0, segredosQuebrados:0, porMineral:{} },
     tutorialConcluido:false,
     som:true,
-    config:{ qualidadeAuto:true, mostrarFps:false }
+    config:{ qualidadeAuto:true, mostrarFps:false, ordemMochila:'raridade' }
   };
 }
 let S = freshState();
@@ -2942,19 +2942,39 @@ function renderBag(b){
   const total = invTotal(), cap = capacidade();
   let h = '<div style="font-size:14px;color:var(--muted)">Espaço usado: <b style="color:var(--txt)">' + total + '/' + cap + '</b></div>';
   h += '<div class="capbar"><i style="width:' + (cap? total/cap*100 : 0) + '%"></i></div>';
+  // botões de ordenação da lista (só mudam a exibição; a ordem escolhida é preferência salva)
+  // ficam sempre no topo da aba Mochila, mesmo com a mochila vazia
+  const ordem = (S.config && S.config.ordemMochila) || 'raridade';
+  const ordens = [['raridade','Raridade'],['valor','Maior valor'],['total','Maior total']];
+  h += '<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px">';
+  for (const [chave, rotulo] of ordens)
+    h += '<button class="tab' + (ordem === chave ? ' sel' : '') + '" data-ordem="' + chave + '" style="padding:5px 12px;font-size:13px">' + rotulo + '</button>';
+  h += '</div>';
   if (total === 0){
     h += '<div class="empty">Sua mochila está vazia.<br/>Quebre rochas com cristais brilhando e ande sobre os fragmentos para recolhê-los.</div>';
   } else {
-    for (const k of MIN_KEYS){
-      const q = S.inv[k]||0; if (!q) continue;
+    // chaves presentes na mochila, na ordem pedida; empate cai na ordem de raridade (MIN_KEYS)
+    const idxRar = k => MIN_KEYS.indexOf(k);
+    const chaves = MIN_KEYS.filter(k => (S.inv[k]||0) > 0);
+    if (ordem === 'valor') chaves.sort((a, c) => (MINERALS[c].valor - MINERALS[a].valor) || (idxRar(a) - idxRar(c)));
+    else if (ordem === 'total') chaves.sort((a, c) => ((S.inv[c]*MINERALS[c].valor) - (S.inv[a]*MINERALS[a].valor)) || (idxRar(a) - idxRar(c)));
+    for (const k of chaves){
+      const q = S.inv[k]||0;
       const M = MINERALS[k];
       h += '<div class="invrow"><span class="dot" style="background:' + M.css + ';color:' + M.css + '"></span>' +
            '<span class="nm">' + M.nome + '<small>' + M.raridade + ' · 🪙' + M.valor + ' cada</small></span>' +
            '<span class="qt">×' + q + '</span><span class="vl">🪙' + (q*M.valor) + '</span></div>';
     }
+    h += '<p style="color:var(--txt);font-size:14px;text-align:center;margin:10px 0 0">💰 Total na mochila: <b style="color:var(--amber)">🪙 ' + invValor() + '</b> — na barraca vale <b style="color:var(--amber)">🪙 ' + Math.round(invValor()*1.1) + '</b> (+10%)</p>';
     h += '<p style="color:var(--muted);font-size:13px;text-align:center;margin:9px 0 0">💰 Para vender, vá até a barraca de vendas do centro do Vale — lá você ganha <b style="color:var(--amber)">+10%</b>.</p>';
   }
   b.innerHTML = h;
+  b.querySelectorAll('[data-ordem]').forEach(btn => btn.onclick = () => {
+    if (!S.config) S.config = {};
+    S.config.ordemMochila = btn.dataset.ordem;
+    saveAuto();
+    renderBag(b);
+  });
 }
 function renderSell(b){
   // O Bento apresenta a banca: nome, título do nível atual e a fala dele.
@@ -3215,7 +3235,8 @@ function applyLoadedState(e){
   const cfgSalva = (e.config && typeof e.config === 'object') ? e.config : {};
   S.config = {
     qualidadeAuto: typeof cfgSalva.qualidadeAuto === 'boolean' ? cfgSalva.qualidadeAuto : true,
-    mostrarFps: typeof cfgSalva.mostrarFps === 'boolean' ? cfgSalva.mostrarFps : false
+    mostrarFps: typeof cfgSalva.mostrarFps === 'boolean' ? cfgSalva.mostrarFps : false,
+    ordemMochila: (cfgSalva.ordemMochila === 'raridade' || cfgSalva.ordemMochila === 'valor' || cfgSalva.ordemMochila === 'total') ? cfgSalva.ordemMochila : 'raridade' // save antigo sem a preferência (ou valor inválido) nasce na ordem de raridade
   };
   // save antigo sem o flag, mas já com progresso: veterano não refaz o tutorial
   if (e.tutorialConcluido === undefined && temProgresso(e)) S.tutorialConcluido = true;
