@@ -2262,16 +2262,16 @@ function rollNucleo(mineralKey, giant){
      segue a silhueta (quase esférica 0,94; octaedro afunila 0,89/0,93;
      rubi achatado 0,89). */
 const ROCK_ID = {
-  quartzo:  { forma:'dodecaedro', tamanho:1.00, escalaY:0.85, corBase:0x9aa0a8, cristal:0.55, cristal2:0.32, emissiva:0.55, rachZ:0.94 },
-  ametista: { forma:'icosaedro',  tamanho:1.08, escalaY:0.95, corBase:0x6f5a80, cristal:0.60, cristal2:0.34, emissiva:0.55, rachZ:0.94 },
-  safira:   { forma:'octaedro',   tamanho:0.95, escalaY:1.00, corBase:0x3a4a6e, cristal:0.60, cristal2:0.34, emissiva:0.60, rachZ:0.89 },
-  rubi:     { forma:'dodecaedro', tamanho:1.18, escalaY:0.65, corBase:0x6e3f47, cristal:0.65, cristal2:0.36, emissiva:0.60, rachZ:0.89 },
-  gelo:     { forma:'octaedro',   tamanho:1.05, escalaY:1.25, corBase:0x7fa8b8, cristal:0.68, cristal2:0.36, emissiva:0.65, rachZ:0.93 },
-  magma:    { forma:'dodecaedro', tamanho:1.12, escalaY:0.80, corBase:0x5a2e20, cristal:0.62, cristal2:0.34, emissiva:0.70, rachZ:0.94 },
-  abismo:   { forma:'icosaedro',  tamanho:1.15, escalaY:1.10, corBase:0x1f3a44, cristal:0.69, cristal2:0.37, emissiva:0.70, rachZ:0.94 },
-  solar:    { forma:'octaedro',   tamanho:1.20, escalaY:1.30, corBase:0x8a7a44, cristal:0.70, cristal2:0.38, emissiva:0.75, rachZ:0.93 },
-  ancestral:{ forma:'dodecaedro', tamanho:1.18, escalaY:1.15, corBase:0x6b5a33, cristal:0.72, cristal2:0.39, emissiva:0.70, rachZ:0.94 },
-  vazio:    { forma:'icosaedro',  tamanho:1.20, escalaY:0.90, corBase:0x2e2440, cristal:0.70, cristal2:0.38, emissiva:0.80, rachZ:0.94 }
+  quartzo:  { forma:'dodecaedro', tamanho:1.00, escalaY:0.85, corBase:0x9aa0a8, cristal:0.55, cristal2:0.32, emissiva:0.55, rachZ:0.94, pulso:{ periodo:2.0, amp:0.20 } },
+  ametista: { forma:'icosaedro',  tamanho:1.08, escalaY:0.95, corBase:0x6f5a80, cristal:0.60, cristal2:0.34, emissiva:0.55, rachZ:0.94, pulso:{ periodo:2.1, amp:0.21 } },
+  safira:   { forma:'octaedro',   tamanho:0.95, escalaY:1.00, corBase:0x3a4a6e, cristal:0.60, cristal2:0.34, emissiva:0.60, rachZ:0.89, pulso:{ periodo:2.2, amp:0.22 } },
+  rubi:     { forma:'dodecaedro', tamanho:1.18, escalaY:0.65, corBase:0x6e3f47, cristal:0.65, cristal2:0.36, emissiva:0.60, rachZ:0.89, pulso:{ periodo:2.4, amp:0.24 } },
+  gelo:     { forma:'octaedro',   tamanho:1.05, escalaY:1.25, corBase:0x7fa8b8, cristal:0.68, cristal2:0.36, emissiva:0.65, rachZ:0.93, pulso:{ periodo:2.5, amp:0.25 } },
+  magma:    { forma:'dodecaedro', tamanho:1.12, escalaY:0.80, corBase:0x5a2e20, cristal:0.62, cristal2:0.34, emissiva:0.70, rachZ:0.94, pulso:{ periodo:2.6, amp:0.26 } },
+  abismo:   { forma:'icosaedro',  tamanho:1.15, escalaY:1.10, corBase:0x1f3a44, cristal:0.69, cristal2:0.37, emissiva:0.70, rachZ:0.94, pulso:{ periodo:2.8, amp:0.28 } },
+  solar:    { forma:'octaedro',   tamanho:1.20, escalaY:1.30, corBase:0x8a7a44, cristal:0.70, cristal2:0.38, emissiva:0.75, rachZ:0.93, pulso:{ periodo:3.0, amp:0.30 } },
+  ancestral:{ forma:'dodecaedro', tamanho:1.18, escalaY:1.15, corBase:0x6b5a33, cristal:0.72, cristal2:0.39, emissiva:0.70, rachZ:0.94, pulso:{ periodo:3.2, amp:0.32 } },
+  vazio:    { forma:'icosaedro',  tamanho:1.20, escalaY:0.90, corBase:0x2e2440, cristal:0.70, cristal2:0.38, emissiva:0.80, rachZ:0.94, pulso:{ periodo:3.6, amp:0.35 } }
 };
 function rockGeometry(id){
   if (id.forma === 'icosaedro') return new THREE.IcosahedronGeometry(id.tamanho, 0);
@@ -2297,6 +2297,12 @@ function applyRockDamage(dep, frac){
    do normal. Rocha quebrada (ou com o grupo invisível) não pulsa: a
    intensidade congela no valor da quebra. */
 const PULSO_CRISTAL = { periodo: 2.4, amplitude: 0.25, amplitude2: 0.12 };
+/* Cristal vivo (onda visual 24b): o cristal principal de cada rocha
+   minerável ganha um núcleo que brilha por dentro (opacidade pulsando
+   junto do pulso do mineral) e as linhas das facetas por fora (wireframe
+   fino na cor do mineral). As facetas são a primeira coisa a sumir no
+   modo de economia (nível 2+); o núcleo nunca entra no gating. */
+const CRISTAL_VIVO = { escalaNucleo: 0.55, opacidadeBase: 0.75, ampNucleo: 0.6, opacidadeFaceta: 0.28, escalaFaceta: 1.03, suspenderNivel: 2 };
 /* Veio em cadeia: depois da 1ª quebra de um veio, o próximo elo (a próxima
    rocha intacta na ordem das posições do veio) pulsa com o dobro da
    amplitude e ganha um feixe fino na cor do mineral, guiando o jogador
@@ -2338,8 +2344,14 @@ function atualizarPulsoCristais(dt){
     if (!d.alive || !d.group.visible) continue; // quebrada não pulsa: congela no valor da quebra
     if (!d.cristalMat) continue;
     const boost = d.cadeia ? CADEIA_VEIO.boostPulso : 1; // o elo da cadeia brilha com o dobro do pulso
-    d.cristalMat.emissiveIntensity = intensidadePulso(d.emissivaBase, tempoPulso, d.pulsoFase, PULSO_CRISTAL.amplitude * boost, PULSO_CRISTAL.periodo);
-    if (d.cristalMat2) d.cristalMat2.emissiveIntensity = intensidadePulso(d.emissivaBase - .1, tempoPulso, d.pulsoFase, PULSO_CRISTAL.amplitude2 * boost, PULSO_CRISTAL.periodo);
+    // cada mineral pulsa no seu ritmo (tabela ROCK_ID.pulso); depósitos
+    // sem os campos caem para a tabela global PULSO_CRISTAL
+    const ampBase = (typeof d.pulsoAmp === 'number' && isFinite(d.pulsoAmp) && d.pulsoAmp > 0) ? d.pulsoAmp : PULSO_CRISTAL.amplitude;
+    const periodo = (typeof d.pulsoPeriodo === 'number' && isFinite(d.pulsoPeriodo) && d.pulsoPeriodo > 0) ? d.pulsoPeriodo : PULSO_CRISTAL.periodo;
+    const amp = ampBase * boost;
+    d.cristalMat.emissiveIntensity = intensidadePulso(d.emissivaBase, tempoPulso, d.pulsoFase, amp, periodo);
+    if (d.cristalMat2) d.cristalMat2.emissiveIntensity = intensidadePulso(d.emissivaBase - .1, tempoPulso, d.pulsoFase, amp * .5, periodo);
+    if (d.nucleoMat) d.nucleoMat.opacity = intensidadePulso(CRISTAL_VIVO.opacidadeBase, tempoPulso, d.pulsoFase, amp * CRISTAL_VIVO.ampNucleo, periodo);
   }
 }
 function makeDeposit(mineralKey, x, z, zone, giant, veio, mestre){
@@ -2361,6 +2373,17 @@ function makeDeposit(mineralKey, x, z, zone, giant, veio, mestre){
     emissive:(M.brilho !== undefined ? M.brilho : M.cor), emissiveIntensity: ID.emissiva, transparent:true, opacity:.96 });
   const c1 = new THREE.Mesh(new THREE.OctahedronGeometry(ID.cristal, 0), crysMat);
   c1.position.set(.15, cristalY, .25); c1.rotation.z = .3; inner.add(c1);
+  // cristal vivo: núcleo interno que brilha por dentro e linhas das
+  // facetas por fora — filhos de c1, então herdam posição/rotação dele;
+  // só meshes básicos (MeshBasicMaterial), nenhuma luz nova
+  const nucleoMat = new THREE.MeshBasicMaterial({ color: (M.brilho !== undefined ? M.brilho : M.cor), transparent: true, opacity: CRISTAL_VIVO.opacidadeBase });
+  const nucleoVivo = new THREE.Mesh(new THREE.OctahedronGeometry(ID.cristal * CRISTAL_VIVO.escalaNucleo, 0), nucleoMat);
+  c1.add(nucleoVivo);
+  const facetaMat = new THREE.MeshBasicMaterial({ color: (M.brilho !== undefined ? M.brilho : M.cor), wireframe: true, transparent: true, opacity: CRISTAL_VIVO.opacidadeFaceta });
+  const facetas = new THREE.Mesh(new THREE.OctahedronGeometry(ID.cristal, 0), facetaMat);
+  facetas.scale.setScalar(CRISTAL_VIVO.escalaFaceta);
+  facetas.visible = desempenho.nivel < CRISTAL_VIVO.suspenderNivel;
+  c1.add(facetas);
   const crysMat2 = crysMat.clone(); crysMat2.emissiveIntensity = ID.emissiva - .1;
   const c2 = new THREE.Mesh(new THREE.OctahedronGeometry(ID.cristal2, 0), crysMat2);
   c2.position.set(-.45, cristalY - .3, -.2); c2.rotation.z = -.4; inner.add(c2);
@@ -2440,6 +2463,7 @@ function makeDeposit(mineralKey, x, z, zone, giant, veio, mestre){
     mestre: mestre || null, toco, segredoAplicado:false, dicaSegredo:false,
     nucleo, nucleoRevelado:false, nucleoMesh, veio: veio || null,
     cristalMat: crysMat, cristalMat2: crysMat2, emissivaBase: ID.emissiva, pulsoFase: fasePulso(x, z),
+    nucleoMat: nucleoMat, facetas: facetas, pulsoPeriodo: ID.pulso.periodo, pulsoAmp: ID.pulso.amp,
     alive:true, respawnAt:0, x, z, radius: 1.25*scale, baseY: rock.position.y };
   deposits.push(dep);
   return dep;
@@ -5369,6 +5393,11 @@ function aplicarQualidade(n){
   if (sunLight) sunLight.castShadow = cfg.sombras;
   desempenho.janelasBaixas = 0; desempenho.janelasAltas = 0;
   aplicarGradeZona(); // nível 2+ suspende a grade da região; ao recuperar, ela volta sozinha
+  // cristal vivo: as linhas das facetas somem no modo de economia
+  // (nível 2+) e voltam ao recuperar; o núcleo nunca entra no gating
+  for (const d of deposits){
+    if (d.facetas) d.facetas.visible = desempenho.nivel < CRISTAL_VIVO.suspenderNivel;
+  }
 }
 function sincronizarChipFps(){
   const chip = $('fpschip'); if (!chip) return;
