@@ -97,6 +97,7 @@
       #detector{ position:absolute; right:10px; top:calc(238px + env(safe-area-inset-top)); width:196px; background:var(--chip); border:1px solid var(--line); border-radius:12px; padding:8px 12px; display:none; font-size:12.5px; }
       #detector .dhead{ font-weight:700; font-size:11px; letter-spacing:.6px; color:var(--teal); text-transform:uppercase; display:flex; justify-content:space-between; align-items:center;}
       #detarrow{ font-size:19px; display:inline-block; transition:transform .15s linear; color:var(--txt); }
+      #guidearrow{ font-size:19px; display:inline-block; transition:transform .15s linear; color:var(--txt); }
       #detbars{ display:flex; gap:3px; margin:6px 0 4px; }
       #detbars i{ flex:1; height:9px; border-radius:3px; background:rgba(255,255,255,.15); }
       #detbars i.on{ background:var(--teal); }
@@ -306,6 +307,7 @@
             <div id="xpbar"><div id="xpfill"></div></div>
           </div>
           <span class="chip">🎒 <span id="bagcount">0/10</span></span>
+          <span class="chip" id="guidechip" style="display:none">🏠 <span id="guidearrow">➤</span> <span id="guidedist">Barraca 0u</span></span>
           <span class="chip" id="fpschip" style="display:none">-- FPS</span>
         </div>
         <div id="topbtns">
@@ -1631,6 +1633,7 @@ function buildWorld(){
 
     g.position.copy(STALL_POS); g.rotation.y = .35; scene.add(g);
     addObstacle(STALL_POS.x, STALL_POS.z, 2.6);
+    construirFarolBarraca(); // farol âmbar do guia de volta (ciclo 54): nasce apagado, acende com a mochila quase cheia
   })();
 
   /* ----- loja ----- */
@@ -4281,6 +4284,68 @@ function atualizarPoeira(dt){
   poeira.geometry.attributes.color.needsUpdate = true;
   poeira.geometry.setDrawRange(0, qtd);
 }
+
+/* ---------------- Guia de volta à barraca (ciclo 54) ----------------
+   Com a mochila a 90% ou mais, um farol âmbar acende sobre a barraca do
+   Bento e um chip no HUD aponta o caminho com seta e distância — quem
+   minera longe não atravessa o vale sem rumo. Só meshes básicos, como o
+   farol dos gigantes: nenhuma luz nova. */
+const GUIA_BARRACA = { limiar: 0.9, corFarol: 0xffb020, alturaFarol: 16, raioFeixe: 0.35, raioAnel: 2.6, opacidadeFeixe: 0.22, opacidadeAnel: 0.5, raioChegada: 6 };
+function ocupacaoEm(){ const cap = capacidade(); return cap > 0 ? Math.min(1, Math.max(0, invTotal()/cap)) : 0; }
+function guiaAtivoEm(){ return ocupacaoEm() >= GUIA_BARRACA.limiar; }
+function distGuiaEm(jx, jz, ax, az){ return Math.round(Math.hypot(ax-jx, az-jz)); }
+function anguloSetaGuiaEm(jx, jz, ax, az, angFrente){ const ang = Math.atan2(ax-jx, az-jz); return ((angFrente - ang) * 180/Math.PI - 90 + 360) % 360; }
+let farolBarraca = null, guiaEnsinadoEm = false, tempoGuia = 0;
+/* últimos valores escritos no chip do guia: só escreve no DOM quando muda */
+let guiaChipVisivel = false, guiaDistTxt = '', guiaSetaRot = null;
+function construirFarolBarraca(){
+  const grupo = new THREE.Group();
+  const feixe = new THREE.Mesh(
+    new THREE.CylinderGeometry(GUIA_BARRACA.raioFeixe, GUIA_BARRACA.raioFeixe, GUIA_BARRACA.alturaFarol, 8, 1, true),
+    new THREE.MeshBasicMaterial({ color:GUIA_BARRACA.corFarol, transparent:true, opacity:GUIA_BARRACA.opacidadeFeixe, depthWrite:false, side:THREE.DoubleSide })
+  );
+  feixe.position.y = GUIA_BARRACA.alturaFarol/2;
+  grupo.add(feixe);
+  const anel = new THREE.Mesh(
+    new THREE.RingGeometry(GUIA_BARRACA.raioAnel - .5, GUIA_BARRACA.raioAnel, 32),
+    new THREE.MeshBasicMaterial({ color:GUIA_BARRACA.corFarol, transparent:true, opacity:GUIA_BARRACA.opacidadeAnel, depthWrite:false, side:THREE.DoubleSide })
+  );
+  anel.rotation.x = -Math.PI/2;
+  anel.position.y = .06;
+  grupo.add(anel);
+  grupo.position.copy(STALL_POS);
+  grupo.visible = false;
+  scene.add(grupo);
+  farolBarraca = { group: grupo, beam: feixe, ring: anel };
+}
+function atualizarGuiaBarraca(dt){
+  tempoGuia += (typeof dt === 'number' && isFinite(dt)) ? dt : 0; // congela com dt 0, como a poeira
+  if (!farolBarraca || !player) return;
+  const ativo = guiaAtivoEm();
+  farolBarraca.group.visible = ativo;
+  if (ativo){
+    const pulso = 1 + 0.08*Math.sin(tempoGuia*2.5);
+    farolBarraca.beam.material.opacity = 0.16 + 0.08*Math.sin(tempoGuia*2.5);
+    farolBarraca.ring.scale.set(pulso, pulso, 1);
+    if (!guiaEnsinadoEm){
+      guiaEnsinadoEm = true;
+      toast('🎒 Mochila quase cheia — siga o farol âmbar até a barraca do Bento!');
+    }
+  }
+  const chip = $('guidechip');
+  const dist = distGuiaEm(player.position.x, player.position.z, STALL_POS.x, STALL_POS.z);
+  const mostrar = ativo && dist > GUIA_BARRACA.raioChegada;
+  if (mostrar !== guiaChipVisivel){
+    guiaChipVisivel = mostrar;
+    chip.style.display = mostrar ? '' : 'none';
+  }
+  if (mostrar){
+    const txt = 'Barraca ' + dist + 'u';
+    if (txt !== guiaDistTxt){ guiaDistTxt = txt; $('guidedist').textContent = txt; }
+    const rot = 'rotate(' + Math.round(anguloSetaGuiaEm(player.position.x, player.position.z, STALL_POS.x, STALL_POS.z, camYaw)) + 'deg)';
+    if (rot !== guiaSetaRot){ guiaSetaRot = rot; $('guidearrow').style.transform = rot; }
+  }
+}
 let gradeZonaAtual = 'vale'; // zona cuja grade está (ou estaria) no canvas
 function aplicarGradeZona(){
   if (!renderer || !renderer.domElement) return;
@@ -4641,6 +4706,7 @@ function animate(t){
       d.beacon.ring.scale.set(rs, rs, 1);
     }
   }
+  atualizarGuiaBarraca(dt); // guia de volta à barraca: farol âmbar + chip com seta quando a mochila está quase cheia
   /* --- pulso dos veios: anel e feixe respiram junto do farol; veio
      esgotado fica esmaecido, sem pulso e sem feixe. Lê S.veios a cada
      frame, então o estado de um save carregado se aplica sozinho. --- */
