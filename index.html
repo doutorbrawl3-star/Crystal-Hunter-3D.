@@ -874,6 +874,102 @@ function aplicarMudoAmbiente(){
   if (amb.fundo) amb.fundo.gain.value = amb.ganhos.fundo * .25 * m;
 }
 
+/* ---------------- Música adaptativa por zona ----------------
+   Uma melodia generativa por cima do ambiente (ciclo 52): cada zona tem
+   a sua escala pentatônica (nunca dissona), notas esparsas com cauda
+   longa de sino (o tone() já decai exponencialmente), frases curtas
+   seguidas de silêncio planejado e crossfade de 1,5 s ao trocar de
+   zona — a nota que já estava tocando termina sozinha, nunca é cortada
+   (o fade só vale para as notas novas). Referência GAMS/AGATE: "wind
+   chimes" — um som que nunca se repete igual, mas sempre familiar. A
+   música sorteia no seu próprio gerador (musRnd), sem consumir o
+   Math.random do jogo nem o ambRnd do ambiente. A hospedada não tem
+   ganho mestre: os volumes são escritos já multiplicados por 0,25,
+   igual ao ambiente — o volume efetivo da nota fica sempre abaixo do
+   golpe. */
+const MUSICA = {
+  vale: { raiz: 261.63, escala: [0,2,4,7,9], tipo: 'sine', intervalo: 6, volume: 0.10, frase: 5, pausa: 12 },
+  caverna: { raiz: 220.00, escala: [0,3,5,7,10], tipo: 'triangle', intervalo: 8, volume: 0.09, frase: 4, pausa: 14 },
+  congelada: { raiz: 293.66, escala: [0,3,5,7,10], tipo: 'sine', intervalo: 9, volume: 0.08, frase: 4, pausa: 16 },
+  vulcanica: { raiz: 164.81, escala: [0,3,5,7,10], tipo: 'triangle', intervalo: 7, volume: 0.09, frase: 4, pausa: 14 },
+  abismo: { raiz: 196.00, escala: [0,3,5,7,10], tipo: 'sine', intervalo: 10, volume: 0.08, frase: 3, pausa: 18 },
+  ancestral: { raiz: 329.63, escala: [0,2,4,7,9], tipo: 'triangle', intervalo: 5, volume: 0.10, frase: 5, pausa: 12 }
+};
+const MUSICA_CONFIG = { crossfade: 1.5, aleatoriedade: 0.3, duracaoNota: 2.5, volumeMax: 0.12, oitavaAlta: 0.3 };
+/* A frequência da nota: raiz × 2^(semitons/12), com o grau na escala
+   pentatônica da zona e a oitava opcional (+12 semitons). Raiz inválida
+   vira 261,63; escala inválida ou vazia vira [0,2,4,7,9]; grau inválido
+   vira 0 e dá a volta na escala com módulo (99 numa escala de 5 vira o
+   grau 4; -1 vira o último grau); oitava só vale 1 ou 0. Pura: o teste
+   prova a tabela sem abrir o jogo. */
+function freqNotaMusica(raiz, escala, grau, oitava){
+  const r = (typeof raiz === 'number' && isFinite(raiz) && raiz > 0) ? raiz : 261.63;
+  const esc = (Array.isArray(escala) && escala.length > 0) ? escala : [0,2,4,7,9];
+  let g = (typeof grau === 'number' && isFinite(grau)) ? Math.floor(grau) : 0;
+  g = ((g % esc.length) + esc.length) % esc.length;
+  const oit = (oitava === 1) ? 1 : 0;
+  return r * Math.pow(2, (esc[g] + 12 * oit) / 12);
+}
+/* O grau da próxima nota: sorteio uniforme na escala (rng injetável
+   para o teste ser determinístico; sem rng, usa Math.random). r
+   inválido vira 0,5 e fica preso em [0,1] — o sorteio nunca lança. */
+function grauNotaMusica(escala, rng){
+  const n = (Array.isArray(escala) && escala.length > 0) ? escala.length : 5;
+  let r = (typeof rng === 'function') ? rng() : Math.random();
+  if (typeof r !== 'number' || !isFinite(r)) r = .5;
+  r = Math.max(0, Math.min(1, r));
+  return Math.floor(r * n);
+}
+let mus = { zona:'vale', nivel:0, timer:3, notasNaFrase:0, ultimaNota:null, totalNotas:0 };
+let musSeed = 20261209; function musRnd(){ musSeed = (musSeed * 1664525 + 1013904223) % 4294967296; return musSeed / 4294967296; }
+/* Uma nota da melodia da zona. O registro (ultimaNota/totalNotas) entra
+   ANTES de tocar: é ele que prova a melodia sem áudio, e vale com mudo,
+   pois tone() já retorna cedo quando S.som é falso. O volume leva o
+   nível do crossfade e o ×0,25 da hospedada (sem ganho mestre). */
+function notaMusica(zonaId){
+  const tab = MUSICA[zonaId] || MUSICA.vale;
+  const grau = grauNotaMusica(tab.escala, musRnd);
+  const oitava = (musRnd() < MUSICA_CONFIG.oitavaAlta) ? 1 : 0;
+  const freq = freqNotaMusica(tab.raiz, tab.escala, grau, oitava);
+  const volume = Math.min(tab.volume, MUSICA_CONFIG.volumeMax) * mus.nivel * 0.25;
+  mus.ultimaNota = { zona: zonaId || 'vale', freq: freq, grau: grau, oitava: oitava, tipo: tab.tipo, volume: volume };
+  mus.totalNotas++;
+  tone(freq, MUSICA_CONFIG.duracaoNota, tab.tipo, volume);
+  return mus.ultimaNota;
+}
+/* Roda todo quadro com o dt do jogo, logo depois do ambiente: a zona
+   melódica é a mesma zona sonora (zonaAmbienteEm), então luz, ar e
+   música contam a mesma história do lugar. Ao trocar de zona o nível
+   cai para 0 e volta a 1 em 1,5 s (o crossfade) — as notas novas nascem
+   quietas e crescem; a nota antiga termina sozinha, sem corte. Depois
+   de cada frase vem o silêncio planejado da pausa. Com dt 0 nada anda:
+   congela no hit-stop e na pausa, como o ambiente. Com S.som desligado
+   o relógio continua e as notas são registradas sem soar — ao desmutar
+   não há rajada de notas atrasadas. */
+function atualizarMusica(dt){
+  if (!(dt > 0)) return;
+  const zona = zonaAmbienteEm(player.position.x, player.position.z);
+  if (zona !== mus.zona){
+    mus.zona = zona;
+    mus.nivel = 0;
+    mus.timer = MUSICA[zona].intervalo * 0.5;
+    mus.notasNaFrase = 0;
+  }
+  if (mus.nivel < 1) mus.nivel = Math.min(1, mus.nivel + dt / MUSICA_CONFIG.crossfade);
+  mus.timer -= dt;
+  if (mus.timer <= 0){
+    const tab = MUSICA[mus.zona];
+    if (mus.notasNaFrase >= tab.frase){
+      mus.notasNaFrase = 0;
+      mus.timer = proximoEventoAmbiente(tab.pausa, MUSICA_CONFIG.aleatoriedade, musRnd);
+    } else {
+      notaMusica(mus.zona);
+      mus.notasNaFrase++;
+      mus.timer = proximoEventoAmbiente(tab.intervalo, MUSICA_CONFIG.aleatoriedade, musRnd);
+    }
+  }
+}
+
 /* ---------------- UI helpers ---------------- */
 const $ = id => document.getElementById(id);
 function toast(msg, teal){
@@ -4268,6 +4364,7 @@ function animate(t){
   atualizarEscuridao(dt); // a escuridão da zona acompanha a posição já resolvida do quadro
   atualizarPulsoCristais(dt); // os cristais dos depósitos respiram com o dt do jogo: congelam no hit-stop e na pausa
   atualizarAmbiente(dt); // o ar da zona (vento, fundo e eventos) anda com o mesmo dt do jogo: congela no hit-stop e na pausa
+  atualizarMusica(dt); // a melodia generativa da zona anda com o mesmo dt do jogo: congela no hit-stop e na pausa
 
   /* --- animação do personagem --- */
   if (miningNow){
