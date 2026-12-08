@@ -2890,10 +2890,9 @@ function collectFragment(f){
   const first = !S.descoberto[k];
   S.descoberto[k] = true;
   if (first) S.descobertoEm[k] = new Date().toISOString().slice(0,10); // data da 1ª descoberta (catálogo)
-  scene.remove(f.mesh);
+  f.vooMochila = 0; f.inicioVoo = { x: f.mesh.position.x, y: f.mesh.position.y, z: f.mesh.position.z }; f.flying = false; f.rainFall = false;
   sndPick(); gainXP(Math.round(MINERALS[k].xp/3));
   feed('+1 '+MINERALS[k].nome + sufixoDiaria(nomesDiaria), MINERALS[k].css);
-  burst(f.mesh.position, MINERALS[k].cor, 6, 1.2);
   if (first) celebrarDescoberta(k, f.mesh.position);
   if (first) verificarColecoes();
   if (Object.keys(S.descoberto).length === 10) unlockAch('a24');
@@ -4134,6 +4133,24 @@ function qualidadeMultEm(q){
 const QUALIDADE_VISUAL_EM = { perfeita: 2.6, boa: 1.8, comum: 1 };
 /* Intensidade visual da qualidade; qualidade inválida vale 1, nunca lança. */
 function intensidadeQualidadeEm(q){ return (typeof QUALIDADE_VISUAL_EM[q] === 'number') ? QUALIDADE_VISUAL_EM[q] : 1; }
+/* Voo do fragmento coletado até a mochila (fatia 24c da onda visual):
+   ao ser tocado, o fragmento NÃO some — voa até o jogador em tempo fixo
+   de 0,35 s, em arco e encolhendo, e estoura em brilho na chegada. A
+   contagem (mochila, missões, XP, sons) acontece no toque, como antes;
+   só o visual viaja. Em repouso o cristal "respira": a escala pulsa
+   1 ± 0,12 no mesmo ritmo da flutuação. */
+const VOO_MOCHILA_EM = { duracao: 0.35, escalaFinal: 0.2, alturaArco: 0.5, burst: 6, respiracao: 0.12 };
+/* Progresso linear do voo (0..1); entradas inválidas valem 0, nunca lança. */
+function progressoVooMochilaEm(tempo, duracao){ if (typeof tempo !== 'number' || typeof duracao !== 'number' || !isFinite(tempo) || !isFinite(duracao) || duracao <= 0) return 0; if (tempo <= 0) return 0; if (tempo >= duracao) return 1; return tempo / duracao; }
+/* Curva do voo: g(u)=u² — começo lento, fim forte (25% do caminho na metade do tempo). */
+function curvaVooMochilaEm(u){ if (typeof u !== 'number' || !isFinite(u)) return 0; if (u <= 0) return 0; if (u >= 1) return 1; return u * u; }
+/* Posição do voo: interpola início→alvo pela curva e soma o arco em y
+   (seno: zero nas pontas; em u=1 a posição É o alvo, sem órbita). */
+function posicaoVooMochilaEm(inicio, alvo, u, arco){ var uc = (typeof u === 'number' && isFinite(u)) ? Math.max(0, Math.min(1, u)) : 0; var g = curvaVooMochilaEm(uc); var a = (typeof arco === 'number' && isFinite(arco)) ? arco : 0; var ix = (inicio && typeof inicio.x === 'number' && isFinite(inicio.x)) ? inicio.x : 0; var iy = (inicio && typeof inicio.y === 'number' && isFinite(inicio.y)) ? inicio.y : 0; var iz = (inicio && typeof inicio.z === 'number' && isFinite(inicio.z)) ? inicio.z : 0; var tx = (alvo && typeof alvo.x === 'number' && isFinite(alvo.x)) ? alvo.x : 0; var ty = (alvo && typeof alvo.y === 'number' && isFinite(alvo.y)) ? alvo.y : 0; var tz = (alvo && typeof alvo.z === 'number' && isFinite(alvo.z)) ? alvo.z : 0; return { x: ix + (tx - ix) * g, y: iy + (ty - iy) * g + a * Math.sin(Math.PI * uc), z: iz + (tz - iz) * g }; }
+/* Escala do voo: encolhe linearmente de 1 até escalaFinal. */
+function escalaVooMochilaEm(u, escalaFinal){ var f = (typeof escalaFinal === 'number' && isFinite(escalaFinal)) ? escalaFinal : 0.2; if (typeof u !== 'number' || !isFinite(u) || u <= 0) return 1; if (u >= 1) return f; return 1 - (1 - f) * u; }
+/* Respiração do fragmento em repouso: 1 + respiração·sin(ângulo). */
+function escalaRepousoFragmentoEm(angulo, respiracao){ var r = (typeof respiracao === 'number' && isFinite(respiracao)) ? respiracao : 0; if (typeof angulo !== 'number' || !isFinite(angulo)) return 1; return 1 + r * Math.sin(angulo); }
 /* Linha legível da qualidade (painel da bancada, toast e resultado da
    Carga); null para qualidade inválida/ausente (lapidação antiga). */
 function qualidadeTextoEm(q){
@@ -5629,6 +5646,24 @@ function animate(t){
   const now = performance.now();
   for (let i = fragments.length-1; i >= 0; i--){
     const f = fragments[i];
+    if (f.vooMochila !== undefined){
+      // voo até a mochila (fatia 24c): 0,35 s em arco, encolhendo e girando;
+      // na chegada estoura em brilho na cor do mineral e sai da cena/array.
+      // O ramo usa continue: dieAt, ímã e coleta não agem no fragmento em voo.
+      f.vooMochila += dt;
+      const u = progressoVooMochilaEm(f.vooMochila, VOO_MOCHILA_EM.duracao);
+      const alvo = { x: player.position.x, y: 1, z: player.position.z };
+      const p = posicaoVooMochilaEm(f.inicioVoo, alvo, u, VOO_MOCHILA_EM.alturaArco);
+      f.mesh.position.set(p.x, p.y, p.z);
+      const esc = escalaVooMochilaEm(u, VOO_MOCHILA_EM.escalaFinal);
+      f.mesh.scale.set(esc, 1.6*esc, esc);
+      f.mesh.rotation.y += dt*14; f.mesh.rotation.x += dt*10;
+      if (u >= 1){
+        burst({ x: player.position.x, y: 1, z: player.position.z }, MINERALS[f.mineral].cor, VOO_MOCHILA_EM.burst, 1.2);
+        scene.remove(f.mesh); fragments.splice(i, 1);
+      }
+      continue;
+    }
     if (f.rainFall){
       // queda da Chuva de Cristais: 6 u/s de 14u de altura, girando e com
       // balanço leve para os lados em torno da posição de nascimento.
@@ -5664,6 +5699,8 @@ function animate(t){
       f.mesh.rotation.y += dt*2.4;
       f.mesh.rotation.x *= Math.max(0, 1 - dt*5); // o giro do voo assenta aos poucos
       f.mesh.position.y = .5 + Math.sin(f.t)*.16;
+      const r = escalaRepousoFragmentoEm(f.t, VOO_MOCHILA_EM.respiracao);
+      f.mesh.scale.set(r, 1.6*r, r);
     }
     if (now > f.dieAt){ scene.remove(f.mesh); fragments.splice(i, 1); continue; }
     // ímã de coleta: fragmentos próximos voam até o jogador (só depois de pousados)
@@ -5674,8 +5711,10 @@ function animate(t){
       f.mesh.position.z += fdz/fd * Math.min(fd, dt*10);
     }
     if (!panelOpen && !f.rainFall && Math.hypot(player.position.x - f.mesh.position.x, player.position.z - f.mesh.position.z) < 2.2){
-      if (collectFragment(f)) fragments.splice(i, 1);
-      else { f.mesh.position.x += rand(-1,1); } // mochila cheia: empurra p/ não travar o toque
+      const coletou = collectFragment(f);
+      if (coletou && f.vooMochila === undefined) fragments.splice(i, 1);
+      else if (!coletou) { f.mesh.position.x += rand(-1,1); } // mochila cheia: empurra p/ não travar o toque
+      // coleta com voo iniciado: não fatia nem desloca — o ramo vooMochila remove na chegada
     }
   }
   /* --- respawn de depósitos --- */
