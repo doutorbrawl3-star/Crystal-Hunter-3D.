@@ -3091,12 +3091,37 @@ function temProgresso(e){
   return (st.rochas||0) > 0 || (e.nivel||1) > 1 || (e.moedas||0) > 0 ||
          (st.coletados||0) > 0 || (e.descoberto && Object.keys(e.descoberto).length > 0);
 }
+/* Migração de ids de veios e baús no carregamento: os arquivos do jogo usavam
+   ids com prefixo ('veio-ametista', 'bau-campo'...) e a hospedada usa os ids
+   curtos das tabelas VEIOS/BAUS. Como o save guarda o progresso por essas
+   chaves, sem migrar um save importado dos arquivos pagaria o bônus do veio
+   e o prêmio do baú uma segunda vez. A chave nova vence em conflito e a
+   antiga é sempre apagada; mapa inválido (save editado à mão) é esvaziado
+   sem lançar erro — a migração nunca pode quebrar o carregamento. */
+const MAPA_IDS_VEIOS = { 'veio-ametista': 'ametista', 'veio-safira': 'safira', 'veio-rubi': 'rubi' };
+const MAPA_IDS_BAUS = { 'bau-campo': 'campo', 'bau-colina': 'colina', 'bau-sul': 'sul' };
+function migrarIdsVeiosBaus(mapa, dePara){
+  const ehObjetoSimples = !!(mapa && typeof mapa === 'object' && !Array.isArray(mapa));
+  try {
+    if (!ehObjetoSimples) return {};
+    for (const antiga of Object.keys(dePara)){
+      if (Object.prototype.hasOwnProperty.call(mapa, antiga)){
+        const nova = dePara[antiga];
+        if (!Object.prototype.hasOwnProperty.call(mapa, nova)) mapa[nova] = mapa[antiga];
+        delete mapa[antiga];
+      }
+    }
+    return mapa;
+  } catch(e){ /* save estranho nunca impede o jogo de abrir */ return ehObjetoSimples ? mapa : {}; }
+}
 function applyLoadedState(e){
   const base = freshState();
   S = Object.assign(base, e);
   S.inv = e.inv||{}; S.up = Object.assign(freshState().up, e.up||{});
   S.stats = Object.assign(freshState().stats, e.stats||{});
   S.baus = e.baus || {}; // save antigo sem baús: todos nascem fechados
+  S.veios = migrarIdsVeiosBaus(S.veios, MAPA_IDS_VEIOS); // ids com prefixo dos arquivos viram os ids curtos das tabelas
+  S.baus = migrarIdsVeiosBaus(S.baus, MAPA_IDS_BAUS);
   S.npcs = e.npcs || {}; // save antigo sem moradores
   S.diarias = (e.diarias && e.diarias.data && Array.isArray(e.diarias.metas) && e.diarias.metas.length === 3) ? e.diarias : null; // save antigo nasce sem metas diárias: o boot cria as de hoje
   S.descobertoEm = e.descobertoEm || {}; S.colecoes = e.colecoes || {}; // save antigo sem datas de descoberta/coleções
