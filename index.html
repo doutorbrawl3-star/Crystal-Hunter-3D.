@@ -1873,7 +1873,8 @@ function gerarTexturaChaoEm(id, def, sup, op){
   try { ctx = canvas.getContext('2d'); } catch (e) { return null; }
   if (!ctx) return null;
   var escala = (sup.tipo === 'retangulo') ? sup.tamanho / (2 * sup.meiaLargura) : sup.tamanho / (2 * sup.raio);
-  var raioMundo = (typeof def.raio === 'number' && isFinite(def.raio) && def.raio > 0) ? def.raio
+  var raioMundo = (typeof op.raioMundo === 'number' && isFinite(op.raioMundo) && op.raioMundo > 0) ? op.raioMundo
+    : (typeof def.raio === 'number' && isFinite(def.raio) && def.raio > 0) ? def.raio
     : (sup.tipo === 'circulo' ? sup.raio : Math.max(sup.meiaLargura || 0, sup.meiaAltura || 0));
   function desenharManchas(lista, defM, alfaFixo, sementeAlfa){
     var n = 0, estado = sementeAlfa;
@@ -2013,12 +2014,12 @@ function buildWorld(){
 
   /* ----- chão ----- */
   // textura assada do vale (fatia 24e): manchas, grão, as 7 trilhas da
-  // praça aos destinos e as clareiras da praça e da lagoa; o mapa cobre o
-  // disco inteiro (raio WORLD_R+14) e as manchas param no raio 85 da
-  // tabela — sem textura, cai no verde chapado de sempre
+  // praça aos destinos e as clareiras da praça e da lagoa; a textura cobre
+  // o disco inteiro (raio WORLD_R+14 = 106), com manchas e grão espalhados
+  // até a borda do disco — sem textura, cai no verde chapado de sempre
   const texValeEm = gerarTexturaChaoEm('vale', CHAO_EM.vale,
     { tipo:'circulo', centroX:0, centroZ:0, raio:WORLD_R+14, tamanho:CHAO_EM.vale.tamanho },
-    { semente:CHAO_EM.semente, centro:{ x:0, z:0 }, evitar:zonasEvitarValeEm(), trilhas:trilhasValeEm(),
+    { semente:CHAO_EM.semente, raioMundo:WORLD_R+14, centro:{ x:0, z:0 }, evitar:zonasEvitarValeEm(), trilhas:trilhasValeEm(),
       clareiras:[
         { x:CHAO_EM.vale.praca.x, z:CHAO_EM.vale.praca.z, raio:CHAO_EM.vale.clareiraPraca.raio, cor:CHAO_EM.vale.clareiraPraca.cor, alfa:CHAO_EM.vale.clareiraPraca.alfa },
         { x:LAGOA.x, z:LAGOA.z, raio:CHAO_EM.vale.areiaLagoa.raio, cor:CHAO_EM.vale.areiaLagoa.cor, alfa:CHAO_EM.vale.areiaLagoa.alfa }
@@ -2594,8 +2595,10 @@ function construirCeu(){
 
   /* --- chão distante: anel plano da borda da grama até as montanhas.
          y levemente acima de 0 para não piscar (z-fighting) onde
-         encosta no círculo de grama do vale. --- */
-  const chaoDist = new THREE.Mesh(new THREE.RingGeometry(85, 140, 48),
+         encosta no círculo de grama do vale. O anel começava em 85,
+         mas o disco do Vale vai até 106 (WORLD_R+14), então ele cobria
+         21u de chão com textura; agora começa onde o disco termina. --- */
+  const chaoDist = new THREE.Mesh(new THREE.RingGeometry(WORLD_R+14, 140, 48),
     mat(CHAO_DISTANTE_COR, { roughness:1 }));
   chaoDist.rotation.x = -Math.PI / 2; chaoDist.position.y = .01;
   scene.add(chaoDist);
