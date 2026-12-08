@@ -12,7 +12,6 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#0d1420">
-    
     <script>
       /* Tela de abertura: some com fade quando o jogo inicia; se o boot falhar,
          some na hora para não cobrir a tela de erro. */
@@ -427,7 +426,8 @@ const MISSIONS = [
   { id:'m13', nome:'Núcleo escondido', desc:'Descubra 3 núcleos escondidos dentro das rochas.', meta:3, tipo:'nucleo', recompensa:{moedas:350, xp:60} },
   { id:'m14', nome:'Caçador de veios', desc:'Esgote 2 veios minerais (quebre todas as rochas de um veio).', meta:2, tipo:'veio', recompensa:{moedas:400, xp:70} },
   { id:'m15', nome:'Picareta lendária', desc:'Compre a Picareta Solar (Nv. 5) na Loja.', meta:5, tipo:'picareta', recompensa:{moedas:500, xp:100} },
-  { id:'m16', nome:'Ferramenta certa', desc:'Quebre uma rocha que exige uma picareta melhor que a de Madeira.', meta:1, tipo:'travada', recompensa:{moedas:300, xp:50} }
+  { id:'m16', nome:'Ferramenta certa', desc:'Quebre uma rocha que exige uma picareta melhor que a de Madeira.', meta:1, tipo:'travada', recompensa:{moedas:300, xp:50} },
+  { id:'m17', nome:'Cliente fiel do Bento', desc:'Ganhe 2000 moedas no total vendendo para o Bento.', meta:2000, tipo:'vendido', recompensa:{moedas:400, xp:80} }
 ];
 const ACHIEVEMENTS = [
   { id:'a1', icone:'🪨', nome:'Primeira rocha', desc:'Quebre sua primeira rocha.' },
@@ -445,8 +445,23 @@ const ACHIEVEMENTS = [
   { id:'a13', icone:'💎', nome:'Coração oculto', desc:'Descubra um núcleo escondido.' },
   { id:'a14', icone:'⛏️', nome:'Veio esgotado', desc:'Esgote um veio mineral.' },
   { id:'a15', icone:'☀️', nome:'Sol na mão', desc:'Empunhe a Picareta Solar (Nv. 5).' },
-  { id:'a16', icone:'⛏️', nome:'Ferramenta certa', desc:'Quebre uma rocha que exige uma picareta melhor.' }
+  { id:'a16', icone:'⛏️', nome:'Ferramenta certa', desc:'Quebre uma rocha que exige uma picareta melhor.' },
+  { id:'a17', icone:'🧑‍🌾', nome:'Amigo do Bento', desc:'Faça a banca do Bento virar o Empório do Bento (nível 3 do vendedor).', tipo:'vendedor', alvo:3 }
 ];
+
+/* Bento, o vendedor da barraca: 4 níveis derivados do TOTAL de moedas
+   ganhas com vendas (S.stats.vendidoMoedas — o mesmo valor que as missões
+   de venda usam). Nenhum campo novo no save: saves antigos abrem no nível
+   certo sozinhos. A fala de cada nível também ensina uma trava de picareta. */
+const VENDEDOR = {
+  nome:'Bento',
+  niveis:[
+    { minimo:0,    titulo:'Banca do Bento',   fala:'Bem-vindo! Traga seus cristais que eu pago bem. 💰' },
+    { minimo:500,  titulo:'Banca Próspera',   fala:'Você já é cliente da casa! E olha: a Safira só quebra com a Picareta de Pedra. ⛏️' },
+    { minimo:2000, titulo:'Banca de Ouro',    fala:'Minha banca cresceu graças a você! O Rubi pede a Picareta de Ferro, viu? 🪙' },
+    { minimo:5000, titulo:'Empório do Bento', fala:'Você é meu melhor cliente! Lembre: o Cristal do Vazio só quebra com a Picareta Solar (e a Broca). 👑' }
+  ]
+};
 
 /* ---------------- Estado ---------------- */
 function freshState(){
@@ -577,6 +592,13 @@ function missionProgress(m){
   if (m.tipo==='travada') return S.stats.travadas||0;
   return 0;
 }
+/* Nível do Bento (0..3), derivado do total vendido — ver VENDEDOR. */
+function nivelVendedor(){
+  const total = S.stats.vendidoMoedas || 0;
+  let n = 0;
+  VENDEDOR.niveis.forEach((nv, i) => { if (total >= nv.minimo) n = i; });
+  return n;
+}
 function updateObjective(){
   const o = $('objtext');
   if (S.stats.rochas === 0) o.textContent = 'Encontre uma rocha com cristais brilhando e segure o botão ⛏ MINERAR para quebrá-la.';
@@ -593,6 +615,8 @@ function updateObjective(){
    ============================================================ */
 let scene, camera, renderer, clock;
 let player, pBody, pArmR, pArmL, pLegR, pLegL, pHead, lamp, pickMat;
+let vendedor = null; // Bento, o NPC da barraca: { grupo, corpo, cabeca, bracoD, bracoE, decor, nivel }
+let ROUPAS_BENTO = null; // material do avental por nível do vendedor (preenchido ao construir a barraca)
 let deposits = [], fragments = [], obstacles = [];
 let flashLight = null, flashT = 0, shakeT = 0; // efeitos da quebra (luz e tremor reutilizáveis)
 let impactT = 0; // micro-tremor de cada golpe da picareta (timer separado do tremor da quebra)
@@ -889,12 +913,86 @@ function buildWorld(){
     awn2.position.set(0, 3.42, -.2); awn2.rotation.x = .18; awn2.scale.set(1, 1, .45); g.add(awn2);
     const sign = textSign('💰 VENDER', '#7a4416', '#ffe1a8', 4.6);
     sign.position.set(0, 2.75, 1.35); g.add(sign);
-    // caixas de cristais na mesa
+    // cristais decorativos na mesa (o do meio vai para a borda da frente,
+    // para não ficar bem na frente do rosto do Bento, que fica atrás do balcão)
     for (let i = 0; i < 3; i++){
       const cr = new THREE.Mesh(new THREE.OctahedronGeometry(.34),
         new THREE.MeshStandardMaterial({ color:[0xe9e6da,0xa06cd5,0x2f6fd0][i], roughness:.2, metalness:.1, emissive:[0xe9e6da,0xa06cd5,0x2f6fd0][i], emissiveIntensity:.35 }));
-      cr.scale.y = 1.7; cr.position.set(-1.5+i*1.5, 1.5, .3); g.add(cr);
+      cr.scale.y = 1.7; cr.position.set([-1.9,0,1.9][i], 1.5, [.3,.95,.3][i]); g.add(cr);
     }
+
+    /* ----- Bento, o vendedor da barraca -----
+       NPC low-poly atrás do balcão: pernas, corpo com avental (a cor muda
+       com o nível), cabeça, chapéu de palha e os dois braços apoiados no
+       balcão. Ele fica mais rico e muda conforme o jogador vende para ele
+       (ver VENDEDOR / nivelVendedor / atualizarVendedor). Nenhuma luz nova
+       (a lanterna dele é só material emissivo) e nenhum colisor novo —
+       ele fica dentro do colisor que a barraca já tem. */
+    ROUPAS_BENTO = [wood, mat(0x3f7d3a), mat(0x2f6fd0), mat(0xf2b134)]; // marrom (o wood da barraca), verde folha, azul safira, dourado âmbar
+    const pele = mat(0xe8b48c), palha = mat(0xd9b96a), calcaM = mat(0x4b5a6a), camisa = mat(0xe8dcc2);
+    function caixa(w, h, d, m){ const ms = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); ms.castShadow = true; return ms; }
+    const bg = new THREE.Group();
+    // pernas
+    [-0.13, 0.13].forEach(px=>{
+      const perna = caixa(.2, .5, .2, calcaM);
+      perna.geometry.translate(0, -.25, 0); perna.position.set(px, .5, 0); bg.add(perna);
+    });
+    // corpo com avental — a cor do material muda com o nível (atualizarVendedor)
+    const corpoB = caixa(.6, .85, .34, ROUPAS_BENTO[0]); corpoB.position.y = .95; bg.add(corpoB);
+    // cabeça + chapéu de palha de abas largas
+    const cabecaB = new THREE.Mesh(new THREE.SphereGeometry(.26, 12, 10), pele);
+    cabecaB.position.y = 1.62; cabecaB.castShadow = true; bg.add(cabecaB);
+    const aba = new THREE.Mesh(new THREE.CylinderGeometry(.44, .44, .06, 12), palha);
+    aba.position.y = 1.82; bg.add(aba);
+    const copa = new THREE.Mesh(new THREE.CylinderGeometry(.2, .26, .2, 10), palha);
+    copa.position.y = 1.92; bg.add(copa);
+    // braços apoiados no balcão (para frente, +z)
+    function bracoB(x){
+      const br = caixa(.16, .5, .16, camisa);
+      br.geometry.translate(0, -.25, 0); br.position.set(x, 1.28, .05); br.rotation.x = -.9; bg.add(br); return br;
+    }
+    const bracoEB = bracoB(-.4), bracoDB = bracoB(.4);
+    // decorações da banca por nível (só visibilidade — ver atualizarVendedor).
+    // Coordenadas locais do grupo do Bento (em z=-0,55 da barraca): o balcão
+    // está à frente (+z) e os postes da barraca ficam em (±2,6, z local -0,45).
+    const decor = {};
+    function criarCaixaCristais(){
+      const cx = new THREE.Group();
+      const base = caixa(.7, .4, .5, wood2); base.position.y = .2; cx.add(base);
+      [[-.2, 0xe9e6da], [0, 0x9fdcf0], [.2, 0x6a35a8]].forEach(c=>{
+        const cr = new THREE.Mesh(new THREE.OctahedronGeometry(.16),
+          new THREE.MeshStandardMaterial({ color:c[1], roughness:.2, metalness:.1, emissive:c[1], emissiveIntensity:.35 }));
+        cr.position.set(c[0], .52, 0); cr.rotation.z = .25; cx.add(cr);
+      });
+      return cx;
+    }
+    // nível 1: caixa de cristais sobre o balcão
+    const caixa1 = criarCaixaCristais(); caixa1.position.set(-.8, 1.225, 1.05); bg.add(caixa1); decor.caixa = caixa1;
+    // nível 2: pilha de moedas de ouro sobre o balcão
+    const ouro = mat(0xf5b921, { metalness:.55, roughness:.35 });
+    const moedasG = new THREE.Group();
+    const pilha1 = new THREE.Mesh(new THREE.CylinderGeometry(.28, .32, .22, 10), ouro); pilha1.position.y = .11; moedasG.add(pilha1);
+    const pilha2 = new THREE.Mesh(new THREE.CylinderGeometry(.19, .22, .18, 10), ouro); pilha2.position.set(.32, .09, .08); moedasG.add(pilha2);
+    moedasG.position.set(.85, 1.225, 1.05); bg.add(moedasG); decor.moedas = moedasG;
+    // nível 2: lanterna acesa no poste — SÓ material emissivo, nenhuma PointLight nova
+    const lanternaG = new THREE.Group();
+    const lampada = new THREE.Mesh(new THREE.SphereGeometry(.14, 8, 6),
+      new THREE.MeshStandardMaterial({ color:0xffc861, emissive:0xffb84d, emissiveIntensity:1.3, roughness:.4 }));
+    lanternaG.add(lampada);
+    const haste = caixa(.06, .4, .06, wood2); haste.position.y = .25; lanternaG.add(haste);
+    lanternaG.position.set(-2.6, 3.05, -.45); bg.add(lanternaG); decor.lanterna = lanternaG;
+    // nível 3: bandeira dourada no outro poste
+    const bandeiraG = new THREE.Group();
+    const mastro = caixa(.07, 1.2, .07, wood2); mastro.position.y = .6; bandeiraG.add(mastro);
+    const pano = caixa(.62, .36, .03, ouro); pano.position.set(.34, 1.05, 0); bandeiraG.add(pano);
+    bandeiraG.position.set(2.6, 2.95, -.45); bg.add(bandeiraG); decor.bandeira = bandeiraG;
+    // nível 3: segunda caixa de cristais
+    const caixa2 = criarCaixaCristais(); caixa2.position.set(-.8, 1.225, .3); bg.add(caixa2); decor.caixa2 = caixa2;
+    // atrás do balcão, virado para quem chega (+z): cabeça e avental acima do balcão (topo em 1,225)
+    bg.position.set(0, 0, -.55); g.add(bg);
+    vendedor = { grupo:bg, corpo:corpoB, cabeca:cabecaB, bracoD:bracoDB, bracoE:bracoEB, decor:decor, nivel:-1 };
+    atualizarVendedor();
+
     g.position.copy(STALL_POS); g.rotation.y = .35; scene.add(g);
     addObstacle(STALL_POS.x, STALL_POS.z, 2.6);
   })();
@@ -1474,7 +1572,7 @@ function collectFragment(f){
   if (k==='ancestral') unlockAch('a12');
   if (tutStep === 3 && tutPhase === 'coletar'){
     tutPhase = 'vender';
-    tutShowCard('💰 Agora vá ao Ponto de Venda (barraca amarela) para vender');
+    tutShowCard('💰 Agora vá ao Ponto de Venda falar com o Bento (barraca amarela) para vender');
     tutSetMarker(STALL_POS.x, STALL_POS.z);
   }
   refreshHUD();
@@ -1810,18 +1908,60 @@ let nearStall = false, nearShop = false;
 function sellAll(bonus){
   const total = invTotal();
   if (total === 0){ toast('🎒 Sua mochila está vazia.'); sndDeny(); return; }
+  const nivelAntes = nivelVendedor();
   let val = invValor();
   if (bonus) val = Math.round(val * 1.1);
   S.moedas += val;
   S.stats.vendidoMoedas += val; S.stats.vendidoItens += total;
   S.inv = {};
   sndCoin(); gainXP(Math.round(val * .15));
-  toast('💰 Vendeu tudo por 🪙' + val + (bonus ? ' (com bônus da barraca!)' : ''));
+  // conquistas checadas ANTES do toast da venda: o toast da venda é sempre o último
   if (S.stats.vendidoMoedas >= 500) unlockAch('a6');
+  const nivelDepois = atualizarVendedor(); // a banca do Bento cresce com o total vendido
+  if (nivelDepois >= 3) unlockAch('a17');
+  // a notícia da subida de nível vai NO MESMO toast, sem apagar o valor recebido
+  let msg = '🧑 Bento: "Boa leva! ' + total + ' minerais por ' + val + ' 🪙"';
+  if (nivelDepois > nivelAntes) msg += ' 🎉 A banca cresceu — agora é ' + VENDEDOR.niveis[nivelDepois].titulo + '!';
+  toast(msg);
   if (tutStep === 3 && tutPhase === 'vender') tutEnd(true);
   refreshHUD();
   saveAuto();
   if (panelOpen) renderPanel();
+}
+
+/* Aplica o nível atual do Bento: cor do avental e decorações da banca
+   (só visibilidade de grupos — nada é recriado). Devolve o nível (0..3).
+   Chamado ao construir a barraca, a cada venda e ao carregar um save. */
+function atualizarVendedor(){
+  if (!vendedor) return nivelVendedor();
+  const n = nivelVendedor();
+  vendedor.nivel = n;
+  vendedor.corpo.material = ROUPAS_BENTO[n];
+  vendedor.decor.caixa.visible = n >= 1;
+  vendedor.decor.moedas.visible = n >= 2;
+  vendedor.decor.lanterna.visible = n >= 2;
+  vendedor.decor.bandeira.visible = n >= 3;
+  vendedor.decor.caixa2.visible = n >= 3;
+  return n;
+}
+
+/* Vida do Bento: olha ao redor devagar (balanço suave) e ACENA com o braço
+   direito quando o jogador chega perto da barraca (< 6u); longe, o braço
+   volta a apoiar no balcão. Barato: poucos senos por quadro, sem mesh ou
+   luz nova. */
+function animarVendedor(t){
+  if (!vendedor || !player) return;
+  const s = t * .001;
+  vendedor.grupo.rotation.y = Math.sin(s * .5) * .12;
+  vendedor.cabeca.position.y = 1.62 + Math.sin(s * 2) * .015;
+  const perto = Math.hypot(player.position.x - STALL_POS.x, player.position.z - STALL_POS.z) < 6;
+  if (perto){
+    vendedor.bracoD.rotation.x = -1.1 + Math.sin(s * 5) * .3;
+    vendedor.bracoE.rotation.x = -.9;
+  } else {
+    vendedor.bracoD.rotation.x = -.9;
+    vendedor.bracoE.rotation.x = -.9;
+  }
 }
 
 /* ---------------- Painéis ---------------- */
@@ -1834,10 +1974,11 @@ function openPanel(tab){
 function closePanel(){ panelOpen = false; $('panelwrap').classList.remove('open'); }
 function renderPanel(){
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('sel', t.dataset.tab === panelTab));
-  const titles = { bag:'🎒 Mochila', shop:'🛒 Loja de Equipamentos', missions:'📜 Missões', catalog:'💎 Catálogo de Descobertas', menu:'⚙️ Menu' };
+  const titles = { bag:'🎒 Mochila', sell:'💰 Ponto de Venda', shop:'🛒 Loja de Equipamentos', missions:'📜 Missões', catalog:'💎 Catálogo de Descobertas', menu:'⚙️ Menu' };
   $('paneltitle').textContent = titles[panelTab];
   const b = $('panelbody');
   if (panelTab === 'bag') renderBag(b);
+  else if (panelTab === 'sell') renderSell(b);
   else if (panelTab === 'shop') renderShop(b);
   else if (panelTab === 'missions') renderMissions(b);
   else if (panelTab === 'catalog') renderCatalog(b);
@@ -1860,6 +2001,30 @@ function renderBag(b){
     h += '<p style="color:var(--muted);font-size:13px;text-align:center;margin:9px 0 0">💰 Para vender, vá até a barraca de vendas do centro do Vale — lá você ganha <b style="color:var(--amber)">+10%</b>.</p>';
   }
   b.innerHTML = h;
+}
+function renderSell(b){
+  // O Bento apresenta a banca: nome, título do nível atual e a fala dele.
+  // O cabeçalho aparece mesmo com a mochila vazia ("Nada para vender" vai abaixo).
+  const info = VENDEDOR.niveis[nivelVendedor()];
+  let h = '<div class="invrow"><span style="font-size:28px;line-height:1">🧑‍🌾</span>' +
+    '<span class="nm">Bento — ' + info.titulo + '<small>"' + info.fala + '"</small></span></div>';
+  if (invTotal() === 0){
+    h += '<div class="empty">Nada para vender. Volte depois de minerar!</div>';
+  } else {
+    for (const k of MIN_KEYS){
+      const q = S.inv[k]||0; if (!q) continue;
+      const M = MINERALS[k];
+      h += '<div class="invrow"><span class="dot" style="background:' + M.css + ';color:' + M.css + '"></span>' +
+           '<span class="nm">' + M.nome + '<small>' + q + ' × 🪙' + M.valor + ' cada</small></span>' +
+           '<span class="vl">🪙' + (q*M.valor) + '</span></div>';
+    }
+    const val = Math.round(invValor()*1.1);
+    h += '<p style="color:var(--muted);font-size:13px;text-align:center;margin:9px 0">Na barraca do Bento você ganha <b style="color:var(--amber)">+10%</b> — total: <b style="color:var(--txt)">🪙 ' + val + '</b></p>';
+    h += '<button class="buybtn" id="sellbtn">💰 Vender tudo por 🪙 ' + val + '</button>';
+  }
+  b.innerHTML = h;
+  const sb = document.getElementById('sellbtn');
+  if (sb) sb.onclick = () => sellAll(true);
 }
 function renderShop(b){
   let h = '<div style="font-size:14px;color:var(--muted)">Você tem <b style="color:var(--amber)">🪙 ' + S.moedas + '</b>. Cada melhoria muda o jogo de verdade.</div><div style="height:12px"></div>';
@@ -1952,7 +2117,7 @@ function renderMenu(b){
     '<div class="secttl">🎮 Como jogar</div>' +
     '<p>🕹️ <b>Joystick</b> anda (empurre até o fim para correr) · arraste a tela para girar a câmera. (No PC: WASD + mouse, Espaço minera.)</p>' +
     '<p>⛏️ <b>Segure MINERAR</b> perto de uma rocha: cada golpe tira resistência, a rocha quebra soltando fragmentos. Ande sobre eles para coletar.</p>' +
-    '<p>💰 <b>Vender</b>: só na barraca 💰 do centro do Vale (ganha +10%) · compre melhorias só na <b>Loja</b> 🛒 da praça.</p>' +
+    '<p>💰 <b>Vender</b>: só com o Bento 🧑‍🌾 na barraca 💰 do centro do Vale (ganha +10%) · compre melhorias só na <b>Loja</b> 🛒 da praça.</p>' +
     '<p>🎓 <b>Novo por aqui?</b> O tutorial guia os primeiros passos.</p>' +
     '<div class="secttl">🗺️ Regiões do Vale</div>' +
     '<p>🗺️ <b>Regiões</b>: Caverna Congelada Nv. 4 · Mina Vulcânica Nv. 6 + Broca · Abismo Cristalino Nv. 8 · Mina Ancestral Nv. 10 + Broca Nv. 2.</p>' +
@@ -2007,6 +2172,8 @@ function applyLoadedState(e){
   // save antigo sem o flag, mas já com progresso: veterano não refaz o tutorial
   if (e.tutorialConcluido === undefined && temProgresso(e)) S.tutorialConcluido = true;
   lamp.intensity = LANTERNA[S.up.capacete] * .09;
+  atualizarVendedor(); // o nível do Bento é derivado do total vendido: save antigo já abre na banca certa
+  if (nivelVendedor() >= 3) S.conquistas.a17 = true; // conquista tipo 'vendedor' de quem já chegou ao Empório (sem toast no carregamento)
 }
 function loadAutoSave(){
   if (!autosaveOk) return false;
@@ -2138,9 +2305,9 @@ function updateContext(){
   const wrap = $('ctxwrap'), btn = $('ctxbtn');
   ctxAction = null;
   if (panelOpen){ wrap.style.display = 'none'; return; }
-  if (nearStall && invTotal() > 0){
-    btn.textContent = '💰 Vender tudo por 🪙' + Math.round(invValor()*1.1) + ' (+10%)';
-    ctxAction = () => sellAll(true);
+  if (nearStall){
+    btn.textContent = invTotal() > 0 ? '💰 Vender para o Bento por 🪙' + Math.round(invValor()*1.1) + ' (+10%)' : '🧑‍🌾 Falar com o Bento';
+    ctxAction = () => openPanel('sell');
   } else if (nearShop){
     btn.textContent = '🛒 Abrir a loja'; ctxAction = () => openPanel('shop');
   } else if (nearBoard){
@@ -2444,6 +2611,7 @@ function animate(t){
   updateTargetPanel();
   updateDetector(dt);
   updateContext();
+  animarVendedor(t);
   updateTutorial(t);
   if (!panelOpen) updateRain(dt); // o relógio da chuva só anda com o jogo rodando (sem pausa/menu)
 
