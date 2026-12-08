@@ -11,7 +11,6 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="theme-color" content="#0d1420">
     <script>
       /* Tela de abertura: some com fade quando o jogo inicia; se o boot falhar,
          some na hora para não cobrir a tela de erro. */
@@ -368,6 +367,17 @@ const VEIOS = [
   { id:'rubi',     nome:'Veio de Rubi',     mineral:'rubi',     tier:'lendario', picaretaMin:3, recompensaMoedas:600, recompensaXp:120, centro:[-36,-32], raioAnel:6.5, posicoes:[[-36,-28],[-31,-31],[-39,-35],[-33,-37],[-40,-29]] }
 ];
 
+/* Baús escondidos do Vale: segredos fora dos caminhos, atrás de pedras.
+   Sem farol e sem entrada no detector — o explorador acha andando. Abrir
+   paga moedas + XP na hora e solta fragmentos do mineral no chão (mesmo
+   pipeline dos fragmentos de rocha). Prêmio uma única vez por save:
+   S.baus[id] marca o baú aberto para sempre. */
+const BAUS = [
+  { id:'campo',  nome:'Baú do Campo',  x:-48, z:30,  moedas:150, xp:40, mineral:'ametista', fragmentos:2 },
+  { id:'colina', nome:'Baú da Colina', x:44,  z:-38, moedas:250, xp:60, mineral:'safira',   fragmentos:2 },
+  { id:'sul',    nome:'Baú do Sul',    x:30,  z:52,  moedas:400, xp:90, mineral:'rubi',     fragmentos:3 }
+];
+
 /* Lojas: cada trilha tem níveis reais de efeito */
 const UPGRADES = {
   picareta: { nome:'Picareta', icone:'⛏️', max:5,
@@ -427,7 +437,8 @@ const MISSIONS = [
   { id:'m14', nome:'Caçador de veios', desc:'Esgote 2 veios minerais (quebre todas as rochas de um veio).', meta:2, tipo:'veio', recompensa:{moedas:400, xp:70} },
   { id:'m15', nome:'Picareta lendária', desc:'Compre a Picareta Solar (Nv. 5) na Loja.', meta:5, tipo:'picareta', recompensa:{moedas:500, xp:100} },
   { id:'m16', nome:'Ferramenta certa', desc:'Quebre uma rocha que exige uma picareta melhor que a de Madeira.', meta:1, tipo:'travada', recompensa:{moedas:300, xp:50} },
-  { id:'m17', nome:'Cliente fiel do Bento', desc:'Ganhe 2000 moedas no total vendendo para o Bento.', meta:2000, tipo:'vendido', recompensa:{moedas:400, xp:80} }
+  { id:'m17', nome:'Cliente fiel do Bento', desc:'Ganhe 2000 moedas no total vendendo para o Bento.', meta:2000, tipo:'vendido', recompensa:{moedas:400, xp:80} },
+  { id:'m18', nome:'Caçador de segredos', desc:'Abra os 3 baús escondidos do Vale.', meta:3, tipo:'bau', recompensa:{moedas:450, xp:90} }
 ];
 const ACHIEVEMENTS = [
   { id:'a1', icone:'🪨', nome:'Primeira rocha', desc:'Quebre sua primeira rocha.' },
@@ -446,7 +457,8 @@ const ACHIEVEMENTS = [
   { id:'a14', icone:'⛏️', nome:'Veio esgotado', desc:'Esgote um veio mineral.' },
   { id:'a15', icone:'☀️', nome:'Sol na mão', desc:'Empunhe a Picareta Solar (Nv. 5).' },
   { id:'a16', icone:'⛏️', nome:'Ferramenta certa', desc:'Quebre uma rocha que exige uma picareta melhor.' },
-  { id:'a17', icone:'🧑‍🌾', nome:'Amigo do Bento', desc:'Faça a banca do Bento virar o Empório do Bento (nível 3 do vendedor).', tipo:'vendedor', alvo:3 }
+  { id:'a17', icone:'🧑‍🌾', nome:'Amigo do Bento', desc:'Faça a banca do Bento virar o Empório do Bento (nível 3 do vendedor).', tipo:'vendedor', alvo:3 },
+  { id:'a18', icone:'🎁', nome:'Primeiro segredo', desc:'Abra um baú escondido.' }
 ];
 
 /* Bento, o vendedor da barraca: 4 níveis derivados do TOTAL de moedas
@@ -471,7 +483,8 @@ function freshState(){
     up:{ picareta:0, mochila:0, detector:0, capacete:0, botas:0, broca:0 },
     missoesResgatadas:{}, conquistas:{},
     veios:{},
-    stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, travadas:0, porMineral:{} },
+    baus:{},
+    stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, travadas:0, bausAbertos:0, porMineral:{} },
     tutorialConcluido:false,
     som:true
   };
@@ -590,6 +603,7 @@ function missionProgress(m){
   if (m.tipo==='nucleo') return S.stats.nucleosDescobertos||0;
   if (m.tipo==='veio') return S.stats.veiosCompletos||0;
   if (m.tipo==='travada') return S.stats.travadas||0;
+  if (m.tipo==='bau') return S.stats.bausAbertos||0;
   return 0;
 }
 /* Nível do Bento (0..3), derivado do total vendido — ver VENDEDOR. */
@@ -1514,6 +1528,108 @@ function buildVeioVisuals(){
     veioVisuals.push({ id:v.id, ring, beam });
   }
 }
+/* ---------------- Baús escondidos ----------------
+   Visual: caixa de madeira com tampa de dobradiça na borda de trás, fita
+   dourada na frente, cristalzinho dourado brilhante no topo, anel dourado
+   no chão e 3 pedras escondendo o lugar (atrás e nas laterais — a frente
+   fica livre). Nenhuma luz nova. O mundo é construído ANTES do save
+   carregar, então o estado de baú já aberto é aplicado no loop de
+   animação (updateBaus), na primeira vez que S.baus[id] aparece. */
+let bauVisuals = [];
+// a dica de proximidade aparece uma vez POR BAÚ por sessão (flag dicaMostrada em cada visual; não entra no save)
+function buildBaus(){
+  bauVisuals = [];
+  const wood = mat(0x8a5a33), woodDark = mat(0x6e4525);
+  const gold = mat(0xf2b134, { metalness:.6, roughness:.35 });
+  const stoneM = mat(0x8a8378, { roughness:1 });
+  for (const def of BAUS){
+    const g = new THREE.Group();
+    const base = new THREE.Mesh(new THREE.BoxGeometry(1.15, .6, .8), wood);
+    base.position.y = .3; base.castShadow = true; g.add(base);
+    // fita dourada na frente (continua na tampa)
+    const band = new THREE.Mesh(new THREE.BoxGeometry(.2, .6, .05), gold);
+    band.position.set(0, .3, .42); g.add(band);
+    // tampa: pivô na borda de trás (z=-0,4); abrir gira o pivô em -1,9 rad
+    const pivot = new THREE.Group(); pivot.position.set(0, .6, -.4); g.add(pivot);
+    const lid = new THREE.Mesh(new THREE.BoxGeometry(1.15, .22, .8), woodDark);
+    lid.position.set(0, .11, .4); lid.castShadow = true; pivot.add(lid);
+    const bandLid = new THREE.Mesh(new THREE.BoxGeometry(.2, .22, .05), gold);
+    bandLid.position.set(0, .11, .82); pivot.add(bandLid);
+    // cristalzinho dourado brilhante no topo da tampa
+    const cristal = new THREE.Mesh(new THREE.OctahedronGeometry(.16),
+      new THREE.MeshStandardMaterial({ color:0xffd700, roughness:.2, metalness:.2, emissive:0xd9a520, emissiveIntensity:.9 }));
+    cristal.scale.y = 1.5; cristal.position.set(0, .32, .4); pivot.add(cristal);
+    // anel dourado no chão (raio 1,3–1,6): pulsa devagar enquanto o baú está fechado
+    const anel = new THREE.Mesh(new THREE.RingGeometry(1.3, 1.6, 40),
+      new THREE.MeshBasicMaterial({ color:0xffd700, transparent:true, opacity:.5, depthWrite:false, side:THREE.DoubleSide }));
+    anel.rotation.x = -Math.PI/2; anel.position.y = .05; g.add(anel);
+    // 3 pedras escondendo o lugar: atrás e nas laterais, frente livre
+    [[0,-1.05,.62],[-1.05,-.45,.5],[1.05,-.45,.55]].forEach(s=>{
+      const r = new THREE.Mesh(new THREE.DodecahedronGeometry(s[2], 0), stoneM);
+      r.position.set(s[0], .3, s[1]); r.rotation.set(rand(0,3), rand(0,3), 0); r.castShadow = true; g.add(r);
+    });
+    g.position.set(def.x, 0, def.z);
+    g.rotation.y = Math.atan2(-def.x, -def.z); // frente virada para o centro do Vale
+    scene.add(g);
+    addObstacle(def.x, def.z, .9);
+    bauVisuals.push({ def, grupo:g, tampa:pivot, cristal, anel, aplicado:false, animT:-1, dicaMostrada:false });
+  }
+}
+/* Abre um baú: paga moedas + XP na hora e solta os fragmentos do mineral
+   no chão, pelo mesmo pipeline dos fragmentos da quebra de rocha. A
+   conquista a18 é checada ANTES do toast do prêmio, para o toast dela não
+   apagar a mensagem do prêmio. Uma vez por save: S.baus[id] impede pagar
+   de novo. */
+function abrirBau(bv){
+  const def = bv.def;
+  if (S.baus[def.id]) return;
+  S.baus[def.id] = true;
+  S.stats.bausAbertos = (S.stats.bausAbertos||0) + 1;
+  bv.aplicado = true; bv.animT = 0; // a tampa abre em 0,5 s no loop (updateBaus)
+  bv.cristal.visible = false; // baú aberto fica sem brilho
+  S.moedas += def.moedas;
+  unlockAch('a18');
+  gainXP(def.xp);
+  const M = MINERALS[def.mineral];
+  for (let i = 0; i < def.fragmentos; i++){
+    const m = new THREE.Mesh(fragGeo, new THREE.MeshStandardMaterial({ color:M.cor, roughness:.2,
+      emissive:(M.brilho !== undefined ? M.brilho : M.cor), emissiveIntensity:.55 }));
+    m.scale.y = 1.6;
+    const a = rand(0, Math.PI*2), hs = rand(1.5, 3.2);
+    m.position.set(def.x + Math.cos(a)*rand(.15, .45), .7, def.z + Math.sin(a)*rand(.15, .45));
+    m.castShadow = true; scene.add(m);
+    fragments.push({ mesh:m, mineral:def.mineral, t: rand(0, 6), dieAt: performance.now() + 150000,
+      flying:true, vx: Math.cos(a)*hs, vy: rand(2.2, 4.2), vz: Math.sin(a)*hs, spin: rand(6, 11) });
+  }
+  burst(new THREE.Vector3(def.x, 1, def.z), 0xffd700, 24, 2.4, 1.4, 1.2); // explosão de partículas douradas
+  sndNucleo();
+  toast('🎁 ' + def.nome + ' aberto! +' + def.moedas + ' 🪙 e +' + def.xp + ' XP — ' + def.fragmentos + ' fragmentos de ' + M.nome + ' caíram no chão!');
+  refreshHUD();
+  saveAuto();
+}
+/* Por frame: aplica o estado de baú já aberto de um save carregado (tampa
+   aberta na hora, sem brilho, anel esmaecido), anima a tampa ao abrir,
+   pulsa o anel dos baús fechados e mostra a dica de proximidade. */
+function updateBaus(dt, t){
+  for (const bv of bauVisuals){
+    const aberto = !!S.baus[bv.def.id];
+    if (aberto && !bv.aplicado){
+      bv.aplicado = true;
+      bv.tampa.rotation.x = -1.9;
+      bv.cristal.visible = false;
+    }
+    if (bv.animT >= 0 && bv.animT < .5){
+      bv.animT += dt;
+      bv.tampa.rotation.x = -1.9 * Math.min(1, bv.animT/.5);
+    }
+    bv.anel.material.opacity = aberto ? .15 : .4 + .15*Math.sin(t*.0025);
+    if (!aberto && !bv.dicaMostrada && player &&
+        Math.hypot(player.position.x - bv.def.x, player.position.z - bv.def.z) < 6){
+      bv.dicaMostrada = true;
+      toast('✨ Algo brilha entre as pedras por aqui…');
+    }
+  }
+}
 function spawnDeposits(){
   const used = [];
   function spot(minD, maxD, avoidMine){
@@ -2208,7 +2324,7 @@ function renderMenu(b){
     '<p>🕹️ <b>Joystick</b> anda (empurre até o fim para correr) · arraste a tela para girar a câmera. (No PC: WASD + mouse, Espaço minera.)</p>' +
     '<p>⛏️ <b>Segure MINERAR</b> perto de uma rocha: cada golpe tira resistência, a rocha quebra soltando fragmentos. Ande sobre eles para coletar.</p>' +
     '<p>💰 <b>Vender</b>: só com o Bento 🧑‍🌾 na barraca 💰 do centro do Vale (ganha +10%) · compre melhorias só na <b>Loja</b> 🛒 da praça.</p>' +
-    '<p>🎓 <b>Novo por aqui?</b> O tutorial guia os primeiros passos.</p>' +
+    '<p>🎓 <b>Novo por aqui?</b> O tutorial guia os primeiros passos. 🎁 Baús escondidos guardam tesouros — procure entre as pedras.</p>' +
     '<div class="secttl">🗺️ Regiões do Vale</div>' +
     '<p>🗺️ <b>Regiões</b>: Caverna Congelada Nv. 4 · Mina Vulcânica Nv. 6 + Broca · Abismo Cristalino Nv. 8 · Mina Ancestral Nv. 10 + Broca Nv. 2.</p>' +
     '<button class="ghostbtn danger" id="resetbtn">🗑️ Recomeçar do zero</button>' +
@@ -2259,6 +2375,7 @@ function applyLoadedState(e){
   S = Object.assign(base, e);
   S.inv = e.inv||{}; S.up = Object.assign(freshState().up, e.up||{});
   S.stats = Object.assign(freshState().stats, e.stats||{});
+  S.baus = e.baus || {}; // save antigo sem baús: todos nascem fechados
   // save antigo sem o flag, mas já com progresso: veterano não refaz o tutorial
   if (e.tutorialConcluido === undefined && temProgresso(e)) S.tutorialConcluido = true;
   lamp.intensity = LANTERNA[S.up.capacete] * .09;
@@ -2390,6 +2507,10 @@ function updateContext(){
   nearStall = Math.hypot(p.x - STALL_POS.x, p.z - STALL_POS.z) < 5.2;
   nearShop = Math.hypot(p.x - SHOP_POS.x, p.z - SHOP_POS.z) < 7;
   const nearBoard = Math.hypot(p.x - BOARD_POS.x, p.z - BOARD_POS.z) < 4.6;
+  let bauPerto = null;
+  for (const bv of bauVisuals){
+    if (!S.baus[bv.def.id] && Math.hypot(p.x - bv.def.x, p.z - bv.def.z) < 3.2){ bauPerto = bv; break; }
+  }
   let gate = null;
   for (const g of lockedGates) if (!g.open && Math.hypot(p.x - g.pos.x, p.z - g.pos.z) < 6) gate = g;
   const wrap = $('ctxwrap'), btn = $('ctxbtn');
@@ -2402,6 +2523,8 @@ function updateContext(){
     btn.textContent = '🛒 Abrir a loja'; ctxAction = () => openPanel('shop');
   } else if (nearBoard){
     btn.textContent = '📜 Ver missões'; ctxAction = () => openPanel('missions');
+  } else if (bauPerto){
+    btn.textContent = '🎁 Abrir baú'; ctxAction = () => abrirBau(bauPerto);
   } else if (gate){
     btn.textContent = '🔒 ' + gate.nome + ' — requer ' + gate.req;
     ctxAction = () => { toast('🔒 Região bloqueada: ' + gate.nome + ' abre com ' + gate.req + '. Chega nas próximas versões do jogo!'); sndDeny(); };
@@ -2703,6 +2826,7 @@ function animate(t){
   updateDetector(dt);
   updateContext();
   animarVendedor(t);
+  updateBaus(dt, t);
   updateTutorial(t);
   if (!panelOpen) updateRain(dt); // o relógio da chuva só anda com o jogo rodando (sem pausa/menu)
 
@@ -2762,6 +2886,7 @@ camera.position.set(player.position.x, 6, player.position.z + 13);
 camera.lookAt(player.position.x, 2, player.position.z);
 spawnDeposits();
 buildVeioVisuals();
+buildBaus();
 initParticles();
 buildTutMarker();
 lamp.intensity = 0;
