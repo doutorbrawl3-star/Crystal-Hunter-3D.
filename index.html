@@ -4,7 +4,38 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
     <meta name="color-scheme" content="light dark" />
-    <link rel="icon" href="data:," />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Crystal Hunter" />
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
+<script>
+  // Service worker: cache offline do jogo (mesma guarda da versão em arquivos:
+  // só em http/https e só quando o navegador tem serviceWorker; falha não é erro).
+  if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator &&
+      typeof location !== 'undefined' && location.protocol &&
+      location.protocol.indexOf('http') === 0) {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+</script>
+    
+    <script>
+      /* Tela de abertura: some com fade quando o jogo inicia; se o boot falhar,
+         some na hora para não cobrir a tela de erro. */
+      window.__splashT0 = Date.now();
+      window.__hideSplash = function (now) {
+        var s = document.getElementById('splash');
+        if (!s || s.classList.contains('gone')) return;
+        var wait = now ? 0 : Math.max(0, 700 - (Date.now() - window.__splashT0));
+        setTimeout(function () {
+          s.classList.add('gone');
+          setTimeout(function () { s.style.display = 'none'; }, 700);
+        }, wait);
+      };
+      window.addEventListener('error', function () { window.__hideSplash(true); }, true);
+    </script>
     <title>Crystal Hunter 3D</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -42,6 +73,10 @@
       #topbtns{ display:flex; gap:8px; pointer-events:auto; }
       .iconbtn{ width:48px; height:48px; border-radius:14px; border:1px solid var(--line); background:var(--chip); color:var(--txt); font-size:21px; display:flex; align-items:center; justify-content:center; position:relative; }
       .iconbtn .bdg{ position:absolute; top:-5px; right:-5px; background:var(--amber); color:#231a02; font-size:11px; font-weight:800; min-width:20px; height:20px; border-radius:99px; display:flex; align-items:center; justify-content:center; padding:0 5px; }
+      /* chip da Chuva de Cristais: dourado, no topo, com pulso suave */
+      #rainchip{ position:absolute; top:calc(10px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); display:none; background:linear-gradient(180deg,#ffd968,#f2b134); color:#3a2a02; border:1px solid #ffe9a8; border-radius:99px; padding:7px 16px; font-family:'Chakra Petch',sans-serif; font-weight:700; font-size:15px; white-space:nowrap; z-index:6; animation:rainpulse 1.6s ease-in-out infinite; }
+      @keyframes rainpulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(242,177,52,.45); } 50%{ box-shadow:0 0 0 9px rgba(242,177,52,0); } }
+      @media (max-width:640px){ #rainchip{ top:calc(196px + env(safe-area-inset-top)); font-size:13.5px; padding:6px 13px; } }
       #objective{ position:absolute; top:calc(118px + env(safe-area-inset-top)); left:10px; max-width:min(330px,72vw); background:var(--chip); border:1px solid var(--line); border-left:4px solid var(--amber); border-radius:10px; padding:8px 11px; font-size:13px; line-height:1.35; color:var(--txt); }
       #objective b{ color:var(--amber); display:block; font-size:11px; letter-spacing:.6px; text-transform:uppercase; margin-bottom:2px; }
 
@@ -72,6 +107,15 @@
       /* context prompt */
       #ctxwrap{ position:absolute; left:50%; transform:translateX(-50%); bottom:178px; display:none; pointer-events:auto; }
       #ctxbtn{ background:var(--amber); color:#241a02; border:none; border-radius:99px; padding:12px 22px; font-size:16px; font-weight:800; box-shadow:0 6px 18px rgba(0,0,0,.4); }
+
+      /* ---------- Tutorial guiado ---------- */
+      #tutcard{ position:fixed; left:50%; transform:translateX(-50%); bottom:calc(232px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); z-index:7; width:max-content; max-width:min(540px,92vw); background:var(--panel); border:2px solid var(--amber); border-radius:16px; padding:12px 16px; display:none; align-items:center; gap:12px; box-shadow:0 10px 26px rgba(0,0,0,.45); }
+      #tuttext{ font-size:15px; font-weight:600; line-height:1.4; }
+      #tutskip{ flex:none; background:transparent; border:1px solid var(--line); color:var(--muted); border-radius:99px; padding:7px 13px; font-size:13px; font-weight:600; min-height:36px; white-space:nowrap; }
+      #btnmine.tutglow{ border-color:#ffe9a8; animation:tutpulse 1s ease-in-out infinite; }
+      @keyframes tutpulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(242,177,52,.1), 0 8px 22px rgba(0,0,0,.45); } 50%{ box-shadow:0 0 0 11px rgba(242,177,52,.38), 0 8px 22px rgba(0,0,0,.45); } }
+      @media (max-width:560px){ #tutcard{ bottom:calc(254px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); } }
+      @media (max-height:520px){ #tutcard{ bottom:calc(12px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); max-width:52vw; } }
 
       /* ---------- Touch controls ---------- */
       #touch{ position:fixed; inset:0; z-index:6; pointer-events:none; }
@@ -161,9 +205,32 @@
       .toast{ background:var(--panel2); border:1px solid var(--amber); color:var(--txt); border-radius:99px; padding:9px 18px; font-size:14.5px; font-weight:600; box-shadow:0 8px 22px rgba(0,0,0,.45); animation:feedin .25s; text-align:center; }
       .toast.teal{ border-color:var(--teal); }
       @media (prefers-reduced-motion: reduce){ *{ animation:none !important; transition:none !important; } }
+
+      /* ---------- Tela de abertura (splash) ---------- */
+      #splash{ position:fixed; inset:0; z-index:100; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:24px; padding:24px; text-align:center; background:radial-gradient(120% 90% at 50% 28%, #14304e 0%, #0a1c31 48%, #040b16 100%); transition:opacity .6s ease; }
+      #splash.gone{ opacity:0; pointer-events:none; }
+      .splash-gemwrap{ filter:drop-shadow(0 0 34px rgba(64,200,255,.55)) drop-shadow(0 18px 28px rgba(0,0,0,.5)); animation:splashfloat 3.2s ease-in-out infinite; }
+      .splash-gem{ position:relative; width:104px; height:168px; background:linear-gradient(160deg, #a9f4ff 0%, #4fd8f7 30%, #17a8dd 62%, #0a6ca6 100%); clip-path:polygon(50% 0, 80% 16%, 92% 52%, 66% 100%, 34% 100%, 8% 52%, 20% 16%); }
+      .splash-gem::before{ content:''; position:absolute; inset:0; background:linear-gradient(115deg, rgba(255,255,255,.6), rgba(255,255,255,0) 58%); clip-path:polygon(50% 0, 80% 16%, 50% 42%, 20% 16%); }
+      .splash-gem::after{ content:''; position:absolute; inset:0; background:linear-gradient(90deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,0) 34%, rgba(2,40,66,.28) 78%, rgba(2,40,66,.45) 100%); }
+      @keyframes splashfloat{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-12px); } }
+      #splash h1{ font-family:'Chakra Petch',sans-serif; font-size:clamp(29px,8vw,44px); letter-spacing:2px; margin:0; color:#eaf7ff; text-shadow:0 2px 20px rgba(64,200,255,.35); }
+      #splash h1 span{ color:#3fd2f2; }
+      #splash .load{ color:#9fc6dd; font-size:15.5px; margin:0; animation:splashpulse 1.6s ease-in-out infinite; }
+      @keyframes splashpulse{ 0%,100%{ opacity:.55; } 50%{ opacity:1; } }
+      .splash-bar{ width:150px; height:4px; border-radius:99px; background:rgba(255,255,255,.12); overflow:hidden; }
+      .splash-bar i{ display:block; height:100%; width:40%; border-radius:99px; background:#3fd2f2; animation:splashbar 1.15s ease-in-out infinite; }
+      @keyframes splashbar{ 0%{ transform:translateX(-110%); } 100%{ transform:translateX(280%); } }
     </style>
   </head>
   <body>
+    <div id="splash" aria-hidden="true">
+      <div class="splash-gemwrap"><div class="splash-gem"></div></div>
+      <h1>CRYSTAL <span>HUNTER</span> 3D</h1>
+      <p class="load">Carregando o Vale dos Cristais…</p>
+      <div class="splash-bar"><i></i></div>
+    </div>
+
     <div id="game"></div>
 
     <div id="hud" style="display:none">
@@ -183,6 +250,7 @@
           <button class="iconbtn" id="btnmenu" aria-label="Menu e salvamento">⚙️</button>
         </div>
       </div>
+      <div id="rainchip">💎 Chuva de Cristais <span id="rainsecs">45</span>s</div>
       <div id="objective"><b>Objetivo</b><span id="objtext">Encontre uma rocha com cristais brilhando e segure o botão ⛏ MINERAR para quebrá-la.</span></div>
       <div id="feed"></div>
       <div id="target">
@@ -209,6 +277,8 @@
       </div>
     </div>
 
+    <div id="tutcard"><span id="tuttext"></span><button id="tutskip">✕ Pular tutorial</button></div>
+
     <div id="panelwrap">
       <div id="panel" role="dialog" aria-modal="true">
         <div id="panelhead"><span id="paneltitle">Mochila</span><button id="panelclose" aria-label="Fechar">✕</button></div>
@@ -233,6 +303,8 @@
           👆 <b>Arraste a tela</b> para girar a câmera<br/>
           ⛏ <b>Segure MINERAR</b> perto de uma rocha para golpeá-la até quebrar<br/>
           📡 <b>Detector</b> apita mais rápido perto de depósitos<br/>
+          🌋 A <b>Mina Vulcânica</b>, a leste, guarda o Cristal de Magma — o portão abre no <b>Nv. 6</b> com a <b>Broca</b><br/>
+          💠 O <b>Abismo Cristalino</b>, ao sul, guarda o Cristal do Abismo — o portão abre no <b>Nv. 8</b>. A sudeste, a <b>Mina Ancestral</b> guarda o Cristal Ancestral — o portão abre no <b>Nv. 10</b> com a <b>Broca Nv. 2</b><br/>
           🖥️ No PC: <b>WASD</b> anda, <b>Shift</b> corre, <b>Espaço</b> minera
         </div>
         <button id="btnplay">▶ COMEÇAR A MINERAR</button>
@@ -257,7 +329,11 @@ const MINERALS = {
   ametista: { nome:'Ametista',       raridade:'Incomum',  cor:0xa06cd5, css:'#a06cd5', valor:20,  hp:50,  xp:12, regiao:'Campo e colinas do Vale' },
   safira:   { nome:'Safira',         raridade:'Raro',     cor:0x2f6fd0, css:'#2f6fd0', valor:45,  hp:80,  xp:22, regiao:'Colinas e entrada da mina' },
   rubi:     { nome:'Rubi',           raridade:'Épico',    cor:0xd0344a, css:'#d0344a', valor:90,  hp:120, xp:38, regiao:'Interior da mina' },
+  gelo:     { nome:'Cristal de Gelo', raridade:'Gélido',  cor:0x9fdcf0, css:'#7fe3ff', valor:130, hp:150, xp:80, fragmentos:4, brilho:0x4fc3f7, regiao:'Caverna Congelada — abre no Nv. 4' },
+  magma:    { nome:'Cristal de Magma', raridade:'Ígneo',  cor:0xff5a1c, css:'#ff8a3d', valor:180, hp:180, xp:100, fragmentos:4, brilho:0xff7b00, regiao:'Mina Vulcânica — abre no Nv. 6 com a Broca' },
+  abismo:   { nome:'Cristal do Abismo', raridade:'Abissal', cor:0x2fd6c8, css:'#2ee6d6', valor:230, hp:220, xp:130, fragmentos:4, brilho:0x0fa8a0, regiao:'Abismo Cristalino — abre no Nv. 8' },
   solar:    { nome:'Cristal Solar',  raridade:'Lendário', cor:0xf5b921, css:'#f5b921', valor:250, hp:200, xp:80, regiao:'Fundo da mina (raro)' },
+  ancestral:{ nome:'Cristal Ancestral', raridade:'Ancestral', cor:0xf2d06b, css:'#f0d060', valor:300, hp:260, xp:150, fragmentos:5, brilho:0xd9a520, probabilidade:0, regiao:'Mina Ancestral — abre no Nv. 10 com a Broca Nv. 2' },
   vazio:    { nome:'Cristal do Vazio', raridade:'Secreto', cor:0x6a35a8, css:'#8b52d6', valor:600, hp:320, xp:160, regiao:'Câmara secreta da mina — precisa da Broca' }
 };
 const MIN_KEYS = Object.keys(MINERALS);
@@ -301,7 +377,14 @@ const MISSIONS = [
   { id:'m3', nome:'Negócio fechado', desc:'Ganhe 150 moedas vendendo minerais.', meta:150, tipo:'vendido', recompensa:{moedas:80, xp:30} },
   { id:'m4', nome:'Brilho roxo', desc:'Recolha 3 Ametistas.', meta:3, tipo:'mineral', mineral:'ametista', recompensa:{moedas:120} },
   { id:'m5', nome:'Minerador experiente', desc:'Alcance o nível 3 de minerador.', meta:3, tipo:'nivel', recompensa:{moedas:200, xp:50} },
-  { id:'m6', nome:'Olho de safira', desc:'Recolha 1 Safira.', meta:1, tipo:'mineral', mineral:'safira', recompensa:{moedas:250} }
+  { id:'m6', nome:'Olho de safira', desc:'Recolha 1 Safira.', meta:1, tipo:'mineral', mineral:'safira', recompensa:{moedas:250} },
+  { id:'m7', nome:'Frio cortante', desc:'Recolha 2 Cristais de Gelo na Caverna Congelada.', meta:2, tipo:'mineral', mineral:'gelo', recompensa:{moedas:300, xp:50} },
+  { id:'m8', nome:'Caça ao gigante', desc:'Quebre um depósito gigante (o feixe dourado marca onde ele está).', meta:1, tipo:'gigante', recompensa:{moedas:400, xp:80} },
+  { id:'m9', nome:'Chuva de cristais', desc:'Recolha 5 cristais durante uma Chuva de Cristais.', meta:5, tipo:'chuva', recompensa:{moedas:300, xp:50} },
+  { id:'m10', nome:'Calor do núcleo', desc:'Recolha 2 Cristais de Magma na Mina Vulcânica.', meta:2, tipo:'mineral', mineral:'magma', recompensa:{moedas:350, xp:60} },
+  { id:'m11', nome:'Profundezas do abismo', desc:'Recolha 2 Cristais do Abismo no Abismo Cristalino.', meta:2, tipo:'mineral', mineral:'abismo', recompensa:{moedas:400, xp:70} },
+  { id:'m12', nome:'Segredo dos antigos', desc:'Recolha 2 Cristais Ancestrais na Mina Ancestral.', meta:2, tipo:'mineral', mineral:'ancestral', recompensa:{moedas:450, xp:80} },
+  { id:'m13', nome:'Núcleo escondido', desc:'Descubra 3 núcleos escondidos dentro das rochas.', meta:3, tipo:'nucleo', recompensa:{moedas:350, xp:60} }
 ];
 const ACHIEVEMENTS = [
   { id:'a1', icone:'🪨', nome:'Primeira rocha', desc:'Quebre sua primeira rocha.' },
@@ -309,7 +392,14 @@ const ACHIEVEMENTS = [
   { id:'a3', icone:'🌟', nome:'Toque lendário', desc:'Recolha um Cristal Solar.' },
   { id:'a4', icone:'🌑', nome:'Segredo do abismo', desc:'Recolha um Cristal do Vazio.' },
   { id:'a5', icone:'🎖️', nome:'Veterano do Vale', desc:'Alcance o nível 5.' },
-  { id:'a6', icone:'💰', nome:'Bolso cheio', desc:'Ganhe 500 moedas no total com vendas.' }
+  { id:'a6', icone:'💰', nome:'Bolso cheio', desc:'Ganhe 500 moedas no total com vendas.' },
+  { id:'a7', icone:'❄️', nome:'Coração de gelo', desc:'Recolha um Cristal de Gelo.' },
+  { id:'a8', icone:'💎', nome:'Quebra-gigante', desc:'Quebre um depósito gigante.' },
+  { id:'a9', icone:'☔', nome:'Caçador de chuva', desc:'Recolha um cristal durante uma Chuva de Cristais.' },
+  { id:'a10', icone:'🌋', nome:'Coração de lava', desc:'Recolha um Cristal de Magma.' },
+  { id:'a11', icone:'💠', nome:'Coração do abismo', desc:'Recolha um Cristal do Abismo.' },
+  { id:'a12', icone:'🏺', nome:'Coração ancestral', desc:'Recolha um Cristal Ancestral.' },
+  { id:'a13', icone:'💎', nome:'Coração oculto', desc:'Descubra um núcleo escondido.' }
 ];
 
 /* ---------------- Estado ---------------- */
@@ -319,7 +409,8 @@ function freshState(){
     inv:{}, descoberto:{},
     up:{ picareta:0, mochila:0, detector:0, capacete:0, botas:0, broca:0 },
     missoesResgatadas:{}, conquistas:{},
-    stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, porMineral:{} },
+    stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, porMineral:{} },
+    tutorialConcluido:false,
     som:true
   };
 }
@@ -352,13 +443,35 @@ function tone(freq, dur, type, vol, when, slideTo){
   o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+dur+0.02);
 }
 const sndHit   = () => { tone(1400+Math.random()*500, .06, 'square', .06); tone(300, .05, 'triangle', .08); };
-const sndBreak = () => { tone(160, .28, 'sawtooth', .16, 0, 60); tone(900, .12, 'square', .07, .02); tone(1400, .16, 'square', .06, .07); };
+let noiseBuf = null;
+function noiseBurst(dur, vol, cutoff){
+  if (!S.som) return; const ac = audio(); if (!ac) return;
+  if (!noiseBuf){ // buffer de ruído criado uma única vez e reutilizado
+    noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random()*2 - 1;
+  }
+  const t = ac.currentTime;
+  const src = ac.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+  const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cutoff;
+  const g = ac.createGain();
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  src.connect(f); f.connect(g); g.connect(ac.destination);
+  src.start(t); src.stop(t + dur + .02);
+}
+/* quebra em 3 camadas: estalo agudo da rocha rachando + grave do desmoronamento + brilho do cristal se soltando */
+const sndBreak = () => { noiseBurst(.5, 1.0, 1800); tone(80, .5, 'triangle', .55, 0, 35); tone(1500, .25, 'sine', .12, 0, 2400); };
 const sndPick  = () => { tone(880, .09, 'sine', .12); tone(1320, .12, 'sine', .1, .05); };
 const sndCoin  = () => { tone(990, .09, 'square', .09); tone(1320, .14, 'square', .09, .07); };
 const sndBuy   = () => { tone(660, .1, 'triangle', .14); tone(880, .1, 'triangle', .14, .08); tone(1100, .16, 'triangle', .14, .16); };
 const sndLevel = () => { [523,659,784,1047].forEach((f,i)=>tone(f,.16,'triangle',.13,i*.09)); };
 const sndBeep  = near => tone(near? 1560:1050, .07, 'sine', .1);
 const sndDeny  = () => tone(220, .15, 'sawtooth', .1, 0, 160);
+/* início da Chuva de Cristais: arpejo ascendente e brilhante de 3 notas */
+const sndRain  = () => { [1318.5, 1760, 2349.3].forEach((f,i)=>tone(f,.22,'sine',.12,i*.1)); };
+/* descoberta do núcleo escondido: arpejo agudo de 3 notas, um degrau acima do som da chuva */
+const sndNucleo = () => { [1047, 1319, 1568].forEach((f,i)=>tone(f,.22,'sine',.12,i*.09)); };
 
 /* ---------------- UI helpers ---------------- */
 const $ = id => document.getElementById(id);
@@ -389,7 +502,12 @@ function gainXP(n){
   while (S.xp >= xpNecessario()){
     S.xp -= xpNecessario(); S.nivel++;
     toast('🎉 Nível '+S.nivel+' de minerador!', true); sndLevel(); burst(player.position, 0xf2b134, 22);
+    if (S.nivel === 4) openFrozenGate(true); // a Caverna Congelada se abre no Nv. 4
+    if (S.nivel >= 6 && S.up.broca >= 1) openVolcanicGate(true); // a Mina Vulcânica se abre no Nv. 6 com a Broca
+    if (S.nivel === 8) openAbyssGate(true); // o Abismo Cristalino se abre no Nv. 8
+    if (S.nivel >= 10 && S.up.broca >= 2) openAncestralGate(true); // a Mina Ancestral se abre no Nv. 10 com a Broca Nv. 2
     if (S.nivel >= 5) unlockAch('a5');
+    saveAuto();
   }
   refreshHUD();
 }
@@ -397,12 +515,16 @@ function unlockAch(id){
   if (S.conquistas[id]) return; S.conquistas[id] = true;
   const a = ACHIEVEMENTS.find(x=>x.id===id);
   if (a) toast('🏆 Conquista: '+a.nome, true);
+  saveAuto();
 }
 function missionProgress(m){
   if (m.tipo==='rochas') return S.stats.rochas;
   if (m.tipo==='vendido') return S.stats.vendidoMoedas;
   if (m.tipo==='nivel') return S.nivel;
   if (m.tipo==='mineral') return S.stats.porMineral[m.mineral]||0;
+  if (m.tipo==='gigante') return S.stats.gigantes||0;
+  if (m.tipo==='chuva') return S.stats.cristaisChuva||0;
+  if (m.tipo==='nucleo') return S.stats.nucleosDescobertos||0;
   return 0;
 }
 function updateObjective(){
@@ -422,6 +544,7 @@ function updateObjective(){
 let scene, camera, renderer, clock;
 let player, pBody, pArmR, pArmL, pLegR, pLegL, pHead, lamp;
 let deposits = [], fragments = [], obstacles = [];
+let flashLight = null, flashT = 0, shakeT = 0; // efeitos da quebra (luz e tremor reutilizáveis)
 let camYaw = Math.PI, camPitch = 0.42;
 const WORLD_R = 92;
 const MINE_CENTER = new THREE.Vector3(38, 0, -52); // centro da câmara da mina
@@ -447,7 +570,7 @@ function textSign(texto, corFundo, corTexto, w){
   return m;
 }
 
-function addObstacle(x, z, r){ obstacles.push({ x, z, r }); }
+function addObstacle(x, z, r){ const o = { x, z, r }; obstacles.push(o); return o; }
 
 function buildWorld(){
   scene = new THREE.Scene();
@@ -473,6 +596,10 @@ function buildWorld(){
   sun.shadow.camera.far = 220;
   scene.add(sun);
   scene.add(new THREE.AmbientLight(0xffffff, .12));
+  // flash da quebra: UMA PointLight reutilizável, criada só aqui — nunca por quebra
+  flashLight = new THREE.PointLight(0xffffff, 0, 15, 1);
+  flashLight.position.set(0, -10, 0);
+  scene.add(flashLight);
 
   /* ----- chão ----- */
   const ground = new THREE.Mesh(new THREE.CircleGeometry(WORLD_R+14, 48), mat(0x69a854, { roughness:1 }));
@@ -518,9 +645,178 @@ function buildWorld(){
   // estalagmites e cristais decorativos na mina
   for (let i = 0; i < 12; i++){
     const a = rand(0, Math.PI*2), d = rand(6, MINE_R-4);
+    const sx = MINE_CENTER.x+Math.cos(a)*d, sz = MINE_CENTER.z+Math.sin(a)*d;
+    if (Math.hypot(sx-MINE_CENTER.x, sz-(MINE_CENTER.z-(MINE_R-5))) < 6) continue; // longe da câmara secreta
     const st = new THREE.Mesh(new THREE.ConeGeometry(rand(.5,1), rand(2,4.4), 6), archMat);
-    st.position.set(MINE_CENTER.x+Math.cos(a)*d, 1.2, MINE_CENTER.z+Math.sin(a)*d); scene.add(st);
+    st.position.set(sx, 1.2, sz); scene.add(st);
   }
+
+  /* ----- câmara secreta do Cristal do Vazio (fundo norte da mina, em torno de (38,-68)) ----- */
+  (function secretChamber(){
+    const CX = MINE_CENTER.x, CZ = MINE_CENTER.z - (MINE_R - 5); // (38, -68)
+    const voidMat = new THREE.MeshStandardMaterial({ color:0x8b52d6, roughness:.2, metalness:.1, emissive:0x6a35a8, emissiveIntensity:.9 });
+    // disco de chão violeta escuro
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(5, 32), mat(0x2a1e40, { roughness:1 }));
+    disc.rotation.x = -Math.PI/2; disc.position.set(CX, .05, CZ); disc.receiveShadow = true; scene.add(disc);
+    // arco de entrada da câmara (z = -62): pilares + lintel + cristal no topo de cada pilar
+    [CX-4.5, CX+4.5].forEach(px=>{
+      const pil = new THREE.Mesh(new THREE.BoxGeometry(1.2, 5, 1.2), archMat);
+      pil.position.set(px, 2.5, CZ+6); pil.castShadow = true; scene.add(pil);
+      addObstacle(px, CZ+6, 1.2);
+      const top = new THREE.Mesh(new THREE.OctahedronGeometry(.5), voidMat);
+      top.scale.y = 1.5; top.position.set(px, 6.4, CZ+6); scene.add(top);
+    });
+    const lin = new THREE.Mesh(new THREE.BoxGeometry(10.5, 1, 1.2), archMat);
+    lin.position.set(CX, 5.5, CZ+6); lin.castShadow = true; scene.add(lin);
+    // tochas roxas flanqueando a rocha do Vazio (fora do alcance de mineração)
+    [[CX-3.5, CZ+1.5],[CX+3.5, CZ+1.5]].forEach(p=>{
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(.09, .13, 1.7, 7), mat(0x6e4a2a));
+      shaft.position.set(p[0], .85, p[1]); shaft.castShadow = true; scene.add(shaft);
+      const flame = new THREE.Mesh(new THREE.ConeGeometry(.3, .85, 8),
+        new THREE.MeshStandardMaterial({ color:0x8b52d6, roughness:.4, emissive:0x6a35a8, emissiveIntensity:1.4 }));
+      flame.position.set(p[0], 2.1, p[1]); scene.add(flame);
+      addObstacle(p[0], p[1], .4);
+    });
+    // brilho ambiente da câmara — a ÚNICA PointLight nova do jogo
+    const glow = new THREE.PointLight(0x8b52d6, .8, 18);
+    glow.position.set(CX, 3.5, CZ); scene.add(glow);
+    // seis cristais decorativos: arco na metade de trás (parede do anel) e nos flancos — sul livre
+    [0, Math.PI, Math.PI*1.25, Math.PI*1.42, Math.PI*1.58, Math.PI*1.75].forEach(a=>{
+      const c = new THREE.Mesh(new THREE.OctahedronGeometry(rand(.3,.45)), voidMat);
+      c.scale.y = rand(1.5, 2.1);
+      c.position.set(CX + Math.cos(a)*3.4, .35, CZ + Math.sin(a)*3.4);
+      c.rotation.y = rand(0, 3); scene.add(c);
+    });
+    // placa acima do arco, virada para a entrada da mina (sul)
+    const sign = textSign('🌑 CÂMARA SECRETA', '#241a33', '#c9a6ff', 7.4);
+    sign.position.set(CX, 7.2, CZ+6.2); scene.add(sign);
+  })();
+
+  /* ----- Caverna Congelada: oco de gelo a oeste, além do portão (centro em (-70,-46)) ----- */
+  (function frozenHollow(){
+    const CX = -70, CZ = -46;
+    // disco de gelo no chão
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(12, 36), mat(0x9fd8e8, { roughness:.3 }));
+    disc.rotation.x = -Math.PI/2; disc.position.set(CX, .04, CZ); disc.receiveShadow = true; scene.add(disc);
+    // brilho azul-claro do oco — a única PointLight nova desta região
+    const glow = new THREE.PointLight(0x7fd4ff, .7, 18);
+    glow.position.set(CX, 3.2, CZ); scene.add(glow);
+    // seis cristais de gelo decorativos na borda do disco
+    const iceMat = new THREE.MeshStandardMaterial({ color:0x9fdcf0, roughness:.2, metalness:.1, emissive:0x4fc3f7, emissiveIntensity:.55 });
+    for (let i = 0; i < 6; i++){
+      const a = i/6 * Math.PI*2 + .5;
+      const c = new THREE.Mesh(new THREE.OctahedronGeometry(rand(.4,.62)), iceMat);
+      c.scale.y = rand(1.7, 2.4);
+      c.position.set(CX + Math.cos(a)*10.3, .45, CZ + Math.sin(a)*10.3);
+      c.rotation.y = rand(0, 3); scene.add(c);
+    }
+    // pedras de gelo marcando a borda do oco
+    for (let i = 0; i < 7; i++){
+      const a = i/7 * Math.PI*2 + .15;
+      const r = new THREE.Mesh(new THREE.DodecahedronGeometry(rand(.65,1.15), 0), mat(0x7fa8b8, { roughness:.65 }));
+      r.position.set(CX + Math.cos(a)*11.7, .32, CZ + Math.sin(a)*11.7);
+      r.rotation.set(rand(0,3), rand(0,3), 0); r.castShadow = true; scene.add(r);
+    }
+  })();
+
+  /* ----- Mina Vulcânica: oco de basalto a leste, além do portão (centro em (74,30)) ----- */
+  (function volcanicHollow(){
+    const CX = 74, CZ = 30;
+    // disco de basalto no chão
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(10, 36), mat(0x3a2018, { roughness:1 }));
+    disc.rotation.x = -Math.PI/2; disc.position.set(CX, .04, CZ); disc.receiveShadow = true; scene.add(disc);
+    // brilho laranja do oco — a única PointLight nova desta região
+    const glow = new THREE.PointLight(0xff6a2a, .8, 18);
+    glow.position.set(CX, 3.5, CZ); scene.add(glow);
+    // seis cristais de magma decorativos na borda do disco
+    const magMat = new THREE.MeshStandardMaterial({ color:0xff5a1c, roughness:.2, metalness:.1, emissive:0xff7b00, emissiveIntensity:.6 });
+    for (let i = 0; i < 6; i++){
+      const a = i/6 * Math.PI*2 + .5;
+      const c = new THREE.Mesh(new THREE.OctahedronGeometry(rand(.4,.62)), magMat);
+      c.scale.y = rand(1.7, 2.4);
+      c.position.set(CX + Math.cos(a)*8.6, .45, CZ + Math.sin(a)*8.6);
+      c.rotation.y = rand(0, 3); scene.add(c);
+    }
+    // pedras de basalto marcando a borda do oco
+    for (let i = 0; i < 5; i++){
+      const a = i/5 * Math.PI*2 + .15;
+      const r = new THREE.Mesh(new THREE.DodecahedronGeometry(rand(.65,1.15), 0), mat(0x5a2e20, { roughness:.9 }));
+      r.position.set(CX + Math.cos(a)*9.8, .32, CZ + Math.sin(a)*9.8);
+      r.rotation.set(rand(0,3), rand(0,3), 0); r.castShadow = true; scene.add(r);
+    }
+    // poças de lava no chão do oco (só visual: sem luz e sem colisor)
+    [[CX-3, CZ+2],[CX+3.5, CZ-2.5]].forEach(p=>{
+      const lava = new THREE.Mesh(new THREE.CircleGeometry(rand(1.1,1.5), 20),
+        new THREE.MeshBasicMaterial({ color:0xff7b00 }));
+      lava.rotation.x = -Math.PI/2; lava.position.set(p[0], .06, p[1]); scene.add(lava);
+    });
+  })();
+
+  /* ----- Abismo Cristalino: oco escuro ao sul, além do portão (centro em (-30,66)) ----- */
+  (function abyssHollow(){
+    const CX = -30, CZ = 66;
+    // disco escuro no chão
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(6, 36), mat(0x14262e, { roughness:1 }));
+    disc.rotation.x = -Math.PI/2; disc.position.set(CX, .04, CZ); disc.receiveShadow = true; scene.add(disc);
+    // brilho verde-água do oco — a única PointLight nova desta região
+    const glow = new THREE.PointLight(0x2fd6c8, .7, 18);
+    glow.position.set(CX, 3, CZ); scene.add(glow);
+    // seis cristais verde-água decorativos na borda do disco
+    const abMat = new THREE.MeshStandardMaterial({ color:0x2fd6c8, roughness:.2, metalness:.1, emissive:0x0fa8a0, emissiveIntensity:.6 });
+    for (let i = 0; i < 6; i++){
+      const a = i/6 * Math.PI*2 + .5;
+      const c = new THREE.Mesh(new THREE.OctahedronGeometry(rand(.4,.62)), abMat);
+      c.scale.y = rand(1.7, 2.4);
+      c.position.set(CX + Math.cos(a)*5.2, .45, CZ + Math.sin(a)*5.2);
+      c.rotation.y = rand(0, 3); scene.add(c);
+    }
+    // pedras marcando a borda do oco
+    for (let i = 0; i < 5; i++){
+      const a = i/5 * Math.PI*2 + .15;
+      const r = new THREE.Mesh(new THREE.DodecahedronGeometry(rand(.65,1.15), 0), mat(0x1f3a44, { roughness:.9 }));
+      r.position.set(CX + Math.cos(a)*6.6, .32, CZ + Math.sin(a)*6.6);
+      r.rotation.set(rand(0,3), rand(0,3), 0); r.castShadow = true; scene.add(r);
+    }
+    // poças de cristal líquido no chão do oco (só visual: sem luz e sem colisor)
+    [[CX-2.5, CZ+1.5],[CX+3, CZ-2]].forEach(p=>{
+      const pool = new THREE.Mesh(new THREE.CircleGeometry(rand(1,1.4), 20),
+        new THREE.MeshBasicMaterial({ color:0x2fd6c8 }));
+      pool.rotation.x = -Math.PI/2; pool.position.set(p[0], .06, p[1]); scene.add(pool);
+    });
+  })();
+
+  /* ----- Mina Ancestral: oco de pedra antiga a sudeste, além do portão (centro em (57,62)) ----- */
+  (function ancestralHollow(){
+    const CX = 57, CZ = 62;
+    // disco de pedra antiga no chão
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(6, 36), mat(0x4a3d24, { roughness:1 }));
+    disc.rotation.x = -Math.PI/2; disc.position.set(CX, .04, CZ); disc.receiveShadow = true; scene.add(disc);
+    // brilho dourado do oco — a única PointLight nova desta região
+    const glow = new THREE.PointLight(0xffc861, .7, 18);
+    glow.position.set(CX, 3, CZ); scene.add(glow);
+    // seis cristais dourados decorativos na borda do disco
+    const anMat = new THREE.MeshStandardMaterial({ color:0xf2d06b, roughness:.2, metalness:.1, emissive:0xd9a520, emissiveIntensity:.6 });
+    for (let i = 0; i < 6; i++){
+      const a = i/6 * Math.PI*2 + .5;
+      const c = new THREE.Mesh(new THREE.OctahedronGeometry(rand(.4,.62)), anMat);
+      c.scale.y = rand(1.7, 2.4);
+      c.position.set(CX + Math.cos(a)*5.2, .45, CZ + Math.sin(a)*5.2);
+      c.rotation.y = rand(0, 3); scene.add(c);
+    }
+    // pedras antigas marcando a borda do oco
+    for (let i = 0; i < 5; i++){
+      const a = i/5 * Math.PI*2 + .15;
+      const r = new THREE.Mesh(new THREE.DodecahedronGeometry(rand(.65,1.15), 0), mat(0x6b5a33, { roughness:.9 }));
+      r.position.set(CX + Math.cos(a)*6.6, .32, CZ + Math.sin(a)*6.6);
+      r.rotation.set(rand(0,3), rand(0,3), 0); r.castShadow = true; scene.add(r);
+    }
+    // poças de ouro líquido no chão do oco (só visual: sem luz e sem colisor)
+    [[CX-2.5, CZ+1.5],[CX+3, CZ-2]].forEach(p=>{
+      const pool = new THREE.Mesh(new THREE.CircleGeometry(rand(1,1.4), 20),
+        new THREE.MeshBasicMaterial({ color:0xf2d06b }));
+      pool.rotation.x = -Math.PI/2; pool.position.set(p[0], .06, p[1]); scene.add(pool);
+    });
+  })();
 
   /* ----- barraca de venda ----- */
   (function stall(){
@@ -597,16 +893,23 @@ function buildWorld(){
       const post = new THREE.Mesh(new THREE.BoxGeometry(.7, 5.2, .7), postMat);
       post.position.set(p[0], 2.6, 0); post.castShadow = true; g.add(post);
     });
+    gt.bars = [];
     for (let i = 0; i < 3; i++){
       const bar = new THREE.Mesh(new THREE.BoxGeometry(5.9, .5, .3), mat(0x6e5a41));
       bar.position.set(0, 1.1+i*1.5, 0); g.add(bar);
+      gt.bars.push(bar);
     }
     const sign = textSign('🔒 '+gt.nome.toUpperCase(), '#26313a', '#ffd98a', 7.4);
     sign.position.set(0, 5.6, 0); g.add(sign);
+    gt.signMesh = sign; gt.grupo = g; gt.open = false;
     g.position.set(gt.x, 0, gt.z);
     g.lookAt(0, 0, 0); scene.add(g);
-    addObstacle(gt.x, gt.z, 3.4);
+    gt.obs = addObstacle(gt.x, gt.z, 3.4);
     gt.pos = new THREE.Vector3(gt.x, 0, gt.z);
+    if (gt.nome === 'Caverna Congelada') frozenGate = gt;
+    if (gt.nome === 'Mina Vulcânica') volcanicGate = gt;
+    if (gt.nome === 'Abismo Cristalino') abyssGate = gt;
+    if (gt.nome === 'Mina Ancestral') ancestralGate = gt;
     lockedGates.push(gt);
   });
 
@@ -616,6 +919,10 @@ function buildWorld(){
     const a = rand(0, Math.PI*2), d = rand(14, WORLD_R-6);
     const x = Math.cos(a)*d, z = Math.sin(a)*d;
     if (Math.hypot(x-MINE_CENTER.x, z-MINE_CENTER.z) < MINE_R+9) continue;
+    if (Math.hypot(x+70, z+46) < 14) continue; // nada nasce dentro do oco de gelo
+    if (Math.hypot(x-74, z-30) < 14) continue; // nada nasce dentro do oco vulcânico
+    if (Math.hypot(x+30, z-66) < 9) continue; // nada nasce dentro do oco do abismo
+    if (Math.hypot(x-57, z-62) < 9) continue; // nada nasce dentro do oco ancestral
     if (Math.hypot(x, z-4) < 10) continue;
     const t = new THREE.Group();
     const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.32, .45, 2.4, 7), trunkM);
@@ -631,6 +938,10 @@ function buildWorld(){
     const a = rand(0, Math.PI*2), d = rand(12, WORLD_R-4);
     const x = Math.cos(a)*d, z = Math.sin(a)*d;
     if (Math.hypot(x-MINE_CENTER.x, z-MINE_CENTER.z) < MINE_R+4) continue;
+    if (Math.hypot(x+70, z+46) < 13.5) continue; // nem dentro do oco de gelo
+    if (Math.hypot(x-74, z-30) < 13.5) continue; // nem dentro do oco vulcânico
+    if (Math.hypot(x+30, z-66) < 8.5) continue; // nem dentro do oco do abismo
+    if (Math.hypot(x-57, z-62) < 8.5) continue; // nem dentro do oco ancestral
     const r = new THREE.Mesh(new THREE.DodecahedronGeometry(rand(.5,1.3), 0), mat(0x8a8378,{roughness:1}));
     r.position.set(x, .35, z); r.rotation.set(rand(0,3),rand(0,3),0); r.castShadow = true; scene.add(r);
   }
@@ -648,6 +959,77 @@ function buildWorld(){
   }
 }
 const lockedGates = [];
+let frozenGate = null;
+let volcanicGate = null;
+let abyssGate = null;
+let ancestralGate = null;
+/* Abre o portão da Caverna Congelada (Nv. 4): as barras somem, a placa troca
+   para a versão aberta e o obstáculo sai da lista — o jogador passa pelo
+   portão. announce=true mostra o toast de abertura (o som de nível já toca
+   em gainXP); com announce=false (save carregado já no Nv. 4+) abre em
+   silêncio. Os outros portões nunca passam por aqui. */
+function openFrozenGate(announce){
+  const gt = frozenGate;
+  if (!gt || gt.open) return;
+  gt.open = true;
+  gt.bars.forEach(b => { b.visible = false; });
+  const ns = textSign('❄️ CAVERNA CONGELADA', '#26313a', '#ffd98a', 7.4);
+  ns.position.copy(gt.signMesh.position);
+  gt.grupo.remove(gt.signMesh); gt.grupo.add(ns); gt.signMesh = ns;
+  const oi = obstacles.indexOf(gt.obs);
+  if (oi >= 0) obstacles.splice(oi, 1);
+  if (announce) toast('❄️ A Caverna Congelada se abriu! O Cristal de Gelo espera a oeste.', true);
+}
+/* Abre o portão da Mina Vulcânica (Nv. 6 + Broca): mesmo padrão do portão
+   congelado — as barras somem, a placa troca para a versão aberta e o
+   obstáculo sai da lista. A condição é DUPLA, por isso a abertura é checada
+   em gainXP (subida de nível), em buyUpgrade (compra da Broca) e no
+   carregamento de save; com announce=false abre em silêncio. */
+function openVolcanicGate(announce){
+  const gt = volcanicGate;
+  if (!gt || gt.open) return;
+  gt.open = true;
+  gt.bars.forEach(b => { b.visible = false; });
+  const ns = textSign('🌋 MINA VULCÂNICA', '#26313a', '#ffd98a', 7.4);
+  ns.position.copy(gt.signMesh.position);
+  gt.grupo.remove(gt.signMesh); gt.grupo.add(ns); gt.signMesh = ns;
+  const oi = obstacles.indexOf(gt.obs);
+  if (oi >= 0) obstacles.splice(oi, 1);
+  if (announce) toast('🌋 A Mina Vulcânica se abriu! O Cristal de Magma espera a leste.', true);
+}
+/* Abre o portão do Abismo Cristalino (Nv. 8): mesmo padrão dos outros
+   portões — as barras somem, a placa troca para a versão aberta e o
+   obstáculo sai da lista. A abertura é checada em gainXP (subida de nível)
+   e no carregamento de save; com announce=false abre em silêncio. */
+function openAbyssGate(announce){
+  const gt = abyssGate;
+  if (!gt || gt.open) return;
+  gt.open = true;
+  gt.bars.forEach(b => { b.visible = false; });
+  const ns = textSign('💠 ABISMO CRISTALINO', '#26313a', '#ffd98a', 7.4);
+  ns.position.copy(gt.signMesh.position);
+  gt.grupo.remove(gt.signMesh); gt.grupo.add(ns); gt.signMesh = ns;
+  const oi = obstacles.indexOf(gt.obs);
+  if (oi >= 0) obstacles.splice(oi, 1);
+  if (announce) toast('💠 O Abismo Cristalino se abriu! O Cristal do Abismo espera ao sul.', true);
+}
+/* Abre o portão da Mina Ancestral (Nv. 10 + Broca Nv. 2): mesmo padrão dos
+   outros portões — as barras somem, a placa troca para a versão aberta e o
+   obstáculo sai da lista. A condição é DUPLA, por isso a abertura é checada
+   em gainXP (subida de nível), em buyUpgrade (compra da Broca Nv. 2) e no
+   carregamento de save; com announce=false abre em silêncio. */
+function openAncestralGate(announce){
+  const gt = ancestralGate;
+  if (!gt || gt.open) return;
+  gt.open = true;
+  gt.bars.forEach(b => { b.visible = false; });
+  const ns = textSign('🏺 MINA ANCESTRAL', '#26313a', '#ffd98a', 7.4);
+  ns.position.copy(gt.signMesh.position);
+  gt.grupo.remove(gt.signMesh); gt.grupo.add(ns); gt.signMesh = ns;
+  const oi = obstacles.indexOf(gt.obs);
+  if (oi >= 0) obstacles.splice(oi, 1);
+  if (announce) toast('🏺 A Mina Ancestral se abriu! O Cristal Ancestral espera a sudeste.', true);
+}
 
 /* ---------------- Personagem ---------------- */
 function buildPlayer(){
@@ -718,41 +1100,134 @@ function rollMineral(zone){
     if (r < .30) return 'quartzo'; if (r < .62) return 'ametista';
     if (r < .88) return 'safira'; return 'rubi';
   }
-  // mina
-  if (r < .30) return 'safira'; if (r < .68) return 'rubi';
-  if (r < .90) return 'solar'; return 'vazio';
+  // mina (o Vazio NÃO entra no sorteio: ele tem depósito fixo e garantido na câmara secreta)
+  if (r < .30) return 'safira'; if (r < .78) return 'rubi';
+  return 'solar';
+}
+/* Núcleo escondido (mineração em camadas): algumas rochas do vale guardam
+   dentro delas um fragmento do próximo mineral da cadeia. Só os 4 minerais
+   da tabela podem ter núcleo — nunca depósitos gigantes, nunca
+   gelo/magma/abismo/ancestral/solar/vazio e nunca cristais da chuva (que
+   nem são depósitos). Chance de 25% por depósito, sorteada na criação e
+   de novo a cada respawn. */
+const NUCLEO_DE = { quartzo:'ametista', ametista:'safira', safira:'rubi', rubi:'solar' };
+const NUCLEO_CHANCE = .25;
+function rollNucleo(mineralKey, giant){
+  if (giant) return null;
+  const alvo = NUCLEO_DE[mineralKey];
+  if (!alvo) return null;
+  return Math.random() < NUCLEO_CHANCE ? alvo : null;
+}
+/* Identidade visual da rocha por mineral: cada mineral tem sua rocha —
+   forma, tamanho, proporção, cor da pedra e cristal próprios, para o
+   jogador reconhecer o mineral de longe. Só visual: nenhuma regra, preço,
+   HP, XP, posição, colisão ou respawn muda.
+   - cristalY (altura do cristal) = 0,75 + tamanho*escalaY - 0,28, para o
+     cristal nascer no topo da base, sem flutuar nem ficar enterrado.
+   - rachZ: fator da posição das rachaduras na face da frente; a caixa da
+     rachadura tem 0,04 de profundidade e fica meio embutida, então o valor
+     segue a silhueta (quase esférica 0,94; octaedro afunila 0,89/0,93;
+     rubi achatado 0,89). */
+const ROCK_ID = {
+  quartzo:  { forma:'dodecaedro', tamanho:1.00, escalaY:0.85, corBase:0x9aa0a8, cristal:0.55, cristal2:0.32, emissiva:0.55, rachZ:0.94 },
+  ametista: { forma:'icosaedro',  tamanho:1.08, escalaY:0.95, corBase:0x6f5a80, cristal:0.60, cristal2:0.34, emissiva:0.55, rachZ:0.94 },
+  safira:   { forma:'octaedro',   tamanho:0.95, escalaY:1.00, corBase:0x3a4a6e, cristal:0.60, cristal2:0.34, emissiva:0.60, rachZ:0.89 },
+  rubi:     { forma:'dodecaedro', tamanho:1.18, escalaY:0.65, corBase:0x6e3f47, cristal:0.65, cristal2:0.36, emissiva:0.60, rachZ:0.89 },
+  gelo:     { forma:'octaedro',   tamanho:1.05, escalaY:1.25, corBase:0x7fa8b8, cristal:0.68, cristal2:0.36, emissiva:0.65, rachZ:0.93 },
+  magma:    { forma:'dodecaedro', tamanho:1.12, escalaY:0.80, corBase:0x5a2e20, cristal:0.62, cristal2:0.34, emissiva:0.70, rachZ:0.94 },
+  abismo:   { forma:'icosaedro',  tamanho:1.15, escalaY:1.10, corBase:0x1f3a44, cristal:0.69, cristal2:0.37, emissiva:0.70, rachZ:0.94 },
+  solar:    { forma:'octaedro',   tamanho:1.20, escalaY:1.30, corBase:0x8a7a44, cristal:0.70, cristal2:0.38, emissiva:0.75, rachZ:0.93 },
+  ancestral:{ forma:'dodecaedro', tamanho:1.18, escalaY:1.15, corBase:0x6b5a33, cristal:0.72, cristal2:0.39, emissiva:0.70, rachZ:0.94 },
+  vazio:    { forma:'icosaedro',  tamanho:1.20, escalaY:0.90, corBase:0x2e2440, cristal:0.70, cristal2:0.38, emissiva:0.80, rachZ:0.94 }
+};
+function rockGeometry(id){
+  if (id.forma === 'icosaedro') return new THREE.IcosahedronGeometry(id.tamanho, 0);
+  if (id.forma === 'octaedro') return new THREE.OctahedronGeometry(id.tamanho, 0);
+  return new THREE.DodecahedronGeometry(id.tamanho, 0);
+}
+/* Aplica o visual de dano de uma rocha: rachaduras por estágio (0 = nenhuma,
+   1 = uma, 2 = três) e escurecimento sempre a partir da cor própria da
+   rocha (corBase) — nunca do cinza genérico, senão o dano apagaria a
+   identidade do mineral. */
+function applyRockDamage(dep, frac){
+  const st = frac < .34 ? 0 : frac < .67 ? 1 : 2;
+  dep.cracks.forEach((c, i) => { c.visible = st === 1 ? i === 0 : st === 2; });
+  const dark = st === 0 ? 1 : st === 1 ? .82 : .62;
+  dep.rock.material.color.setHex(dep.corBase).multiplyScalar(dark);
 }
 function makeDeposit(mineralKey, x, z, zone, giant){
   const M = MINERALS[mineralKey];
+  const ID = ROCK_ID[mineralKey];
+  const nucleo = rollNucleo(mineralKey, giant);
   const g = new THREE.Group();
   const scale = giant ? 1.9 : rand(.85, 1.2);
-  const rockTint = new THREE.Color(0x7d7468).lerp(new THREE.Color(M.cor), .22);
-  const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(1.15, 0),
-    new THREE.MeshStandardMaterial({ color:rockTint, roughness:.95 }));
-  rock.scale.set(scale, scale*.82, scale); rock.position.y = .55*scale;
-  rock.castShadow = true; rock.receiveShadow = true; g.add(rock);
-  // camada de rachaduras (wireframe que aparece com o dano)
-  const crack = new THREE.Mesh(new THREE.DodecahedronGeometry(1.17, 1),
-    new THREE.MeshBasicMaterial({ color:0x14100c, wireframe:true, transparent:true, opacity:0 }));
-  crack.scale.copy(rock.scale); crack.position.copy(rock.position); g.add(crack);
-  // cristais
+  // inner carrega a identidade na escala da tabela; o scale do depósito
+  // (variação/gigante) continua aplicado por fora, sem tocar na colisão.
+  const inner = new THREE.Group(); inner.scale.setScalar(scale); g.add(inner);
+  const rock = new THREE.Mesh(rockGeometry(ID),
+    new THREE.MeshStandardMaterial({ color:ID.corBase, roughness:.95 }));
+  rock.position.y = .75; rock.scale.y = ID.escalaY;
+  rock.castShadow = true; rock.receiveShadow = true; inner.add(rock);
+  // cristais: o principal nasce no topo da base; o menor acompanha o tamanho dele
+  const cristalY = .75 + ID.tamanho*ID.escalaY - .28;
   const crysMat = new THREE.MeshStandardMaterial({ color:M.cor, roughness:.18, metalness:.15,
-    emissive:M.cor, emissiveIntensity: mineralKey==='vazio' ? .8 : .45, transparent:true, opacity:.96 });
-  const n = giant ? 6 : 4;
-  for (let i = 0; i < n; i++){
-    const c = new THREE.Mesh(new THREE.OctahedronGeometry(rand(.2,.34)*scale), crysMat);
-    c.scale.y = rand(1.8, 2.8);
-    const a = (i/n)*Math.PI*2 + rand(-.3,.3);
-    c.position.set(Math.cos(a)*.55*scale, .95*scale, Math.sin(a)*.55*scale);
-    c.rotation.set(rand(-.35,.35), 0, rand(-.35,.35));
-    g.add(c);
+    emissive:(M.brilho !== undefined ? M.brilho : M.cor), emissiveIntensity: ID.emissiva, transparent:true, opacity:.96 });
+  const c1 = new THREE.Mesh(new THREE.OctahedronGeometry(ID.cristal, 0), crysMat);
+  c1.position.set(.15, cristalY, .25); c1.rotation.z = .3; inner.add(c1);
+  const crysMat2 = crysMat.clone(); crysMat2.emissiveIntensity = ID.emissiva - .1;
+  const c2 = new THREE.Mesh(new THREE.OctahedronGeometry(ID.cristal2, 0), crysMat2);
+  c2.position.set(-.45, cristalY - .3, -.2); c2.rotation.z = -.4; inner.add(c2);
+  // núcleo escondido: mesh pequena embutida na face da rocha, invisível até a
+  // revelação. Existe em TODA rocha elegível (mesmo sem núcleo sorteado),
+  // porque o respawn pode sortear um núcleo novo para ela; a cor segue o
+  // núcleo sorteado — ou o alvo da tabela, quando nenhum foi sorteado.
+  let nucleoMesh = null;
+  if (NUCLEO_DE[mineralKey] && !giant){
+    const corN = MINERALS[nucleo || NUCLEO_DE[mineralKey]].cor;
+    nucleoMesh = new THREE.Mesh(new THREE.OctahedronGeometry(.22),
+      new THREE.MeshStandardMaterial({ color:corN, roughness:.2, metalness:.15,
+        emissive:corN, emissiveIntensity:.85, transparent:true, opacity:.96 }));
+    nucleoMesh.position.set(0, .85, ID.tamanho*ID.rachZ*.72);
+    nucleoMesh.visible = false;
+    inner.add(nucleoMesh);
   }
-  // brilho pontual suave só nos raros (barato: sprite)
+  // rachaduras progressivas: 3 marcas escuras na face da frente da rocha
+  const cracks = [];
+  const crackMat = new THREE.MeshBasicMaterial({ color:0x14100c });
+  for (let i = 0; i < 3; i++){
+    const r = new THREE.Mesh(new THREE.BoxGeometry(.06, .9, .04), crackMat);
+    r.position.set(-.4 + i*.4, .85, ID.tamanho*ID.rachZ);
+    r.rotation.z = (i-1)*.5; r.visible = false;
+    inner.add(r); cracks.push(r);
+  }
   g.position.set(x, 0, z);
   g.rotation.y = rand(0, Math.PI*2);
   scene.add(g);
-  const dep = { group:g, rock, crack, mineral:mineralKey, zone,
-    maxHp: M.hp * (giant?3:1), hp: M.hp * (giant?3:1), giant:!!giant,
+  // farol dourado do gigante: feixe vertical + anel no chão (só meshes básicos,
+  // nenhuma luz nova — o teto de PointLights continua em 5)
+  let beacon = null;
+  if (giant){
+    const bGroup = new THREE.Group();
+    const beam = new THREE.Mesh(
+      new THREE.CylinderGeometry(.35, .35, 12, 12, 1, true),
+      new THREE.MeshBasicMaterial({ color:0xffd700, transparent:true, opacity:.22, depthWrite:false, side:THREE.DoubleSide })
+    );
+    beam.position.y = 6;
+    bGroup.add(beam);
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(1.7, 2.2, 40),
+      new THREE.MeshBasicMaterial({ color:0xffd700, transparent:true, opacity:.5, depthWrite:false, side:THREE.DoubleSide })
+    );
+    ring.rotation.x = -Math.PI/2;
+    ring.position.y = .06;
+    bGroup.add(ring);
+    bGroup.position.set(x, 0, z);
+    scene.add(bGroup);
+    beacon = { group:bGroup, beam, ring };
+  }
+  const dep = { group:g, rock, cracks, corBase:ID.corBase, mineral:mineralKey, zone,
+    maxHp: M.hp * (giant?3:1), hp: M.hp * (giant?3:1), giant:!!giant, beacon,
+    nucleo, nucleoRevelado:false, nucleoMesh,
     alive:true, respawnAt:0, x, z, radius: 1.25*scale, baseY: rock.position.y };
   deposits.push(dep);
   return dep;
@@ -764,6 +1239,9 @@ function spawnDeposits(){
       const a = rand(0, Math.PI*2), d = rand(minD, maxD);
       const x = Math.cos(a)*d, z = Math.sin(a)*d;
       if (avoidMine && Math.hypot(x-MINE_CENTER.x, z-MINE_CENTER.z) < MINE_R+7) continue;
+      if (Math.hypot(x+70, z+46) < 14) continue; // o oco de gelo só tem os depósitos fixos
+      if (Math.hypot(x-74, z-30) < 14) continue; // o oco vulcânico só tem os depósitos fixos
+      if (Math.hypot(x+30, z-66) < 9) continue; // o oco do abismo só tem os depósitos fixos
       if (Math.hypot(x-STALL_POS.x, z-STALL_POS.z) < 6) continue;
       if (Math.hypot(x-SHOP_POS.x, z-SHOP_POS.z) < 7) continue;
       if (Math.hypot(x, z-26) < 6) continue;
@@ -777,13 +1255,34 @@ function spawnDeposits(){
     const a = rand(-.4, Math.PI+.4), d = rand(38, 66);
     const x = Math.cos(a)*d, z = -Math.abs(Math.sin(a))*d*.8 - 12;
     if (Math.hypot(x-MINE_CENTER.x, z-MINE_CENTER.z) < MINE_R+6) continue;
+    if (Math.hypot(x+70, z+46) < 14) continue; // nem no oco de gelo
     makeDeposit(rollMineral('colina'), x, z, 'colina');
   }
+  const VAZIO_X = MINE_CENTER.x, VAZIO_Z = MINE_CENTER.z - (MINE_R - 5); // (38, -68) fundo norte da câmara
   for (let i = 0; i < 9; i++){
     const a = rand(0, Math.PI*2), d = rand(3, MINE_R-4.5);
     const x = MINE_CENTER.x+Math.cos(a)*d, z = MINE_CENTER.z+Math.sin(a)*d;
+    if (Math.hypot(x-VAZIO_X, z-VAZIO_Z) < 5) continue; // nada nasce em cima da câmara secreta
     makeDeposit(rollMineral('mina'), x, z, 'mina');
   }
+  // depósito do Vazio: fixo, garantido e sempre no mesmo lugar (o respawn usa a mesma posição)
+  makeDeposit('vazio', VAZIO_X, VAZIO_Z, 'mina');
+  // depósitos do Gelo: fixos dentro do oco da Caverna Congelada, como o do Vazio
+  makeDeposit('gelo', -70, -46, 'gelo');
+  makeDeposit('gelo', -66, -52, 'gelo');
+  makeDeposit('gelo', -75, -41, 'gelo');
+  // depósitos do Magma: fixos dentro do oco da Mina Vulcânica, como os do Gelo
+  makeDeposit('magma', 74, 26, 'magma');
+  makeDeposit('magma', 77, 33, 'magma');
+  makeDeposit('magma', 70, 35, 'magma');
+  // depósitos do Abismo: fixos dentro do oco do Abismo Cristalino, como os do Magma
+  makeDeposit('abismo', -30, 64, 'abismo');
+  makeDeposit('abismo', -33, 67, 'abismo');
+  makeDeposit('abismo', -27, 67, 'abismo');
+  // depósitos do Ancestral: fixos dentro do oco da Mina Ancestral, como os do Abismo
+  makeDeposit('ancestral', 57, 60, 'ancestral');
+  makeDeposit('ancestral', 60, 63, 'ancestral');
+  makeDeposit('ancestral', 54, 63, 'ancestral');
   const g1 = spot(16, 30, true); if (g1) makeDeposit('ametista', g1[0], g1[1], 'campo', true);
   const g2 = spot(30, 48, true); if (g2) makeDeposit('safira', g2[0], g2[1], 'colina', true);
 }
@@ -801,14 +1300,15 @@ function initParticles(){
   pPts.frustumCulled = false; scene.add(pPts);
 }
 let pCursor = 0;
-function burst(origin, colorHex, n, spread){
+function burst(origin, colorHex, n, spread, velMult, lifeMult){
   const colAttr = pGeo.attributes.color, c = new THREE.Color(colorHex);
+  const vm = velMult || 1, lm = lifeMult || 1, sp = (spread || 2.4) * vm;
   for (let k = 0; k < n; k++){
     const i = pCursor; pCursor = (pCursor+1) % PMAX;
     pGeo.attributes.position.setXYZ(i, origin.x, origin.y, origin.z);
     colAttr.setXYZ(i, c.r, c.g, c.b);
-    pVel[i].set(rand(-1,1)*(spread||2.4), rand(1.6, 4.2), rand(-1,1)*(spread||2.4));
-    pLife[i] = rand(.45, .85);
+    pVel[i].set(rand(-1,1)*sp, rand(1.6, 4.2)*vm, rand(-1,1)*sp);
+    pLife[i] = rand(.45, .85) * lm;
   }
   colAttr.needsUpdate = true;
 }
@@ -828,16 +1328,18 @@ function updateParticles(dt){
 const fragGeo = new THREE.OctahedronGeometry(.3);
 function spawnFragments(dep){
   const M = MINERALS[dep.mineral];
-  const n = dep.giant ? rand(6, 8)|0 : (3 + (Math.random()*2|0));
+  const n = dep.giant ? rand(6, 8)|0 : (M.fragmentos || (3 + (Math.random()*2|0)));
   for (let i = 0; i < n; i++){
     const m = new THREE.Mesh(fragGeo, new THREE.MeshStandardMaterial({ color:M.cor, roughness:.2,
-      emissive:M.cor, emissiveIntensity:.55 }));
+      emissive:(M.brilho !== undefined ? M.brilho : M.cor), emissiveIntensity:.55 }));
     m.scale.y = 1.6;
-    const a = rand(0, Math.PI*2);
-    m.position.set(dep.x + Math.cos(a)*rand(.3, 1.15), .5, dep.z + Math.sin(a)*rand(.3, 1.15));
+    const a = rand(0, Math.PI*2), hs = rand(1.5, 3.2);
+    m.position.set(dep.x + Math.cos(a)*rand(.15, .45), .7, dep.z + Math.sin(a)*rand(.15, .45));
     m.castShadow = true; scene.add(m);
-    fragments.push({ mesh:m, mineral:dep.mineral, t: rand(0, 6), dieAt: performance.now() + 150000 });
+    fragments.push({ mesh:m, mineral:dep.mineral, t: rand(0, 6), dieAt: performance.now() + 150000,
+      flying:true, vx: Math.cos(a)*hs, vy: rand(2.2, 4.2), vz: Math.sin(a)*hs, spin: rand(6, 11) });
   }
+  return n;
 }
 function collectFragment(f){
   if (invTotal() >= capacidade()){
@@ -847,6 +1349,11 @@ function collectFragment(f){
   const k = f.mineral;
   S.inv[k] = (S.inv[k]||0) + 1;
   S.stats.coletados++; S.stats.porMineral[k] = (S.stats.porMineral[k]||0) + 1;
+  if (f.fromRain){ // cristal que caiu do céu: conta p/ estatística, missão m9 e conquista a9
+    S.stats.cristaisChuva = (S.stats.cristaisChuva||0) + 1;
+    if (rain.active) rain.collected++;
+    unlockAch('a9');
+  }
   const first = !S.descoberto[k];
   S.descoberto[k] = true;
   scene.remove(f.mesh);
@@ -854,16 +1361,131 @@ function collectFragment(f){
   feed('+1 '+MINERALS[k].nome, MINERALS[k].css);
   burst(f.mesh.position, MINERALS[k].cor, 6, 1.2);
   if (first) toast('💎 Novo no catálogo: '+MINERALS[k].nome+' ('+MINERALS[k].raridade+')', true);
-  if (k==='safira' || k==='rubi' || k==='solar' || k==='vazio') unlockAch('a2');
+  if (k==='safira' || k==='rubi' || k==='solar' || k==='vazio' || k==='ancestral') unlockAch('a2');
   if (k==='solar') unlockAch('a3');
   if (k==='vazio') unlockAch('a4');
+  if (k==='gelo') unlockAch('a7');
+  if (k==='magma') unlockAch('a10');
+  if (k==='abismo') unlockAch('a11');
+  if (k==='ancestral') unlockAch('a12');
+  if (tutStep === 3 && tutPhase === 'coletar'){
+    tutPhase = 'vender';
+    tutShowCard('💰 Agora vá ao Ponto de Venda (barraca amarela) para vender');
+    tutSetMarker(STALL_POS.x, STALL_POS.z);
+  }
   refreshHUD();
+  saveAuto();
   return true;
+}
+
+/* ---------------- Chuva de Cristais (evento temporário e cíclico) ----------------
+   Estado transitório: NÃO entra no save. O relógio zera ao abrir o jogo e
+   num jogo novo (o reset recarrega a página), e só anda com o jogo rodando
+   (updateRain é chamado fora da pausa/menu). Primeira chuva: 90–150 s após
+   o início; seguintes: 180–300 s após o fim da anterior. Duração: 45 s. */
+let rain = { active:false, tNext: rand(90, 150), tLeft:0, spawnT:0, collected:0 };
+/* Sorteio dos cristais que caem: as mesmas chances dos depósitos do vale.
+   Gelo e Vazio NUNCA caem do céu — continuam exclusivos das regiões deles. */
+function rollRainMineral(){
+  const r = Math.random();
+  if (r < .45) return 'quartzo';
+  if (r < .73) return 'ametista'; // 45 + 28
+  if (r < .88) return 'safira';   // 73 + 15
+  if (r < .97) return 'rubi';     // 88 + 9
+  return 'solar';                 // 97 + 3
+}
+function spawnRainCrystal(){
+  // teto de 20 cristais caindo ao mesmo tempo
+  let falling = 0;
+  for (const f of fragments) if (f.rainFall) falling++;
+  if (falling >= 20) return;
+  const key = rollRainMineral(), M = MINERALS[key];
+  // a mesh que cai é a MESMA do fragmento coletável (fragGeo + mesmo material):
+  // ao pousar ela só muda de estado — nenhuma mesh nova é criada
+  const m = new THREE.Mesh(fragGeo, new THREE.MeshStandardMaterial({ color:M.cor, roughness:.2,
+    emissive:(M.brilho !== undefined ? M.brilho : M.cor), emissiveIntensity:.55 }));
+  m.scale.y = 1.6;
+  // posição aleatória do vale aberto (x -55..55, z -40..50), fora da mina e do oco de gelo
+  let x = 0, z = 0;
+  for (let t = 0; t < 12; t++){
+    x = rand(-55, 55); z = rand(-40, 50);
+    if (Math.hypot(x - MINE_CENTER.x, z - MINE_CENTER.z) < MINE_R + 3) continue; // dentro da caverna
+    if (Math.hypot(x + 70, z + 46) < 15) continue; // dentro da Caverna Congelada
+    break;
+  }
+  m.position.set(x, 14, z);
+  m.castShadow = true; scene.add(m);
+  fragments.push({ mesh:m, mineral:key, t:0, dieAt: performance.now() + 150000,
+    flying:false, rainFall:true, fromRain:true, baseX:x, baseZ:z,
+    swayT: rand(0, 6), swayP: rand(0, Math.PI*2), vx:0, vy:0, vz:0, spin: rand(2.5, 4) });
+}
+function updateRainChip(){
+  $('rainsecs').textContent = Math.max(0, Math.ceil(rain.tLeft));
+}
+function startRain(){
+  rain.active = true; rain.tLeft = 45; rain.spawnT = 0; rain.collected = 0;
+  S.stats.chuvasVistas = (S.stats.chuvasVistas||0) + 1;
+  $('rainchip').style.display = 'block';
+  updateRainChip();
+  toast('💎 Chuva de Cristais! Cristais caem do céu — colete antes que a chuva passe!');
+  sndRain();
+  spawnRainCrystal(); // o primeiro cristal cai na hora
+  saveAuto();
+}
+function endRain(){
+  rain.active = false;
+  rain.tNext = rand(180, 300); // a próxima vem 180–300 s depois do fim desta
+  $('rainchip').style.display = 'none';
+  toast('🌤️ A Chuva de Cristais passou! Você coletou ' + rain.collected + ' cristal(is).');
+  // cristais ainda no ar NÃO congelam: seguem com rainFall=true no loop de
+  // fragmentos, caem até o chão e viram fragmentos coletáveis normais
+}
+function updateRain(dt){
+  if (rain.active){
+    rain.tLeft -= dt;
+    rain.spawnT += dt;
+    while (rain.spawnT >= 1.1){ rain.spawnT -= 1.1; spawnRainCrystal(); }
+    updateRainChip();
+    if (rain.tLeft <= 0) endRain();
+  } else {
+    rain.tNext -= dt;
+    if (rain.tNext <= 0) startRain();
+  }
 }
 
 /* ---------------- Mineração ---------------- */
 let miningHeld = false, swingT = 0, struckThisSwing = false;
+let lockHintAt = 0; // trava anti-spam da dica de mineração bloqueada (Gelo)
+let lockHintMagmaAt = 0; // trava anti-spam da dica de mineração bloqueada (Magma)
+let lockHintAbismoAt = 0; // trava anti-spam da dica de mineração bloqueada (Abismo)
+let lockHintAncestralAt = 0; // trava anti-spam da dica de mineração bloqueada (Ancestral)
 let currentTarget = null;
+/* Conta uma descoberta de núcleo: estatística + missão m13 (via
+   missionProgress, tipo 'nucleo') + conquista a13. A conquista é checada
+   ANTES de qualquer toast de revelação, para o toast dela não apagar o
+   toast da descoberta. */
+function registrarNucleo(){
+  S.stats.nucleosDescobertos = (S.stats.nucleosDescobertos||0) + 1;
+  unlockAch('a13');
+  refreshHUD();
+}
+/* Revelação do núcleo: a rocha chegou a 1/3 do HP — a mesh escondida fica
+   visível na cor certa do mineral do núcleo, com explosão de partículas na
+   mesma cor e o som de descoberta. */
+function revealNucleo(dep){
+  dep.nucleoRevelado = true;
+  const NM = MINERALS[dep.nucleo];
+  if (dep.nucleoMesh){
+    dep.nucleoMesh.material.color.setHex(NM.cor);
+    dep.nucleoMesh.material.emissive.setHex(NM.brilho !== undefined ? NM.brilho : NM.cor);
+    dep.nucleoMesh.visible = true;
+  }
+  burst(new THREE.Vector3(dep.x, 1.1, dep.z), NM.cor, 14, 1.6);
+  sndNucleo();
+  registrarNucleo(); // a conquista (e o toast dela) vem antes do toast da revelação
+  toast('✨ Algo brilha dentro da rocha — um núcleo de ' + NM.nome + '!');
+  saveAuto();
+}
 function nearestDeposit(maxDist){
   let best = null, bd = maxDist;
   for (const d of deposits){
@@ -878,6 +1500,51 @@ function strikeRock(dep){
     toast('🌑 Rocha secreta! Você precisa da Broca (loja, 500 🪙) para perfurá-la.');
     sndDeny(); return;
   }
+  if (dep.mineral === 'gelo' && S.nivel < 4){
+    // trava de verdade da Caverna Congelada (o portão é só visual): sem o
+    // Nv. 4 o Gelo não quebra; a dica repete no máximo a cada 3 s
+    const agora = performance.now();
+    if (agora - lockHintAt > 3000){
+      lockHintAt = agora;
+      toast('O Cristal de Gelo só pode ser minerado a partir do Nv. 4 — é quando a Caverna Congelada se abre.');
+      sndDeny();
+    }
+    return;
+  }
+  if (dep.mineral === 'magma' && (S.nivel < 6 || S.up.broca < 1)){
+    // trava de verdade da Mina Vulcânica (o portão é só visual): sem o
+    // Nv. 6 E a Broca o Magma não quebra; a dica repete no máximo a cada 3 s
+    const agora = performance.now();
+    if (agora - lockHintMagmaAt > 3000){
+      lockHintMagmaAt = agora;
+      toast('O Cristal de Magma só pode ser minerado quando a Mina Vulcânica se abrir (Nv. 6 + Broca 🌀).');
+      sndDeny();
+    }
+    return;
+  }
+  if (dep.mineral === 'abismo' && S.nivel < 8){
+    // trava de verdade do Abismo Cristalino (o portão é só visual): sem o
+    // Nv. 8 o Abismo não quebra; a dica repete no máximo a cada 3 s
+    const agora = performance.now();
+    if (agora - lockHintAbismoAt > 3000){
+      lockHintAbismoAt = agora;
+      toast('O Cristal do Abismo só pode ser minerado a partir do Nv. 8 — é quando o Abismo Cristalino se abre.');
+      sndDeny();
+    }
+    return;
+  }
+  if (dep.mineral === 'ancestral' && (S.nivel < 10 || S.up.broca < 2)){
+    // trava de verdade da Mina Ancestral (o portão é só visual): sem o
+    // Nv. 10 E a Broca Nv. 2 o Ancestral não quebra; a dica repete no
+    // máximo a cada 3 s
+    const agora = performance.now();
+    if (agora - lockHintAncestralAt > 3000){
+      lockHintAncestralAt = agora;
+      toast('O Cristal Ancestral só pode ser minerado quando a Mina Ancestral se abrir (Nv. 10 + Broca Nv. 2).');
+      sndDeny();
+    }
+    return;
+  }
   const dmg = danoPicareta(dep);
   dep.hp -= dmg;
   sndHit();
@@ -885,23 +1552,58 @@ function strikeRock(dep){
   burst(new THREE.Vector3(dep.x, 1.1, dep.z), 0x8a8378, 5);
   dep.group.position.y = .12;
   const frac = 1 - dep.hp/dep.maxHp;
-  dep.crack.material.opacity = frac < .34 ? 0 : frac < .67 ? .4 : .85;
-  dep.rock.material.color.copy(new THREE.Color(0x7d7468).lerp(new THREE.Color(MINERALS[dep.mineral].cor), .22 + frac*.3));
+  applyRockDamage(dep, frac);
+  // núcleo escondido: ao cair para 1/3 do HP (sem quebrar), o núcleo se revela
+  if (dep.nucleo && !dep.nucleoRevelado && dep.hp > 0 && dep.hp <= dep.maxHp/3) revealNucleo(dep);
   if (dep.hp <= 0) breakRock(dep);
   updateTargetPanel();
 }
 function breakRock(dep){
   dep.alive = false; dep.respawnAt = performance.now() + 45000;
   dep.group.visible = false;
+  if (dep.beacon) dep.beacon.group.visible = false; // o farol apaga junto com o gigante
   S.stats.rochas++;
   sndBreak();
-  burst(new THREE.Vector3(dep.x, 1, dep.z), MINERALS[dep.mineral].cor, 26, 3.4);
+  // explosão do mineral: 18 partículas na cor dele, 1,6x mais rápidas e com vida ~40% maior
+  burst(new THREE.Vector3(dep.x, 1, dep.z), MINERALS[dep.mineral].cor, 18, 2.4, 1.6, 1.4);
   burst(new THREE.Vector3(dep.x, 1, dep.z), 0x8a8378, 18, 3);
-  spawnFragments(dep);
+  // flash: reposiciona a luz reutilizável na rocha, na cor do mineral
+  if (flashLight){
+    flashLight.position.set(dep.x, 1.5, dep.z);
+    flashLight.color.setHex(MINERALS[dep.mineral].cor);
+    flashLight.intensity = 2.2;
+    flashT = .35;
+  }
+  shakeT = .3; // tremor curto de câmera (amplitude 0,14, decai a zero)
+  const nFrags = spawnFragments(dep);
+  if (dep.nucleo){
+    // núcleo escondido: se a rocha quebrou antes da revelação, a descoberta
+    // conta em silêncio (estatística + missão + conquista, sem toast próprio)
+    if (!dep.nucleoRevelado){ dep.nucleoRevelado = true; registrarNucleo(); }
+    // +1 fragmento do mineral do núcleo, pelo mesmo pipeline dos fragmentos
+    // normais (mesma geometria, mesmo voo balístico, cor do núcleo)
+    const NM = MINERALS[dep.nucleo];
+    const fm = new THREE.Mesh(fragGeo, new THREE.MeshStandardMaterial({ color:NM.cor, roughness:.2,
+      emissive:(NM.brilho !== undefined ? NM.brilho : NM.cor), emissiveIntensity:.55 }));
+    fm.scale.y = 1.6;
+    const fa = rand(0, Math.PI*2), fhs = rand(1.5, 3.2);
+    fm.position.set(dep.x + Math.cos(fa)*rand(.15, .45), .7, dep.z + Math.sin(fa)*rand(.15, .45));
+    fm.castShadow = true; scene.add(fm);
+    fragments.push({ mesh:fm, mineral:dep.nucleo, t: rand(0, 6), dieAt: performance.now() + 150000,
+      flying:true, vx: Math.cos(fa)*fhs, vy: rand(2.2, 4.2), vz: Math.sin(fa)*fhs, spin: rand(6, 11) });
+    toast('💥 Rocha de ' + MINERALS[dep.mineral].nome + ' quebrada! ✨ +1 ' + NM.nome + ' do núcleo!');
+  }
+  if (dep.giant){
+    S.stats.gigantes = (S.stats.gigantes||0) + 1;
+    unlockAch('a8');
+    toast('💎 Depósito gigante quebrado! +' + nFrags + ' fragmentos de ' + MINERALS[dep.mineral].nome + '!');
+  }
+  if (tutStep === 1 || tutStep === 2){ tutSetMarker(dep.x, dep.z); tutAdvance(3); }
   gainXP(MINERALS[dep.mineral].xp);
   if (S.stats.rochas === 1) unlockAch('a1');
   feed('Rocha quebrada! Recolha os fragmentos 💎', '#ffd98a');
   refreshHUD();
+  saveAuto();
 }
 function updateTargetPanel(){
   const dep = nearestDeposit(7);
@@ -939,7 +1641,7 @@ function updateDetector(dt){
   const prox = 1 - bd/range; // 0 longe → 1 colado
   const lit = Math.max(1, Math.ceil(prox*5));
   for (let i = 0; i < bars.length; i++) bars[i].className = i < lit ? 'on' : '';
-  $('detdist').textContent = 'sinal a ' + bd.toFixed(0) + ' m' + (bd < 6 ? ' — quase lá!' : '');
+  $('detdist').textContent = 'sinal a ' + bd.toFixed(0) + ' m' + (bd < 6 ? ' — quase lá!' : '') + (best.giant ? ' 💎 gigante!' : '');
   const ang = Math.atan2(best.x - player.position.x, best.z - player.position.z);
   $('detarrow').style.transform = 'rotate(' + ((ang - camYaw) * 180/Math.PI - 90 + 360) % 360 + 'deg)';
   beepT -= dt;
@@ -959,7 +1661,9 @@ function sellAll(bonus){
   sndCoin(); gainXP(Math.round(val * .15));
   toast('💰 Vendeu tudo por 🪙' + val + (bonus ? ' (com bônus da barraca!)' : ''));
   if (S.stats.vendidoMoedas >= 500) unlockAch('a6');
+  if (tutStep === 3 && tutPhase === 'vender') tutEnd(true);
   refreshHUD();
+  saveAuto();
   if (panelOpen) renderPanel();
 }
 
@@ -1028,9 +1732,12 @@ function buyUpgrade(key){
   const cost = u.custos[lvl];
   if (S.moedas < cost){ sndDeny(); return; }
   S.moedas -= cost; S.up[key]++;
+  if (key === 'broca' && S.nivel >= 6) openVolcanicGate(true); // Broca comprada já no Nv. 6+: a Mina Vulcânica se abre
+  if (key === 'broca' && S.up.broca >= 2 && S.nivel >= 10) openAncestralGate(true); // Broca Nv. 2 comprada já no Nv. 10+: a Mina Ancestral se abre
   if (key === 'capacete') lamp.intensity = LANTERNA[S.up.capacete] * .09;
   sndBuy(); toast('✅ ' + u.nome + ' agora: ' + u.efeito[S.up[key]], true);
   refreshHUD(); renderPanel();
+  saveAuto();
 }
 function renderMissions(b){
   let h = '';
@@ -1053,6 +1760,7 @@ function renderMissions(b){
     if (m.recompensa.xp) gainXP(m.recompensa.xp);
     sndCoin(); toast('📜 Missão completa: ' + m.nome + ' (+🪙' + m.recompensa.moedas + ')', true);
     refreshHUD(); renderPanel();
+    saveAuto();
   });
 }
 function renderCatalog(b){
@@ -1064,7 +1772,9 @@ function renderCatalog(b){
          '<div class="crar">' + (found ? M.raridade : 'Não descoberto') + '</div>' +
          (found ? '<div class="cval">🪙 ' + M.valor + '</div><div class="crar">' + M.regiao + '</div>' : '') + '</div>';
   }
-  h += '</div><div class="secttl">🏆 Conquistas</div>';
+  h += '</div>' +
+       '<p style="color:var(--muted);font-size:13px;line-height:1.5;margin:12px 2px 0">❄️ O <b style="color:var(--txt)">Cristal de Gelo</b> só aparece na Caverna Congelada, que se abre no <b style="color:var(--txt)">Nv. 4</b>. 🌋 O <b style="color:var(--txt)">Cristal de Magma</b> só aparece na Mina Vulcânica, que se abre no <b style="color:var(--txt)">Nv. 6</b> com a Broca. 💠 O <b style="color:var(--txt)">Cristal do Abismo</b> só aparece no Abismo Cristalino, que se abre no <b style="color:var(--txt)">Nv. 8</b>. 🏺 O Cristal Ancestral (Ancestral) espera na Mina Ancestral, a sudeste — o portão abre no Nv. 10 com a Broca Nv. 2. 🌑 O Cristal do Vazio fica na câmara secreta da mina e precisa da Broca. 💎 Depósitos gigantes têm 3× a resistência e soltam o dobro de fragmentos — procure o feixe dourado no Vale.</p>' +
+       '<div class="secttl">🏆 Conquistas</div>';
   for (const a of ACHIEVEMENTS){
     const got = !!S.conquistas[a.id];
     h += '<div class="achrow' + (got ? '' : ' locked') + '"><span class="aic">' + (got ? a.icone : '🔒') + '</span><span><b>' + a.nome + '</b><small>' + a.desc + '</small></span></div>';
@@ -1072,30 +1782,96 @@ function renderCatalog(b){
   b.innerHTML = h;
 }
 function renderMenu(b){
+  const saveStatus = autosaveOk
+    ? '<p><b>💾 Salvamento automático: ativo</b> — seu progresso é salvo sozinho.' +
+      (lastSaveAt ? ' Último salvamento às ' + lastSaveAt.toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit', second:'2-digit' }) + '.' : '') +
+      ' Exportar/Importar abaixo continuam como cópia de segurança.</p>'
+    : '<p><b>💾 Salvamento automático indisponível neste navegador</b> — use Exportar para guardar o progresso.</p>';
   b.innerHTML =
     '<div class="help">' +
-    '<p><b>💾 Salvamento:</b> o progresso fica guardado nesta sessão. Para guardar de verdade, exporte o arquivo de progresso e importe quando voltar — ele restaura moedas, XP, equipamentos, missões e catálogo.</p>' +
+    saveStatus +
     '<button class="bigbtn" id="expbtn">⬇️ Exportar progresso (.json)</button>' +
     '<button class="ghostbtn" id="impbtn">⬆️ Importar progresso</button>' +
     '<button class="ghostbtn" id="sndbtn">' + (S.som ? '🔊 Som: ligado' : '🔇 Som: desligado') + '</button>' +
     '<div class="secttl">🎮 Como jogar</div>' +
     '<p>🕹️ <b>Joystick</b> anda (empurre até o fim para correr) · arraste a tela para girar a câmera.</p>' +
     '<p>⛏ <b>Segure MINERAR</b> perto de uma rocha: cada golpe tira resistência, rachaduras aparecem e a rocha quebra soltando fragmentos. Ande sobre eles para coletar.</p>' +
+    '<p>🪨 <b>Cada mineral tem sua rocha</b>: forma, tamanho e cor da pedra denunciam o que há dentro — dá para reconhecer o mineral de longe, sem precisar chegar perto.</p>' +
+    '<p>💎 <b>Depósitos gigantes</b> têm 3× a resistência e soltam o dobro de fragmentos — procure o <b>feixe dourado</b> no Vale.</p>' +
+    '<p>✨ Algumas rochas escondem um núcleo de mineral mais raro — quando a rocha estiver quase quebrando, o brilho do núcleo aparece: quebre-a para soltar o fragmento dele.</p>' +
+    '<p>💎 <b>Chuva de Cristais</b>: de tempos em tempos, cristais caem do céu no Vale aberto durante <b>45 segundos</b> (o chip dourado no topo mostra a contagem). Corra para recolher os fragmentos que pousarem — eles valem o mesmo que os de mineração, contam nas missões de coleta e na missão <b>Chuva de cristais</b>. Cristal de Gelo e Cristal do Vazio nunca caem do céu: continuam exclusivos das regiões deles.</p>' +
     '<p>📡 <b>Detector</b>: apita e mostra seta/distância do depósito mais próximo. Melhore o alcance na loja.</p>' +
     '<p>💰 <b>Vender</b>: na barraca 💰 do centro do Vale (botão que aparece ao chegar perto) você ganha +10%. Pela mochila, vende pelo preço normal.</p>' +
     '<p>🖥️ <b>Teclado</b>: WASD/setas anda · Shift corre · Espaço ou E minera · F detector · B mochila.</p>' +
-    '<div class="secttl">🗺️ Regiões futuras</div>' +
-    '<p>Caverna Congelada, Mina Vulcânica, Abismo Cristalino e Mina Ancestral já têm portões no Vale — serão desbloqueadas nas próximas versões.</p>' +
+    '<div class="secttl">🗺️ Regiões do Vale</div>' +
+    '<p>A <b>Caverna Congelada</b> se abre no <b>Nv. 4</b> e guarda o Cristal de Gelo ❄️ — o portão dela fica a oeste do Vale. A <b>Mina Vulcânica</b>, a leste, guarda o Cristal de Magma 🌋 — o portão dela abre no <b>Nv. 6</b> com a <b>Broca</b>. O <b>Abismo Cristalino</b>, ao sul, guarda o Cristal do Abismo 💠 — o portão dele abre no <b>Nv. 8</b>. 🏺 A Mina Ancestral, a sudeste, guarda o Cristal Ancestral — o portão abre no Nv. 10 com a Broca Nv. 2.</p>' +
     '<button class="ghostbtn danger" id="resetbtn">🗑️ Recomeçar do zero</button>' +
     '</div>';
   $('expbtn').onclick = exportSave;
   $('impbtn').onclick = () => $('savefile').click();
   $('sndbtn').onclick = () => { S.som = !S.som; renderPanel(); };
   $('resetbtn').onclick = e => {
-    if (e.target.dataset.confirm){ location.reload(); }
+    if (e.target.dataset.confirm){
+      // novo jogo: zera tudo, mas preserva o flag de quem já concluiu o tutorial
+      const tutFeito = !!S.tutorialConcluido;
+      S = freshState(); S.tutorialConcluido = tutFeito;
+      saveAuto(); location.reload();
+    }
     e.target.dataset.confirm = '1'; e.target.textContent = '⚠️ Tem certeza? Toque de novo para apagar tudo e recomeçar';
   };
 }
+
+/* ---------------- Salvamento automático (localStorage) ---------------- */
+const SAVE_KEY = 'crystalHunterSaveV1';
+let autosaveOk = false, lastSaveAt = null, suppressAutoSave = false;
+try {
+  const probe = '__ch_probe__';
+  localStorage.setItem(probe, '1');
+  localStorage.removeItem(probe);
+  autosaveOk = true;
+} catch(e){ autosaveOk = false; }
+
+function saveAuto(){
+  if (!autosaveOk || suppressAutoSave) return;
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ jogo:'crystal-hunter-3d', versao:1, salvoEm:new Date().toISOString(), estado:S }));
+    lastSaveAt = new Date();
+  } catch(e){ autosaveOk = false; }
+}
+function clearAutoSave(){
+  try { localStorage.removeItem(SAVE_KEY); } catch(e){}
+  lastSaveAt = null;
+}
+function temProgresso(e){
+  if (!e) return false;
+  const st = e.stats || {};
+  return (st.rochas||0) > 0 || (e.nivel||1) > 1 || (e.moedas||0) > 0 ||
+         (st.coletados||0) > 0 || (e.descoberto && Object.keys(e.descoberto).length > 0);
+}
+function applyLoadedState(e){
+  const base = freshState();
+  S = Object.assign(base, e);
+  S.inv = e.inv||{}; S.up = Object.assign(freshState().up, e.up||{});
+  S.stats = Object.assign(freshState().stats, e.stats||{});
+  // save antigo sem o flag, mas já com progresso: veterano não refaz o tutorial
+  if (e.tutorialConcluido === undefined && temProgresso(e)) S.tutorialConcluido = true;
+  lamp.intensity = LANTERNA[S.up.capacete] * .09;
+}
+function loadAutoSave(){
+  if (!autosaveOk) return false;
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw);
+    if (!parsed || parsed.jogo !== 'crystal-hunter-3d' || !parsed.estado) return false;
+    applyLoadedState(parsed.estado);
+    if (parsed.salvoEm){ const d = new Date(parsed.salvoEm); if (!isNaN(d.getTime())) lastSaveAt = d; }
+    return true;
+  } catch(e){ return false; } // save corrompido: ignora e começa um jogo novo
+}
+setInterval(() => { if (started) saveAuto(); }, 15000);
+addEventListener('pagehide', () => saveAuto());
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveAuto(); });
 
 /* ---------------- Salvar / carregar (arquivo) ---------------- */
 function exportSave(){
@@ -1113,13 +1889,14 @@ function importSave(file){
     try {
       const parsed = JSON.parse(r.result);
       if (!parsed || parsed.jogo !== 'crystal-hunter-3d' || !parsed.estado) throw new Error('formato');
-      const base = freshState(), e = parsed.estado;
-      S = Object.assign(base, e);
-      S.inv = e.inv||{}; S.up = Object.assign(freshState().up, e.up||{});
-      S.stats = Object.assign(freshState().stats, e.stats||{});
-      lamp.intensity = LANTERNA[S.up.capacete] * .09;
+      applyLoadedState(parsed.estado);
+      if (S.nivel >= 4) openFrozenGate(false); // save importado no Nv. 4+: portão aberto, sem toast
+      if (S.nivel >= 6 && S.up.broca >= 1) openVolcanicGate(false); // save importado no Nv. 6 com a Broca: portão aberto, sem toast
+      if (S.nivel >= 8) openAbyssGate(false); // save importado no Nv. 8+: portão aberto, sem toast
+      if (S.nivel >= 10 && S.up.broca >= 2) openAncestralGate(false); // save importado no Nv. 10 com a Broca Nv. 2: portão aberto, sem toast
       toast('✅ Progresso carregado! Nv. ' + S.nivel + ' · 🪙 ' + S.moedas, true);
-      sndBuy(); closePanel(); hideStart(); started = true; refreshHUD();
+      sndBuy(); closePanel(); hideStart(); started = true; maybeStartTutorial(); refreshHUD();
+      saveAuto();
     } catch(err){ toast('⚠️ Arquivo inválido — nenhum progresso foi alterado.'); sndDeny(); }
   };
   r.readAsText(file);
@@ -1202,7 +1979,7 @@ function updateContext(){
   const nearShop = Math.hypot(p.x - SHOP_POS.x, p.z - SHOP_POS.z) < 7;
   const nearBoard = Math.hypot(p.x - BOARD_POS.x, p.z - BOARD_POS.z) < 4.6;
   let gate = null;
-  for (const g of lockedGates) if (Math.hypot(p.x - g.pos.x, p.z - g.pos.z) < 6) gate = g;
+  for (const g of lockedGates) if (!g.open && Math.hypot(p.x - g.pos.x, p.z - g.pos.z) < 6) gate = g;
   const wrap = $('ctxwrap'), btn = $('ctxbtn');
   ctxAction = null;
   if (panelOpen){ wrap.style.display = 'none'; return; }
@@ -1220,9 +1997,89 @@ function updateContext(){
   wrap.style.display = ctxAction ? 'block' : 'none';
 }
 
+/* ---------------- Tutorial guiado (primeiros 60 s) ----------------
+   3 passos, nunca bloqueia o jogo: cartão no rodapé + marcador dourado
+   (feixe + anel, só 2 meshes, sem luz nem som novos). O progresso vive
+   em S.tutorialConcluido, dentro do mesmo save do autosave. */
+let tutStep = 0, tutPhase = 'coletar', tutTarget = null;
+let tutBeam = null, tutRing = null;
+function buildTutMarker(){
+  tutBeam = new THREE.Mesh(new THREE.CylinderGeometry(.55, .55, 15, 12, 1, true),
+    new THREE.MeshBasicMaterial({ color:0xf2b134, transparent:true, opacity:.26, side:THREE.DoubleSide, depthWrite:false }));
+  tutBeam.position.y = 7.5; tutBeam.visible = false; scene.add(tutBeam);
+  tutRing = new THREE.Mesh(new THREE.RingGeometry(1.15, 1.55, 36),
+    new THREE.MeshBasicMaterial({ color:0xffcf5e, transparent:true, opacity:.95, side:THREE.DoubleSide, depthWrite:false }));
+  tutRing.rotation.x = -Math.PI/2; tutRing.position.y = .07; tutRing.visible = false; scene.add(tutRing);
+}
+function tutSetMarker(x, z){
+  if (!tutBeam || !tutRing) return;
+  tutBeam.position.x = x; tutBeam.position.z = z; tutBeam.visible = true;
+  tutRing.position.x = x; tutRing.position.z = z; tutRing.visible = true;
+}
+function tutHideMarker(){ if (tutBeam) tutBeam.visible = false; if (tutRing) tutRing.visible = false; }
+function tutPickRock(){
+  // rocha inteira mais próxima do jogador (ponto de nascimento);
+  // se não houver nenhuma inteira, mira na que volta primeiro
+  let best = null, bd = 1e9, soonest = null, st = Infinity;
+  for (const d of deposits){
+    if (d.alive){
+      const dist = Math.hypot(player.position.x - d.x, player.position.z - d.z);
+      if (dist < bd){ bd = dist; best = d; }
+    } else if (d.respawnAt < st){ st = d.respawnAt; soonest = d; }
+  }
+  return best || soonest;
+}
+function tutShowCard(txt){
+  $('tuttext').textContent = txt;
+  $('tutcard').style.display = 'flex';
+}
+function maybeStartTutorial(){
+  if (S.tutorialConcluido || tutStep > 0) return;
+  tutStep = 1; tutPhase = 'coletar';
+  tutTarget = tutPickRock();
+  if (tutTarget) tutSetMarker(tutTarget.x, tutTarget.z);
+  tutShowCard('PASSO 1/3 — 🕹️ Ande com o joystick até a rocha brilhante 💎');
+}
+function tutAdvance(n){
+  tutStep = n;
+  if (n === 2){
+    tutShowCard('PASSO 2/3 — ⛏️ Segure o botão MINERAR até a rocha quebrar');
+    $('btnmine').classList.add('tutglow');
+  } else if (n === 3){
+    tutPhase = 'coletar';
+    $('btnmine').classList.remove('tutglow');
+    tutShowCard('PASSO 3/3 — 💎 Passe por cima dos fragmentos para coletar');
+  }
+}
+function tutEnd(parabens){
+  tutStep = 0; tutTarget = null;
+  S.tutorialConcluido = true;
+  $('tutcard').style.display = 'none';
+  $('btnmine').classList.remove('tutglow');
+  tutHideMarker();
+  if (parabens) toast('🎉 Você aprendeu o básico! Explore, minere e fique rico 💎', true);
+  saveAuto();
+}
+function updateTutorial(t){
+  if (tutStep === 0) return;
+  if (tutRing && tutRing.visible){ // pulso do anel (só visual)
+    const s = 1 + Math.sin(t*.005)*.18;
+    tutRing.scale.set(s, s, 1);
+  }
+  if (panelOpen) return; // painel aberto pausa o jogo — e o tutorial junto
+  if (tutStep === 1){
+    if (!tutTarget || !tutTarget.alive){
+      const novo = tutPickRock();
+      if (novo && novo !== tutTarget){ tutTarget = novo; tutSetMarker(novo.x, novo.z); }
+    }
+    if (tutTarget && Math.hypot(player.position.x - tutTarget.x, player.position.z - tutTarget.z) <= 2.8) tutAdvance(2);
+  }
+}
+
 /* ---------------- Loop principal ---------------- */
 let started = false, walkPhase = 0, lastT = 0;
 const tmpV = new THREE.Vector3();
+const shakeV = new THREE.Vector3();
 function animate(t){
   requestAnimationFrame(animate);
   const dt = Math.min(.05, (t - lastT)/1000 || .016); lastT = t;
@@ -1311,18 +2168,51 @@ function animate(t){
   const now = performance.now();
   for (let i = fragments.length-1; i >= 0; i--){
     const f = fragments[i];
-    f.t += dt*3;
-    f.mesh.rotation.y += dt*2.4;
-    f.mesh.position.y = .5 + Math.sin(f.t)*.16;
+    if (f.rainFall){
+      // queda da Chuva de Cristais: 6 u/s de 14u de altura, girando e com
+      // balanço leve para os lados em torno da posição de nascimento.
+      // Roda mesmo com a chuva já encerrada — nada fica congelado no céu.
+      f.swayT += dt;
+      f.mesh.position.y -= 6*dt;
+      f.mesh.position.x = f.baseX + Math.sin(f.swayT*2.2 + f.swayP)*.45;
+      f.mesh.position.z = f.baseZ + Math.cos(f.swayT*1.8 + f.swayP)*.45;
+      f.mesh.rotation.y += dt*f.spin;
+      f.mesh.rotation.x += dt*f.spin*.6;
+      if (f.mesh.position.y <= .3){
+        // pousou: vira fragmento coletável normal (mesma mesh, mesmo fluxo)
+        f.mesh.position.y = .3;
+        f.rainFall = false; f.flying = false;
+        f.t = -Math.PI/2; // flutuação de repouso recomeça do ponto baixo, como nos fragmentos de rocha
+        burst(f.mesh.position, MINERALS[f.mineral].cor, 4, 1);
+      }
+    } else if (f.flying){
+      // voo balístico pós-quebra: gravidade de 9 u/s² e giro rápido no ar
+      f.vy -= 9*dt;
+      f.mesh.position.x += f.vx*dt;
+      f.mesh.position.y += f.vy*dt;
+      f.mesh.position.z += f.vz*dt;
+      f.mesh.rotation.x += dt*f.spin;
+      f.mesh.rotation.y += dt*f.spin*1.4;
+      if (f.mesh.position.y <= .3){
+        f.mesh.position.y = .3;
+        f.flying = false;
+        f.t = -Math.PI/2; // flutuação de repouso recomeça do ponto baixo — sem salto visual
+      }
+    } else {
+      f.t += dt*3;
+      f.mesh.rotation.y += dt*2.4;
+      f.mesh.rotation.x *= Math.max(0, 1 - dt*5); // o giro do voo assenta aos poucos
+      f.mesh.position.y = .5 + Math.sin(f.t)*.16;
+    }
     if (now > f.dieAt){ scene.remove(f.mesh); fragments.splice(i, 1); continue; }
-    // ímã de coleta: fragmentos próximos voam até o jogador
+    // ímã de coleta: fragmentos próximos voam até o jogador (só depois de pousados)
     const fdx = player.position.x - f.mesh.position.x, fdz = player.position.z - f.mesh.position.z;
     const fd = Math.hypot(fdx, fdz);
-    if (!panelOpen && fd < 5 && fd > .01){
+    if (!panelOpen && !f.flying && !f.rainFall && fd < 5 && fd > .01){
       f.mesh.position.x += fdx/fd * Math.min(fd, dt*10);
       f.mesh.position.z += fdz/fd * Math.min(fd, dt*10);
     }
-    if (!panelOpen && Math.hypot(player.position.x - f.mesh.position.x, player.position.z - f.mesh.position.z) < 2.2){
+    if (!panelOpen && !f.rainFall && Math.hypot(player.position.x - f.mesh.position.x, player.position.z - f.mesh.position.z) < 2.2){
       if (collectFragment(f)) fragments.splice(i, 1);
       else { f.mesh.position.x += rand(-1,1); } // mochila cheia: empurra p/ não travar o toque
     }
@@ -1331,17 +2221,41 @@ function animate(t){
   for (const d of deposits){
     if (!d.alive && now > d.respawnAt){
       d.alive = true; d.hp = d.maxHp; d.group.visible = true;
-      d.crack.material.opacity = 0; d.group.position.y = 0;
-      d.rock.material.color.copy(new THREE.Color(0x7d7468).lerp(new THREE.Color(MINERALS[d.mineral].cor), .22));
+      d.group.position.y = 0;
+      applyRockDamage(d, 0); // renasce intacta: sem rachaduras e na cor própria da rocha
+      // núcleo escondido: sorteia um núcleo novo, esconde a mesh e atualiza a cor dela
+      d.nucleo = rollNucleo(d.mineral, d.giant);
+      d.nucleoRevelado = false;
+      if (d.nucleoMesh){
+        d.nucleoMesh.visible = false;
+        const alvoN = MINERALS[d.nucleo || NUCLEO_DE[d.mineral]];
+        d.nucleoMesh.material.color.setHex(alvoN.cor);
+        d.nucleoMesh.material.emissive.setHex(alvoN.brilho !== undefined ? alvoN.brilho : alvoN.cor);
+      }
       burst(new THREE.Vector3(d.x, 1, d.z), MINERALS[d.mineral].cor, 8, 1.4);
+      if (d.giant){
+        if (d.beacon) d.beacon.group.visible = true; // o farol reacende com o gigante
+        toast('💎 Um depósito gigante renasceu no Vale — procure o feixe dourado!');
+      }
     }
     if (d.alive && d !== target) d.group.position.y = Math.max(0, d.group.position.y - dt*1.4);
+  }
+  /* --- pulso do farol dos gigantes: feixe e anel respiram devagar --- */
+  const pulse = Math.sin(t*.0025);
+  for (const d of deposits){
+    if (d.beacon){
+      d.beacon.beam.material.opacity = .16 + .08*pulse;
+      const rs = 1 + .08*pulse;
+      d.beacon.ring.scale.set(rs, rs, 1);
+    }
   }
 
   updateParticles(dt);
   updateTargetPanel();
   updateDetector(dt);
   updateContext();
+  updateTutorial(t);
+  if (!panelOpen) updateRain(dt); // o relógio da chuva só anda com o jogo rodando (sem pausa/menu)
 
   /* --- câmera em terceira pessoa --- */
   const dist = 10.5, h = 3.4 + camPitch*5;
@@ -1354,7 +2268,25 @@ function animate(t){
   camera.position.lerp(tmpV, 1 - Math.pow(.0001, dt));
   camera.lookAt(player.position.x, player.position.y + 2.1, player.position.z);
 
+  /* --- flash da quebra: intensidade decai linearmente e apaga sozinha em ~0,35 s --- */
+  if (flashT > 0){
+    flashT -= dt;
+    if (flashLight) flashLight.intensity = 2.2 * Math.max(0, flashT / .35);
+    if (flashT <= 0 && flashLight) flashLight.intensity = 0;
+  }
+  /* --- tremor da quebra: só a posição treme (o olhar segue no jogador) e o deslocamento
+         é removido logo após o render — a câmera volta exatamente à posição base --- */
+  let shaken = false;
+  if (shakeT > 0){
+    shakeT -= dt;
+    const k = .14 * Math.max(0, shakeT / .3);
+    shakeV.set(rand(-1,1)*k, rand(-1,1)*k*.7, rand(-1,1)*k);
+    camera.position.add(shakeV);
+    shaken = true;
+  }
+
   renderer.render(scene, camera);
+  if (shaken) camera.position.sub(shakeV);
 }
 
 /* ---------------- Início ---------------- */
@@ -1363,8 +2295,9 @@ function hideStart(){
   $('hud').style.display = 'block';
   $('touch').style.display = 'block';
 }
-$('btnplay').addEventListener('click', () => { audio(); hideStart(); started = true; toast('⛏ Bem-vindo ao Vale dos Cristais! Quebre sua primeira rocha.', true); });
+$('btnplay').addEventListener('click', () => { audio(); hideStart(); started = true; maybeStartTutorial(); toast('⛏ Bem-vindo ao Vale dos Cristais! Quebre sua primeira rocha.', true); if (S.tutorialConcluido) toast('💎 Depósitos gigantes brilham com um feixe dourado no Vale!', true); });
 $('btnload').addEventListener('click', () => $('savefile').click());
+$('tutskip').addEventListener('click', () => tutEnd(false));
 
 buildWorld();
 buildPlayer();
@@ -1372,10 +2305,18 @@ camera.position.set(player.position.x, 6, player.position.z + 13);
 camera.lookAt(player.position.x, 2, player.position.z);
 spawnDeposits();
 initParticles();
+buildTutMarker();
 lamp.intensity = 0;
+const restored = loadAutoSave();
+if (S.nivel >= 4) openFrozenGate(false); // save já no Nv. 4+: o portão nasce aberto, sem toast
+if (S.nivel >= 6 && S.up.broca >= 1) openVolcanicGate(false); // save já no Nv. 6 com a Broca: o portão nasce aberto, sem toast
+if (S.nivel >= 8) openAbyssGate(false); // save já no Nv. 8+: o portão nasce aberto, sem toast
+if (S.nivel >= 10 && S.up.broca >= 2) openAncestralGate(false); // save já no Nv. 10 com a Broca Nv. 2: o portão nasce aberto, sem toast
 setupInput();
 refreshHUD();
+if (restored && temProgresso(S)) toast('✅ Progresso restaurado! Nv. ' + S.nivel + ' · 🪙 ' + S.moedas, true);
 requestAnimationFrame(animate);
+if (window.__hideSplash) window.__hideSplash(); /* boot concluído: a tela de abertura some com fade */
 </script>
 </body>
 </html>
