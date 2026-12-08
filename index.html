@@ -851,7 +851,7 @@ function addObstacle(x, z, r){ const o = { x, z, r }; obstacles.push(o); return 
 function buildWorld(){
   scene = new THREE.Scene();
   scene.background = new THREE.Color(0xe3d2ab);
-  scene.fog = new THREE.Fog(0xe3d2ab, 70, 165);
+  scene.fog = new THREE.Fog(0xe3d2ab, 85, 220);
   camera = new THREE.PerspectiveCamera(innerWidth > innerHeight ? 66 : 58, innerWidth/innerHeight, .1, 400);
 
   renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:'high-performance' });
@@ -909,6 +909,13 @@ function buildWorld(){
   });
   const lintel = new THREE.Mesh(new THREE.BoxGeometry(9.5, 1.8, 1.8), archMat);
   lintel.position.set(MINE_CENTER.x, 6.9, MINE_CENTER.z+MINE_R-1); scene.add(lintel);
+  // estalactites sob o lintel do arco da mina (ciclo 34): o único teto real do jogo — 3 cones de pedra pendurados, ponta a 4.8u, bem acima da câmera e do jogador; só visual, sem colisor
+  COROA.estalactites.x.forEach(ex=>{
+    const st = new THREE.Mesh(new THREE.ConeGeometry(COROA.estalactites.raio, COROA.estalactites.altura, 6), archMat);
+    st.rotation.x = Math.PI;
+    st.position.set(ex, COROA.estalactites.y, COROA.estalactites.z);
+    scene.add(st);
+  });
   const mineSign = textSign('⛏ MINA', '#3a2c1c', '#ffd98a', 6.4);
   mineSign.position.set(MINE_CENTER.x, 8.6, MINE_CENTER.z+MINE_R-.8); scene.add(mineSign);
   // anel de rochas ao redor da câmara (parede da caverna) com abertura ao sul
@@ -994,6 +1001,7 @@ function buildWorld(){
       r.position.set(CX + Math.cos(a)*11.7, .32, CZ + Math.sin(a)*11.7);
       r.rotation.set(rand(0,3), rand(0,3), 0); r.castShadow = true; scene.add(r);
     }
+    coroaRegiao(CX, CZ, 12, iceMat, mat(0x7fa8b8, { roughness:.65 }));
   })();
 
   /* ----- Mina Vulcânica: oco de basalto a leste, além do portão (centro em (74,30)) ----- */
@@ -1027,6 +1035,7 @@ function buildWorld(){
         new THREE.MeshBasicMaterial({ color:0xff7b00 }));
       lava.rotation.x = -Math.PI/2; lava.position.set(p[0], .06, p[1]); scene.add(lava);
     });
+    coroaRegiao(CX, CZ, 10, magMat, mat(0x5a2e20, { roughness:.9 }));
   })();
 
   /* ----- Abismo Cristalino: oco escuro ao sul, além do portão (centro em (-30,66)) ----- */
@@ -1060,6 +1069,7 @@ function buildWorld(){
         new THREE.MeshBasicMaterial({ color:0x2fd6c8 }));
       pool.rotation.x = -Math.PI/2; pool.position.set(p[0], .06, p[1]); scene.add(pool);
     });
+    coroaRegiao(CX, CZ, 6, abMat, mat(0x1f3a44, { roughness:.9 }));
   })();
 
   /* ----- Mina Ancestral: oco de pedra antiga a sudeste, além do portão (centro em (57,62)) ----- */
@@ -1093,6 +1103,7 @@ function buildWorld(){
         new THREE.MeshBasicMaterial({ color:0xf2d06b }));
       pool.rotation.x = -Math.PI/2; pool.position.set(p[0], .06, p[1]); scene.add(pool);
     });
+    coroaRegiao(CX, CZ, 6, anMat, mat(0x6b5a33, { roughness:.9 }));
   })();
 
   /* ----- barraca de venda ----- */
@@ -1421,6 +1432,32 @@ function animarCeu(dt){
    são os mesmos de sempre; nenhuma luz nova.
    ============================================================ */
 const LAGOA = { x:-34, z:30, raio:6.5, colisor:6.2, aneis:3, duracaoAnel:4, opacidadeAnel:.45, opacidadeBrilho:.12, velBrilho:.05, opacidadeAgua:.96, respiracaoAgua:.04 };
+const COROA = { clusters:[60,130,250], estalagmites:[110,185,300], raioExtra:2.5, cristalCentral:.5, cristalCentralAltura:1.8, cristalLado:[.32,.26], estalagmiteRaio:.7, estalagmiteAltura:2.2, estalactites:{ x:[35,38,41], y:5.4, z:-32, raio:.35, altura:1.2 } };
+function coroaRegiao(CX, CZ, raioDisco, matCristal, matPedra){
+  const R = raioDisco + COROA.raioExtra;
+  COROA.clusters.forEach(ang=>{
+    const a = ang * Math.PI / 180;
+    const px = CX + Math.cos(a) * R, pz = CZ + Math.sin(a) * R;
+    const central = new THREE.Mesh(new THREE.OctahedronGeometry(COROA.cristalCentral), matCristal);
+    central.scale.y = COROA.cristalCentralAltura;
+    central.position.set(px, COROA.cristalCentral * 1.6, pz);
+    central.rotation.z = .12; scene.add(central);
+    const tx = -Math.sin(a), tz = Math.cos(a);
+    [{ s:COROA.cristalLado[0], d:.55, tilt:.25 }, { s:COROA.cristalLado[1], d:-.5, tilt:-.2 }].forEach(l=>{
+      const c = new THREE.Mesh(new THREE.OctahedronGeometry(l.s), matCristal);
+      c.scale.y = 1.5;
+      c.position.set(px + tx * l.d, l.s * 1.4, pz + tz * l.d);
+      c.rotation.z = l.tilt; scene.add(c);
+    });
+  });
+  COROA.estalagmites.forEach(ang=>{
+    const a = ang * Math.PI / 180;
+    const px = CX + Math.cos(a) * R, pz = CZ + Math.sin(a) * R;
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(COROA.estalagmiteRaio, COROA.estalagmiteAltura, 6), matPedra);
+    cone.position.set(px, COROA.estalagmiteAltura / 2, pz);
+    cone.rotation.z = .08; scene.add(cone);
+  });
+}
 let lagoa = null; // { disco, aneis, brilho, tempo } — montado na construção do mundo
 
 function animarLagoa(dt){
