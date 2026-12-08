@@ -66,6 +66,9 @@
       #rainchip{ position:absolute; top:calc(10px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); display:none; background:linear-gradient(180deg,#ffd968,#f2b134); color:#3a2a02; border:1px solid #ffe9a8; border-radius:99px; padding:7px 16px; font-family:'Chakra Petch',sans-serif; font-weight:700; font-size:15px; white-space:nowrap; z-index:6; animation:rainpulse 1.6s ease-in-out infinite; }
       @keyframes rainpulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(242,177,52,.45); } 50%{ box-shadow:0 0 0 9px rgba(242,177,52,0); } }
       @media (max-width:640px){ #rainchip{ top:calc(196px + env(safe-area-inset-top)); font-size:13.5px; padding:6px 13px; } }
+      /* chip dos eventos do vale (veio raro / sinal misterioso): mesmo estilo visual do chip da chuva */
+      #chip-evento{ position:absolute; top:calc(10px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); display:none; background:linear-gradient(180deg,#ffd968,#f2b134); color:#3a2a02; border:1px solid #ffe9a8; border-radius:99px; padding:7px 16px; font-family:'Chakra Petch',sans-serif; font-weight:700; font-size:15px; white-space:nowrap; z-index:6; animation:rainpulse 1.6s ease-in-out infinite; }
+      @media (max-width:640px){ #chip-evento{ top:calc(196px + env(safe-area-inset-top)); font-size:13.5px; padding:6px 13px; } }
       #objective{ position:absolute; top:calc(118px + env(safe-area-inset-top)); left:10px; max-width:min(330px,72vw); background:var(--chip); border:1px solid var(--line); border-left:4px solid var(--amber); border-radius:10px; padding:8px 11px; font-size:13px; line-height:1.35; color:var(--txt); }
       #objective b{ color:var(--amber); display:block; font-size:11px; letter-spacing:.6px; text-transform:uppercase; margin-bottom:2px; }
 
@@ -264,6 +267,7 @@
         </div>
       </div>
       <div id="rainchip">💎 Chuva de Cristais <span id="rainsecs">45</span>s</div>
+      <div id="chip-evento"><span id="eventlabel">🌟 Veio raro</span> <span id="eventsecs">90</span>s</div>
       <div id="objective"><b>Objetivo</b><span id="objtext">Encontre uma rocha com cristais brilhando e segure o botão ⛏ MINERAR para quebrá-la.</span></div>
       <div id="feed"></div>
       <div id="target">
@@ -456,7 +460,10 @@ const MISSIONS = [
   { id:'m21', nome:'Olho de exploradora', desc:'Esgote um veio mineral (quebre todas as rochas de um veio).', meta:1, tipo:'veio', recompensa:{moedas:300, xp:50} },
   { id:'m22', nome:'Coleção do Nico', desc:'Recolha 3 Ametistas para o colecionador Nico.', meta:3, tipo:'coletar', mineral:'ametista', recompensa:{moedas:350, xp:60} },
   { id:'m23', nome:'Detector profissional', desc:'Compre o Detector Profissional (Nv. 4) na Loja.', meta:4, tipo:'detector', recompensa:{moedas:400, xp:80} },
-  { id:'m24', nome:'Coleção do Vale', desc:'Complete uma coleção no catálogo (ex.: os 4 minerais do Vale).', meta:1, tipo:'colecao', recompensa:{moedas:400, xp:80} }
+  { id:'m24', nome:'Coleção do Vale', desc:'Complete uma coleção no catálogo (ex.: os 4 minerais do Vale).', meta:1, tipo:'colecao', recompensa:{moedas:400, xp:80} },
+  { id:'m25', nome:'Abalo subterrâneo', desc:'Quebre 3 rochas de abalo subterrâneo.', meta:3, tipo:'abalo', recompensa:{moedas:350, xp:60} },
+  { id:'m26', nome:'Veio raro', desc:'Esgote 1 veio raro (quebre as 5 rochas antes do tempo acabar).', meta:1, tipo:'veioraro', recompensa:{moedas:400, xp:70} },
+  { id:'m27', nome:'Expedição especial', desc:'Complete 1 expedição do sinal misterioso.', meta:1, tipo:'expedicao', recompensa:{moedas:450, xp:90} }
 ];
 /* Metas diárias: todo dia o jogo sorteia 3 desafios desta tabela (sorteio
    determinístico pela data — ver sortearMetasDiarias) e eles aparecem no
@@ -498,7 +505,10 @@ const ACHIEVEMENTS = [
   { id:'a19', icone:'🧑‍🤝‍🧑', nome:'Amigo do Vale', desc:'Conheça os 4 moradores do Vale.' },
   { id:'a23', icone:'📡', nome:'Detector profissional', desc:'Tenha o Detector Profissional (Nv. 4) — ele identifica a raridade e fareja núcleos ocultos.' },
   { id:'a24', icone:'🏆', nome:'Coleção completa', desc:'Descubra os 10 minerais do catálogo.' },
-  { id:'a25', icone:'📅', nome:'Rotina de minerador', desc:'Complete as 3 metas diárias num só dia.' }
+  { id:'a25', icone:'📅', nome:'Rotina de minerador', desc:'Complete as 3 metas diárias num só dia.' },
+  { id:'a26', icone:'🌋', nome:'Terra tremeu', desc:'Quebre uma rocha de abalo subterrâneo.' },
+  { id:'a27', icone:'🌟', nome:'Veio raro', desc:'Esgote um veio raro.' },
+  { id:'a28', icone:'🗺️', nome:'Sinal misterioso', desc:'Complete uma expedição do sinal misterioso.' }
 ];
 
 /* Bento, o vendedor da barraca: 4 níveis derivados do TOTAL de moedas
@@ -558,7 +568,7 @@ function freshState(){
     veios:{},
     baus:{},
     npcs:{},
-    stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, travadas:0, bausAbertos:0, porMineral:{} },
+    stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, travadas:0, bausAbertos:0, abaloQuebradas:0, veiosRarosCompletos:0, expedicoesCompletas:0, porMineral:{} },
     tutorialConcluido:false,
     som:true
   };
@@ -621,6 +631,8 @@ const sndDeny  = () => tone(220, .15, 'sawtooth', .1, 0, 160);
 const sndRain  = () => { [1318.5, 1760, 2349.3].forEach((f,i)=>tone(f,.22,'sine',.12,i*.1)); };
 /* descoberta do núcleo escondido: arpejo agudo de 3 notas, um degrau acima do som da chuva */
 const sndNucleo = () => { [1047, 1319, 1568].forEach((f,i)=>tone(f,.22,'sine',.12,i*.09)); };
+/* abalo subterrâneo: ruído baixo filtrado + tom grave de 55 Hz — o vale inteiro treme */
+const sndAbalo = () => { noiseBurst(.6, .9, 220); tone(55, .7, 'sine', .5); };
 
 /* ---------------- UI helpers ---------------- */
 const $ = id => document.getElementById(id);
@@ -683,6 +695,9 @@ function missionProgress(m){
   if (m.tipo==='bau') return S.stats.bausAbertos||0;
   if (m.tipo==='coletar') return S.stats.porMineral[m.mineral]||0;
   if (m.tipo==='colecao') return Object.keys(S.colecoes||{}).length;
+  if (m.tipo==='abalo') return S.stats.abaloQuebradas||0;
+  if (m.tipo==='veioraro') return S.stats.veiosRarosCompletos||0;
+  if (m.tipo==='expedicao') return S.stats.expedicoesCompletas||0;
   return 0;
 }
 /* Coleções do catálogo: paga (uma única vez por conjunto) todo conjunto de
@@ -799,7 +814,7 @@ let player, pBody, pArmR, pArmL, pLegR, pLegL, pHead, lamp, pickMat;
 let vendedor = null; // Bento, o NPC da barraca: { grupo, corpo, cabeca, bracoD, bracoE, decor, nivel }
 let ROUPAS_BENTO = null; // material do avental por nível do vendedor (preenchido ao construir a barraca)
 let deposits = [], fragments = [], obstacles = [];
-let flashLight = null, flashT = 0, shakeT = 0; // efeitos da quebra (luz e tremor reutilizáveis)
+let flashLight = null, flashT = 0, shakeT = 0, quakeT = 0; // efeitos da quebra (luz e tremor reutilizáveis) + tremor do abalo
 let impactT = 0; // micro-tremor de cada golpe da picareta (timer separado do tremor da quebra)
 let camYaw = Math.PI, camPitch = 0.42;
 const WORLD_R = 92;
@@ -2109,7 +2124,189 @@ function updateRain(dt){
     if (rain.tLeft <= 0) endRain();
   } else {
     rain.tNext -= dt;
-    if (rain.tNext <= 0) startRain();
+    if (rain.tNext <= 0 && !eventoAtivo) startRain(); // nunca junto de um evento do vale: a chuva espera ele acabar
+  }
+}
+
+/* ---------------- Eventos do Vale (abalo, veio raro, expedição) ----------------
+   Sistema transitório como a chuva: NÃO entra no save e o relógio recomeça
+   ao abrir o jogo. 1º evento: 240–360 s após começar; depois, um a cada
+   300–480 s. Nunca junto da Chuva de Cristais, nunca dois ao mesmo tempo
+   e nunca o mesmo tipo duas vezes seguidas. Se o tipo sorteado não achar
+   lugar livre, a rodada é pulada em silêncio. Nenhuma luz nova: anéis e
+   feixes são meshes básicos, como o farol do gigante. */
+const SPAWN_POS = { x:0, z:26 }; // nascimento do jogador (buildPlayer)
+let eventos = { tNext: rand(240, 360), ultimoTipo: null };
+let eventoAtivo = null; // { tipo:'veio'|'expedicao', tLeft, rocks:[], mineral, restantes, visuals }
+/* O mineral raro dos eventos: o mais raro que a picareta ATUAL quebra
+   (Nv. 1 Madeira → Ametista · Nv. 2 Pedra → Safira · Nv. 3 Ferro → Rubi ·
+   Nv. 4+ → Cristal Solar) — nunca um mineral inalcançável. */
+const RARO_POR_PICARETA = ['ametista', 'safira', 'rubi', 'solar', 'solar', 'solar'];
+const mineralRaroAcessivel = () => RARO_POR_PICARETA[S.up.picareta] || 'ametista';
+/* Lugar livre para eventos: vale aberto (x -58..58, z -40..56), longe da
+   barraca/loja/quadro (6u), do nascimento (6u), dos portões (7u), dos
+   centros de veio (8u), dos baús e moradores (4u) e de qualquer outro
+   depósito (3,5u). O interior da mina fica de fora: é o vale aberto. */
+function lugarLivreEvento(x, z){
+  if (x < -58 || x > 58 || z < -40 || z > 56) return false;
+  if (Math.hypot(x - MINE_CENTER.x, z - MINE_CENTER.z) < MINE_R + 2) return false;
+  if (Math.hypot(x - STALL_POS.x, z - STALL_POS.z) < 6) return false;
+  if (Math.hypot(x - SHOP_POS.x, z - SHOP_POS.z) < 6) return false;
+  if (Math.hypot(x - BOARD_POS.x, z - BOARD_POS.z) < 6) return false;
+  if (Math.hypot(x - SPAWN_POS.x, z - SPAWN_POS.z) < 6) return false;
+  for (const g of lockedGates) if (Math.hypot(x - g.pos.x, z - g.pos.z) < 7) return false;
+  for (const v of VEIOS) if (Math.hypot(x - v.centro[0], z - v.centro[1]) < 8) return false;
+  for (const b of BAUS) if (Math.hypot(x - b.x, z - b.z) < 4) return false;
+  for (const n of NPCS) if (Math.hypot(x - n.x, z - n.z) < 4) return false;
+  for (const d of deposits) if (d.alive && Math.hypot(x - d.x, z - d.z) < 3.5) return false;
+  return true;
+}
+function acharLugarEvento(){
+  for (let t = 0; t < 40; t++){
+    const x = rand(-58, 58), z = rand(-40, 56);
+    if (lugarLivreEvento(x, z)) return [x, z];
+  }
+  return null;
+}
+/* Remove uma rocha de evento de vez: sai da cena e da lista de depósitos
+   (rochas de evento nunca renascem — o respawn normal nem as enxerga). */
+function removerRochaEvento(dep){
+  dep.alive = false;
+  scene.remove(dep.group);
+  const ix = deposits.indexOf(dep);
+  if (ix >= 0) deposits.splice(ix, 1);
+}
+function mostrarChipEvento(rotulo){
+  $('eventlabel').textContent = rotulo;
+  $('chip-evento').style.display = 'block';
+  updateEventChip();
+}
+function updateEventChip(){
+  if (eventoAtivo) $('eventsecs').textContent = Math.max(0, Math.ceil(eventoAtivo.tLeft));
+}
+/* Encerra o evento ativo: tira os visuais e o chip. As rochas que sobraram
+   são removidas por quem chama (conclusão x expiração têm destinos iguais
+   para as rochas, mas toasts diferentes). */
+function limparEventoAtivo(){
+  if (!eventoAtivo) return;
+  if (eventoAtivo.visuals) scene.remove(eventoAtivo.visuals);
+  eventoAtivo = null;
+  $('chip-evento').style.display = 'none';
+}
+/* 1) ABALO SUBTERRÂNEO (instantâneo): 3 rochas novas com minerais do vale
+   sorteados como na chuva. Tremor de câmera (0,2 por 0,6 s), som grave e
+   poeira no local; as rochas crescem do chão em 0,6 s e ficam até quebrar. */
+function dispararAbalo(){
+  const criadas = [];
+  for (let i = 0; i < 3; i++){
+    const s = acharLugarEvento();
+    if (!s){ criadas.forEach(removerRochaEvento); return false; } // sem 3 lugares livres: rodada pulada
+    const dep = makeDeposit(rollRainMineral(), s[0], s[1], 'campo');
+    dep.evento = 'abalo';
+    dep.nascendo = .6; dep.group.scale.setScalar(.01); // nasce miúda e cresce em 0,6 s (loop de animação)
+    criadas.push(dep);
+    burst(new THREE.Vector3(s[0], .6, s[1]), 0x9a8a76, 16, 2.2); // poeira no local
+  }
+  quakeT = .6;
+  sndAbalo();
+  toast('🌋 Abalo subterrâneo! 3 formações novas surgiram no vale!');
+  return true;
+}
+/* 2) VEIO RARO (90 s): 5 rochas em círculo (raio 3,2u) de um mineral raro,
+   anel dourado no chão + feixe de luz na cor do mineral. Quebrar as 5 a
+   tempo paga +250 🪙 e +50 XP uma única vez (ver breakRock). */
+function dispararVeioRaro(){
+  const mineral = mineralRaroAcessivel();
+  for (let t = 0; t < 40; t++){
+    const cx = rand(-54, 54), cz = rand(-36, 52);
+    if (!lugarLivreEvento(cx, cz)) continue;
+    const pos = [];
+    let ok = true;
+    for (let i = 0; i < 5; i++){
+      const a = i / 5 * Math.PI * 2;
+      const px = cx + Math.cos(a) * 3.2, pz = cz + Math.sin(a) * 3.2;
+      if (!lugarLivreEvento(px, pz)){ ok = false; break; }
+      pos.push([px, pz]);
+    }
+    if (!ok) continue;
+    const rocks = pos.map(p => {
+      const d = makeDeposit(mineral, p[0], p[1], 'campo');
+      d.evento = 'veio';
+      return d;
+    });
+    const grp = new THREE.Group();
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(3.9, 4.5, 48),
+      new THREE.MeshBasicMaterial({ color:0xffd700, transparent:true, opacity:.5, depthWrite:false, side:THREE.DoubleSide })
+    );
+    ring.rotation.x = -Math.PI / 2; ring.position.y = .06; grp.add(ring);
+    const beam = new THREE.Mesh(
+      new THREE.CylinderGeometry(.3, .3, 12, 12, 1, true),
+      new THREE.MeshBasicMaterial({ color:MINERALS[mineral].cor, transparent:true, opacity:.16, depthWrite:false, side:THREE.DoubleSide })
+    );
+    beam.position.y = 6; grp.add(beam);
+    grp.position.set(cx, 0, cz); scene.add(grp);
+    eventoAtivo = { tipo:'veio', tLeft:90, rocks, mineral, restantes:5, visuals:grp };
+    mostrarChipEvento('🌟 Veio raro · ' + MINERALS[mineral].nome);
+    return true;
+  }
+  return false;
+}
+/* 3) EXPEDIÇÃO ESPECIAL (120 s): 1 rocha rara a 30–60u do jogador, anel
+   violeta discreto e NENHUM núcleo — o detector aponta para ela sem revelar
+   o mineral (ver updateDetector). Quebrar paga +300 🪙 e +60 XP. */
+function dispararExpedicao(){
+  const mineral = mineralRaroAcessivel();
+  for (let t = 0; t < 40; t++){
+    const a = rand(0, Math.PI * 2), d = rand(30, 60);
+    const x = player.position.x + Math.cos(a) * d, z = player.position.z + Math.sin(a) * d;
+    if (!lugarLivreEvento(x, z)) continue;
+    const dep = makeDeposit(mineral, x, z, 'campo');
+    dep.evento = 'expedicao';
+    dep.nucleo = null; // NUNCA tem núcleo: nem o detector Nv. 4 entrega o mineral
+    const grp = new THREE.Group();
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(1.7, 2.15, 40),
+      new THREE.MeshBasicMaterial({ color:0x8b52d6, transparent:true, opacity:.35, depthWrite:false, side:THREE.DoubleSide })
+    );
+    ring.rotation.x = -Math.PI / 2; ring.position.y = .06; grp.add(ring);
+    grp.position.set(x, 0, z); scene.add(grp);
+    eventoAtivo = { tipo:'expedicao', tLeft:120, rocks:[dep], mineral, restantes:1, visuals:grp };
+    mostrarChipEvento('❓ Sinal misterioso');
+    return true;
+  }
+  return false;
+}
+function dispararEvento(){
+  const tipos = ['abalo', 'veio', 'expedicao'].filter(t => t !== eventos.ultimoTipo);
+  const tipo = tipos[Math.floor(Math.random() * tipos.length)];
+  let ok = false;
+  if (tipo === 'abalo') ok = dispararAbalo();
+  else if (tipo === 'veio') ok = dispararVeioRaro();
+  else ok = dispararExpedicao();
+  if (ok) eventos.ultimoTipo = tipo; // nunca repete o mesmo tipo duas vezes seguidas
+}
+/* O tempo do evento ativo acabou: as rochas somem, o chip some e o toast
+   conta o desfecho. */
+function expirarEvento(){
+  const ev = eventoAtivo;
+  if (!ev) return;
+  ev.rocks.forEach(d => { if (d.alive) removerRochaEvento(d); });
+  limparEventoAtivo();
+  if (ev.tipo === 'veio') toast('🌟 O Veio Raro sumiu de volta para a terra…');
+  else if (ev.tipo === 'expedicao') toast('❓ O sinal misterioso se apagou…');
+}
+function updateEventos(dt){
+  if (eventoAtivo){
+    eventoAtivo.tLeft -= dt;
+    updateEventChip();
+    if (eventoAtivo.tLeft <= 0) expirarEvento();
+    return; // o relógio do próximo evento fica parado enquanto um está ativo
+  }
+  eventos.tNext -= dt;
+  if (eventos.tNext <= 0){
+    eventos.tNext = rand(300, 480); // a rodada é consumida mesmo se for pulada
+    if (!rain.active) dispararEvento(); // nunca junto com a Chuva de Cristais
   }
 }
 
@@ -2322,9 +2519,40 @@ function breakRock(dep){
       }
     }
   }
+  if (dep.evento === 'abalo'){
+    // rocha de abalo subterrâneo: conta para a estatística, a missão m25 e a conquista a26
+    S.stats.abaloQuebradas = (S.stats.abaloQuebradas||0) + 1;
+    unlockAch('a26');
+  }
+  if (dep.evento === 'veio' && eventoAtivo && eventoAtivo.tipo === 'veio'){
+    // veio raro do evento: quebrar as 5 antes do tempo pagar o bônus UMA vez
+    eventoAtivo.restantes--;
+    if (eventoAtivo.restantes <= 0){
+      S.stats.veiosRarosCompletos = (S.stats.veiosRarosCompletos||0) + 1;
+      S.moedas += 250;
+      gainXP(50); // XP pelo caminho central: sobe de nível e abre portões na hora certa
+      unlockAch('a27');
+      sndCoin();
+      toast('🌟 Veio raro esgotado! +250 🪙 e +50 XP!' + sufixoDiaria(nomesDiaria), true);
+      nomesDiaria = []; // o aviso da meta diária já entrou neste toast — não repete
+      limparEventoAtivo();
+    }
+  }
+  if (dep.evento === 'expedicao' && eventoAtivo && eventoAtivo.tipo === 'expedicao'){
+    // expedição completa: o toast revela qual era o mineral do sinal
+    S.stats.expedicoesCompletas = (S.stats.expedicoesCompletas||0) + 1;
+    S.moedas += 300;
+    gainXP(60); // idem: XP pelo caminho central (gainXP)
+    unlockAch('a28');
+    sndCoin();
+    toast('🗺️ Expedição completa! O sinal era ' + MINERALS[dep.mineral].nome + '! +300 🪙 e +60 XP!' + sufixoDiaria(nomesDiaria), true);
+    nomesDiaria = []; // idem: aviso já dado no toast da expedição
+    limparEventoAtivo();
+  }
   feed('Rocha quebrada! Recolha os fragmentos 💎' + sufixoDiaria(nomesDiaria), '#ffd98a');
   refreshHUD();
   saveAuto();
+  if (dep.evento) removerRochaEvento(dep); // rocha de evento não renasce: sai do mundo ao quebrar
 }
 function updateTargetPanel(){
   const dep = nearestDeposit(7);
@@ -2348,6 +2576,27 @@ function updateDetector(dt){
   const box = $('detector');
   if (!detectorOn){ box.style.display = 'none'; return; }
   box.style.display = 'block';
+  /* Expedição ativa: o detector aponta para a rocha do sinal misterioso,
+     ignorando o alcance normal e SEM revelar o mineral. As barras são
+     calculadas contra 85u. */
+  if (eventoAtivo && eventoAtivo.tipo === 'expedicao'){
+    const rock = eventoAtivo.rocks[0];
+    if (rock && rock.alive){
+      const distE = Math.hypot(player.position.x - rock.x, player.position.z - rock.z);
+      const proxE = Math.max(0, 1 - distE / 85);
+      const barsE = $('detbars').children;
+      let litE = Math.max(1, Math.ceil(proxE * 5));
+      if (S.up.detector === 0) litE = Math.min(litE, 3);
+      for (let i = 0; i < barsE.length; i++) barsE[i].className = i < litE ? 'on' : '';
+      const gl = Math.max(0, Math.min(3, Math.ceil(proxE * 3)));
+      $('detdist').textContent = '📡 ❓ Sinal misterioso a ' + Math.round(distE) + 'm ' + '▮'.repeat(gl) + '▯'.repeat(3 - gl);
+      const angE = Math.atan2(rock.x - player.position.x, rock.z - player.position.z);
+      $('detarrow').style.transform = 'rotate(' + ((angE - camYaw) * 180/Math.PI - 90 + 360) % 360 + 'deg)';
+      beepT -= dt;
+      if (beepT <= 0){ sndBeep(proxE > .55); beepT = .28 + (1 - proxE) * 1.3; }
+      return;
+    }
+  }
   let best = null, bd = 1e9;
   for (const d of deposits){
     if (!d.alive) continue;
@@ -2694,7 +2943,10 @@ function renderMenu(b){
     '<p>🕹️ <b>Joystick</b> anda (empurre até o fim para correr) · arraste a tela para girar a câmera. (No PC: WASD + mouse, Espaço minera.)</p>' +
     '<p>⛏️ <b>Segure MINERAR</b> perto de uma rocha: cada golpe tira resistência, a rocha quebra soltando fragmentos. Ande sobre eles para coletar.</p>' +
     '<p>💰 <b>Vender</b>: só com o Bento 🧑‍🌾 na barraca 💰 do centro do Vale (ganha +10%) · compre melhorias só na <b>Loja</b> 🛒 da praça.</p>' +
-    '<p>🎓 <b>Novo por aqui?</b> O tutorial guia os primeiros passos. 🎁 Baús escondidos guardam tesouros — procure entre as pedras. 🗣️ Os moradores do Vale têm missões — fale com eles! 💎 Complete coleções no catálogo para ganhar prêmios.</p>' +
+    '<p>🎓 <b>Novo por aqui?</b> O tutorial guia os primeiros passos. 🎁 Baús escondidos guardam tesouros — procure entre as pedras. 🗣️ Os moradores do Vale têm missões — fale com eles! 💎 Complete coleções no catálogo para ganhar prêmios. 🌋 Eventos agitam o vale — chuva, abalos, veios raros e sinais misteriosos!</p>' +
+    '<div class="secttl">📊 Estatísticas</div>' +
+    '<p>🪨 Rochas quebradas: <b>' + S.stats.rochas + '</b> · 💎 Fragmentos coletados: <b>' + S.stats.coletados + '</b> · 🪙 Moedas ganhas vendendo: <b>' + S.stats.vendidoMoedas + '</b></p>' +
+    '<p>🌋 Rochas de abalo quebradas: <b>' + (S.stats.abaloQuebradas||0) + '</b> · 🌟 Veios raros completos: <b>' + (S.stats.veiosRarosCompletos||0) + '</b> · 🗺️ Expedições completas: <b>' + (S.stats.expedicoesCompletas||0) + '</b></p>' +
     '<div class="secttl">🗺️ Regiões do Vale</div>' +
     '<p>🗺️ <b>Regiões</b>: Caverna Congelada Nv. 4 · Mina Vulcânica Nv. 6 + Broca · Abismo Cristalino Nv. 8 · Mina Ancestral Nv. 10 + Broca Nv. 2.</p>' +
     '<button class="ghostbtn danger" id="resetbtn">🗑️ Recomeçar do zero</button>' +
@@ -3175,6 +3427,12 @@ function animate(t){
       }
     }
     if (d.alive && d !== target) d.group.position.y = Math.max(0, d.group.position.y - dt*1.4);
+    /* rochas de abalo crescem do chão: escala 0,01 → normal em 0,6 s */
+    if (d.nascendo > 0 && d.alive){
+      d.nascendo -= dt;
+      d.group.scale.setScalar(Math.max(.01, 1 - Math.max(0, d.nascendo) / .6));
+      if (d.nascendo <= 0) d.group.scale.setScalar(1);
+    }
   }
   /* --- pulso do farol dos gigantes: feixe e anel respiram devagar --- */
   const pulse = Math.sin(t*.0025);
@@ -3209,6 +3467,7 @@ function animate(t){
   updateBaus(dt, t);
   updateTutorial(t);
   if (!panelOpen) updateRain(dt); // o relógio da chuva só anda com o jogo rodando (sem pausa/menu)
+  if (!panelOpen) updateEventos(dt); // idem o agendador de eventos do vale
 
   /* --- câmera em terceira pessoa --- */
   const dist = 10.5, h = 3.4 + camPitch*5;
@@ -3230,7 +3489,14 @@ function animate(t){
   /* --- tremor da quebra: só a posição treme (o olhar segue no jogador) e o deslocamento
          é removido logo após o render — a câmera volta exatamente à posição base --- */
   let shaken = false;
-  if (shakeT > 0){
+  if (quakeT > 0){
+    // tremor do abalo subterrâneo: intensidade 0,2 por 0,6 s, decaindo a zero
+    quakeT -= dt;
+    const k = .2 * Math.max(0, quakeT / .6);
+    shakeV.set(rand(-1,1)*k, rand(-1,1)*k*.7, rand(-1,1)*k);
+    camera.position.add(shakeV);
+    shaken = true;
+  } else if (shakeT > 0){
     shakeT -= dt;
     const k = .14 * Math.max(0, shakeT / .3);
     shakeV.set(rand(-1,1)*k, rand(-1,1)*k*.7, rand(-1,1)*k);
