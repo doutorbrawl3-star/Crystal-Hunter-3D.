@@ -392,31 +392,32 @@ const BAUS = [
 ];
 
 /* Lojas: cada trilha tem níveis reais de efeito */
+/* Rebalance de preços (ciclo 31, Super Missão 2 §14): só os custos mudaram — a renda cresceu (missões, coleções, metas, eventos, veios, baús, +10% na barraca) e cada melhoria custava menos de 2 min de mineração. Agora o 1º degrau custa ~1 min de renda do estágio e o último vira objetivo (~4 min). */
 const UPGRADES = {
   picareta: { nome:'Picareta', icone:'⛏️', max:5,
     efeito:['Dano 10 por golpe · 0,46 s por golpe','Dano 18 por golpe · 0,46 s por golpe · quebra Safira e Cristal de Gelo','Dano 30 por golpe · 0,43 s por golpe · quebra Rubi e Cristal de Magma','Dano 48 por golpe · 0,40 s por golpe · quebra Cristal Solar e Cristal do Abismo','Dano 75 por golpe · 0,37 s por golpe · quebra Cristal do Vazio e Cristal Ancestral','Dano 110 por golpe · 0,34 s por golpe'],
     desc:l=>'Cada nível muda o dano e o ritmo do golpe — e a lâmina da picareta muda de cor na sua mão.',
-    custos:[60,150,320,650,1200] },
+    custos:[150,400,1000,1800,2500] },
   mochila: { nome:'Mochila', icone:'🎒', max:5,
     efeito:['10 espaços','16 espaços','24 espaços','36 espaços','50 espaços','70 espaços'],
     desc:l=>'Mais espaço para carregar minerais antes de precisar vender.',
-    custos:[50,130,300,600,1100] },
+    custos:[120,350,900,1500,2000] },
   detector: { nome:'Detector', icone:'📡', max:4,
     efeito:['Alcance 18 m · sinal grosso','Alcance 28 m · sinal fino','Alcance 42 m · identifica a raridade','Alcance 60 m · fareja núcleos ocultos','Alcance 85 m · identifica o mineral do núcleo'],
     desc:l=>'Cada nível revela mais sobre o depósito mais próximo: o sinal fica fino, depois aparece a raridade do mineral e, no Nv. 4, o detector identifica o mineral do núcleo oculto.',
-    custos:[80,180,380,700] },
+    custos:[200,500,900,1200] },
   capacete: { nome:'Capacete c/ Lanterna', icone:'🔦', max:3,
     efeito:['Sem lanterna','Lanterna fraca na mina','Lanterna média na mina','Lanterna forte na mina'],
     desc:l=>'Uma lanterna no capacete que ilumina o caminho dentro da mina escura.',
-    custos:[70,200,450] },
+    custos:[150,400,1000] },
   botas: { nome:'Botas de Trilha', icone:'🥾', max:4,
     efeito:['Velocidade normal','+12% de velocidade','+25% de velocidade','+40% de velocidade','+55% de velocidade'],
     desc:l=>'Ande e corra mais rápido pelo Vale — ida e volta da mina em menos tempo.',
-    custos:[60,160,360,750] },
+    custos:[200,500,900,1200] },
   broca: { nome:'Broca de Perfuração', icone:'🌀', max:2,
     efeito:['Sem broca','Perfura rochas secretas','Perfura + dano dobrado em rochas duras'],
     desc:l=>'Nível 1 libera os Cristais do Vazio da câmara secreta. Nível 2 dobra seu dano em rochas com 200+ de resistência.',
-    custos:[500,1200] }
+    custos:[800,2000] }
 };
 const PIC_DANO   = [10,18,30,48,75,110];
 const PICARETAS = [
@@ -793,10 +794,10 @@ function updateObjective(){
   const o = $('objtext');
   if (S.stats.rochas === 0) o.textContent = 'Encontre uma rocha com cristais brilhando e segure o botão ⛏ MINERAR para quebrá-la.';
   else if (invTotal() > 0 && S.stats.vendidoItens === 0) o.textContent = 'Mineral na mochila! Volte à barraca no centro do Vale (ou abra a mochila) para vender. Na barraca você ganha +10%.';
-  else if (S.moedas >= 60 && S.up.picareta === 0) o.textContent = 'Você já pode comprar a Picareta de Pedra na loja 🛒 — ela quase dobra seu dano!';
+  else if (S.moedas >= UPGRADES.picareta.custos[0] && S.up.picareta === 0) o.textContent = 'Você já pode comprar a Picareta de Pedra na loja 🛒 — ela quase dobra seu dano!';
   else if (!S.descoberto.safira) o.textContent = 'Procure Safiras nas colinas ao norte e na entrada da mina. Use o detector 📡 para achar depósitos.' + (S.up.picareta === 0 ? ' A Safira só quebra com a Picareta de Pedra — compre na Loja 🛒.' : '');
   else if (!S.descoberto.rubi) o.textContent = 'Entre na mina (a caverna na montanha) e procure Rubis. Um capacete com lanterna 🔦 ajuda lá dentro.';
-  else if (S.up.broca === 0) o.textContent = 'Junte 500 moedas e compre a Broca 🌀 na loja para liberar a câmara secreta do Cristal do Vazio.';
+  else if (S.up.broca === 0) o.textContent = 'Junte ' + UPGRADES.broca.custos[0] + ' moedas e compre a Broca 🌀 na loja para liberar a câmara secreta do Cristal do Vazio.';
   else if (!S.descoberto.gelo) o.textContent = 'A Caverna Congelada abre no Nv. 4 — lá dentro espera o Cristal de Gelo ❄️.';
   else if (!S.descoberto.magma) o.textContent = 'A Mina Vulcânica abre no Nv. 6 com a Broca — lá dentro espera o Cristal de Magma 🌋.';
   else if (!S.descoberto.abismo) o.textContent = 'O Abismo Cristalino abre no Nv. 8 — lá dentro espera o Cristal do Abismo 💠.';
