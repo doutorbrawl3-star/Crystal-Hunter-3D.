@@ -252,6 +252,15 @@
       #cargabtn:active{ filter:brightness(1.12); }
       #cargadone{ width:100%; min-height:64px; background:var(--teal); color:#03211c; border:none; border-radius:14px; font-size:17px; font-weight:800; font-family:'Chakra Petch',sans-serif; margin-top:10px; }
 
+      /* ---------- Tempero — os slots da Carga (Lapidação 21d) ---------- */
+      #temperosec{ margin:4px 0 10px; }
+      #temperotitulo{ font-size:15px; font-weight:800; color:var(--amber); margin-bottom:6px; }
+      #temperoslots{ display:flex; gap:8px; flex-wrap:wrap; }
+      .temperoslot{ flex:1 1 auto; min-width:96px; min-height:44px; padding:8px 10px; border:2px solid var(--amber); border-radius:12px; background:rgba(242,177,52,.16); color:var(--amber); font-size:15px; font-weight:700; font-family:inherit; cursor:pointer; }
+      .temperoslot:active{ transform:scale(.97); }
+      .temperoslot.vazio{ border-style:dashed; border-color:rgba(255,255,255,.35); background:transparent; color:rgba(255,255,255,.65); }
+      #temperoinfo{ font-size:13px; color:var(--muted); margin-top:6px; line-height:1.4; }
+
       /* ---------- Start / toast ---------- */
       #start{ position:fixed; inset:0; z-index:30; background:linear-gradient(180deg, rgba(6,14,20,.55), rgba(6,14,20,.88)); display:flex; align-items:center; justify-content:center; padding:18px; }
       #startcard{ max-width:520px; width:100%; text-align:center; }
@@ -445,6 +454,15 @@
         <div id="cargatrack"><div id="cargaband"></div><div id="cargafill"></div></div>
         <div id="cargaprog">0%</div>
         <div id="cargaresult"></div>
+        <!-- Tempero — os slots da Carga (Lapidação 21d): 1 fragmento de outro
+             mineral por slot; cada um dá +2% de crítico à picareta. Os botões
+             giram entre os minerais da mochila; só aparece depois do resultado
+             da Carga (renderTemperoEm controla o display). -->
+        <div id="temperosec" style="display:none">
+          <div id="temperotitulo">🍀 Tempero</div>
+          <div id="temperoslots"></div>
+          <div id="temperoinfo"></div>
+        </div>
         <button id="cargabtn">⚡ SEGURE PARA CARREGAR</button>
         <button id="cargadone" style="display:none">💎 CONCLUIR LAPIDAÇÃO</button>
       </div>
@@ -768,6 +786,7 @@ function freshState(){
     up:{ picareta:0, mochila:0, detector:0, capacete:0, botas:0, broca:0 },
     missoesResgatadas:{}, conquistas:{},
     lapidacao:null,
+    estacao:{ lapidadas:0, nivel:1 }, // nível da Bancada de Lapidação (21d): sobe por picaretas lapidadas e libera slots de tempero
     diarias:null,
     veios:{},
     baus:{},
@@ -805,7 +824,7 @@ function nomesAfinidade(idx){
    — a ordem entre as picaretas nunca muda e o crítico só mexe no dano,
    nunca nos fragmentos. */
 const CRITICO = {chance:0.10, mult:2};
-function rollCrit(){ return Math.random() < CRITICO.chance; }
+function rollCrit(){ return Math.random() < chanceCriticoEm(); } // chance total: base 10% + sorte do tempero da picareta (21d)
 const danoPicareta = (rock, crit) => {
   let d = PIC_DANO[S.up.picareta];
   d = Math.ceil(d * qualidadeMultEm(qualidadeAtualEm())); // qualidade da lapidação (21c): Perfeita +5%, Boa +2%, Comum ×1 — ceil para o bônus nunca arredondar para zero
@@ -3873,28 +3892,67 @@ function receitaLapidarEm(){
    mini-jogo, a Carga de luz ('na-faixa'|'fraca'|'racho'; sem ele vale
    'fraca'). Brilho e qualidade ficam guardados em S.lapidacao; a
    qualidade (Perfeita/Boa/Comum) é o único efeito em regra: bônus de
-   dano em danoPicareta. Nada muda em trava, preço, HP ou XP. */
-function lapidarPicaretaEm(resultados, carga){
+   dano em danoPicareta. Nada muda em trava, preço, HP ou XP.
+   Fatia 21d: o 4º argumento é o tempero (fragmentos de outros minerais,
+   1 por slot da Bancada) — validado e cobrado junto com a receita, aqui
+   no CONCLUIR; sem ele a picareta sai sem tempero, como nas fatias
+   anteriores. O racho custa 1 fragmento de tempero (o último escolhido)
+   quando a picareta leva tempero; sem tempero, só custa a qualidade.
+   Cada lapidação conta para o nível da Bancada (S.estacao), que nunca
+   desce. Devolve os temperos guardados, perdeuTempero, subiuEstacao,
+   nivelEstacao e slots (false quando a receita não pode ser paga). */
+function lapidarPicaretaEm(resultados, carga, temperos){
   const r = receitaLapidarEm();
   if (!r) return false;
   if (!r.pode){ toast('💎 ' + r.motivo); sndDeny(); return false; }
-  S.inv[r.mineral] -= r.qtd; S.moedas -= r.moedas; S.up.picareta++;
+  const motivoTempero = validarTemperosEm(temperos, r.mineral);
+  if (motivoTempero){ toast('💎 ' + motivoTempero); sndDeny(); return false; }
+  const escolhidos = [];
+  if (Array.isArray(temperos)) temperos.forEach(m => { if (typeof m === 'string' && m) escolhidos.push(m); });
+  S.inv[r.mineral] -= r.qtd; S.moedas -= r.moedas;
+  escolhidos.forEach(m => { S.inv[m] -= 1; }); // o tempero é cobrado junto com a receita, só no CONCLUIR
+  S.up.picareta++;
   const res = facetarResumoEm(resultados);
   const cargaValida = (carga === 'na-faixa' || carga === 'fraca' || carga === 'racho') ? carga : 'fraca';
   const qualidade = qualidadeLapidarEm(res.perfeitos, res.total, cargaValida);
-  S.lapidacao = { nivel:S.up.picareta, perfeitos:res.perfeitos, acertos:res.acertos, total:res.total, estrelas:res.estrelas, carga:cargaValida, qualidade:qualidade };
-  toast('💎 ' + PICARETAS[S.up.picareta].nome + ' lapidada! ' + qualidadeTextoEm(qualidade) + ' — Brilho ' + res.perfeitos + '/5', true);
+  let temperosGuardados = escolhidos.slice();
+  let perdeuTempero = false;
+  if (cargaValida === 'racho' && temperosGuardados.length > 0){
+    temperosGuardados = temperosGuardados.slice(0, -1); // o racho perde o último tempero escolhido — os fragmentos pagos não voltam
+    perdeuTempero = true;
+  }
+  S.lapidacao = { nivel:S.up.picareta, perfeitos:res.perfeitos, acertos:res.acertos, total:res.total, estrelas:res.estrelas, carga:cargaValida, qualidade:qualidade, temperos:temperosGuardados };
+  // Níveis da estação (21d): cada picareta que sai da Bancada conta para
+  // o nível dela, sem custo extra; o nível é recalculado pelos degraus e
+  // nunca desce.
+  if (!S.estacao || typeof S.estacao !== 'object') S.estacao = { lapidadas:0, nivel:1 };
+  const lapAntes = (typeof S.estacao.lapidadas === 'number' && isFinite(S.estacao.lapidadas) && S.estacao.lapidadas > 0) ? Math.floor(S.estacao.lapidadas) : 0;
+  const nivelAntes = nivelEstacaoEm(lapAntes);
+  S.estacao.lapidadas = lapAntes + 1;
+  S.estacao.nivel = nivelEstacaoEm(S.estacao.lapidadas);
+  const subiuEstacao = S.estacao.nivel > nivelAntes;
+  const slots = slotsTemperoEm();
+  const sorte = sortePicaretaEm(); // lê os temperos já guardados em S.lapidacao (depois do racho)
+  let msg = '💎 ' + PICARETAS[S.up.picareta].nome + ' lapidada! ' + qualidadeTextoEm(qualidade) + ' — Brilho ' + res.perfeitos + '/5';
+  if (sorte > 0) msg += ' · 🍀 Sorte +' + sorte + '%';
+  if (perdeuTempero) msg += ' · 💔 1 tempero perdido no racho';
+  if (subiuEstacao) msg += ' · 🔨 A Bancada subiu para o Nv. ' + S.estacao.nivel + ' — agora são ' + slots + ' slots de tempero!';
+  toast(msg, true);
   aplicarVisualPicareta();
   if (S.up.picareta >= 5) unlockAch('a15');
   atualizarCristalBancada();
   sndBuy();
   refreshHUD(); renderPanel();
   saveAuto();
-  return true;
+  return { ok:true, temperos:temperosGuardados, perdeuTempero:perdeuTempero, subiuEstacao:subiuEstacao, nivelEstacao:S.estacao.nivel, slots:slots };
 }
 function renderLapidar(b){
   const u = UPGRADES.picareta, lvl = S.up.picareta, r = receitaLapidarEm();
-  let h = '<div style="font-size:14px;color:var(--muted)">Você tem <b style="color:var(--amber)">🪙 ' + S.moedas + '</b>. ' + u.desc + '</div><div style="height:12px"></div>';
+  // o painel abre com a linha da estação (21d): é ela que diz quantos
+  // slots de tempero a próxima picareta pode levar e quantas lapidações
+  // faltam para o próximo nível da Bancada
+  let h = '<div style="font-size:14px;color:var(--muted)">' + textoEstacaoEm() + '</div><div style="height:8px"></div>';
+  h += '<div style="font-size:14px;color:var(--muted)">Você tem <b style="color:var(--amber)">🪙 ' + S.moedas + '</b>. ' + u.desc + '</div><div style="height:12px"></div>';
   let pips = ''; for (let i = 0; i < u.max; i++) pips += '<i class="' + (i < lvl ? 'on' : '') + '"></i>';
   // brilho da lapidação que fez a picareta atual (só aparece quando o nível
   // registrado é o nível atual — picareta de Madeira nunca foi lapidada)
@@ -3905,10 +3963,14 @@ function renderLapidar(b){
   // lapidação antiga (sem o campo) não mostra nada
   const qualidadeLinha = (S.lapidacao && S.lapidacao.nivel === lvl && lvl > 0 && qualidadeTextoEm(S.lapidacao.qualidade))
     ? ' · ' + qualidadeTextoEm(S.lapidacao.qualidade) : '';
+  // sorte do tempero da lapidação que fez a picareta atual (21d): aparece
+  // junto com o brilho e a qualidade — textoSorteEm devolve null quando a
+  // lapidação guardada não é desta picareta ou não tem tempero
+  const sorteLinha = (lvl > 0 && textoSorteEm()) ? ' · ' + textoSorteEm() : '';
   h += '<div class="shopitem"><div class="shead"><span class="sic">⛏️</span>' +
        '<span class="snm">' + PICARETAS[lvl].nome + '</span><span class="pips">' + pips + '</span></div>' +
        '<div class="sdesc">Agora: <b style="color:var(--txt)">' + u.efeito[lvl] + '</b>' +
-       '<br/>⚡ +25% de dano em ' + nomesAfinidade(lvl) + brilho + qualidadeLinha + '</div></div>';
+       '<br/>⚡ +25% de dano em ' + nomesAfinidade(lvl) + brilho + qualidadeLinha + sorteLinha + '</div></div>';
   if (!r){
     h += '<button class="buybtn" disabled>NÍVEL MÁXIMO ✓</button>';
   } else {
@@ -4031,6 +4093,109 @@ function qualidadeAtualEm(){
   if (S.lapidacao && S.lapidacao.nivel === S.up.picareta && qualidadeTextoEm(S.lapidacao.qualidade) !== null) return S.lapidacao.qualidade;
   return 'comum';
 }
+/* ---------------- Tempero + níveis da estação (Lapidação 21d) ----------------
+   TEMPERO: na lapidação, além do cristal principal (5 fragmentos +
+   moedas), a picareta pode levar fragmentos de OUTROS minerais — nunca
+   o mineral da própria receita — 1 por slot da Bancada. Cada fragmento
+   dá +2% de crítico à picareta: é a sorte que o item 22 vai usar nos
+   drops de minério por sorte, mas que já faz diferença hoje — o crítico
+   base é 10% e o tempero soma pontos a essa chance (teto 16% com 3
+   slots). ESTACAO_NIVEIS: a Bancada sobe de nível por picaretas
+   lapidadas, sem custo extra — Nv. 1 = 1 slot, Nv. 2 = 2 slots (a partir
+   da 1ª lapidação), Nv. 3 = 3 slots (a partir da 3ª). O nível nunca
+   desce e o save antigo nasce no Nv. 1 com 0 lapidadas. As funções
+   abaixo são puras e testáveis, com guardas de tipo: nunca lançam. */
+const TEMPERO = { sortePorFragmento: 2 };
+const ESTACAO_NIVEIS = [
+  { lapidadas:0, slots:1 },
+  { lapidadas:1, slots:2 },
+  { lapidadas:3, slots:3 }
+];
+/* Nível da Bancada por picaretas lapidadas: o maior degrau cujo mínimo
+   já foi atingido; valor inválido vale 0 lapidadas, Nv. 1. */
+function nivelEstacaoEm(lapidadas){
+  const n = (typeof lapidadas === 'number' && isFinite(lapidadas) && lapidadas > 0) ? Math.floor(lapidadas) : 0;
+  let nivel = 1;
+  for (let i = 0; i < ESTACAO_NIVEIS.length; i++){
+    if (n >= ESTACAO_NIVEIS[i].lapidadas) nivel = i + 1;
+  }
+  return nivel;
+}
+/* Quantos fragmentos de tempero a picareta pode levar: os slots do
+   nível da Bancada em vigor (sem estação no estado, Nv. 1). */
+function slotsTemperoEm(){
+  const e = S && S.estacao;
+  const lapidadas = (e && typeof e.lapidadas === 'number' && isFinite(e.lapidadas)) ? e.lapidadas : 0;
+  const degrau = ESTACAO_NIVEIS[nivelEstacaoEm(lapidadas) - 1];
+  return degrau ? degrau.slots : 1;
+}
+/* Os fragmentos de tempero da picareta NA MÃO — só valem quando a
+   lapidação guardada é desta picareta (o nível casa) e o registro é um
+   array; save antigo ou lapidação pré-21d (sem temperos) vale []. */
+function temperosDaPicaretaEm(){
+  const l = S && S.lapidacao;
+  if (!l || typeof l !== 'object') return [];
+  if (l.nivel !== S.up.picareta) return [];
+  if (!Array.isArray(l.temperos)) return [];
+  return l.temperos.filter(m => typeof m === 'string');
+}
+/* A sorte da picareta em pontos percentuais (fragmentos × 2). */
+function sortePicaretaEm(){
+  return temperosDaPicaretaEm().length * TEMPERO.sortePorFragmento;
+}
+/* A chance total de crítico do golpe: base 10% + sorte, em pontos
+   percentuais inteiros (10 + sorte)/100 — 0,10 + 0,02 em ponto flutuante
+   dá 0,12000000000000001; a conta inteira devolve o 0,12 exato. */
+function chanceCriticoEm(){
+  return (Math.round(CRITICO.chance * 100) + sortePicaretaEm()) / 100;
+}
+/* A linha '🍀 Sorte +4%' (null sem tempero). */
+function textoSorteEm(){
+  const s = sortePicaretaEm();
+  if (s <= 0) return null;
+  return '🍀 Sorte +' + s + '%';
+}
+/* A linha da Bancada para o painel: '🔨 Bancada Nv. 2 · 2 slots de
+   tempero · 1 picareta lapidada — falta 1 lapidação para o Nv. 3'; no
+   Nv. 3, o máximo, sem a parte do "falta". */
+function textoEstacaoEm(){
+  const e = S && S.estacao;
+  const lapidadas = (e && typeof e.lapidadas === 'number' && isFinite(e.lapidadas) && e.lapidadas > 0) ? Math.floor(e.lapidadas) : 0;
+  const nivel = nivelEstacaoEm(lapidadas);
+  const slots = slotsTemperoEm();
+  let txt = '🔨 Bancada Nv. ' + nivel + ' · ' + slots + (slots === 1 ? ' slot de tempero' : ' slots de tempero') +
+    ' · ' + lapidadas + (lapidadas === 1 ? ' picareta lapidada' : ' picaretas lapidadas');
+  if (nivel < ESTACAO_NIVEIS.length){
+    const faltam = ESTACAO_NIVEIS[nivel].lapidadas - lapidadas;
+    txt += ' — ' + (faltam === 1 ? 'falta 1 lapidação' : 'faltam ' + faltam + ' lapidações') + ' para o Nv. ' + (nivel + 1);
+  }
+  return txt;
+}
+/* O motivo quando a escolha de tempero não pode ser usada ('' quando
+   pode): mineral inválido, o mineral do cristal principal (tempero é de
+   OUTRO mineral), slots a mais que o nível da Bancada, ou fragmentos a
+   menos na mochila (a contagem soma as repetições: 2 slots com o mesmo
+   mineral pedem 2 fragmentos). */
+function validarTemperosEm(temperos, mineralPrincipal){
+  const escolhidos = [];
+  if (Array.isArray(temperos)){
+    temperos.forEach(m => { if (typeof m === 'string' && m) escolhidos.push(m); });
+  }
+  if (escolhidos.length === 0) return '';
+  const slots = slotsTemperoEm();
+  if (escolhidos.length > slots) return 'A Bancada Nv. ' + nivelEstacaoEm(S && S.estacao && S.estacao.lapidadas) + ' só tem ' + slots + (slots === 1 ? ' slot' : ' slots') + ' de tempero.';
+  const contagem = {};
+  for (const m of escolhidos){
+    if (!MINERALS[m]) return 'Tempero inválido: ' + m + '.';
+    if (m === mineralPrincipal) return 'O tempero tem que ser de outro mineral — o ' + MINERALS[m].nome + ' já é o cristal principal.';
+    contagem[m] = (contagem[m] || 0) + 1;
+  }
+  for (const id of Object.keys(contagem)){
+    const tem = (S.inv && S.inv[id]) || 0;
+    if (tem < contagem[id]) return 'Faltam ' + (contagem[id] - tem) + ' ' + MINERALS[id].nome + ' para o tempero.';
+  }
+  return '';
+}
 /* sons do toque, nos primitivos e volumes da casa: perfeito agudo em sine,
    bom em triangle, erro grave e curto em square */
 const sndFacetar = res => {
@@ -4150,10 +4315,14 @@ function atualizarCargaUI(){
 function pararCargaRaf(){ if (carga && carga.raf) cancelAnimationFrame(carga.raf); if (carga) carga.raf = 0; }
 function abrirCarga(){
   fecharCarga();
-  carga = { tempo:0, segurando:false, resultado:null, raf:0, ultimo:0 };
+  // temperos (21d): a escolha de tempero desta lapidação — um mineral por
+  // slot (null = vazio), só em memória: nada é cobrado até o CONCLUIR, e
+  // fechar no ✕ cancela tudo sem gastar nada
+  carga = { tempo:0, segurando:false, resultado:null, raf:0, ultimo:0, temperos:[] };
   $('cargaresult').textContent = '';
   $('cargabtn').style.display = '';
   $('cargadone').style.display = 'none';
+  $('temperosec').style.display = 'none'; // o tempero só aparece depois do resultado da Carga
   atualizarCargaUI();
   $('cargawrap').classList.add('open');
   carga.ultimo = performance.now();
@@ -4180,10 +4349,14 @@ function finalizarCarga(resultado){
   let txt;
   if (resultado === 'na-faixa') txt = '✨ Carga na faixa! ' + qt + ' — Brilho ' + res.perfeitos + '/5.';
   else if (resultado === 'fraca') txt = 'Carga fraca — solta fora da faixa dourada. ' + qt + ' — Brilho ' + res.perfeitos + '/5.';
-  else txt = '💥 O cristal rachou! Segurar além do cheio quebra a luz — a picareta vai sair Comum.';
+  else txt = '💥 O cristal rachou! Segurar além do cheio quebra a luz — a picareta vai sair Comum, e 1 fragmento de tempero se perde se você temperar.';
   $('cargaresult').textContent = txt;
   $('cargabtn').style.display = 'none';
   $('cargadone').style.display = '';
+  // Tempero (21d): a escolha acontece aqui, DEPOIS do resultado — o
+  // jogador tempera sabendo a qualidade que saiu, e o racho já avisou o
+  // custo. Os slots são os do nível da Bancada.
+  renderTemperoEm();
 }
 function cargaComecar(){
   audio();
@@ -4200,9 +4373,10 @@ function concluirCarga(){
   if (!carga || !carga.resultado || !facet) return;
   const resultados = facet.resultados.slice();
   const resultado = carga.resultado;
+  const temperos = (carga.temperos || []).slice(); // capturado antes do fecharCarga (que zera a sessão)
   fecharCarga();
   fecharFacetar();
-  lapidarPicaretaEm(resultados, resultado); // SÓ aqui a receita é cobrada (revalidada) e a picareta entregue
+  lapidarPicaretaEm(resultados, resultado, temperos); // SÓ aqui a receita é cobrada (revalidada) e a picareta entregue — o tempero escolhido vai junto
 }
 function fecharCarga(){
   pararCargaRaf();
@@ -4210,6 +4384,63 @@ function fecharCarga(){
   const w = $('cargawrap'); if (w) w.classList.remove('open');
 }
 function cancelarCarga(){ fecharCarga(); fecharFacetar(); } // ✕ da Carga cancela a lapidação inteira, sem cobrar nada
+/* ---------------- Tempero — os slots da Carga (Lapidação 21d) ----------------
+   O tempero é a escolha final da lapidação: 1 fragmento de outro mineral
+   por slot (nunca o mineral do cristal principal), cada um +2% de
+   crítico na picareta. O slot é um botão que gira entre os minerais que
+   o jogador tem na mochila — tocar de novo avança, e depois do último
+   volta a vazio ("+ vazio"); um mineral só aparece se ainda houver
+   fragmento livre para ele (a contagem desconta o que os outros slots
+   já escolheram, então 2 slots com o mesmo mineral pedem 2 fragmentos).
+   Nada é cobrado aqui: o desconto acontece no CONCLUIR, junto com a
+   receita — fechar no ✕ cancela sem gastar nada. */
+function renderTemperoEm(){
+  const sec = $('temperosec');
+  if (!sec || !carga) return;
+  const slots = slotsTemperoEm();
+  while ((carga.temperos || []).length < slots) carga.temperos.push(null);
+  carga.temperos.length = slots;
+  $('temperotitulo').textContent = '🍀 Tempero — ' + slots + (slots === 1 ? ' slot' : ' slots') + ' (1 fragmento por slot)';
+  let html = '';
+  for (let i = 0; i < slots; i++){
+    const m = carga.temperos[i];
+    const rotulo = m ? MINERALS[m].nome + ' ×1' : '+ vazio';
+    html += '<button class="temperoslot' + (m ? '' : ' vazio') + '" data-slot="' + i + '">' + rotulo + '</button>';
+  }
+  const el = $('temperoslots');
+  el.innerHTML = html;
+  el.querySelectorAll('.temperoslot').forEach(b => {
+    b.onclick = () => ciclarTemperoEm(parseInt(b.getAttribute('data-slot'), 10));
+  });
+  const sorte = (carga.temperos || []).filter(x => !!x).length * TEMPERO.sortePorFragmento;
+  $('temperoinfo').textContent = (sorte > 0 ? '🍀 Sorte +' + sorte + '% de crítico nesta picareta. ' : 'Toque num slot para temperar com um mineral da mochila. ') +
+    'O tempero sai da mochila no CONCLUIR.' +
+    (carga.resultado === 'racho' ? ' 💥 O cristal rachou — 1 fragmento de tempero vai se perder.' : '');
+  sec.style.display = 'block';
+}
+/* Gira o slot para o próximo mineral da lista (vazio → 1º → … → último →
+   vazio). O mineral atual do slot conta como livre para ele mesmo — a
+   lista é calculada sem ele, então girar nunca trava. O guard é só o
+   resultado: o tempero só existe depois dele. */
+function ciclarTemperoEm(indice){
+  if (!carga || !carga.resultado) return;
+  const slots = slotsTemperoEm();
+  if (typeof indice !== 'number' || indice < 0 || indice >= slots) return;
+  const atual = (carga.temperos || [])[indice] || null;
+  const usados = {};
+  (carga.temperos || []).forEach((m, i) => { if (m && i !== indice) usados[m] = (usados[m] || 0) + 1; });
+  const r = receitaLapidarEm();
+  const principal = r ? r.mineral : null;
+  const lista = [null];
+  MIN_KEYS.forEach(id => {
+    if (id === principal) return;
+    const tem = (S.inv && S.inv[id]) || 0;
+    if (tem - (usados[id] || 0) > 0) lista.push(id);
+  });
+  const pos = lista.indexOf(atual);
+  carga.temperos[indice] = lista[(pos + 1) % lista.length];
+  renderTemperoEm();
+}
 /* ---------- Estatísticas do jogador (fim do Quadro de Missões) ----------
    Os recordes vivem em S.stats desde sempre, mas ninguém os via: o Quadro
    mostrava só o que falta fazer. As tabelas abaixo dizem o que exibir e em
@@ -4500,6 +4731,10 @@ function applyLoadedState(e){
   S.baus = migrarIdsVeiosBaus(S.baus, MAPA_IDS_BAUS);
   S.npcs = e.npcs || {}; // save antigo sem moradores
   S.lapidacao = (e.lapidacao && typeof e.lapidacao === 'object' && typeof e.lapidacao.perfeitos === 'number') ? e.lapidacao : null; // save antigo (ou valor inválido) sem o brilho da lapidação: nenhum brilho registrado
+  // estação da Bancada (21d): save antigo sem estacao nasce no Nv. 1 com 0 lapidadas; valor que não é número volta ao padrão e o nível é recalculado pelos degraus — nunca lança e nunca perde o resto do save
+  const estSalva = (e.estacao && typeof e.estacao === 'object' && !Array.isArray(e.estacao)) ? e.estacao : {};
+  const lapSalvas = (typeof estSalva.lapidadas === 'number' && isFinite(estSalva.lapidadas) && estSalva.lapidadas > 0) ? Math.floor(estSalva.lapidadas) : 0;
+  S.estacao = { lapidadas:lapSalvas, nivel:nivelEstacaoEm(lapSalvas) };
   S.diarias = (e.diarias && e.diarias.data && Array.isArray(e.diarias.metas) && e.diarias.metas.length === 3) ? e.diarias : null; // save antigo nasce sem metas diárias: o boot cria as de hoje
   S.descobertoEm = e.descobertoEm || {}; S.colecoes = e.colecoes || {}; // save antigo sem datas de descoberta/coleções
   // migração da config de desempenho: save antigo sem config nasce com os padrões; valor não booleano volta ao padrão
