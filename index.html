@@ -1038,7 +1038,7 @@ function showDmgNum(x, y, z, dmg, crit){
 }
 function refreshHUD(){
   garantirDiarias(); // o badge de missões não pode ficar com o dia de ontem
-  $('coins').textContent = S.moedas;
+  $('coins').textContent = formatarNumero(S.moedas);
   $('lvl').textContent = 'Nv. '+S.nivel;
   $('xptext').textContent = Math.floor(S.xp)+'/'+xpNecessario()+' XP';
   $('xpfill').style.width = Math.min(100, S.xp/xpNecessario()*100)+'%';
@@ -2716,6 +2716,7 @@ function collectFragment(f){
   S.inv[k] = (S.inv[k]||0) + 1;
   S.stats.coletados++; S.stats.porMineral[k] = (S.stats.porMineral[k]||0) + 1;
   somarSessaoEm('coletados', 1);
+  registrarDestaqueColetaEm(k);
   // metas diárias avançam ANTES da mensagem da coleta, para o aviso entrar nela
   let nomesDiaria = avancarDiaria('coletar', k, 1);
   if (f.fromRain){ // cristal que caiu do céu: conta p/ estatística, missão m9 e conquista a9
@@ -3440,6 +3441,7 @@ function sellAll(bonus){
   S.moedas += val;
   S.stats.vendidoMoedas += val; S.stats.vendidoItens += total;
   somarSessaoEm('moedas', val); somarSessaoEm('vendidos', total);
+  registrarDestaqueVendaEm(val);
   const nomesDiaria = avancarDiaria('vendido', null, val); // metas diárias de venda concluídas nesta leva
   S.inv = {};
   sndCoin(); gainXP(Math.round(val * .15));
@@ -3778,15 +3780,19 @@ function linhasEstatisticas(){
 }
 // Resumo da sessão: contadores que vivem SÓ na memória — nunca entram no
 // save; a sessão termina quando o jogo fecha e zera na próxima abertura.
-let sessaoEm = { coletados: 0, vendidos: 0, moedas: 0, rochas: 0, xp: 0, inicio: 0 };
+let sessaoEm = { coletados: 0, vendidos: 0, moedas: 0, rochas: 0, xp: 0, inicio: 0, melhorMineral: null, maiorVenda: 0 };
 const CONTADORES_SESSAO = ['coletados', 'vendidos', 'moedas', 'rochas', 'xp'];
 let ultimoChipSessaoEm = null;
 function somarSessaoEm(tipo, qtd){ if (CONTADORES_SESSAO.indexOf(tipo) === -1) return; if (typeof qtd !== 'number' || !isFinite(qtd) || qtd <= 0) return; sessaoEm[tipo] += qtd; }
-function reiniciarSessaoEm(agora){ sessaoEm = { coletados: 0, vendidos: 0, moedas: 0, rochas: 0, xp: 0, inicio: 0 }; if (typeof agora === 'number' && isFinite(agora) && agora >= 0) sessaoEm.inicio = agora; }
-function sessaoAtualEm(){ return { coletados: sessaoEm.coletados, vendidos: sessaoEm.vendidos, moedas: sessaoEm.moedas, rochas: sessaoEm.rochas, xp: sessaoEm.xp, inicio: sessaoEm.inicio }; }
+function registrarDestaqueColetaEm(k){ const M = MINERALS[k]; if (!M) return; const A = sessaoEm.melhorMineral ? MINERALS[sessaoEm.melhorMineral] : null; if (!A || M.valor > A.valor) sessaoEm.melhorMineral = k; }
+function registrarDestaqueVendaEm(val){ if (typeof val !== 'number' || !isFinite(val) || val <= 0) return; if (val > sessaoEm.maiorVenda) sessaoEm.maiorVenda = val; }
+function reiniciarSessaoEm(agora){ sessaoEm = { coletados: 0, vendidos: 0, moedas: 0, rochas: 0, xp: 0, inicio: 0, melhorMineral: null, maiorVenda: 0 }; if (typeof agora === 'number' && isFinite(agora) && agora >= 0) sessaoEm.inicio = agora; }
+function sessaoAtualEm(){ return { coletados: sessaoEm.coletados, vendidos: sessaoEm.vendidos, moedas: sessaoEm.moedas, rochas: sessaoEm.rochas, xp: sessaoEm.xp, inicio: sessaoEm.inicio, melhorMineral: sessaoEm.melhorMineral, maiorVenda: sessaoEm.maiorVenda }; }
 function tempoSessaoEm(inicio, agora){ if (typeof inicio !== 'number' || !isFinite(inicio) || typeof agora !== 'number' || !isFinite(agora)) return '0 s'; const s = Math.floor((agora - inicio) / 1000); if (s <= 0) return '0 s'; if (s < 60) return s + ' s'; const min = Math.floor(s / 60); if (min < 60) return min + ' min'; const h = Math.floor(min / 60); const m = min % 60; return h + 'h ' + (m < 10 ? '0' : '') + m + 'min'; }
 function sessaoVaziaEm(s){ if (!s) return true; return (s.coletados || 0) + (s.vendidos || 0) + (s.moedas || 0) + (s.rochas || 0) + (s.xp || 0) === 0; }
-function linhasSessaoEm(agora){ const s = sessaoEm; const vazia = sessaoVaziaEm(s); const linhas = SESSAO_LINHAS.map(d => ({ icone: d.icone, rotulo: d.rotulo, texto: formatarNumero(s[d.campo] || 0) })); linhas.push({ icone: '🕐', rotulo: 'Tempo de sessão', texto: tempoSessaoEm(s.inicio, agora) }); return { vazia: vazia, headline: vazia ? 'Ainda nada nesta sessão — quebre a primeira rocha e os números aparecem aqui. ⛏️' : '💰 +' + formatarNumero(s.moedas || 0) + ' 🪙 nesta sessão', linhas: linhas }; }
+function textoDestaqueMineralEm(){ const M = sessaoEm.melhorMineral ? MINERALS[sessaoEm.melhorMineral] : null; if (!M) return null; return '⭐ ' + M.nome + ' — o mineral mais valioso que você coletou hoje (' + formatarNumero(M.valor) + ' 🪙 por fragmento)'; }
+function textoDestaqueVendaEm(){ if (!sessaoEm.maiorVenda || sessaoEm.maiorVenda <= 0) return null; return '💰 Maior venda de uma vez: ' + formatarNumero(sessaoEm.maiorVenda) + ' 🪙'; }
+function linhasSessaoEm(agora){ const s = sessaoEm; const vazia = sessaoVaziaEm(s); const linhas = SESSAO_LINHAS.map(d => ({ icone: d.icone, rotulo: d.rotulo, texto: formatarNumero(s[d.campo] || 0) })); linhas.push({ icone: '🕐', rotulo: 'Tempo de sessão', texto: tempoSessaoEm(s.inicio, agora) }); return { vazia: vazia, headline: vazia ? 'Ainda nada nesta sessão — quebre a primeira rocha e os números aparecem aqui. ⛏️' : '💰 +' + formatarNumero(s.moedas || 0) + ' 🪙 nesta sessão', linhas: linhas, destaqueMineral: textoDestaqueMineralEm(), destaqueVenda: textoDestaqueVendaEm() }; }
 function renderMissions(b){
   garantirDiarias(); // o dia pode ter virado enquanto o jogador jogava
   let h = '';
@@ -3823,7 +3829,7 @@ function renderMissions(b){
   const ses = linhasSessaoEm(Date.now());
   h += '<div class="secttl">📋 Nesta sessão</div>';
   h += '<div style="font-size:15px;font-weight:700;color:var(--amber)">' + ses.headline + '</div>';
-  if (!ses.vazia){ h += '<div class="estat-grade">'; for (const l of ses.linhas){ h += '<div class="estat-celula"><span class="eic">' + l.icone + '</span><span class="erot">' + l.rotulo + '</span><span class="eval">' + l.texto + '</span></div>'; } h += '</div>'; }
+  if (!ses.vazia){ if (ses.destaqueMineral) h += '<div style="font-size:14px;font-weight:600;color:var(--amber);margin-top:5px;line-height:1.45">' + ses.destaqueMineral + '</div>'; if (ses.destaqueVenda) h += '<div style="font-size:14px;font-weight:600;color:var(--amber);margin-top:3px;line-height:1.45">' + ses.destaqueVenda + '</div>'; h += '<div class="estat-grade">'; for (const l of ses.linhas){ h += '<div class="estat-celula"><span class="eic">' + l.icone + '</span><span class="erot">' + l.rotulo + '</span><span class="eval">' + l.texto + '</span></div>'; } h += '</div>'; }
   h += '<p style="color:var(--muted);font-size:13px;line-height:1.5;margin:8px 2px 0">Os números desta sessão — zeram quando você fecha o jogo. ⛏️</p>';
   const est = linhasEstatisticas();
   h += '<div class="secttl">📊 Suas estatísticas</div><div class="estat-herois">';
