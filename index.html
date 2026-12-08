@@ -4159,6 +4159,128 @@ const GRADES_ZONA = {
   abismo: 'saturate(1.15) hue-rotate(18deg) brightness(0.99)',
   ancestral: 'sepia(0.22) saturate(1.2) hue-rotate(-8deg) brightness(1.04)'
 };
+const POEIRA = {
+  vale:      { quantidade: 0,  base: 0,    tamanho: 0,    deriva: 0 },
+  caverna:   { quantidade: 48, base: 0.15, tamanho: 0.09, deriva: 0.25 },
+  congelada: { quantidade: 40, base: 0.15, tamanho: 0.08, deriva: 0.30 },
+  vulcanica: { quantidade: 48, base: 0.15, tamanho: 0.10, deriva: 0.35 },
+  abismo:    { quantidade: 56, base: 0.18, tamanho: 0.09, deriva: 0.22 },
+  ancestral: { quantidade: 64, base: 0.20, tamanho: 0.10, deriva: 0.20 }
+};
+const POEIRA_CONFIG = { cor: 0xffe6a0, campoX: 26, campoY: 6, campoZ: 26, cintilacao: 0.3, periodo: 44, fadeBorda: 3, suspenderNivel: 2, escalaNivel1: 2 / 3 };
+/* Poeira luminosa no escuro (ciclo 53): cada zona escura tem o seu campo de
+   poeira — um único THREE.Points que segue o jogador, com cada mote
+   brilhando só onde a luz cai (no feixe do capacete ou na luz própria da
+   região). No vale claro NÃO há poeira (quantidade 0): o visual do vale
+   não muda. Nenhuma luz nova: é só cor de vértice com blending aditivo. */
+function hashPoeiraEm(id, canal){ const i = (typeof id === 'number' && isFinite(id)) ? id : 0; const c = (typeof canal === 'number' && isFinite(canal)) ? canal : 0; const x = Math.sin(i * 12.9898 + c * 78.233) * 43758.5453; return x - Math.floor(x); }
+function moduloPoeiraEm(a, m){ return ((a % m) + m) % m; }
+function posicaoPoeiraEm(id, t, cfg){
+  const c = cfg || {};
+  const W = (typeof c.campoX === 'number' && isFinite(c.campoX) && c.campoX > 0) ? c.campoX : 26;
+  const H = (typeof c.campoY === 'number' && isFinite(c.campoY) && c.campoY > 0) ? c.campoY : 6;
+  const D = (typeof c.campoZ === 'number' && isFinite(c.campoZ) && c.campoZ > 0) ? c.campoZ : 26;
+  const v = (typeof c.deriva === 'number' && isFinite(c.deriva) && c.deriva >= 0) ? c.deriva : 0.25;
+  const P = (typeof c.periodo === 'number' && isFinite(c.periodo) && c.periodo > 0) ? c.periodo : 44;
+  const tempo = (typeof t === 'number' && isFinite(t)) ? t : 0;
+  const phi = hashPoeiraEm(id, 5) * Math.PI * 2;
+  const vx = (hashPoeiraEm(id, 3) * 2 - 1) * v;
+  const vz = (hashPoeiraEm(id, 4) * 2 - 1) * v;
+  const x = moduloPoeiraEm(hashPoeiraEm(id, 1) * W + vx * tempo + 2 * Math.sin(0.7 * tempo / P * 44 + phi), W) - W / 2;
+  const y = 0.5 + H / 2 + (H / 2) * Math.sin(0.35 * tempo + phi * 2);
+  const z = moduloPoeiraEm(hashPoeiraEm(id, 7) * D + vz * tempo + 2 * Math.sin(0.5 * tempo / P * 44 + phi), D) - D / 2;
+  return { x: x, y: y, z: z };
+}
+function fadeBordaPoeiraEm(p, cfg){
+  const f = (cfg && typeof cfg.fadeBorda === 'number' && isFinite(cfg.fadeBorda) && cfg.fadeBorda > 0) ? cfg.fadeBorda : 3;
+  if (!p || typeof p.x !== 'number' || typeof p.y !== 'number' || typeof p.z !== 'number') return 0;
+  const W = (cfg && typeof cfg.campoX === 'number' && cfg.campoX > 0) ? cfg.campoX : 26;
+  const D = (cfg && typeof cfg.campoZ === 'number' && cfg.campoZ > 0) ? cfg.campoZ : 26;
+  const dx = Math.min(p.x + W / 2, W / 2 - p.x);
+  const dz = Math.min(p.z + D / 2, D / 2 - p.z);
+  const d = Math.min(dx, dz);
+  if (d <= 0) return 0;
+  return Math.min(1, d / f);
+}
+function suavePoeiraEm(a, b, x){ if (!(b > a)) return (x >= b) ? 1 : 0; const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); }
+function brilhoPoeiraEm(axial, radial, comprimento, raioBase, escuridao, base, t, fase){
+  const ax = (typeof axial === 'number' && isFinite(axial)) ? axial : 0;
+  const rd = (typeof radial === 'number' && isFinite(radial) && radial >= 0) ? radial : 0;
+  const c = (typeof comprimento === 'number' && isFinite(comprimento) && comprimento > 0) ? comprimento : 0;
+  const rb = (typeof raioBase === 'number' && isFinite(raioBase) && raioBase > 0) ? raioBase : 0.3;
+  const e = (typeof escuridao === 'number' && isFinite(escuridao)) ? Math.max(0, Math.min(1, escuridao)) : 0;
+  const b0 = (typeof base === 'number' && isFinite(base) && base >= 0) ? Math.min(1, base) : 0.15;
+  const tempo = (typeof t === 'number' && isFinite(t)) ? t : 0;
+  const fs = (typeof fase === 'number' && isFinite(fase)) ? fase : 0;
+  let cone = 0, alcance = 0;
+  if (c > 0 && ax >= 0) {
+    const meioAngulo = Math.atan2(rb, c);
+    const ang = Math.atan2(rd, Math.max(ax, 0.01));
+    cone = 1 - suavePoeiraEm(0.6 * meioAngulo, meioAngulo, ang);
+    alcance = 1 / (1 + ax / c);
+  }
+  const vis = 0.5 + 0.5 * Math.min(1, e / 0.65);
+  const cintilar = 0.7 + 0.3 * Math.sin(2.3 * tempo + fs);
+  const b = (b0 + (1 - b0) * cone * alcance) * vis * cintilar;
+  return Math.max(0, Math.min(1, b));
+}
+function quantidadePoeiraEm(idZona, nivel){
+  const linha = (POEIRA && POEIRA[idZona]) || null;
+  const q = linha ? linha.quantidade : 0;
+  const nv = (typeof nivel === 'number' && isFinite(nivel)) ? nivel : 0;
+  if (nv >= POEIRA_CONFIG.suspenderNivel) return 0;
+  if (nv === 1) return Math.floor(q * POEIRA_CONFIG.escalaNivel1);
+  return q;
+}
+let poeira = null, poeiraPos = null, poeiraCor = null, poeiraBrilho = [], tempoPoeira = 0, poeiraZonaAtual = 'vale', poeiraQtdAtual = 0;
+function criarPoeira(){
+  const MAX = 64; // máximo da tabela POEIRA (Mina Ancestral)
+  poeiraPos = new Float32Array(MAX * 3);
+  poeiraCor = new Float32Array(MAX * 3);
+  poeiraBrilho = [];
+  for (let i = 0; i < MAX; i++){ poeiraPos[i * 3 + 1] = -50; poeiraBrilho.push(0); }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(poeiraPos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(poeiraCor, 3));
+  geo.setDrawRange(0, 0);
+  poeira = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.09, sizeAttenuation: true, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  poeira.frustumCulled = false; // o campo segue o jogador
+  poeira.visible = false;
+  scene.add(poeira);
+}
+function atualizarPoeira(dt){
+  tempoPoeira += (typeof dt === 'number' && isFinite(dt)) ? dt : 0; // anda com o dt do jogo: congela na pausa e no hit-stop, como o pulso e a música
+  if (!poeira || !player) return;
+  const zona = zonaAmbienteEm(player.position.x, player.position.z);
+  const qtd = quantidadePoeiraEm(zona, desempenho.nivel);
+  const linha = POEIRA[zona] || POEIRA.vale;
+  poeiraZonaAtual = zona;
+  poeiraQtdAtual = qtd;
+  poeira.visible = qtd > 0;
+  if (qtd === 0) return;
+  poeira.material.size = linha.tamanho;
+  const c = FEIXE_COMP[S.up.capacete] || 0;
+  const base = .3 + c * .05;
+  const ox = player.position.x, oy = 2.1, oz = player.position.z;
+  const cosI = Math.cos(.22);
+  const dirX = Math.sin(player.rotation.y) * cosI, dirY = -Math.sin(.22), dirZ = Math.cos(player.rotation.y) * cosI;
+  const cfg = { campoX: POEIRA_CONFIG.campoX, campoY: POEIRA_CONFIG.campoY, campoZ: POEIRA_CONFIG.campoZ, deriva: linha.deriva, periodo: POEIRA_CONFIG.periodo, fadeBorda: POEIRA_CONFIG.fadeBorda };
+  const cr = ((POEIRA_CONFIG.cor >> 16) & 255) / 255, cg = ((POEIRA_CONFIG.cor >> 8) & 255) / 255, cb = (POEIRA_CONFIG.cor & 255) / 255;
+  for (let i = 0; i < qtd; i++){
+    const p = posicaoPoeiraEm(i, tempoPoeira, cfg);
+    const wx = player.position.x + p.x, wy = p.y, wz = player.position.z + p.z;
+    poeiraPos[i * 3] = wx; poeiraPos[i * 3 + 1] = wy; poeiraPos[i * 3 + 2] = wz;
+    const vx = wx - ox, vy = wy - oy, vz = wz - oz;
+    const axial = vx * dirX + vy * dirY + vz * dirZ;
+    const radial = Math.sqrt(Math.max(0, vx * vx + vy * vy + vz * vz - axial * axial));
+    const b = brilhoPoeiraEm(axial, radial, c, base, escuridaoAtual, linha.base, tempoPoeira, i * 1.7) * fadeBordaPoeiraEm(p, cfg);
+    poeiraBrilho[i] = b;
+    poeiraCor[i * 3] = cr * b; poeiraCor[i * 3 + 1] = cg * b; poeiraCor[i * 3 + 2] = cb * b;
+  }
+  poeira.geometry.attributes.position.needsUpdate = true;
+  poeira.geometry.attributes.color.needsUpdate = true;
+  poeira.geometry.setDrawRange(0, qtd);
+}
 let gradeZonaAtual = 'vale'; // zona cuja grade está (ou estaria) no canvas
 function aplicarGradeZona(){
   if (!renderer || !renderer.domElement) return;
@@ -4362,6 +4484,7 @@ function animate(t){
     if (dist > .001 && dist < min){ player.position.x = d.x + dx/dist*min; player.position.z = d.z + dz/dist*min; }
   }
   atualizarEscuridao(dt); // a escuridão da zona acompanha a posição já resolvida do quadro
+  atualizarPoeira(dt); // a poeira das zonas escuras brilha no feixe do capacete: lê a escuridão já fresca deste quadro
   atualizarPulsoCristais(dt); // os cristais dos depósitos respiram com o dt do jogo: congelam no hit-stop e na pausa
   atualizarAmbiente(dt); // o ar da zona (vento, fundo e eventos) anda com o mesmo dt do jogo: congela no hit-stop e na pausa
   atualizarMusica(dt); // a melodia generativa da zona anda com o mesmo dt do jogo: congela no hit-stop e na pausa
@@ -4608,6 +4731,7 @@ $('tutskip').addEventListener('click', () => tutEnd(false));
 
 buildWorld();
 buildPlayer();
+criarPoeira();
 camera.position.set(player.position.x, 6, player.position.z + 13);
 camera.lookAt(player.position.x, 2, player.position.z);
 spawnDeposits();
