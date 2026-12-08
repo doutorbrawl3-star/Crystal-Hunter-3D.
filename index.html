@@ -181,6 +181,20 @@
       .catcard .cval{ font-size:12.5px; color:var(--amber); font-weight:600; margin-top:3px; }
       .catcard.unknown{ opacity:.55; }
       .secttl{ font-family:'Chakra Petch',sans-serif; font-weight:700; font-size:16px; margin:18px 0 9px; }
+      /* ---------- Estatísticas no Quadro de Missões ---------- */
+      /* 3 heróis em destaque (combo, rochas, moedas vendidas) e o resto numa
+         grade compacta de 2 colunas. Sem cor nova: reusa a borda e o texto
+         fraco do painel, com o dourado #ffc21c nos valores dos heróis. */
+      .estat-herois{ display:flex; gap:8px; margin-bottom:10px; }
+      .estat-heroi{ flex:1; text-align:center; padding:10px 4px 8px; background:rgba(255,255,255,.03); border:1px solid var(--line); border-radius:10px; }
+      .estat-heroi .eic{ font-size:22px; }
+      .estat-heroi .eval{ font-weight:800; font-size:20px; color:#ffc21c; }
+      .estat-heroi .erot{ font-size:11px; color:var(--muted); }
+      .estat-grade{ display:grid; grid-template-columns:1fr 1fr; gap:2px 12px; }
+      .estat-celula{ display:flex; align-items:baseline; gap:6px; padding:3px 0; font-size:13px; }
+      .estat-celula .eic{ font-size:14px; }
+      .estat-celula .erot{ flex:1; color:var(--muted); }
+      .estat-celula .eval{ font-weight:700; }
       .achrow{ display:flex; gap:10px; align-items:center; padding:8px 4px; border-bottom:1px solid rgba(255,255,255,.07); font-size:14.5px; }
       .achrow .aic{ font-size:20px; }
       .achrow.locked{ opacity:.45; }
@@ -249,6 +263,10 @@
         #banner-descoberta.tier-1 .nome-banner{ font-size:22px; }
         #banner-descoberta.tier-2 .nome-banner{ font-size:24px; }
         #banner-descoberta.tier-3 .nome-banner{ font-size:26px; }
+        /* Estatísticas: heróis menores e grade em 3 colunas no painel */
+        .estat-heroi .eval{ font-size:16px; }
+        .estat-heroi .eic{ font-size:18px; }
+        .estat-grade{ grid-template-columns:repeat(3,1fr); }
       }
       @media (prefers-reduced-motion: reduce){ *{ animation:none !important; transition:none !important; } }
 
@@ -2950,6 +2968,7 @@ function strikeRock(dep){
   const dmg = danoPicareta(dep, crit);
   dep.hp -= dmg;
   registrarGolpeCombo(); // o golpe acertou: combo soma 1 e a janela de 6 s renova — antes do som, para o tom já subir neste golpe
+  S.stats.golpes = (S.stats.golpes||0) + 1; // total de golpes acertados: alimenta a linha 'Golpes dados' das estatísticas do Quadro
   sndHit(dep.mineral);
   pedirHitStop(crit ? HITSTOP.critico : HITSTOP.golpe); // hit-stop do golpe: a micro-pausa cai junto com som, tremor, partículas e número
   if (crit){
@@ -3410,6 +3429,60 @@ function buyUpgrade(key){
   refreshHUD(); renderPanel();
   saveAuto();
 }
+/* ---------- Estatísticas do jogador (fim do Quadro de Missões) ----------
+   Os recordes vivem em S.stats desde sempre, mas ninguém os via: o Quadro
+   mostrava só o que falta fazer. As tabelas abaixo dizem o que exibir e em
+   que ordem — os campos são os de S.stats desta versão (rochas, coletados,
+   vendidoMoedas...). Nenhum campo novo de regra: 'golpes' é só o contador
+   de golpes acertados, somado a cada golpe no mineHit. */
+const ESTATISTICAS_HEROIS = [
+  { campo:'maiorCombo', icone:'🔥', rotulo:'Maior combo' },
+  { campo:'rochas', icone:'⛏️', rotulo:'Rochas quebradas' },
+  { campo:'vendidoMoedas', icone:'💰', rotulo:'Moedas vendidas' }
+];
+const ESTATISTICAS_DETALHES = [
+  { campo:'catalogo', icone:'💎', rotulo:'Minerais descobertos' },
+  { campo:'coletados', icone:'🪨', rotulo:'Minerais coletados' },
+  { campo:'golpes', icone:'💥', rotulo:'Golpes dados' },
+  { campo:'criticos', icone:'✨', rotulo:'Golpes críticos' },
+  { campo:'gigantes', icone:'🗿', rotulo:'Gigantes quebrados' },
+  { campo:'nucleosDescobertos', icone:'💠', rotulo:'Núcleos descobertos' },
+  { campo:'veiosCompletos', icone:'⛏️', rotulo:'Veios esgotados' },
+  { campo:'bausAbertos', icone:'🎁', rotulo:'Baús abertos' },
+  { campo:'segredosQuebrados', icone:'🔮', rotulo:'Cristais-mestres' },
+  { campo:'chuvasVistas', icone:'🌧️', rotulo:'Chuvas de cristais' },
+  { campo:'cristaisChuva', icone:'💧', rotulo:'Cristais da chuva' },
+  { campo:'escuros', icone:'💡', rotulo:'Rochas no escuro' },
+  { campo:'abaloQuebradas', icone:'🌋', rotulo:'Rochas do abalo' },
+  { campo:'veiosRarosCompletos', icone:'⭐', rotulo:'Veios raros' },
+  { campo:'expedicoesCompletas', icone:'❓', rotulo:'Expedições' },
+  { campo:'vendidoItens', icone:'🛒', rotulo:'Minerais vendidos' },
+  { campo:'travadas', icone:'🔒', rotulo:'Rochas travadas' },
+  { campo:'afinidades', icone:'⚡', rotulo:'Rochas com afinidade' }
+];
+// Inteiro com separador de milhar pt-BR ("1.234.567"). Não-inteiro,
+// negativo, NaN ou infinito vira '0' — o Quadro nunca mostra "NaN" por
+// causa de um save antigo ou corrompido.
+function formatarNumero(n){
+  if (typeof n !== 'number' || !isFinite(n)) return '0';
+  const v = Math.floor(n);
+  if (v < 0) return '0';
+  return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+// Linhas prontas para o Quadro: { icone, rotulo, texto } já formatado.
+// Defensiva: stats ausente (save antigo) vira zeros; o catálogo é o único
+// com total ("3 / 10"), lido de S.descoberto contra MIN_KEYS.
+function linhasEstatisticas(){
+  const st = (S && S.stats) || {};
+  const descobertos = Object.keys((S && S.descoberto) || {}).length;
+  const linha = d => {
+    const texto = d.campo === 'catalogo'
+      ? formatarNumero(descobertos) + ' / ' + formatarNumero(MIN_KEYS.length)
+      : formatarNumero(st[d.campo] || 0);
+    return { icone:d.icone, rotulo:d.rotulo, texto:texto };
+  };
+  return { herois: ESTATISTICAS_HEROIS.map(linha), detalhes: ESTATISTICAS_DETALHES.map(linha) };
+}
 function renderMissions(b){
   garantirDiarias(); // o dia pode ter virado enquanto o jogador jogava
   let h = '';
@@ -3439,6 +3512,24 @@ function renderMissions(b){
     else if (done) h += '<br/><button class="claimbtn" data-claim="' + m.id + '">Resgatar ' + recomp + '</button>';
     h += '</div>';
   }
+  // Estatísticas do jogador: DEPOIS das missões, no fim do Quadro — 3
+  // heróis em destaque e o resto numa grade compacta, tudo lido de
+  // linhasEstatisticas (S.stats + catálogo). Só exibir o que já existe:
+  // nenhuma missão, conquista, regra ou valor muda.
+  const est = linhasEstatisticas();
+  h += '<div class="secttl">📊 Suas estatísticas</div><div class="estat-herois">';
+  for (const hero of est.herois){
+    h += '<div class="estat-heroi"><div class="eic">' + hero.icone + '</div>' +
+         '<div class="eval">' + hero.texto + '</div>' +
+         '<div class="erot">' + hero.rotulo + '</div></div>';
+  }
+  h += '</div><div class="estat-grade">';
+  for (const d of est.detalhes){
+    h += '<div class="estat-celula"><span class="eic">' + d.icone + '</span>' +
+         '<span class="erot">' + d.rotulo + '</span>' +
+         '<span class="eval">' + d.texto + '</span></div>';
+  }
+  h += '</div><p style="color:var(--muted);font-size:13px;line-height:1.5;margin:8px 2px 0">Tudo o que você já fez no Vale — os recordes crescem a cada sessão. ⛏️</p>';
   b.innerHTML = h;
   b.querySelectorAll('[data-claim]').forEach(btn => btn.onclick = () => {
     const m = MISSIONS.find(x => x.id === btn.dataset.claim);
