@@ -438,7 +438,11 @@ const MISSIONS = [
   { id:'m15', nome:'Picareta lendária', desc:'Compre a Picareta Solar (Nv. 5) na Loja.', meta:5, tipo:'picareta', recompensa:{moedas:500, xp:100} },
   { id:'m16', nome:'Ferramenta certa', desc:'Quebre uma rocha que exige uma picareta melhor que a de Madeira.', meta:1, tipo:'travada', recompensa:{moedas:300, xp:50} },
   { id:'m17', nome:'Cliente fiel do Bento', desc:'Ganhe 2000 moedas no total vendendo para o Bento.', meta:2000, tipo:'vendido', recompensa:{moedas:400, xp:80} },
-  { id:'m18', nome:'Caçador de segredos', desc:'Abra os 3 baús escondidos do Vale.', meta:3, tipo:'bau', recompensa:{moedas:450, xp:90} }
+  { id:'m18', nome:'Caçador de segredos', desc:'Abra os 3 baús escondidos do Vale.', meta:3, tipo:'bau', recompensa:{moedas:450, xp:90} },
+  { id:'m19', nome:'Ferramenta de verdade', desc:'Compre a Picareta de Ferro na Loja.', meta:2, tipo:'picareta', recompensa:{moedas:350, xp:60} },
+  { id:'m20', nome:'Coração de pedra', desc:'Descubra 2 núcleos escondidos dentro das rochas.', meta:2, tipo:'nucleo', recompensa:{moedas:300, xp:50} },
+  { id:'m21', nome:'Olho de exploradora', desc:'Esgote um veio mineral (quebre todas as rochas de um veio).', meta:1, tipo:'veio', recompensa:{moedas:300, xp:50} },
+  { id:'m22', nome:'Coleção do Nico', desc:'Recolha 3 Ametistas para o colecionador Nico.', meta:3, tipo:'coletar', mineral:'ametista', recompensa:{moedas:350, xp:60} }
 ];
 const ACHIEVEMENTS = [
   { id:'a1', icone:'🪨', nome:'Primeira rocha', desc:'Quebre sua primeira rocha.' },
@@ -458,7 +462,8 @@ const ACHIEVEMENTS = [
   { id:'a15', icone:'☀️', nome:'Sol na mão', desc:'Empunhe a Picareta Solar (Nv. 5).' },
   { id:'a16', icone:'⛏️', nome:'Ferramenta certa', desc:'Quebre uma rocha que exige uma picareta melhor.' },
   { id:'a17', icone:'🧑‍🌾', nome:'Amigo do Bento', desc:'Faça a banca do Bento virar o Empório do Bento (nível 3 do vendedor).', tipo:'vendedor', alvo:3 },
-  { id:'a18', icone:'🎁', nome:'Primeiro segredo', desc:'Abra um baú escondido.' }
+  { id:'a18', icone:'🎁', nome:'Primeiro segredo', desc:'Abra um baú escondido.' },
+  { id:'a19', icone:'🧑‍🤝‍🧑', nome:'Amigo do Vale', desc:'Conheça os 4 moradores do Vale.' }
 ];
 
 /* Bento, o vendedor da barraca: 4 níveis derivados do TOTAL de moedas
@@ -475,6 +480,38 @@ const VENDEDOR = {
   ]
 };
 
+/* Os 4 moradores do Vale (o Bento é o 5º, na barraca): mesmo corpo
+   low-poly dele, mesma vida (olhar ao redor + aceno a menos de 6u) e a
+   mesma fiação de missão/conquista/save. Falar com cada um registra o
+   encontro em S.npcs (uma vez por save); conhecer os 4 libera a a19.
+   As falas giram a cada conversa. rot = para onde o morador olha. */
+const NPCS = [
+  { id:'ferrao', nome:'Ferrão', titulo:'o Ferramenteiro', icone:'🔨', x:20, z:8, rot:-1.37, cor:0x7a4a26, chapeu:false, acessorio:'martelo', missao:'m19',
+    falas:[
+      'Ferramenta boa é metade do serviço! A Safira só quebra com a Picareta de Pedra. ⛏️',
+      'O Rubi pede a Picareta de Ferro, e o Solar, a de Aço. Não adianta forçar a Madeira! 🔨',
+      'Traga moedas que eu deixo sua picareta tinindo. A Loja é logo ali! 🪙'
+    ] },
+  { id:'rocha', nome:'Dra. Rocha', titulo:'a Geóloga', icone:'🔬', x:44, z:-28, rot:-0.83, cor:0xe8dcc2, chapeu:false, acessorio:'amostra', missao:'m20',
+    falas:[
+      'Algumas rochas guardam um núcleo mais raro dentro. Quando ela rachar muito, preste atenção! 🔬',
+      'Quartzo esconde Ametista, Ametista esconde Safira… a pedra sempre guarda um segredo. 💎',
+      'A mina lá atrás guarda o Cristal Solar. E dizem que há algo ainda mais raro no fundo… 🌑'
+    ] },
+  { id:'lina', nome:'Lina', titulo:'a Exploradora', icone:'🗺️', x:-25, z:-13, rot:1.09, cor:0x3f7d3a, chapeu:true, acessorio:'mochila', missao:'m21',
+    falas:[
+      'Já achou os veios? Rochas juntas, com um anel no chão — o prêmio vale a caminhada! 🗺️',
+      'Tem baú escondido entre as pedras do vale. Eu vi um brilho perto do campo… 🎁',
+      'Os gigantes são as maiores rochas do vale — dá para ver o farol dourado de longe! 💎'
+    ] },
+  { id:'nico', nome:'Nico', titulo:'o Colecionador', icone:'💎', x:-8, z:16, rot:2.03, cor:0xf2b134, chapeu:false, acessorio:'cristal', missao:'m22',
+    falas:[
+      'Eu coleciono minerais! Traga Ametistas que eu pago bem — e olha o catálogo na mochila. 🔷',
+      'Cada mineral tem sua história. O Solar só nasce no fundo da mina… ☀️',
+      'Um dia completo minha coleção. Falta tão pouco — e você pode ajudar! ✨'
+    ] }
+];
+
 /* ---------------- Estado ---------------- */
 function freshState(){
   return {
@@ -484,6 +521,7 @@ function freshState(){
     missoesResgatadas:{}, conquistas:{},
     veios:{},
     baus:{},
+    npcs:{},
     stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, travadas:0, bausAbertos:0, porMineral:{} },
     tutorialConcluido:false,
     som:true
@@ -604,6 +642,7 @@ function missionProgress(m){
   if (m.tipo==='veio') return S.stats.veiosCompletos||0;
   if (m.tipo==='travada') return S.stats.travadas||0;
   if (m.tipo==='bau') return S.stats.bausAbertos||0;
+  if (m.tipo==='coletar') return S.stats.porMineral[m.mineral]||0;
   return 0;
 }
 /* Nível do Bento (0..3), derivado do total vendido — ver VENDEDOR. */
@@ -1087,6 +1126,7 @@ function buildWorld(){
     if (Math.hypot(x+30, z-66) < 9) continue; // nada nasce dentro do oco do abismo
     if (Math.hypot(x-57, z-62) < 9) continue; // nada nasce dentro do oco ancestral
     if (Math.hypot(x, z-4) < 10) continue;
+    if (NPCS.some(n => Math.hypot(x-n.x, z-n.z) < 4)) continue; // nem a menos de 4u de um morador
     const t = new THREE.Group();
     const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.32, .45, 2.4, 7), trunkM);
     trunk.position.y = 1.2; trunk.castShadow = true; t.add(trunk);
@@ -1105,6 +1145,7 @@ function buildWorld(){
     if (Math.hypot(x-74, z-30) < 13.5) continue; // nem dentro do oco vulcânico
     if (Math.hypot(x+30, z-66) < 8.5) continue; // nem dentro do oco do abismo
     if (Math.hypot(x-57, z-62) < 8.5) continue; // nem dentro do oco ancestral
+    if (NPCS.some(n => Math.hypot(x-n.x, z-n.z) < 4)) continue; // nem a menos de 4u de um morador
     const r = new THREE.Mesh(new THREE.DodecahedronGeometry(rand(.5,1.3), 0), mat(0x8a8378,{roughness:1}));
     r.position.set(x, .35, z); r.rotation.set(rand(0,3),rand(0,3),0); r.castShadow = true; scene.add(r);
   }
@@ -1573,6 +1614,83 @@ function buildBaus(){
     scene.add(g);
     addObstacle(def.x, def.z, .9);
     bauVisuals.push({ def, grupo:g, tampa:pivot, cristal, anel, aplicado:false, animT:-1, dicaMostrada:false });
+  }
+}
+/* ----- Os 4 moradores do Vale -----
+   Mesmo corpo low-poly do Bento (pernas, corpo, cabeça, braços, ~1,8u),
+   trocando só a cor da roupa, o chapéu e o acessório de cada um. Nenhuma
+   luz nova e um colisor por morador (raio 0,8, como o das árvores) — o
+   jogador não atravessa quem está falando. O acessório da mão direita é
+   filho do braço, então acompanha o aceno (ver animarMoradores). */
+let moradoresVisuais = []; // { def, grupo, cabeca, bracoD, bracoE, fase }
+function buildMoradores(){
+  moradoresVisuais = [];
+  const pele = mat(0xe8b48c), palha = mat(0xd9b96a), calcaM = mat(0x4b5a6a), camisa = mat(0xe8dcc2);
+  function caixa(w, h, d, m){ const ms = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); ms.castShadow = true; return ms; }
+  for (const def of NPCS){
+    const g = new THREE.Group();
+    const roupa = mat(def.cor);
+    // pernas
+    [-0.13, 0.13].forEach(px=>{
+      const perna = caixa(.2, .5, .2, calcaM);
+      perna.geometry.translate(0, -.25, 0); perna.position.set(px, .5, 0); g.add(perna);
+    });
+    // corpo
+    const corpo = caixa(.6, .85, .34, roupa); corpo.position.y = .95; g.add(corpo);
+    // cabeça
+    const cabeca = new THREE.Mesh(new THREE.SphereGeometry(.26, 12, 10), pele);
+    cabeca.position.y = 1.62; cabeca.castShadow = true; g.add(cabeca);
+    // chapéu de palha de abas largas (só a Lina, igual ao do Bento)
+    if (def.chapeu){
+      const aba = new THREE.Mesh(new THREE.CylinderGeometry(.44, .44, .06, 12), palha);
+      aba.position.y = 1.82; g.add(aba);
+      const copa = new THREE.Mesh(new THREE.CylinderGeometry(.2, .26, .2, 10), palha);
+      copa.position.y = 1.92; g.add(copa);
+    }
+    // braços ao lado do corpo (o Bento apoia os dele no balcão)
+    function braco(x){
+      const br = caixa(.16, .5, .16, camisa);
+      br.geometry.translate(0, -.25, 0); br.position.set(x, 1.28, .05); br.rotation.x = -.15; g.add(br); return br;
+    }
+    const bracoE = braco(-.4), bracoD = braco(.4);
+    // acessório de cada um
+    if (def.acessorio === 'martelo'){ // Ferrão: martelo na mão direita
+      const mg = new THREE.Group();
+      const cabo = caixa(.07, .5, .07, mat(0x8a5a33)); cabo.position.y = -.08; mg.add(cabo);
+      const cabecaM = caixa(.36, .15, .15, mat(0x7d8590, { metalness:.5, roughness:.4 })); cabecaM.position.y = .18; mg.add(cabecaM);
+      mg.position.set(0, -.52, .06); mg.rotation.x = .5; bracoD.add(mg);
+    } else if (def.acessorio === 'amostra'){ // Dra. Rocha: amostra de cristal azul-claro na mão direita
+      const cr = new THREE.Mesh(new THREE.OctahedronGeometry(.17),
+        new THREE.MeshStandardMaterial({ color:0x9fdcf0, roughness:.2, metalness:.1, emissive:0x9fdcf0, emissiveIntensity:.5 }));
+      cr.scale.y = 1.6; cr.position.set(0, -.58, .06); cr.castShadow = true; bracoD.add(cr);
+    } else if (def.acessorio === 'cristal'){ // Nico: cristal dourado na mão direita
+      const cr = new THREE.Mesh(new THREE.OctahedronGeometry(.17),
+        new THREE.MeshStandardMaterial({ color:0xffd700, roughness:.2, metalness:.2, emissive:0xd9a520, emissiveIntensity:.7 }));
+      cr.scale.y = 1.6; cr.position.set(0, -.58, .06); cr.castShadow = true; bracoD.add(cr);
+    } else if (def.acessorio === 'mochila'){ // Lina: mochila nas costas
+      const mo = caixa(.46, .58, .24, mat(0x8a5a33)); mo.position.set(0, 1.02, -.3); g.add(mo);
+      const tampa = caixa(.4, .18, .2, mat(0x6e4525)); tampa.position.set(0, 1.36, -.3); g.add(tampa);
+    }
+    g.position.set(def.x, 0, def.z);
+    g.rotation.y = def.rot;
+    scene.add(g);
+    addObstacle(def.x, def.z, .8);
+    moradoresVisuais.push({ def, grupo:g, cabeca, bracoD, bracoE, fase: moradoresVisuais.length * 1.7 });
+  }
+}
+/* Vida dos moradores, igual à do Bento: olham ao redor devagar (balanço
+   suave em torno da rotação base) e ACENAM com o braço direito quando o
+   jogador chega a menos de 6u; longe, o braço volta a descansar ao lado
+   do corpo. Barato: poucos senos por quadro, sem mesh ou luz nova. */
+function animarMoradores(t){
+  if (!player) return;
+  const s = t * .001;
+  for (const mv of moradoresVisuais){
+    mv.grupo.rotation.y = mv.def.rot + Math.sin(s * .5 + mv.fase) * .12;
+    mv.cabeca.position.y = 1.62 + Math.sin(s * 2 + mv.fase) * .015;
+    const perto = Math.hypot(player.position.x - mv.def.x, player.position.z - mv.def.z) < 6;
+    mv.bracoD.rotation.x = perto ? -2.3 + Math.sin(s * 5 + mv.fase) * .3 : -.15;
+    mv.bracoE.rotation.x = -.15;
   }
 }
 /* Abre um baú: paga moedas + XP na hora e solta os fragmentos do mineral
@@ -2170,6 +2288,46 @@ function animarVendedor(t){
   }
 }
 
+/* ---------------- Conversa com moradores ----------------
+   A fala gira a cada conversa (1ª conversa = 1ª fala, 2ª = 2ª…) — o
+   contador é só da sessão. O encontro registra UMA vez por save em
+   S.npcs; ao conhecer o 4º morador, a conquista a19 é desbloqueada
+   ANTES de qualquer toast. O resgate da missão continua só no Quadro
+   de Missões — aqui é conversa, não há botão de resgate. */
+let npcAtual = null; // { def, fala } do diálogo aberto
+const npcConversas = {}; // id -> nº de conversas desta sessão
+function falarComMorador(def){
+  const n = npcConversas[def.id] || 0;
+  npcConversas[def.id] = n + 1;
+  npcAtual = { def, fala: def.falas[n % def.falas.length] };
+  if (!S.npcs[def.id]){
+    S.npcs[def.id] = true;
+    const conhecidos = NPCS.filter(x => S.npcs[x.id]).length;
+    if (conhecidos >= NPCS.length) unlockAch('a19'); // antes de qualquer toast
+    toast(def.icone + ' Você conheceu ' + def.nome + ', ' + def.titulo + '! (' + conhecidos + '/' + NPCS.length + ' moradores)', true);
+  }
+  panelTab = 'npc'; panelOpen = true;
+  $('panelwrap').classList.add('open'); renderPanel();
+  saveAuto();
+}
+function renderNpcDialog(b){
+  const def = npcAtual.def, m = MISSIONS.find(x => x.id === def.missao);
+  $('paneltitle').textContent = def.icone + ' ' + def.nome;
+  let h = '<div class="invrow"><span style="font-size:28px;line-height:1">' + def.icone + '</span>' +
+    '<span class="nm">' + def.nome + ' — ' + def.titulo + '<small>"' + npcAtual.fala + '"</small></span></div>';
+  if (m){
+    const prog = Math.min(missionProgress(m), m.meta), done = prog >= m.meta, claimed = !!S.missoesResgatadas[m.id];
+    const recomp = m.recompensa.moedas + ' 🪙' + (m.recompensa.xp ? ' + ' + m.recompensa.xp + ' XP' : '');
+    h += '<div class="mission' + (done && !claimed ? ' done' : '') + '"><div class="mnm">📜 ' + m.nome + '</div>' +
+         '<div class="mdesc">' + m.desc + '</div>';
+    if (claimed) h += '<span class="claimed">Missão cumprida — recompensa já resgatada.</span>';
+    else if (done) h += '<span class="mprog">' + prog + '/' + m.meta + '</span><br/><span class="claimed">Missão cumprida — resgate no Quadro de Missões!</span>';
+    else h += '<span class="mprog">Missão: ' + m.nome + ' — ' + prog + '/' + m.meta + ' • ' + recomp + '</span>';
+    h += '</div>';
+  }
+  b.innerHTML = h;
+}
+
 /* ---------------- Painéis ---------------- */
 let panelOpen = false, panelTab = 'bag';
 function openPanel(tab){
@@ -2180,10 +2338,11 @@ function openPanel(tab){
 function closePanel(){ panelOpen = false; $('panelwrap').classList.remove('open'); }
 function renderPanel(){
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('sel', t.dataset.tab === panelTab));
-  const titles = { bag:'🎒 Mochila', sell:'💰 Ponto de Venda', shop:'🛒 Loja de Equipamentos', missions:'📜 Missões', catalog:'💎 Catálogo de Descobertas', menu:'⚙️ Menu' };
+  const titles = { bag:'🎒 Mochila', sell:'💰 Ponto de Venda', shop:'🛒 Loja de Equipamentos', missions:'📜 Missões', catalog:'💎 Catálogo de Descobertas', menu:'⚙️ Menu', npc:'🗣️ Conversa' };
   $('paneltitle').textContent = titles[panelTab];
   const b = $('panelbody');
   if (panelTab === 'bag') renderBag(b);
+  else if (panelTab === 'npc') renderNpcDialog(b);
   else if (panelTab === 'sell') renderSell(b);
   else if (panelTab === 'shop') renderShop(b);
   else if (panelTab === 'missions') renderMissions(b);
@@ -2324,7 +2483,7 @@ function renderMenu(b){
     '<p>🕹️ <b>Joystick</b> anda (empurre até o fim para correr) · arraste a tela para girar a câmera. (No PC: WASD + mouse, Espaço minera.)</p>' +
     '<p>⛏️ <b>Segure MINERAR</b> perto de uma rocha: cada golpe tira resistência, a rocha quebra soltando fragmentos. Ande sobre eles para coletar.</p>' +
     '<p>💰 <b>Vender</b>: só com o Bento 🧑‍🌾 na barraca 💰 do centro do Vale (ganha +10%) · compre melhorias só na <b>Loja</b> 🛒 da praça.</p>' +
-    '<p>🎓 <b>Novo por aqui?</b> O tutorial guia os primeiros passos. 🎁 Baús escondidos guardam tesouros — procure entre as pedras.</p>' +
+    '<p>🎓 <b>Novo por aqui?</b> O tutorial guia os primeiros passos. 🎁 Baús escondidos guardam tesouros — procure entre as pedras. 🗣️ Os moradores do Vale têm missões — fale com eles!</p>' +
     '<div class="secttl">🗺️ Regiões do Vale</div>' +
     '<p>🗺️ <b>Regiões</b>: Caverna Congelada Nv. 4 · Mina Vulcânica Nv. 6 + Broca · Abismo Cristalino Nv. 8 · Mina Ancestral Nv. 10 + Broca Nv. 2.</p>' +
     '<button class="ghostbtn danger" id="resetbtn">🗑️ Recomeçar do zero</button>' +
@@ -2376,6 +2535,7 @@ function applyLoadedState(e){
   S.inv = e.inv||{}; S.up = Object.assign(freshState().up, e.up||{});
   S.stats = Object.assign(freshState().stats, e.stats||{});
   S.baus = e.baus || {}; // save antigo sem baús: todos nascem fechados
+  S.npcs = e.npcs || {}; // save antigo sem moradores
   // save antigo sem o flag, mas já com progresso: veterano não refaz o tutorial
   if (e.tutorialConcluido === undefined && temProgresso(e)) S.tutorialConcluido = true;
   lamp.intensity = LANTERNA[S.up.capacete] * .09;
@@ -2511,6 +2671,10 @@ function updateContext(){
   for (const bv of bauVisuals){
     if (!S.baus[bv.def.id] && Math.hypot(p.x - bv.def.x, p.z - bv.def.z) < 3.2){ bauPerto = bv; break; }
   }
+  let npcPerto = null;
+  for (const nd of NPCS){
+    if (Math.hypot(p.x - nd.x, p.z - nd.z) < 3.2){ npcPerto = nd; break; }
+  }
   let gate = null;
   for (const g of lockedGates) if (!g.open && Math.hypot(p.x - g.pos.x, p.z - g.pos.z) < 6) gate = g;
   const wrap = $('ctxwrap'), btn = $('ctxbtn');
@@ -2525,6 +2689,8 @@ function updateContext(){
     btn.textContent = '📜 Ver missões'; ctxAction = () => openPanel('missions');
   } else if (bauPerto){
     btn.textContent = '🎁 Abrir baú'; ctxAction = () => abrirBau(bauPerto);
+  } else if (npcPerto){
+    btn.textContent = '💬 Falar'; ctxAction = () => falarComMorador(npcPerto);
   } else if (gate){
     btn.textContent = '🔒 ' + gate.nome + ' — requer ' + gate.req;
     ctxAction = () => { toast('🔒 Região bloqueada: ' + gate.nome + ' abre com ' + gate.req + '. Chega nas próximas versões do jogo!'); sndDeny(); };
@@ -2826,6 +2992,7 @@ function animate(t){
   updateDetector(dt);
   updateContext();
   animarVendedor(t);
+  animarMoradores(t);
   updateBaus(dt, t);
   updateTutorial(t);
   if (!panelOpen) updateRain(dt); // o relógio da chuva só anda com o jogo rodando (sem pausa/menu)
@@ -2887,6 +3054,7 @@ camera.lookAt(player.position.x, 2, player.position.z);
 spawnDeposits();
 buildVeioVisuals();
 buildBaus();
+buildMoradores();
 initParticles();
 buildTutMarker();
 lamp.intensity = 0;
