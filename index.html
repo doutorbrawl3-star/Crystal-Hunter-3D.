@@ -9,6 +9,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Crystal Hunter" />
     <link rel="manifest" href="manifest.json"> <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    
     <script>
       /* Tela de abertura: some com fade quando o jogo inicia; se o boot falhar,
          some na hora para não cobrir a tela de erro. */
@@ -1297,11 +1298,23 @@ function buildWorld(){
     const r = new THREE.Mesh(new THREE.DodecahedronGeometry(rand(.5,1.3), 0), mat(0x8a8378,{roughness:1}));
     r.position.set(x, .35, z); r.rotation.set(rand(0,3),rand(0,3),0); r.castShadow = true; scene.add(r);
   }
-  // lagoa decorativa
-  const pond = new THREE.Mesh(new THREE.CircleGeometry(6.5, 24),
-    new THREE.MeshStandardMaterial({ color:0x3f8fc9, roughness:.25, metalness:.3 }));
-  pond.rotation.x = -Math.PI/2; pond.position.set(-34, .03, 30); scene.add(pond);
-  addObstacle(-34, 30, 6.2);
+  // lagoa decorativa — água viva: anéis de ondulação, brilho e respiração (ver animarLagoa)
+  const pond = new THREE.Mesh(new THREE.CircleGeometry(LAGOA.raio, 24),
+    new THREE.MeshStandardMaterial({ color:0x3f8fc9, roughness:.25, metalness:.3, transparent:true, opacity:LAGOA.opacidadeAgua }));
+  pond.rotation.x = -Math.PI/2; pond.position.set(LAGOA.x, .03, LAGOA.z); scene.add(pond);
+  addObstacle(LAGOA.x, LAGOA.z, LAGOA.colisor);
+  const aneisLagoa = [];
+  for (let i = 0; i < LAGOA.aneis; i++){
+    const anel = new THREE.Mesh(new THREE.RingGeometry(.92, 1, 32),
+      new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:0 }));
+    anel.rotation.x = -Math.PI/2; anel.position.set(LAGOA.x, .05, LAGOA.z); scene.add(anel);
+    aneisLagoa.push({ mesh:anel, fase:i / LAGOA.aneis });
+  }
+  const brilhoLagoa = new THREE.Mesh(new THREE.CircleGeometry(3.2, 24),
+    new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:LAGOA.opacidadeBrilho }));
+  brilhoLagoa.rotation.x = -Math.PI/2; brilhoLagoa.position.set(LAGOA.x, .04, LAGOA.z);
+  brilhoLagoa.scale.set(1.5, .8, 1); scene.add(brilhoLagoa);
+  lagoa = { disco:pond, aneis:aneisLagoa, brilho:brilhoLagoa, tempo:0 };
   // cerca do vale (limite visual)
   for (let a = 0; a < Math.PI*2; a += .16){
     const x = Math.cos(a)*(WORLD_R+3), z = Math.sin(a)*(WORLD_R+3);
@@ -1399,6 +1412,29 @@ function animarCeu(dt){
     n.grupo.position.x += n.velocidade * dt;
     if (n.grupo.position.x > 210) n.grupo.position.x -= 420;
   }
+}
+
+/* ============================================================
+   LAGOA VIVA — anéis de ondulação expandindo, brilho elíptico
+   girando e a água "respirando" em opacidade sobre o disco
+   decorativo do sudoeste. Só visual: posição, raio e colisor
+   são os mesmos de sempre; nenhuma luz nova.
+   ============================================================ */
+const LAGOA = { x:-34, z:30, raio:6.5, colisor:6.2, aneis:3, duracaoAnel:4, opacidadeAnel:.45, opacidadeBrilho:.12, velBrilho:.05, opacidadeAgua:.96, respiracaoAgua:.04 };
+let lagoa = null; // { disco, aneis, brilho, tempo } — montado na construção do mundo
+
+function animarLagoa(dt){
+  if (!lagoa) return;
+  lagoa.tempo += dt;
+  for (const a of lagoa.aneis){
+    const f = ((lagoa.tempo + a.fase * LAGOA.duracaoAnel) % LAGOA.duracaoAnel) / LAGOA.duracaoAnel;
+    const s = .8 + f * (LAGOA.raio - .8);
+    a.mesh.scale.set(s, s, 1);
+    a.mesh.material.opacity = LAGOA.opacidadeAnel * (1 - f);
+  }
+  lagoa.brilho.rotation.z += LAGOA.velBrilho * dt;
+  lagoa.brilho.material.opacity = LAGOA.opacidadeBrilho * (.8 + .2 * Math.sin(lagoa.tempo * .8));
+  lagoa.disco.material.opacity = LAGOA.opacidadeAgua - LAGOA.respiracaoAgua * (.5 + .5 * Math.sin(lagoa.tempo * 1.5));
 }
 const lockedGates = [];
 let frozenGate = null;
@@ -3559,6 +3595,7 @@ function animate(t){
 
   updateParticles(dt);
   animarCeu(dt);
+  animarLagoa(dt);
   updateTargetPanel();
   updateDetector(dt);
   updateContext();
