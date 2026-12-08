@@ -10,7 +10,6 @@
     <meta name="apple-mobile-web-app-title" content="Crystal Hunter" />
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <script>
       /* Tela de abertura: some com fade quando o jogo inicia; se o boot falhar,
          some na hora para não cobrir a tela de erro. */
@@ -316,7 +315,7 @@
           🕹️ <b>Joystick</b> (canto esquerdo) para andar — empurre até o fim para correr<br/>
           👆 <b>Arraste a tela</b> para girar a câmera<br/>
           ⛏ <b>Segure MINERAR</b> perto de uma rocha para golpeá-la até quebrar<br/>
-          📡 <b>Detector</b> apita mais rápido perto de depósitos<br/>
+          📡 Detector apita mais rápido perto de depósitos — e fica mais preciso a cada nível: no Nv. 4 ele identifica o núcleo oculto.<br/>
           🌋 A <b>Mina Vulcânica</b>, a leste, guarda o Cristal de Magma — o portão abre no <b>Nv. 6</b> com a <b>Broca</b><br/>
           💠 O <b>Abismo Cristalino</b>, ao sul, guarda o Cristal do Abismo — o portão abre no <b>Nv. 8</b>. A sudeste, a <b>Mina Ancestral</b> guarda o Cristal Ancestral — o portão abre no <b>Nv. 10</b> com a <b>Broca Nv. 2</b><br/>
           🖥️ No PC: <b>WASD</b> anda, <b>Shift</b> corre, <b>Espaço</b> minera
@@ -389,8 +388,8 @@ const UPGRADES = {
     desc:l=>'Mais espaço para carregar minerais antes de precisar vender.',
     custos:[50,130,300,600,1100] },
   detector: { nome:'Detector', icone:'📡', max:4,
-    efeito:['Alcance 18 m','Alcance 28 m','Alcance 42 m','Alcance 60 m','Alcance 85 m'],
-    desc:l=>'O detector apita de mais longe e com mais precisão conforme você se aproxima de um depósito.',
+    efeito:['Alcance 18 m · sinal grosso','Alcance 28 m · sinal fino','Alcance 42 m · identifica a raridade','Alcance 60 m · fareja núcleos ocultos','Alcance 85 m · identifica o mineral do núcleo'],
+    desc:l=>'Cada nível revela mais sobre o depósito mais próximo: o sinal fica fino, depois aparece a raridade do mineral e, no Nv. 4, o detector identifica o mineral do núcleo oculto.',
     custos:[80,180,380,700] },
   capacete: { nome:'Capacete c/ Lanterna', icone:'🔦', max:3,
     efeito:['Sem lanterna','Lanterna fraca na mina','Lanterna média na mina','Lanterna forte na mina'],
@@ -417,6 +416,9 @@ const PICARETAS = [
 const TEMPO_GOLPE = () => PICARETAS[S.up.picareta].tempo;
 const MOCH_CAP   = [10,16,24,36,50,70];
 const DET_ALCANCE= [18,28,42,60,85];
+/* Cor de cada raridade no painel do detector (Nv. 2+): a palavra da raridade
+   aparece pintada com a cor dela. */
+const COR_RARIDADE = { Comum:'#cfd8dc', Incomum:'#69d67a', Raro:'#4fa8ff', 'Épico':'#c86bff', 'Lendário':'#ffc21c', 'Gélido':'#7fe3ff', 'Ígneo':'#ff8c42', Abissal:'#2ee6d6', Ancestral:'#f0d060', Secreto:'#ff5fa2' };
 const BOTAS_MULT = [1,1.12,1.25,1.40,1.55];
 const LANTERNA   = [0,14,26,42]; // intensidade do spotlight
 
@@ -442,7 +444,8 @@ const MISSIONS = [
   { id:'m19', nome:'Ferramenta de verdade', desc:'Compre a Picareta de Ferro na Loja.', meta:2, tipo:'picareta', recompensa:{moedas:350, xp:60} },
   { id:'m20', nome:'Coração de pedra', desc:'Descubra 2 núcleos escondidos dentro das rochas.', meta:2, tipo:'nucleo', recompensa:{moedas:300, xp:50} },
   { id:'m21', nome:'Olho de exploradora', desc:'Esgote um veio mineral (quebre todas as rochas de um veio).', meta:1, tipo:'veio', recompensa:{moedas:300, xp:50} },
-  { id:'m22', nome:'Coleção do Nico', desc:'Recolha 3 Ametistas para o colecionador Nico.', meta:3, tipo:'coletar', mineral:'ametista', recompensa:{moedas:350, xp:60} }
+  { id:'m22', nome:'Coleção do Nico', desc:'Recolha 3 Ametistas para o colecionador Nico.', meta:3, tipo:'coletar', mineral:'ametista', recompensa:{moedas:350, xp:60} },
+  { id:'m23', nome:'Detector profissional', desc:'Compre o Detector Profissional (Nv. 4) na Loja.', meta:4, tipo:'detector', recompensa:{moedas:400, xp:80} }
 ];
 const ACHIEVEMENTS = [
   { id:'a1', icone:'🪨', nome:'Primeira rocha', desc:'Quebre sua primeira rocha.' },
@@ -463,7 +466,8 @@ const ACHIEVEMENTS = [
   { id:'a16', icone:'⛏️', nome:'Ferramenta certa', desc:'Quebre uma rocha que exige uma picareta melhor.' },
   { id:'a17', icone:'🧑‍🌾', nome:'Amigo do Bento', desc:'Faça a banca do Bento virar o Empório do Bento (nível 3 do vendedor).', tipo:'vendedor', alvo:3 },
   { id:'a18', icone:'🎁', nome:'Primeiro segredo', desc:'Abra um baú escondido.' },
-  { id:'a19', icone:'🧑‍🤝‍🧑', nome:'Amigo do Vale', desc:'Conheça os 4 moradores do Vale.' }
+  { id:'a19', icone:'🧑‍🤝‍🧑', nome:'Amigo do Vale', desc:'Conheça os 4 moradores do Vale.' },
+  { id:'a23', icone:'📡', nome:'Detector profissional', desc:'Tenha o Detector Profissional (Nv. 4) — ele identifica a raridade e fareja núcleos ocultos.' }
 ];
 
 /* Bento, o vendedor da barraca: 4 níveis derivados do TOTAL de moedas
@@ -632,6 +636,7 @@ function unlockAch(id){
 }
 function missionProgress(m){
   if (m.tipo==='picareta') return S.up.picareta;
+  if (m.tipo==='detector') return S.up.detector;
   if (m.tipo==='rochas') return S.stats.rochas;
   if (m.tipo==='vendido') return S.stats.vendidoMoedas;
   if (m.tipo==='nivel') return S.nivel;
@@ -2200,6 +2205,8 @@ function updateTargetPanel(){
 
 /* ---------------- Detector ---------------- */
 let detectorOn = false, beepT = 0;
+/* Depósitos cujo núcleo já foi farejado nesta sessão (toast uma única vez). */
+const farejados = new Set();
 function updateDetector(dt){
   const box = $('detector');
   if (!detectorOn){ box.style.display = 'none'; return; }
@@ -2218,9 +2225,28 @@ function updateDetector(dt){
     beepT = 0; return;
   }
   const prox = 1 - bd/range; // 0 longe → 1 colado
-  const lit = Math.max(1, Math.ceil(prox*5));
+  const detNv = S.up.detector;
+  /* Escada de precisão: Nv. 0 sinal grosso (só as 3 primeiras barras e
+     distância arredondada) · Nv. 1 sinal fino (5 barras, 1 casa decimal) ·
+     Nv. 2 mostra a raridade na cor dela · Nv. 3 fareja núcleo oculto ·
+     Nv. 4 identifica o mineral do núcleo. O nome do mineral aparece sempre. */
+  let lit = Math.max(1, Math.ceil(prox*5));
+  if (detNv === 0) lit = Math.min(lit, 3);
   for (let i = 0; i < bars.length; i++) bars[i].className = i < lit ? 'on' : '';
-  $('detdist').textContent = 'sinal a ' + bd.toFixed(0) + ' m' + (bd < 6 ? ' — quase lá!' : '') + (best.giant ? ' 💎 gigante!' : '') + (best.veio ? ' ⛏️ veio!' : '') + (MINERALS[best.mineral].picaretaMin > S.up.picareta ? ' 🔒 precisa da ' + PICARETAS[MINERALS[best.mineral].picaretaMin].nome : '');
+  const M = MINERALS[best.mineral];
+  const distTxt = detNv >= 1 ? bd.toFixed(1).replace('.', ',') : bd.toFixed(0);
+  let txt = M.nome;
+  if (detNv >= 2) txt += ' · <span style="color:' + (COR_RARIDADE[M.raridade] || '#fff') + '">' + M.raridade + '</span>';
+  txt += ' a ' + distTxt + ' m' + (bd < 6 ? ' — quase lá!' : '') + (best.giant ? ' 💎 gigante!' : '') + (best.veio ? ' ⛏️ veio!' : '') + (M.picaretaMin > S.up.picareta ? ' 🔒 precisa da ' + PICARETAS[M.picaretaMin].nome : '');
+  if (best.nucleo && !best.nucleoRevelado && detNv >= 3){
+    if (detNv >= 4) txt += ' 💠 núcleo de ' + MINERALS[best.nucleo].nome;
+    else txt += ' 💠 núcleo oculto';
+    if (!farejados.has(best)){
+      farejados.add(best);
+      toast(detNv >= 4 ? '💠 O detector farejou um núcleo de ' + MINERALS[best.nucleo].nome + ' nesta rocha!' : '💠 O detector farejou um núcleo oculto nesta rocha!', true);
+    }
+  }
+  $('detdist').innerHTML = txt;
   const ang = Math.atan2(best.x - player.position.x, best.z - player.position.z);
   $('detarrow').style.transform = 'rotate(' + ((ang - camYaw) * 180/Math.PI - 90 + 360) % 360 + 'deg)';
   beepT -= dt;
@@ -2421,6 +2447,7 @@ function buyUpgrade(key){
   if (key === 'broca' && S.up.broca >= 2 && S.nivel >= 10) openAncestralGate(true); // Broca Nv. 2 comprada já no Nv. 10+: a Mina Ancestral se abre
   if (key === 'capacete') lamp.intensity = LANTERNA[S.up.capacete] * .09;
   if (key === 'picareta'){ aplicarVisualPicareta(); if (S.up.picareta >= 5) unlockAch('a15'); }
+  if (key === 'detector' && S.up.detector >= 4) unlockAch('a23');
   sndBuy(); toast(key === 'picareta' ? '✅ ' + PICARETAS[S.up.picareta].nome + ' equipada! ' + u.efeito[S.up.picareta] : '✅ ' + u.nome + ' agora: ' + u.efeito[S.up[key]], true);
   refreshHUD(); renderPanel();
   saveAuto();
