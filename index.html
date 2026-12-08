@@ -3020,7 +3020,7 @@ function renderCatalog(b){
 function renderMenu(b){
   const saveStatus = autosaveOk
     ? '<p><b>💾 Salvamento automático: ativo</b> — seu progresso é salvo sozinho.' +
-      (lastSaveAt ? ' Último salvamento às ' + lastSaveAt.toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit', second:'2-digit' }) + '.' : '') +
+      (lastSaveAt ? ' Último salvamento às ' + lastSaveAt.toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit', second:'2-digit' }) + '.' : ' Ainda nenhum salvamento nesta sessão — o primeiro acontece sozinho ao jogar.') +
       ' Exportar/Importar abaixo continuam como cópia de segurança.</p>'
     : '<p><b>💾 Salvamento automático indisponível neste navegador</b> — use Exportar para guardar o progresso.</p>';
   b.innerHTML =
