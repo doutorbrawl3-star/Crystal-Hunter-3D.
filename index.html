@@ -843,6 +843,7 @@ function atualizarAmbiente(dt){
     amb.timers = {};
     for (const ev of cfg.eventos) amb.timers[ev.tipo] = proximoEventoAmbiente(ev.base, AMBIENTE_CONFIG.aleatoriedade, ambRnd);
   }
+  if (zona !== gradeZonaAtual){ gradeZonaAtual = zona; aplicarGradeZona(); } // a grade de cor do canvas acompanha a mesma zona do ar
   amb.alvos.vento = S.som ? cfg.vento : 0;
   amb.alvos.fundo = S.som ? cfg.fundo : 0;
   const k = Math.min(1, dt * AMBIENTE_CONFIG.crossfade);
@@ -1183,6 +1184,8 @@ function buildWorld(){
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   $('game').appendChild(renderer.domElement);
+  renderer.domElement.style.transition = 'filter 0.5s ease'; // blend entre as grades de cor das regiões
+  aplicarGradeZona(); // grade inicial da zona de partida (vale = 'none')
 
   const hemi = new THREE.HemisphereLight(0xcfe8ff, 0x4a6b3a, .75);
   scene.add(hemi);
@@ -3981,6 +3984,29 @@ function updateTutorial(t){
   }
 }
 
+/* ---------------- Atmosfera por região: grade de cor no canvas ----------------
+   Cada região tem a sua grade, aplicada como filtro CSS SÓ no canvas do
+   Three.js (a camada do mundo) — o HUD nunca é filtrado. A zona é a mesma
+   do ambiente sonoro (zonaAmbienteEm, pela posição do jogador); ao trocar
+   de zona o filtro troca junto, com o blend da transição definida no boot
+   ('filter 0.5s ease'), e no Vale volta sempre para 'none'. Na qualidade
+   baixa (nível 2+, o mesmo que apaga as sombras) a grade é suspensa
+   (filtro 'none') e restaurada sozinha quando a qualidade recupera.
+   Nenhuma luz nova, nenhuma regra tocada: é só a cor da camada do mundo. */
+const GRADES_ZONA = {
+  vale: 'none',
+  caverna: 'saturate(0.92) hue-rotate(-6deg) brightness(0.98)',
+  congelada: 'saturate(1.06) hue-rotate(-14deg) brightness(1.03)',
+  vulcanica: 'sepia(0.18) saturate(1.25) hue-rotate(-12deg) brightness(1.02)',
+  abismo: 'saturate(1.15) hue-rotate(18deg) brightness(0.99)',
+  ancestral: 'sepia(0.22) saturate(1.2) hue-rotate(-8deg) brightness(1.04)'
+};
+let gradeZonaAtual = 'vale'; // zona cuja grade está (ou estaria) no canvas
+function aplicarGradeZona(){
+  if (!renderer || !renderer.domElement) return;
+  renderer.domElement.style.filter = (desempenho.nivel >= 2) ? 'none' : (GRADES_ZONA[gradeZonaAtual] || 'none');
+}
+
 /* ---------------- Desempenho: medidor de FPS + qualidade automática ----------------
    Mede o FPS em janelas de 1 s e, com a qualidade automática ligada, desce/sobe
    o nível gráfico (pixelRatio + sombras) para manter o jogo fluido. O nível em
@@ -4024,6 +4050,7 @@ function aplicarQualidade(n){
   renderer.shadowMap.enabled = cfg.sombras;
   if (sunLight) sunLight.castShadow = cfg.sombras;
   desempenho.janelasBaixas = 0; desempenho.janelasAltas = 0;
+  aplicarGradeZona(); // nível 2+ suspende a grade da região; ao recuperar, ela volta sozinha
 }
 function sincronizarChipFps(){
   const chip = $('fpschip'); if (!chip) return;
