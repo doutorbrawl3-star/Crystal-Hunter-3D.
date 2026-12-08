@@ -527,6 +527,12 @@ const DET_ALCANCE= [18,28,42,60,85];
 const COR_RARIDADE = { Comum:'#cfd8dc', Incomum:'#69d67a', Raro:'#4fa8ff', 'Épico':'#c86bff', 'Lendário':'#ffc21c', 'Gélido':'#7fe3ff', 'Ígneo':'#ff8c42', Abissal:'#2ee6d6', Ancestral:'#f0d060', Secreto:'#ff5fa2' };
 const BOTAS_MULT = [1,1.12,1.25,1.40,1.55];
 const LANTERNA   = [0,14,26,42]; // intensidade do spotlight
+/* Feixe visível do capacete: o comprimento por nível acompanha o alcance
+   da luz (os três níveis desta versão custam 150/400/1000 — os mesmos
+   degraus 9/13/18 da tabela de raios da luz). A base do cone cresce com o
+   comprimento (0,3 + comprimento × 0,05) e a opacidade segue a escuridão
+   da região: 0,03 no vale claro, 0,20 na região mais escura. */
+const FEIXE_COMP = [0,9,13,18]; // comprimento do feixe por nível do capacete
 
 const MISSIONS = [
   { id:'m1', nome:'Primeiros golpes', desc:'Quebre 10 rochas minerais.', meta:10, tipo:'rochas', recompensa:{moedas:60} },
@@ -1101,7 +1107,7 @@ const ZONAS_ESCURAS = [
 const FOG_CLARA = new THREE.Color(0xe3d2ab);  // névoa do vale claro
 const FOG_ESCURA = new THREE.Color(0x232c3d); // índigo profundo das regiões escuras
 
-let player, pBody, pArmR, pArmL, pLegR, pLegL, pHead, lamp, pickMat;
+let player, pBody, pArmR, pArmL, pLegR, pLegL, pHead, lamp, lampBeam, pickMat;
 let vendedor = null; // Bento, o NPC da barraca: { grupo, corpo, cabeca, bracoD, bracoE, decor, nivel }
 let ROUPAS_BENTO = null; // material do avental por nível do vendedor (preenchido ao construir a barraca)
 let deposits = [], fragments = [], obstacles = [];
@@ -1890,6 +1896,20 @@ function buildPlayer(){
   lamp.position.set(0, .55, .5);
   const lampTarget = new THREE.Object3D(); lampTarget.position.set(0, .4, 9);
   pHead.add(lampTarget); lamp.target = lampTarget; pHead.add(lamp);
+  // feixe visível da lanterna: cone translúcido saindo do capacete, no
+  // mesmo desenho dos feixes dos faróis (cilindro aberto, MeshBasicMaterial
+  // transparente, depthWrite false) — nenhuma luz nova, nenhum colisor.
+  // A geometria é unitária: deitada para a frente (+z local), a ponta
+  // estreita nasce na lanterna e a base larga fica a 1 unidade à frente;
+  // a escala (aplicarFeixeCapacete) dá o comprimento do nível atual e o
+  // raio da base. Filho da cabeça: gira e balança junto com a lanterna.
+  const beamGeo = new THREE.CylinderGeometry(.06, 1, 1, 12, 1, true);
+  beamGeo.rotateX(-Math.PI/2); beamGeo.translate(0, 0, .5);
+  lampBeam = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({ color:0xffe6a0, transparent:true, opacity:.03, depthWrite:false, side:THREE.DoubleSide }));
+  lampBeam.position.set(0, .55, .5);
+  lampBeam.rotation.x = .22; // para frente e levemente para baixo, na direção do olhar
+  pHead.add(lampBeam);
+  aplicarFeixeCapacete();
   // mochila visual
   const pack = new THREE.Mesh(new THREE.BoxGeometry(.66, .8, .3), mat(0xb0562f));
   pack.position.set(0, 1.6, -.42); pack.castShadow = true; pBody.add(pack);
@@ -1925,6 +1945,19 @@ function buildPlayer(){
   aplicarVisualPicareta();
 }
 function aplicarVisualPicareta(){ const p = PICARETAS[S.up.picareta]; if (!p) return; pickMat.color.setHex(p.cor); pickMat.emissive.setHex(p.brilho); }
+/* O feixe do capacete acompanha o nível comprado: o comprimento é o
+   alcance da luz do nível (FEIXE_COMP) e a base cresce com ele — comprar
+   o Capacete deixa o feixe visivelmente mais longo. No nível 0 não há
+   feixe (ainda não há luz). A opacidade NÃO vive aqui: ela segue a
+   escuridão da região, atualizada por quadro em atualizarEscuridao.
+   Chamada na criação do jogador, ao carregar o save e na compra. */
+function aplicarFeixeCapacete(){
+  if (!lampBeam) return;
+  const c = FEIXE_COMP[S.up.capacete] || 0;
+  const base = .3 + c * .05;
+  lampBeam.visible = S.up.capacete >= 1;
+  lampBeam.scale.set(base, base, Math.max(c, .001));
+}
 
 /* ---------------- Depósitos minerais ---------------- */
 function rollMineral(zone){
@@ -3422,7 +3455,7 @@ function buyUpgrade(key){
   S.moedas -= cost; S.up[key]++;
   if (key === 'broca' && S.nivel >= 6) openVolcanicGate(true); // Broca comprada já no Nv. 6+: a Mina Vulcânica se abre
   if (key === 'broca' && S.up.broca >= 2 && S.nivel >= 10) openAncestralGate(true); // Broca Nv. 2 comprada já no Nv. 10+: a Mina Ancestral se abre
-  if (key === 'capacete') lamp.intensity = LANTERNA[S.up.capacete] * .09;
+  if (key === 'capacete'){ lamp.intensity = LANTERNA[S.up.capacete] * .09; aplicarFeixeCapacete(); } // o feixe cresce junto com a luz
   if (key === 'picareta'){ aplicarVisualPicareta(); if (S.up.picareta >= 5) unlockAch('a15'); }
   if (key === 'detector' && S.up.detector >= 4) unlockAch('a23');
   sndBuy(); toast(key === 'picareta' ? '✅ ' + PICARETAS[S.up.picareta].nome + ' equipada! ' + u.efeito[S.up.picareta] : '✅ ' + u.nome + ' agora: ' + u.efeito[S.up[key]], true);
@@ -3707,6 +3740,7 @@ function applyLoadedState(e){
   // save antigo sem o flag, mas já com progresso: veterano não refaz o tutorial
   if (e.tutorialConcluido === undefined && temProgresso(e)) S.tutorialConcluido = true;
   lamp.intensity = LANTERNA[S.up.capacete] * .09;
+  aplicarFeixeCapacete(); // o save carregado já nasce com o feixe do nível salvo
   sincronizarChipFps(); // a config carregada pode ligar/desligar o chip de FPS
   atualizarVendedor(); // o nível do Bento é derivado do total vendido: save antigo já abre na banca certa
   if (nivelVendedor() >= 3) S.conquistas.a17 = true; // conquista tipo 'vendedor' de quem já chegou ao Empório (sem toast no carregamento)
@@ -4071,6 +4105,11 @@ function atualizarEscuridao(dt){
   escuridaoAtual += (alvo - escuridaoAtual) * Math.min(1, dt * 1.5);
   if (Math.abs(alvo - escuridaoAtual) < .002) escuridaoAtual = alvo;
   const e = escuridaoAtual;
+  // feixe do capacete: a opacidade segue esta mesma escuridão já suavizada
+  // (0,03 no vale claro → 0,20 na região mais escura, e=0,65) — como ela
+  // anda com o dt do jogo, o feixe congela na pausa e no hit-stop junto
+  // com o resto do mundo
+  if (lampBeam) lampBeam.material.opacity = .03 + (.20 - .03) * Math.min(1, e / .65);
   if (hemiLight) hemiLight.intensity = .75 * (1 - .7 * e);
   if (sunLight) sunLight.intensity = 1.05 * (1 - .85 * e);
   if (scene && scene.fog){
