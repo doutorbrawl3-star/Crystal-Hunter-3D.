@@ -344,18 +344,28 @@
    A picareta é a segunda trava: os minerais de região já têm trava de nível/Broca.
    O núcleo escondido NÃO é travado (o fragmento é bônus de uma rocha já quebrável). */
 const MINERALS = {
-  quartzo:  { nome:'Quartzo',        raridade:'Comum',    cor:0xe9e6da, css:'#e9e6da', valor:8,   hp:30,  xp:6,  picaretaMin:0, regiao:'Campo aberto do Vale' },
-  ametista: { nome:'Ametista',       raridade:'Incomum',  cor:0xa06cd5, css:'#a06cd5', valor:20,  hp:50,  xp:12, picaretaMin:0, regiao:'Campo e colinas do Vale' },
-  safira:   { nome:'Safira',         raridade:'Raro',     cor:0x2f6fd0, css:'#2f6fd0', valor:45,  hp:80,  xp:22, picaretaMin:1, regiao:'Colinas e entrada da mina' },
-  rubi:     { nome:'Rubi',           raridade:'Épico',    cor:0xd0344a, css:'#d0344a', valor:90,  hp:120, xp:38, picaretaMin:2, regiao:'Interior da mina' },
-  gelo:     { nome:'Cristal de Gelo', raridade:'Gélido',  cor:0x9fdcf0, css:'#7fe3ff', valor:130, hp:150, xp:80, picaretaMin:1, fragmentos:4, brilho:0x4fc3f7, regiao:'Caverna Congelada — abre no Nv. 4' },
-  magma:    { nome:'Cristal de Magma', raridade:'Ígneo',  cor:0xff5a1c, css:'#ff8a3d', valor:180, hp:180, xp:100, picaretaMin:2, fragmentos:4, brilho:0xff7b00, regiao:'Mina Vulcânica — abre no Nv. 6 com a Broca' },
-  abismo:   { nome:'Cristal do Abismo', raridade:'Abissal', cor:0x2fd6c8, css:'#2ee6d6', valor:230, hp:220, xp:130, picaretaMin:3, fragmentos:4, brilho:0x0fa8a0, regiao:'Abismo Cristalino — abre no Nv. 8' },
-  solar:    { nome:'Cristal Solar',  raridade:'Lendário', cor:0xf5b921, css:'#f5b921', valor:250, hp:200, xp:80, picaretaMin:3, regiao:'Fundo da mina (raro)' },
-  ancestral:{ nome:'Cristal Ancestral', raridade:'Ancestral', cor:0xf2d06b, css:'#f0d060', valor:300, hp:260, xp:150, picaretaMin:4, fragmentos:5, brilho:0xd9a520, probabilidade:0, regiao:'Mina Ancestral — abre no Nv. 10 com a Broca Nv. 2' },
-  vazio:    { nome:'Cristal do Vazio', raridade:'Secreto', cor:0x6a35a8, css:'#8b52d6', valor:600, hp:320, xp:160, picaretaMin:4, regiao:'Câmara secreta da mina — precisa da Broca' }
+  quartzo:  { nome:'Quartzo',        raridade:'Comum',    cor:0xe9e6da, css:'#e9e6da', valor:8,   hp:30,  xp:6,  picaretaMin:0, regiao:'Campo aberto do Vale', desc:'Branco e leitoso, o cristal mais comum do Vale. Todo minerador começa por ele — brilha discreto ao sol da tarde.' },
+  ametista: { nome:'Ametista',       raridade:'Incomum',  cor:0xa06cd5, css:'#a06cd5', valor:20,  hp:50,  xp:12, picaretaMin:0, regiao:'Campo e colinas do Vale', desc:'Roxa e calma, a favorita do Nico, o colecionador da praça. Aparece nas colinas e vale mais que o Quartzo.' },
+  safira:   { nome:'Safira',         raridade:'Raro',     cor:0x2f6fd0, css:'#2f6fd0', valor:45,  hp:80,  xp:22, picaretaMin:1, regiao:'Colinas e entrada da mina', desc:'Azul profunda como o céu do fim da tarde. Só quebra com a Picareta de Pedra — o detector a encontra nas colinas.' },
+  rubi:     { nome:'Rubi',           raridade:'Épico',    cor:0xd0344a, css:'#d0344a', valor:90,  hp:120, xp:38, picaretaMin:2, regiao:'Interior da mina', desc:'Vermelha como brasa, escondida no interior da mina. O primeiro mineral que pede ferramenta e coragem.' },
+  gelo:     { nome:'Cristal de Gelo', raridade:'Gélido',  cor:0x9fdcf0, css:'#7fe3ff', valor:130, hp:150, xp:80, picaretaMin:1, fragmentos:4, brilho:0x4fc3f7, regiao:'Caverna Congelada — abre no Nv. 4', desc:'Frio que não derrete: só existe na Caverna Congelada, a oeste. A luz azul dele ilumina a caverna inteira.' },
+  magma:    { nome:'Cristal de Magma', raridade:'Ígneo',  cor:0xff5a1c, css:'#ff8a3d', valor:180, hp:180, xp:100, picaretaMin:2, fragmentos:4, brilho:0xff7b00, regiao:'Mina Vulcânica — abre no Nv. 6 com a Broca', desc:'Quente por dentro, pulsa como o coração da Mina Vulcânica. Só a Broca abre o caminho até ele.' },
+  abismo:   { nome:'Cristal do Abismo', raridade:'Abissal', cor:0x2fd6c8, css:'#2ee6d6', valor:230, hp:220, xp:130, picaretaMin:3, fragmentos:4, brilho:0x0fa8a0, regiao:'Abismo Cristalino — abre no Nv. 8', desc:'Verde-água e misterioso, cresce nas profundezas ao sul, onde a luz quase não chega.' },
+  solar:    { nome:'Cristal Solar',  raridade:'Lendário', cor:0xf5b921, css:'#f5b921', valor:250, hp:200, xp:80, picaretaMin:3, regiao:'Fundo da mina (raro)', desc:'Raro como um dia sem nuvens: aparece no fundo da mina, dourado e quente como o sol do meio-dia.' },
+  ancestral:{ nome:'Cristal Ancestral', raridade:'Ancestral', cor:0xf2d06b, css:'#f0d060', valor:300, hp:260, xp:150, picaretaMin:4, fragmentos:5, brilho:0xd9a520, probabilidade:0, regiao:'Mina Ancestral — abre no Nv. 10 com a Broca Nv. 2', desc:'Dourado antigo, guardado na Mina Ancestral. Dizem que os primeiros mineradores do Vale o deixaram lá.' },
+  vazio:    { nome:'Cristal do Vazio', raridade:'Secreto', cor:0x6a35a8, css:'#8b52d6', valor:600, hp:320, xp:160, picaretaMin:4, regiao:'Câmara secreta da mina — precisa da Broca', desc:'Roxo escuro, quase preto, com um brilho que parece engolir a luz. O mineral mais raro — e o mais valioso do Vale.' }
 };
 const MIN_KEYS = Object.keys(MINERALS);
+
+/* Coleções do catálogo: conjuntos de minerais que, quando todos descobertos,
+   pagam moedas + XP uma única vez por save (S.colecoes[id] marca o prêmio
+   recebido). Ver verificarColecoes(). */
+const COLECOES = [
+  { id:'vale',     nome:'Coleção do Vale',     minerais:['quartzo','ametista','safira','rubi'], moedas:300,  xp:60 },
+  { id:'regioes',  nome:'Coleção das Regiões', minerais:['gelo','magma','abismo','ancestral'], moedas:800,  xp:150 },
+  { id:'lendaria', nome:'Coleção Lendária',    minerais:['solar','vazio'], moedas:1500, xp:300 },
+  { id:'completa', nome:'Coleção Completa',    minerais:['quartzo','ametista','safira','rubi','gelo','magma','abismo','solar','ancestral','vazio'], moedas:3000, xp:500 }
+];
 
 /* Veios minerais: formações em grupo de rochas do mesmo mineral, marcadas por
    um anel colorido no chão. Quebrar todas as rochas do veio paga um bônus em
@@ -445,7 +455,8 @@ const MISSIONS = [
   { id:'m20', nome:'Coração de pedra', desc:'Descubra 2 núcleos escondidos dentro das rochas.', meta:2, tipo:'nucleo', recompensa:{moedas:300, xp:50} },
   { id:'m21', nome:'Olho de exploradora', desc:'Esgote um veio mineral (quebre todas as rochas de um veio).', meta:1, tipo:'veio', recompensa:{moedas:300, xp:50} },
   { id:'m22', nome:'Coleção do Nico', desc:'Recolha 3 Ametistas para o colecionador Nico.', meta:3, tipo:'coletar', mineral:'ametista', recompensa:{moedas:350, xp:60} },
-  { id:'m23', nome:'Detector profissional', desc:'Compre o Detector Profissional (Nv. 4) na Loja.', meta:4, tipo:'detector', recompensa:{moedas:400, xp:80} }
+  { id:'m23', nome:'Detector profissional', desc:'Compre o Detector Profissional (Nv. 4) na Loja.', meta:4, tipo:'detector', recompensa:{moedas:400, xp:80} },
+  { id:'m24', nome:'Coleção do Vale', desc:'Complete uma coleção no catálogo (ex.: os 4 minerais do Vale).', meta:1, tipo:'colecao', recompensa:{moedas:400, xp:80} }
 ];
 const ACHIEVEMENTS = [
   { id:'a1', icone:'🪨', nome:'Primeira rocha', desc:'Quebre sua primeira rocha.' },
@@ -467,7 +478,8 @@ const ACHIEVEMENTS = [
   { id:'a17', icone:'🧑‍🌾', nome:'Amigo do Bento', desc:'Faça a banca do Bento virar o Empório do Bento (nível 3 do vendedor).', tipo:'vendedor', alvo:3 },
   { id:'a18', icone:'🎁', nome:'Primeiro segredo', desc:'Abra um baú escondido.' },
   { id:'a19', icone:'🧑‍🤝‍🧑', nome:'Amigo do Vale', desc:'Conheça os 4 moradores do Vale.' },
-  { id:'a23', icone:'📡', nome:'Detector profissional', desc:'Tenha o Detector Profissional (Nv. 4) — ele identifica a raridade e fareja núcleos ocultos.' }
+  { id:'a23', icone:'📡', nome:'Detector profissional', desc:'Tenha o Detector Profissional (Nv. 4) — ele identifica a raridade e fareja núcleos ocultos.' },
+  { id:'a24', icone:'🏆', nome:'Coleção completa', desc:'Descubra os 10 minerais do catálogo.' }
 ];
 
 /* Bento, o vendedor da barraca: 4 níveis derivados do TOTAL de moedas
@@ -520,7 +532,7 @@ const NPCS = [
 function freshState(){
   return {
     moedas:0, xp:0, nivel:1,
-    inv:{}, descoberto:{},
+    inv:{}, descoberto:{}, descobertoEm:{}, colecoes:{},
     up:{ picareta:0, mochila:0, detector:0, capacete:0, botas:0, broca:0 },
     missoesResgatadas:{}, conquistas:{},
     veios:{},
@@ -648,7 +660,30 @@ function missionProgress(m){
   if (m.tipo==='travada') return S.stats.travadas||0;
   if (m.tipo==='bau') return S.stats.bausAbertos||0;
   if (m.tipo==='coletar') return S.stats.porMineral[m.mineral]||0;
+  if (m.tipo==='colecao') return Object.keys(S.colecoes||{}).length;
   return 0;
+}
+/* Coleções do catálogo: paga (uma única vez por conjunto) todo conjunto de
+   COLECOES cujos minerais já estão todos em S.descoberto. No boot roda
+   silenciosa (acerto de save antigo) — sem toast nem som. */
+function verificarColecoes(silencioso){
+  const pagos = [];
+  for (const c of COLECOES){
+    if (S.colecoes[c.id]) continue;
+    if (c.minerais.every(k => S.descoberto[k])){
+      S.colecoes[c.id] = true;
+      S.moedas += c.moedas;
+      gainXP(c.xp);
+      if (!silencioso) toast('🏆 ' + c.nome + ' completa! +' + c.moedas + ' 🪙 +' + c.xp + ' XP', true);
+      pagos.push(c);
+    }
+  }
+  if (pagos.length){
+    if (!silencioso) sndCoin();
+    refreshHUD();
+    saveAuto();
+  }
+  return pagos;
 }
 /* Nível do Bento (0..3), derivado do total vendido — ver VENDEDOR. */
 function nivelVendedor(){
@@ -665,7 +700,13 @@ function updateObjective(){
   else if (!S.descoberto.safira) o.textContent = 'Procure Safiras nas colinas ao norte e na entrada da mina. Use o detector 📡 para achar depósitos.' + (S.up.picareta === 0 ? ' A Safira só quebra com a Picareta de Pedra — compre na Loja 🛒.' : '');
   else if (!S.descoberto.rubi) o.textContent = 'Entre na mina (a caverna na montanha) e procure Rubis. Um capacete com lanterna 🔦 ajuda lá dentro.';
   else if (S.up.broca === 0) o.textContent = 'Junte 500 moedas e compre a Broca 🌀 na loja para liberar a câmara secreta do Cristal do Vazio.';
-  else o.textContent = 'Explore a câmara secreta da mina em busca do Cristal do Vazio 🌑 — o mineral mais valioso do Vale.';
+  else if (!S.descoberto.gelo) o.textContent = 'A Caverna Congelada abre no Nv. 4 — lá dentro espera o Cristal de Gelo ❄️.';
+  else if (!S.descoberto.magma) o.textContent = 'A Mina Vulcânica abre no Nv. 6 com a Broca — lá dentro espera o Cristal de Magma 🌋.';
+  else if (!S.descoberto.abismo) o.textContent = 'O Abismo Cristalino abre no Nv. 8 — lá dentro espera o Cristal do Abismo 💠.';
+  else if (!S.descoberto.ancestral) o.textContent = 'A Mina Ancestral abre no Nv. 10 com a Broca Nv. 2 — lá dentro espera o Cristal Ancestral 🏺.';
+  else if (!S.descoberto.solar) o.textContent = 'O Cristal Solar ☀️ é raro e aparece no fundo da mina — procure o brilho dourado.';
+  else if (!S.descoberto.vazio) o.textContent = 'Explore a câmara secreta da mina em busca do Cristal do Vazio 🌑 — o mineral mais valioso do Vale.';
+  else o.textContent = 'Coleção completa! Você descobriu os 10 minerais do Vale. 🏆';
 }
 
 /* ============================================================
@@ -1887,11 +1928,14 @@ function collectFragment(f){
   }
   const first = !S.descoberto[k];
   S.descoberto[k] = true;
+  if (first) S.descobertoEm[k] = new Date().toISOString().slice(0,10); // data da 1ª descoberta (catálogo)
   scene.remove(f.mesh);
   sndPick(); gainXP(Math.round(MINERALS[k].xp/3));
   feed('+1 '+MINERALS[k].nome, MINERALS[k].css);
   burst(f.mesh.position, MINERALS[k].cor, 6, 1.2);
   if (first) toast('💎 Novo no catálogo: '+MINERALS[k].nome+' ('+MINERALS[k].raridade+')', true);
+  if (first) verificarColecoes();
+  if (Object.keys(S.descoberto).length === 10) unlockAch('a24');
   if (k==='safira' || k==='rubi' || k==='solar' || k==='vazio' || k==='ancestral') unlockAch('a2');
   if (k==='solar') unlockAch('a3');
   if (k==='vazio') unlockAch('a4');
@@ -2477,17 +2521,32 @@ function renderMissions(b){
   });
 }
 function renderCatalog(b){
+  const descKeys = Object.keys(S.descoberto);
+  const ultimoKey = descKeys.length ? descKeys[descKeys.length - 1] : null; // última descoberta: ganha o selo ✨ NOVO
   let h = '<div class="catgrid">';
   for (const k of MIN_KEYS){
     const M = MINERALS[k], found = !!S.descoberto[k];
+    let extra = '';
+    if (found){
+      extra = '<div class="cval">🪙 ' + M.valor + '</div><div class="crar">' + M.regiao + '</div>' + (M.picaretaMin > 0 ? '<div class="crar">⛏️ exige a ' + PICARETAS[M.picaretaMin].nome + '</div>' : '') +
+              '<div class="crar">' + M.desc + '</div>';
+      const dataISO = S.descobertoEm && S.descobertoEm[k];
+      if (dataISO){ const p = dataISO.split('-'); if (p.length === 3) extra += '<div class="crar">📅 Descoberto em ' + p[2] + '/' + p[1] + '/' + p[0] + '</div>'; }
+    }
     h += '<div class="catcard' + (found ? '' : ' unknown') + '"><div class="cdot" style="background:' + (found ? M.css : '#55606a') + '"></div>' +
-         '<div class="cnm">' + (found ? M.nome : '???') + '</div>' +
-         '<div class="crar">' + (found ? M.raridade : 'Não descoberto') + '</div>' +
-         (found ? '<div class="cval">🪙 ' + M.valor + '</div><div class="crar">' + M.regiao + '</div>' + (M.picaretaMin > 0 ? '<div class="crar">⛏️ exige a ' + PICARETAS[M.picaretaMin].nome + '</div>' : '') : '') + '</div>';
+         '<div class="cnm">' + (found ? M.nome + (k === ultimoKey ? ' ✨ NOVO' : '') : '???') + '</div>' +
+         '<div class="crar">' + (found ? M.raridade : 'Não descoberto') + '</div>' + extra + '</div>';
   }
   h += '</div>' +
        '<p style="color:var(--muted);font-size:13px;line-height:1.5;margin:12px 2px 0">❄️ O <b style="color:var(--txt)">Cristal de Gelo</b> só aparece na Caverna Congelada, que se abre no <b style="color:var(--txt)">Nv. 4</b>. 🌋 O <b style="color:var(--txt)">Cristal de Magma</b> só aparece na Mina Vulcânica, que se abre no <b style="color:var(--txt)">Nv. 6</b> com a Broca. 💠 O <b style="color:var(--txt)">Cristal do Abismo</b> só aparece no Abismo Cristalino, que se abre no <b style="color:var(--txt)">Nv. 8</b>. 🏺 O Cristal Ancestral (Ancestral) espera na Mina Ancestral, a sudeste — o portão abre no Nv. 10 com a Broca Nv. 2. 🌑 O Cristal do Vazio fica na câmara secreta da mina e precisa da Broca. ⛏️ Alguns minerais só quebram com a picareta certa — o detector e o painel da rocha avisam qual. 💎 Depósitos gigantes têm 3× a resistência e soltam o dobro de fragmentos — procure o feixe dourado no Vale.</p>' +
-       '<div class="secttl">🏆 Conquistas</div>';
+       '<div class="secttl">🏆 Coleções</div>';
+  for (const c of COLECOES){
+    const feitos = c.minerais.filter(k => S.descoberto[k]).length;
+    const pago = !!S.colecoes[c.id];
+    const lista = c.minerais.map(k => (S.descoberto[k] ? '✓ ' : '○ ') + MINERALS[k].nome).join(' · ');
+    h += '<div class="achrow' + (pago ? '' : ' locked') + '"><span class="aic">🏆</span><span><b>' + c.nome + '</b> (' + feitos + '/' + c.minerais.length + ')<small>' + lista + '</small><small>' + (pago ? '✅ Completo! Prêmio já recebido.' : 'Recompensa: 🪙' + c.moedas + ' · +' + c.xp + ' XP') + '</small></span></div>';
+  }
+  h += '<div class="secttl">🏆 Conquistas</div>';
   for (const a of ACHIEVEMENTS){
     const got = !!S.conquistas[a.id];
     h += '<div class="achrow' + (got ? '' : ' locked') + '"><span class="aic">' + (got ? a.icone : '🔒') + '</span><span><b>' + a.nome + '</b><small>' + a.desc + '</small></span></div>';
@@ -2510,7 +2569,7 @@ function renderMenu(b){
     '<p>🕹️ <b>Joystick</b> anda (empurre até o fim para correr) · arraste a tela para girar a câmera. (No PC: WASD + mouse, Espaço minera.)</p>' +
     '<p>⛏️ <b>Segure MINERAR</b> perto de uma rocha: cada golpe tira resistência, a rocha quebra soltando fragmentos. Ande sobre eles para coletar.</p>' +
     '<p>💰 <b>Vender</b>: só com o Bento 🧑‍🌾 na barraca 💰 do centro do Vale (ganha +10%) · compre melhorias só na <b>Loja</b> 🛒 da praça.</p>' +
-    '<p>🎓 <b>Novo por aqui?</b> O tutorial guia os primeiros passos. 🎁 Baús escondidos guardam tesouros — procure entre as pedras. 🗣️ Os moradores do Vale têm missões — fale com eles!</p>' +
+    '<p>🎓 <b>Novo por aqui?</b> O tutorial guia os primeiros passos. 🎁 Baús escondidos guardam tesouros — procure entre as pedras. 🗣️ Os moradores do Vale têm missões — fale com eles! 💎 Complete coleções no catálogo para ganhar prêmios.</p>' +
     '<div class="secttl">🗺️ Regiões do Vale</div>' +
     '<p>🗺️ <b>Regiões</b>: Caverna Congelada Nv. 4 · Mina Vulcânica Nv. 6 + Broca · Abismo Cristalino Nv. 8 · Mina Ancestral Nv. 10 + Broca Nv. 2.</p>' +
     '<button class="ghostbtn danger" id="resetbtn">🗑️ Recomeçar do zero</button>' +
@@ -2563,6 +2622,7 @@ function applyLoadedState(e){
   S.stats = Object.assign(freshState().stats, e.stats||{});
   S.baus = e.baus || {}; // save antigo sem baús: todos nascem fechados
   S.npcs = e.npcs || {}; // save antigo sem moradores
+  S.descobertoEm = e.descobertoEm || {}; S.colecoes = e.colecoes || {}; // save antigo sem datas de descoberta/coleções
   // save antigo sem o flag, mas já com progresso: veterano não refaz o tutorial
   if (e.tutorialConcluido === undefined && temProgresso(e)) S.tutorialConcluido = true;
   lamp.intensity = LANTERNA[S.up.capacete] * .09;
@@ -3086,6 +3146,7 @@ initParticles();
 buildTutMarker();
 lamp.intensity = 0;
 const restored = loadAutoSave();
+verificarColecoes(true); // acerto do boot: save antigo com conjunto já fechado recebe o prêmio atrasado sem toast (o jogador está na tela de abertura; o catálogo mostra ✅ Completo!)
 if (S.nivel >= 4) openFrozenGate(false); // save já no Nv. 4+: o portão nasce aberto, sem toast
 if (S.nivel >= 6 && S.up.broca >= 1) openVolcanicGate(false); // save já no Nv. 6 com a Broca: o portão nasce aberto, sem toast
 if (S.nivel >= 8) openAbyssGate(false); // save já no Nv. 8+: o portão nasce aberto, sem toast
