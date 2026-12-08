@@ -491,7 +491,8 @@ const MISSIONS = [
   { id:'m25', nome:'Abalo subterrâneo', desc:'Quebre 3 rochas de abalo subterrâneo.', meta:3, tipo:'abalo', recompensa:{moedas:350, xp:60} },
   { id:'m26', nome:'Veio raro', desc:'Esgote 1 veio raro (quebre as 5 rochas antes do tempo acabar).', meta:1, tipo:'veioraro', recompensa:{moedas:400, xp:70} },
   { id:'m27', nome:'Expedição especial', desc:'Complete 1 expedição do sinal misterioso.', meta:1, tipo:'expedicao', recompensa:{moedas:450, xp:90} },
-  { id:'m28', nome:'Segredos das regiões', desc:'Quebre os 4 cristais-mestres escondidos nas regiões.', meta:4, tipo:'segredo', recompensa:{moedas:600, xp:120} }
+  { id:'m28', nome:'Segredos das regiões', desc:'Quebre os 4 cristais-mestres escondidos nas regiões.', meta:4, tipo:'segredo', recompensa:{moedas:600, xp:120} },
+  { id:'m29', nome:'Ferramenta afinada', desc:'Quebre 3 rochas com a afinidade da sua picareta (a ferramenta certa para o mineral — o ⚡ na loja mostra quais são).', meta:3, tipo:'afinidade', recompensa:{moedas:300, xp:50} }
 ];
 /* Metas diárias: todo dia o jogo sorteia 3 desafios desta tabela (sorteio
    determinístico pela data — ver sortearMetasDiarias) e eles aparecem no
@@ -537,7 +538,8 @@ const ACHIEVEMENTS = [
   { id:'a26', icone:'🌋', nome:'Terra tremeu', desc:'Quebre uma rocha de abalo subterrâneo.' },
   { id:'a27', icone:'🌟', nome:'Veio raro', desc:'Esgote um veio raro.' },
   { id:'a28', icone:'🗺️', nome:'Sinal misterioso', desc:'Complete uma expedição do sinal misterioso.' },
-  { id:'a29', icone:'🔮', nome:'Caçador de segredos', desc:'Quebre um cristal-mestre escondido numa região.' }
+  { id:'a29', icone:'🔮', nome:'Caçador de segredos', desc:'Quebre um cristal-mestre escondido numa região.' },
+  { id:'a30', icone:'⚡', nome:'Ferramenta afinada', desc:'Quebre uma rocha com a afinidade da sua picareta.', tipo:'afinidade', alvo:1 }
 ];
 
 /* Bento, o vendedor da barraca: 4 níveis derivados do TOTAL de moedas
@@ -598,7 +600,7 @@ function freshState(){
     baus:{},
     segredos:{},
     npcs:{},
-    stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, travadas:0, bausAbertos:0, abaloQuebradas:0, veiosRarosCompletos:0, expedicoesCompletas:0, segredosQuebrados:0, porMineral:{} },
+    stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, travadas:0, afinidades:0, bausAbertos:0, abaloQuebradas:0, veiosRarosCompletos:0, expedicoesCompletas:0, segredosQuebrados:0, porMineral:{} },
     tutorialConcluido:false,
     som:true,
     config:{ qualidadeAuto:true, mostrarFps:false, ordemMochila:'raridade' }
@@ -607,9 +609,27 @@ function freshState(){
 let S = freshState();
 const xpNecessario = () => 100 * S.nivel;
 const capacidade = () => MOCH_CAP[S.up.mochila];
+/* Afinidade ferramenta ↔ material: cada nível da picareta é a ferramenta
+   certa para os minerais que ele desbloqueia — neles o golpe rende +25%
+   de dano (aplicado depois do bônus de nível e da dobra da broca). Os
+   índices 4 e 5 dividem os nativos do topo (Ancestral e Vazio) porque a
+   hospedada tem um nível a mais (Picareta de Cristal) que a de arquivos. */
+const AFINIDADE = {0:['quartzo','ametista'], 1:['safira','gelo'], 2:['rubi','magma'], 3:['abismo','solar'], 4:['ancestral','vazio'], 5:['ancestral','vazio']};
+const AFINIDADE_MULT = 1.25;
+function temAfinidade(idx, mineral){
+  const lista = AFINIDADE[idx];
+  if (!lista || !mineral) return false;
+  return lista.indexOf(mineral) !== -1;
+}
+function nomesAfinidade(idx){
+  const lista = AFINIDADE[idx];
+  if (!lista) return '';
+  return lista.map(k => MINERALS[k] ? MINERALS[k].nome : k).join(' e ');
+}
 const danoPicareta = rock => {
   let d = PIC_DANO[S.up.picareta];
   if (S.up.broca >= 2 && rock && rock.maxHp >= 200) d *= 2;
+  if (temAfinidade(S.up.picareta, rock && rock.mineral)) d = Math.round(d * AFINIDADE_MULT);
   return d;
 };
 function invTotal(){ let t=0; for (const k in S.inv) t += S.inv[k]; return t; }
@@ -723,6 +743,7 @@ function missionProgress(m){
   if (m.tipo==='nucleo') return S.stats.nucleosDescobertos||0;
   if (m.tipo==='veio') return S.stats.veiosCompletos||0;
   if (m.tipo==='travada') return S.stats.travadas||0;
+  if (m.tipo==='afinidade') return S.stats.afinidades||0;
   if (m.tipo==='bau') return S.stats.bausAbertos||0;
   if (m.tipo==='segredo') return S.stats.segredosQuebrados||0;
   if (m.tipo==='coletar') return S.stats.porMineral[m.mineral]||0;
@@ -2613,6 +2634,7 @@ function breakRock(dep){
   S.stats.rochas++;
   let nomesDiaria = avancarDiaria('rochas', null, 1); // metas diárias concluídas nesta quebra (o aviso vai no toast da quebra)
   if ((MINERALS[dep.mineral].picaretaMin || 0) > 0){ S.stats.travadas = (S.stats.travadas||0) + 1; unlockAch('a16'); }
+  if (temAfinidade(S.up.picareta, dep.mineral)){ S.stats.afinidades = (S.stats.afinidades||0) + 1; unlockAch('a30'); }
   sndBreak();
   // explosão do mineral: 18 partículas na cor dele, 1,6x mais rápidas e com vida ~40% maior
   burst(new THREE.Vector3(dep.x, 1, dep.z), MINERALS[dep.mineral].cor, 18, 2.4, 1.6, 1.4);
@@ -2738,7 +2760,7 @@ function updateTargetPanel(){
   const M = MINERALS[dep.mineral];
   $('tdot').style.background = M.css; $('tdot').style.color = M.css;
   $('tname').textContent = M.nome + (dep.giant ? ' (gigante)' : '');
-  $('trar').textContent = M.raridade + ' · vale 🪙' + M.valor + (dep.mineral==='vazio' && S.up.broca<1 ? ' · precisa da Broca' : '') + (M.picaretaMin > S.up.picareta ? ' · 🔒 precisa da ' + PICARETAS[M.picaretaMin].nome : '');
+  $('trar').textContent = M.raridade + ' · vale 🪙' + M.valor + (dep.mineral==='vazio' && S.up.broca<1 ? ' · precisa da Broca' : '') + (M.picaretaMin > S.up.picareta ? ' · 🔒 precisa da ' + PICARETAS[M.picaretaMin].nome : '') + (temAfinidade(S.up.picareta, dep.mineral) ? ' · ⚡ Afinidade +25%' : '');
   $('tfill').style.width = Math.max(0, dep.hp/dep.maxHp*100) + '%';
   $('thp').textContent = Math.max(0, Math.ceil(dep.hp)) + '/' + dep.maxHp;
 }
@@ -3008,7 +3030,8 @@ function renderShop(b){
     h += '<div class="shopitem"><div class="shead"><span class="sic">' + u.icone + '</span>' +
          '<span class="snm">' + (key === 'picareta' ? PICARETAS[lvl].nome : u.nome) + '</span><span class="pips">' + pips + '</span></div>' +
          '<div class="sdesc">Agora: <b style="color:var(--txt)">' + u.efeito[lvl] + '</b>' +
-         (maxed ? '' : '<br/>Próximo: <b style="color:var(--teal)">' + u.efeito[lvl+1] + '</b>') +
+         (key === 'picareta' ? '<br/>⚡ +25% de dano em ' + nomesAfinidade(lvl) : '') +
+         (maxed ? '' : '<br/>Próximo: <b style="color:var(--teal)">' + u.efeito[lvl+1] + '</b>' + (key === 'picareta' ? '<br/>⚡ +25% de dano em ' + nomesAfinidade(lvl+1) : '')) +
          '<br/>' + u.desc(lvl) + '</div>';
     if (maxed) h += '<button class="buybtn" disabled>NÍVEL MÁXIMO ✓</button>';
     else {
