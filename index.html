@@ -11,15 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
-<script>
-  // Service worker: cache offline do jogo (mesma guarda da versão em arquivos:
-  // só em http/https e só quando o navegador tem serviceWorker; falha não é erro).
-  if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator &&
-      typeof location !== 'undefined' && location.protocol &&
-      location.protocol.indexOf('http') === 0) {
-    navigator.serviceWorker.register('sw.js').catch(function () {});
-  }
-</script>
+    
     <script>
       /* Tela de abertura: some com fade quando o jogo inicia; se o boot falhar,
          some na hora para não cobrir a tela de erro. */
@@ -1894,18 +1886,12 @@ function renderMenu(b){
     '<button class="ghostbtn" id="impbtn">⬆️ Importar progresso</button>' +
     '<button class="ghostbtn" id="sndbtn">' + (S.som ? '🔊 Som: ligado' : '🔇 Som: desligado') + '</button>' +
     '<div class="secttl">🎮 Como jogar</div>' +
-    '<p>🕹️ <b>Joystick</b> anda (empurre até o fim para correr) · arraste a tela para girar a câmera.</p>' +
-    '<p>⛏ <b>Segure MINERAR</b> perto de uma rocha: cada golpe tira resistência, rachaduras aparecem e a rocha quebra soltando fragmentos. Ande sobre eles para coletar.</p>' +
-    '<p>🪨 <b>Cada mineral tem sua rocha</b>: forma, tamanho e cor da pedra denunciam o que há dentro — dá para reconhecer o mineral de longe, sem precisar chegar perto.</p>' +
-    '<p>💎 <b>Depósitos gigantes</b> têm 3× a resistência e soltam o dobro de fragmentos — procure o <b>feixe dourado</b> no Vale.</p>' +
-    '<p>⛏️ <b>Veios minerais</b>: grupos de rochas do mesmo mineral marcados por um anel colorido no chão — quebre todas as rochas do veio para ganhar um bônus em moedas e XP. O Veio de Rubi lendário, com feixe vermelho, exige a Picareta Nv. 2.</p>' +
-    '<p>✨ Algumas rochas escondem um núcleo de mineral mais raro — quando a rocha estiver quase quebrando, o brilho do núcleo aparece: quebre-a para soltar o fragmento dele.</p>' +
-    '<p>💎 <b>Chuva de Cristais</b>: de tempos em tempos, cristais caem do céu no Vale aberto durante <b>45 segundos</b> (o chip dourado no topo mostra a contagem). Corra para recolher os fragmentos que pousarem — eles valem o mesmo que os de mineração, contam nas missões de coleta e na missão <b>Chuva de cristais</b>. Cristal de Gelo e Cristal do Vazio nunca caem do céu: continuam exclusivos das regiões deles.</p>' +
-    '<p>📡 <b>Detector</b>: apita e mostra seta/distância do depósito mais próximo. Melhore o alcance na loja.</p>' +
-    '<p>💰 <b>Vender</b>: na barraca 💰 do centro do Vale (botão que aparece ao chegar perto) você ganha +10%. Pela mochila, vende pelo preço normal.</p>' +
-    '<p>🖥️ <b>Teclado</b>: WASD/setas anda · Shift corre · Espaço ou E minera · F detector · B mochila.</p>' +
+    '<p>🕹️ <b>Joystick</b> anda (empurre até o fim para correr) · arraste a tela para girar a câmera. (No PC: WASD + mouse, Espaço minera.)</p>' +
+    '<p>⛏️ <b>Segure MINERAR</b> perto de uma rocha: cada golpe tira resistência, a rocha quebra soltando fragmentos. Ande sobre eles para coletar.</p>' +
+    '<p>💰 <b>Vender</b>: na barraca 💰 do centro do Vale (ganha +10%) ou pela mochila · compre melhorias na <b>Loja</b>.</p>' +
+    '<p>🎓 <b>Novo por aqui?</b> O tutorial guia os primeiros passos.</p>' +
     '<div class="secttl">🗺️ Regiões do Vale</div>' +
-    '<p>A <b>Caverna Congelada</b> se abre no <b>Nv. 4</b> e guarda o Cristal de Gelo ❄️ — o portão dela fica a oeste do Vale. A <b>Mina Vulcânica</b>, a leste, guarda o Cristal de Magma 🌋 — o portão dela abre no <b>Nv. 6</b> com a <b>Broca</b>. O <b>Abismo Cristalino</b>, ao sul, guarda o Cristal do Abismo 💠 — o portão dele abre no <b>Nv. 8</b>. 🏺 A Mina Ancestral, a sudeste, guarda o Cristal Ancestral — o portão abre no Nv. 10 com a Broca Nv. 2.</p>' +
+    '<p>🗺️ <b>Regiões</b>: Caverna Congelada Nv. 4 · Mina Vulcânica Nv. 6 + Broca · Abismo Cristalino Nv. 8 · Mina Ancestral Nv. 10 + Broca Nv. 2.</p>' +
     '<button class="ghostbtn danger" id="resetbtn">🗑️ Recomeçar do zero</button>' +
     '</div>';
   $('expbtn').onclick = exportSave;
@@ -2433,5 +2419,6 @@ if (restored && temProgresso(S)) toast('✅ Progresso restaurado! Nv. ' + S.nive
 requestAnimationFrame(animate);
 if (window.__hideSplash) window.__hideSplash(); /* boot concluído: a tela de abertura some com fade */
 </script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
 </body>
 </html>
