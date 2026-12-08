@@ -12,6 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#0d1420">
+    
     <script>
       /* Tela de abertura: some com fade quando o jogo inicia; se o boot falhar,
          some na hora para não cobrir a tela de erro. */
@@ -339,17 +340,23 @@
    ============================================================ */
 
 /* ---------------- Dados ---------------- */
+/* Escada de picareta (campo picaretaMin, índice 0..5 — igual a S.up.picareta):
+   quartzo 0, ametista 0 — quebram com qualquer picareta (o novato começa minerando);
+   safira 1, gelo 1 — pedem a Picareta de Pedra; rubi 2, magma 2 — pedem a de Ferro;
+   solar 3, abismo 3 — pedem a de Aço; vazio 4, ancestral 4 — pedem a de Cristal.
+   A picareta é a segunda trava: os minerais de região já têm trava de nível/Broca.
+   O núcleo escondido NÃO é travado (o fragmento é bônus de uma rocha já quebrável). */
 const MINERALS = {
-  quartzo:  { nome:'Quartzo',        raridade:'Comum',    cor:0xe9e6da, css:'#e9e6da', valor:8,   hp:30,  xp:6,  regiao:'Campo aberto do Vale' },
-  ametista: { nome:'Ametista',       raridade:'Incomum',  cor:0xa06cd5, css:'#a06cd5', valor:20,  hp:50,  xp:12, regiao:'Campo e colinas do Vale' },
-  safira:   { nome:'Safira',         raridade:'Raro',     cor:0x2f6fd0, css:'#2f6fd0', valor:45,  hp:80,  xp:22, regiao:'Colinas e entrada da mina' },
-  rubi:     { nome:'Rubi',           raridade:'Épico',    cor:0xd0344a, css:'#d0344a', valor:90,  hp:120, xp:38, regiao:'Interior da mina' },
-  gelo:     { nome:'Cristal de Gelo', raridade:'Gélido',  cor:0x9fdcf0, css:'#7fe3ff', valor:130, hp:150, xp:80, fragmentos:4, brilho:0x4fc3f7, regiao:'Caverna Congelada — abre no Nv. 4' },
-  magma:    { nome:'Cristal de Magma', raridade:'Ígneo',  cor:0xff5a1c, css:'#ff8a3d', valor:180, hp:180, xp:100, fragmentos:4, brilho:0xff7b00, regiao:'Mina Vulcânica — abre no Nv. 6 com a Broca' },
-  abismo:   { nome:'Cristal do Abismo', raridade:'Abissal', cor:0x2fd6c8, css:'#2ee6d6', valor:230, hp:220, xp:130, fragmentos:4, brilho:0x0fa8a0, regiao:'Abismo Cristalino — abre no Nv. 8' },
-  solar:    { nome:'Cristal Solar',  raridade:'Lendário', cor:0xf5b921, css:'#f5b921', valor:250, hp:200, xp:80, regiao:'Fundo da mina (raro)' },
-  ancestral:{ nome:'Cristal Ancestral', raridade:'Ancestral', cor:0xf2d06b, css:'#f0d060', valor:300, hp:260, xp:150, fragmentos:5, brilho:0xd9a520, probabilidade:0, regiao:'Mina Ancestral — abre no Nv. 10 com a Broca Nv. 2' },
-  vazio:    { nome:'Cristal do Vazio', raridade:'Secreto', cor:0x6a35a8, css:'#8b52d6', valor:600, hp:320, xp:160, regiao:'Câmara secreta da mina — precisa da Broca' }
+  quartzo:  { nome:'Quartzo',        raridade:'Comum',    cor:0xe9e6da, css:'#e9e6da', valor:8,   hp:30,  xp:6,  picaretaMin:0, regiao:'Campo aberto do Vale' },
+  ametista: { nome:'Ametista',       raridade:'Incomum',  cor:0xa06cd5, css:'#a06cd5', valor:20,  hp:50,  xp:12, picaretaMin:0, regiao:'Campo e colinas do Vale' },
+  safira:   { nome:'Safira',         raridade:'Raro',     cor:0x2f6fd0, css:'#2f6fd0', valor:45,  hp:80,  xp:22, picaretaMin:1, regiao:'Colinas e entrada da mina' },
+  rubi:     { nome:'Rubi',           raridade:'Épico',    cor:0xd0344a, css:'#d0344a', valor:90,  hp:120, xp:38, picaretaMin:2, regiao:'Interior da mina' },
+  gelo:     { nome:'Cristal de Gelo', raridade:'Gélido',  cor:0x9fdcf0, css:'#7fe3ff', valor:130, hp:150, xp:80, picaretaMin:1, fragmentos:4, brilho:0x4fc3f7, regiao:'Caverna Congelada — abre no Nv. 4' },
+  magma:    { nome:'Cristal de Magma', raridade:'Ígneo',  cor:0xff5a1c, css:'#ff8a3d', valor:180, hp:180, xp:100, picaretaMin:2, fragmentos:4, brilho:0xff7b00, regiao:'Mina Vulcânica — abre no Nv. 6 com a Broca' },
+  abismo:   { nome:'Cristal do Abismo', raridade:'Abissal', cor:0x2fd6c8, css:'#2ee6d6', valor:230, hp:220, xp:130, picaretaMin:3, fragmentos:4, brilho:0x0fa8a0, regiao:'Abismo Cristalino — abre no Nv. 8' },
+  solar:    { nome:'Cristal Solar',  raridade:'Lendário', cor:0xf5b921, css:'#f5b921', valor:250, hp:200, xp:80, picaretaMin:3, regiao:'Fundo da mina (raro)' },
+  ancestral:{ nome:'Cristal Ancestral', raridade:'Ancestral', cor:0xf2d06b, css:'#f0d060', valor:300, hp:260, xp:150, picaretaMin:4, fragmentos:5, brilho:0xd9a520, probabilidade:0, regiao:'Mina Ancestral — abre no Nv. 10 com a Broca Nv. 2' },
+  vazio:    { nome:'Cristal do Vazio', raridade:'Secreto', cor:0x6a35a8, css:'#8b52d6', valor:600, hp:320, xp:160, picaretaMin:4, regiao:'Câmara secreta da mina — precisa da Broca' }
 };
 const MIN_KEYS = Object.keys(MINERALS);
 
@@ -359,13 +366,13 @@ const MIN_KEYS = Object.keys(MINERALS);
 const VEIOS = [
   { id:'ametista', nome:'Veio de Ametista', mineral:'ametista', tier:'pequeno',  picaretaMin:1, recompensaMoedas:150, recompensaXp:40,  centro:[-38,16],  raioAnel:4.5, posicoes:[[-38,12],[-34,17],[-41,20]] },
   { id:'safira',   nome:'Veio de Safira',   mineral:'safira',   tier:'medio',    picaretaMin:1, recompensaMoedas:300, recompensaXp:70,  centro:[28,-27],  raioAnel:5.5, posicoes:[[24,-24],[30,-24],[27,-30],[32,-29]] },
-  { id:'rubi',     nome:'Veio de Rubi',     mineral:'rubi',     tier:'lendario', picaretaMin:2, recompensaMoedas:600, recompensaXp:120, centro:[-36,-32], raioAnel:6.5, posicoes:[[-36,-28],[-31,-31],[-39,-35],[-33,-37],[-40,-29]] }
+  { id:'rubi',     nome:'Veio de Rubi',     mineral:'rubi',     tier:'lendario', picaretaMin:3, recompensaMoedas:600, recompensaXp:120, centro:[-36,-32], raioAnel:6.5, posicoes:[[-36,-28],[-31,-31],[-39,-35],[-33,-37],[-40,-29]] }
 ];
 
 /* Lojas: cada trilha tem níveis reais de efeito */
 const UPGRADES = {
   picareta: { nome:'Picareta', icone:'⛏️', max:5,
-    efeito:['Dano 10 por golpe · 0,46 s por golpe','Dano 18 por golpe · 0,46 s por golpe','Dano 30 por golpe · 0,43 s por golpe','Dano 48 por golpe · 0,40 s por golpe','Dano 75 por golpe · 0,37 s por golpe','Dano 110 por golpe · 0,34 s por golpe'],
+    efeito:['Dano 10 por golpe · 0,46 s por golpe','Dano 18 por golpe · 0,46 s por golpe · quebra Safira e Cristal de Gelo','Dano 30 por golpe · 0,43 s por golpe · quebra Rubi e Cristal de Magma','Dano 48 por golpe · 0,40 s por golpe · quebra Cristal Solar e Cristal do Abismo','Dano 75 por golpe · 0,37 s por golpe · quebra Cristal do Vazio e Cristal Ancestral','Dano 110 por golpe · 0,34 s por golpe'],
     desc:l=>'Cada nível muda o dano e o ritmo do golpe — e a lâmina da picareta muda de cor na sua mão.',
     custos:[60,150,320,650,1200] },
   mochila: { nome:'Mochila', icone:'🎒', max:5,
@@ -419,7 +426,8 @@ const MISSIONS = [
   { id:'m12', nome:'Segredo dos antigos', desc:'Recolha 2 Cristais Ancestrais na Mina Ancestral.', meta:2, tipo:'mineral', mineral:'ancestral', recompensa:{moedas:450, xp:80} },
   { id:'m13', nome:'Núcleo escondido', desc:'Descubra 3 núcleos escondidos dentro das rochas.', meta:3, tipo:'nucleo', recompensa:{moedas:350, xp:60} },
   { id:'m14', nome:'Caçador de veios', desc:'Esgote 2 veios minerais (quebre todas as rochas de um veio).', meta:2, tipo:'veio', recompensa:{moedas:400, xp:70} },
-  { id:'m15', nome:'Picareta lendária', desc:'Compre a Picareta Solar (Nv. 5) na Loja.', meta:5, tipo:'picareta', recompensa:{moedas:500, xp:100} }
+  { id:'m15', nome:'Picareta lendária', desc:'Compre a Picareta Solar (Nv. 5) na Loja.', meta:5, tipo:'picareta', recompensa:{moedas:500, xp:100} },
+  { id:'m16', nome:'Ferramenta certa', desc:'Quebre uma rocha que exige uma picareta melhor que a de Madeira.', meta:1, tipo:'travada', recompensa:{moedas:300, xp:50} }
 ];
 const ACHIEVEMENTS = [
   { id:'a1', icone:'🪨', nome:'Primeira rocha', desc:'Quebre sua primeira rocha.' },
@@ -436,7 +444,8 @@ const ACHIEVEMENTS = [
   { id:'a12', icone:'🏺', nome:'Coração ancestral', desc:'Recolha um Cristal Ancestral.' },
   { id:'a13', icone:'💎', nome:'Coração oculto', desc:'Descubra um núcleo escondido.' },
   { id:'a14', icone:'⛏️', nome:'Veio esgotado', desc:'Esgote um veio mineral.' },
-  { id:'a15', icone:'☀️', nome:'Sol na mão', desc:'Empunhe a Picareta Solar (Nv. 5).' }
+  { id:'a15', icone:'☀️', nome:'Sol na mão', desc:'Empunhe a Picareta Solar (Nv. 5).' },
+  { id:'a16', icone:'⛏️', nome:'Ferramenta certa', desc:'Quebre uma rocha que exige uma picareta melhor.' }
 ];
 
 /* ---------------- Estado ---------------- */
@@ -447,7 +456,7 @@ function freshState(){
     up:{ picareta:0, mochila:0, detector:0, capacete:0, botas:0, broca:0 },
     missoesResgatadas:{}, conquistas:{},
     veios:{},
-    stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, porMineral:{} },
+    stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, travadas:0, porMineral:{} },
     tutorialConcluido:false,
     som:true
   };
@@ -565,6 +574,7 @@ function missionProgress(m){
   if (m.tipo==='chuva') return S.stats.cristaisChuva||0;
   if (m.tipo==='nucleo') return S.stats.nucleosDescobertos||0;
   if (m.tipo==='veio') return S.stats.veiosCompletos||0;
+  if (m.tipo==='travada') return S.stats.travadas||0;
   return 0;
 }
 function updateObjective(){
@@ -572,7 +582,7 @@ function updateObjective(){
   if (S.stats.rochas === 0) o.textContent = 'Encontre uma rocha com cristais brilhando e segure o botão ⛏ MINERAR para quebrá-la.';
   else if (invTotal() > 0 && S.stats.vendidoItens === 0) o.textContent = 'Mineral na mochila! Volte à barraca no centro do Vale (ou abra a mochila) para vender. Na barraca você ganha +10%.';
   else if (S.moedas >= 60 && S.up.picareta === 0) o.textContent = 'Você já pode comprar a Picareta de Pedra na loja 🛒 — ela quase dobra seu dano!';
-  else if (!S.descoberto.safira) o.textContent = 'Procure Safiras nas colinas ao norte e na entrada da mina. Use o detector 📡 para achar depósitos.';
+  else if (!S.descoberto.safira) o.textContent = 'Procure Safiras nas colinas ao norte e na entrada da mina. Use o detector 📡 para achar depósitos.' + (S.up.picareta === 0 ? ' A Safira só quebra com a Picareta de Pedra — compre na Loja 🛒.' : '');
   else if (!S.descoberto.rubi) o.textContent = 'Entre na mina (a caverna na montanha) e procure Rubis. Um capacete com lanterna 🔦 ajuda lá dentro.';
   else if (S.up.broca === 0) o.textContent = 'Junte 500 moedas e compre a Broca 🌀 na loja para liberar a câmara secreta do Cristal do Vazio.';
   else o.textContent = 'Explore a câmara secreta da mina em busca do Cristal do Vazio 🌑 — o mineral mais valioso do Vale.';
@@ -1554,6 +1564,7 @@ let lockHintMagmaAt = 0; // trava anti-spam da dica de mineração bloqueada (Ma
 let lockHintAbismoAt = 0; // trava anti-spam da dica de mineração bloqueada (Abismo)
 let lockHintAncestralAt = 0; // trava anti-spam da dica de mineração bloqueada (Ancestral)
 let lockHintVeioAt = 0; // trava anti-spam da dica de mineração bloqueada (Veio)
+let lockHintPicaretaAt = 0; // trava anti-spam da dica de mineração bloqueada (picareta do mineral)
 let currentTarget = null;
 /* Conta uma descoberta de núcleo: estatística + missão m13 (via
    missionProgress, tipo 'nucleo') + conquista a13. A conquista é checada
@@ -1655,6 +1666,19 @@ function strikeRock(dep){
       return;
     }
   }
+  // trava por mineral (por último): cada mineral tem uma picareta mínima
+  // (MINERALS[].picaretaMin, índice 0..5). Com a picareta errada não golpeia
+  // e não tira HP — só avisa qual picareta precisa, no máximo a cada 3 s.
+  const MREQ = MINERALS[dep.mineral].picaretaMin || 0;
+  if (S.up.picareta < MREQ){
+    const agora = performance.now();
+    if (agora - lockHintPicaretaAt > 3000){
+      lockHintPicaretaAt = agora;
+      toast('⛏️ O ' + MINERALS[dep.mineral].nome + ' só quebra com a ' + PICARETAS[MREQ].nome + ' (Nv. ' + (MREQ + 1) + ') (compre na Loja).');
+      sndDeny();
+    }
+    return;
+  }
   const dmg = danoPicareta(dep);
   dep.hp -= dmg;
   sndHit();
@@ -1673,6 +1697,7 @@ function breakRock(dep){
   dep.group.visible = false;
   if (dep.beacon) dep.beacon.group.visible = false; // o farol apaga junto com o gigante
   S.stats.rochas++;
+  if ((MINERALS[dep.mineral].picaretaMin || 0) > 0){ S.stats.travadas = (S.stats.travadas||0) + 1; unlockAch('a16'); }
   sndBreak();
   // explosão do mineral: 18 partículas na cor dele, 1,6x mais rápidas e com vida ~40% maior
   burst(new THREE.Vector3(dep.x, 1, dep.z), MINERALS[dep.mineral].cor, 18, 2.4, 1.6, 1.4);
@@ -1746,7 +1771,7 @@ function updateTargetPanel(){
   const M = MINERALS[dep.mineral];
   $('tdot').style.background = M.css; $('tdot').style.color = M.css;
   $('tname').textContent = M.nome + (dep.giant ? ' (gigante)' : '');
-  $('trar').textContent = M.raridade + ' · vale 🪙' + M.valor + (dep.mineral==='vazio' && S.up.broca<1 ? ' · precisa da Broca' : '');
+  $('trar').textContent = M.raridade + ' · vale 🪙' + M.valor + (dep.mineral==='vazio' && S.up.broca<1 ? ' · precisa da Broca' : '') + (M.picaretaMin > S.up.picareta ? ' · 🔒 precisa da ' + PICARETAS[M.picaretaMin].nome : '');
   $('tfill').style.width = Math.max(0, dep.hp/dep.maxHp*100) + '%';
   $('thp').textContent = Math.max(0, Math.ceil(dep.hp)) + '/' + dep.maxHp;
 }
@@ -1773,7 +1798,7 @@ function updateDetector(dt){
   const prox = 1 - bd/range; // 0 longe → 1 colado
   const lit = Math.max(1, Math.ceil(prox*5));
   for (let i = 0; i < bars.length; i++) bars[i].className = i < lit ? 'on' : '';
-  $('detdist').textContent = 'sinal a ' + bd.toFixed(0) + ' m' + (bd < 6 ? ' — quase lá!' : '') + (best.giant ? ' 💎 gigante!' : '') + (best.veio ? ' ⛏️ veio!' : '');
+  $('detdist').textContent = 'sinal a ' + bd.toFixed(0) + ' m' + (bd < 6 ? ' — quase lá!' : '') + (best.giant ? ' 💎 gigante!' : '') + (best.veio ? ' ⛏️ veio!' : '') + (MINERALS[best.mineral].picaretaMin > S.up.picareta ? ' 🔒 precisa da ' + PICARETAS[MINERALS[best.mineral].picaretaMin].nome : '');
   const ang = Math.atan2(best.x - player.position.x, best.z - player.position.z);
   $('detarrow').style.transform = 'rotate(' + ((ang - camYaw) * 180/Math.PI - 90 + 360) % 360 + 'deg)';
   beepT -= dt;
@@ -1901,10 +1926,10 @@ function renderCatalog(b){
     h += '<div class="catcard' + (found ? '' : ' unknown') + '"><div class="cdot" style="background:' + (found ? M.css : '#55606a') + '"></div>' +
          '<div class="cnm">' + (found ? M.nome : '???') + '</div>' +
          '<div class="crar">' + (found ? M.raridade : 'Não descoberto') + '</div>' +
-         (found ? '<div class="cval">🪙 ' + M.valor + '</div><div class="crar">' + M.regiao + '</div>' : '') + '</div>';
+         (found ? '<div class="cval">🪙 ' + M.valor + '</div><div class="crar">' + M.regiao + '</div>' + (M.picaretaMin > 0 ? '<div class="crar">⛏️ exige a ' + PICARETAS[M.picaretaMin].nome + '</div>' : '') : '') + '</div>';
   }
   h += '</div>' +
-       '<p style="color:var(--muted);font-size:13px;line-height:1.5;margin:12px 2px 0">❄️ O <b style="color:var(--txt)">Cristal de Gelo</b> só aparece na Caverna Congelada, que se abre no <b style="color:var(--txt)">Nv. 4</b>. 🌋 O <b style="color:var(--txt)">Cristal de Magma</b> só aparece na Mina Vulcânica, que se abre no <b style="color:var(--txt)">Nv. 6</b> com a Broca. 💠 O <b style="color:var(--txt)">Cristal do Abismo</b> só aparece no Abismo Cristalino, que se abre no <b style="color:var(--txt)">Nv. 8</b>. 🏺 O Cristal Ancestral (Ancestral) espera na Mina Ancestral, a sudeste — o portão abre no Nv. 10 com a Broca Nv. 2. 🌑 O Cristal do Vazio fica na câmara secreta da mina e precisa da Broca. 💎 Depósitos gigantes têm 3× a resistência e soltam o dobro de fragmentos — procure o feixe dourado no Vale.</p>' +
+       '<p style="color:var(--muted);font-size:13px;line-height:1.5;margin:12px 2px 0">❄️ O <b style="color:var(--txt)">Cristal de Gelo</b> só aparece na Caverna Congelada, que se abre no <b style="color:var(--txt)">Nv. 4</b>. 🌋 O <b style="color:var(--txt)">Cristal de Magma</b> só aparece na Mina Vulcânica, que se abre no <b style="color:var(--txt)">Nv. 6</b> com a Broca. 💠 O <b style="color:var(--txt)">Cristal do Abismo</b> só aparece no Abismo Cristalino, que se abre no <b style="color:var(--txt)">Nv. 8</b>. 🏺 O Cristal Ancestral (Ancestral) espera na Mina Ancestral, a sudeste — o portão abre no Nv. 10 com a Broca Nv. 2. 🌑 O Cristal do Vazio fica na câmara secreta da mina e precisa da Broca. ⛏️ Alguns minerais só quebram com a picareta certa — o detector e o painel da rocha avisam qual. 💎 Depósitos gigantes têm 3× a resistência e soltam o dobro de fragmentos — procure o feixe dourado no Vale.</p>' +
        '<div class="secttl">🏆 Conquistas</div>';
   for (const a of ACHIEVEMENTS){
     const got = !!S.conquistas[a.id];
