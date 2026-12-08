@@ -2199,7 +2199,7 @@ function buildPlayer(){
   scene.add(player);
   aplicarVisualPicareta();
 }
-function aplicarVisualPicareta(){ const p = PICARETAS[S.up.picareta]; if (!p) return; pickMat.color.setHex(p.cor); pickMat.emissive.setHex(p.brilho); }
+function aplicarVisualPicareta(){ const p = PICARETAS[S.up.picareta]; if (!p) return; pickMat.color.setHex(p.cor); pickMat.emissive.setHex(p.brilho); pickMat.emissiveIntensity = intensidadeQualidadeEm(qualidadeAtualEm()); }
 /* O cristal da Bancada de Lapidação brilha na cor do mineral da próxima
    receita — no nível máximo fica Rubi, o último mineral da escada. */
 function atualizarCristalBancada(){
@@ -4126,6 +4126,14 @@ function qualidadeMultEm(q){
   if (q === 'boa') return 1.02;
   return 1;
 }
+/* Intensidade emissiva da lâmina por qualidade: a qualidade lapidada
+   aparece na mão do jogador — Perfeita brilha mais, Boa no meio, Comum
+   como sempre. Só muda o brilho (emissiveIntensity); a cor do mineral
+   e a emissiva base da picareta ficam como estão. A picareta de Madeira
+   tem brilho 0x000000, então continua apagada mesmo com ×2,6. */
+const QUALIDADE_VISUAL_EM = { perfeita: 2.6, boa: 1.8, comum: 1 };
+/* Intensidade visual da qualidade; qualidade inválida vale 1, nunca lança. */
+function intensidadeQualidadeEm(q){ return (typeof QUALIDADE_VISUAL_EM[q] === 'number') ? QUALIDADE_VISUAL_EM[q] : 1; }
 /* Linha legível da qualidade (painel da bancada, toast e resultado da
    Carga); null para qualidade inválida/ausente (lapidação antiga). */
 function qualidadeTextoEm(q){
