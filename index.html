@@ -1864,6 +1864,39 @@ function applyRockDamage(dep, frac){
   const dark = st === 0 ? 1 : st === 1 ? .82 : .62;
   dep.rock.material.color.setHex(dep.corBase).multiplyScalar(dark);
 }
+/* Pulso dos cristais (ciclo 46): o cristal de cada depósito "respira" —
+   a emissiva sobe e desce num ciclo de 2,4 s, com fase própria por
+   posição (cada rocha pulsa no seu ritmo, nunca em coro), para o
+   depósito se anunciar de longe e no escuro das regiões. Só a emissiva
+   que já existe muda: nenhuma luz nova, nenhuma mesh nova. A intensidade
+   fica sempre entre a base e base + amplitude — nunca escurece abaixo
+   do normal. Rocha quebrada (ou com o grupo invisível) não pulsa: a
+   intensidade congela no valor da quebra. */
+const PULSO_CRISTAL = { periodo: 2.4, amplitude: 0.25, amplitude2: 0.12 };
+function intensidadePulso(base, tempo, fase, amplitude, periodo){
+  const b = (typeof base === 'number' && isFinite(base)) ? base : 0;
+  const t = (typeof tempo === 'number' && isFinite(tempo)) ? tempo : 0;
+  const f = (typeof fase === 'number' && isFinite(fase)) ? fase : 0;
+  const a = (typeof amplitude === 'number' && isFinite(amplitude) && amplitude >= 0) ? amplitude : 0;
+  const p = (typeof periodo === 'number' && isFinite(periodo) && periodo > 0) ? periodo : PULSO_CRISTAL.periodo;
+  return b + a * (0.5 + 0.5 * Math.sin(2 * Math.PI * (t / p + f)));
+}
+function fasePulso(x, z){
+  const px = (typeof x === 'number' && isFinite(x)) ? x : 0;
+  const pz = (typeof z === 'number' && isFinite(z)) ? z : 0;
+  return ((px * 0.37 + pz * 0.73) % 1 + 1) % 1; // determinística, sempre em [0, 1)
+}
+let tempoPulso = 0; // segundos do jogo: anda com o dt do jogo — congela no hit-stop e na pausa, junto com o mundo
+function atualizarPulsoCristais(dt){
+  const passo = (typeof dt === 'number' && isFinite(dt) && dt > 0) ? dt : 0;
+  tempoPulso += passo;
+  for (const d of deposits){
+    if (!d.alive || !d.group.visible) continue; // quebrada não pulsa: congela no valor da quebra
+    if (!d.cristalMat) continue;
+    d.cristalMat.emissiveIntensity = intensidadePulso(d.emissivaBase, tempoPulso, d.pulsoFase, PULSO_CRISTAL.amplitude, PULSO_CRISTAL.periodo);
+    if (d.cristalMat2) d.cristalMat2.emissiveIntensity = intensidadePulso(d.emissivaBase - .1, tempoPulso, d.pulsoFase, PULSO_CRISTAL.amplitude2, PULSO_CRISTAL.periodo);
+  }
+}
 function makeDeposit(mineralKey, x, z, zone, giant, veio, mestre){
   const M = MINERALS[mineralKey];
   const ID = ROCK_ID[mineralKey];
@@ -1961,6 +1994,7 @@ function makeDeposit(mineralKey, x, z, zone, giant, veio, mestre){
     maxHp: M.hp * hpMult, hp: M.hp * hpMult, giant:!!giant, beacon,
     mestre: mestre || null, toco, segredoAplicado:false, dicaSegredo:false,
     nucleo, nucleoRevelado:false, nucleoMesh, veio: veio || null,
+    cristalMat: crysMat, cristalMat2: crysMat2, emissivaBase: ID.emissiva, pulsoFase: fasePulso(x, z),
     alive:true, respawnAt:0, x, z, radius: 1.25*scale, baseY: rock.position.y };
   deposits.push(dep);
   return dep;
@@ -3897,6 +3931,7 @@ function animate(t){
     if (dist > .001 && dist < min){ player.position.x = d.x + dx/dist*min; player.position.z = d.z + dz/dist*min; }
   }
   atualizarEscuridao(dt); // a escuridão da zona acompanha a posição já resolvida do quadro
+  atualizarPulsoCristais(dt); // os cristais dos depósitos respiram com o dt do jogo: congelam no hit-stop e na pausa
 
   /* --- animação do personagem --- */
   if (miningNow){
