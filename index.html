@@ -365,8 +365,8 @@ const VEIOS = [
 /* Lojas: cada trilha tem níveis reais de efeito */
 const UPGRADES = {
   picareta: { nome:'Picareta', icone:'⛏️', max:5,
-    efeito:['Dano 10 por golpe','Dano 18 por golpe','Dano 30 por golpe','Dano 48 por golpe','Dano 75 por golpe','Dano 110 por golpe'],
-    desc:l=>'Cada golpe tira mais resistência da rocha. Rochas duras quebram em bem menos golpes.',
+    efeito:['Dano 10 por golpe · 0,46 s por golpe','Dano 18 por golpe · 0,46 s por golpe','Dano 30 por golpe · 0,43 s por golpe','Dano 48 por golpe · 0,40 s por golpe','Dano 75 por golpe · 0,37 s por golpe','Dano 110 por golpe · 0,34 s por golpe'],
+    desc:l=>'Cada nível muda o dano e o ritmo do golpe — e a lâmina da picareta muda de cor na sua mão.',
     custos:[60,150,320,650,1200] },
   mochila: { nome:'Mochila', icone:'🎒', max:5,
     efeito:['10 espaços','16 espaços','24 espaços','36 espaços','50 espaços','70 espaços'],
@@ -390,6 +390,15 @@ const UPGRADES = {
     custos:[500,1200] }
 };
 const PIC_DANO   = [10,18,30,48,75,110];
+const PICARETAS = [
+  { nome:'Picareta de Madeira', tempo:.46, cor:0x9aa2ab, brilho:0x000000 },
+  { nome:'Picareta de Pedra', tempo:.46, cor:0x7d8590, brilho:0x000000 },
+  { nome:'Picareta de Ferro', tempo:.43, cor:0xc7d0d8, brilho:0x111111 },
+  { nome:'Picareta de Aço', tempo:.40, cor:0x6fa8dc, brilho:0x0a2038 },
+  { nome:'Picareta de Cristal', tempo:.37, cor:0x2fd6c8, brilho:0x0a4a44 },
+  { nome:'Picareta Solar', tempo:.34, cor:0xffc21c, brilho:0x7a4d00 }
+];
+const TEMPO_GOLPE = () => PICARETAS[S.up.picareta].tempo;
 const MOCH_CAP   = [10,16,24,36,50,70];
 const DET_ALCANCE= [18,28,42,60,85];
 const BOTAS_MULT = [1,1.12,1.25,1.40,1.55];
@@ -409,7 +418,8 @@ const MISSIONS = [
   { id:'m11', nome:'Profundezas do abismo', desc:'Recolha 2 Cristais do Abismo no Abismo Cristalino.', meta:2, tipo:'mineral', mineral:'abismo', recompensa:{moedas:400, xp:70} },
   { id:'m12', nome:'Segredo dos antigos', desc:'Recolha 2 Cristais Ancestrais na Mina Ancestral.', meta:2, tipo:'mineral', mineral:'ancestral', recompensa:{moedas:450, xp:80} },
   { id:'m13', nome:'Núcleo escondido', desc:'Descubra 3 núcleos escondidos dentro das rochas.', meta:3, tipo:'nucleo', recompensa:{moedas:350, xp:60} },
-  { id:'m14', nome:'Caçador de veios', desc:'Esgote 2 veios minerais (quebre todas as rochas de um veio).', meta:2, tipo:'veio', recompensa:{moedas:400, xp:70} }
+  { id:'m14', nome:'Caçador de veios', desc:'Esgote 2 veios minerais (quebre todas as rochas de um veio).', meta:2, tipo:'veio', recompensa:{moedas:400, xp:70} },
+  { id:'m15', nome:'Picareta lendária', desc:'Compre a Picareta Solar (Nv. 5) na Loja.', meta:5, tipo:'picareta', recompensa:{moedas:500, xp:100} }
 ];
 const ACHIEVEMENTS = [
   { id:'a1', icone:'🪨', nome:'Primeira rocha', desc:'Quebre sua primeira rocha.' },
@@ -425,7 +435,8 @@ const ACHIEVEMENTS = [
   { id:'a11', icone:'💠', nome:'Coração do abismo', desc:'Recolha um Cristal do Abismo.' },
   { id:'a12', icone:'🏺', nome:'Coração ancestral', desc:'Recolha um Cristal Ancestral.' },
   { id:'a13', icone:'💎', nome:'Coração oculto', desc:'Descubra um núcleo escondido.' },
-  { id:'a14', icone:'⛏️', nome:'Veio esgotado', desc:'Esgote um veio mineral.' }
+  { id:'a14', icone:'⛏️', nome:'Veio esgotado', desc:'Esgote um veio mineral.' },
+  { id:'a15', icone:'☀️', nome:'Sol na mão', desc:'Empunhe a Picareta Solar (Nv. 5).' }
 ];
 
 /* ---------------- Estado ---------------- */
@@ -545,6 +556,7 @@ function unlockAch(id){
   saveAuto();
 }
 function missionProgress(m){
+  if (m.tipo==='picareta') return S.up.picareta;
   if (m.tipo==='rochas') return S.stats.rochas;
   if (m.tipo==='vendido') return S.stats.vendidoMoedas;
   if (m.tipo==='nivel') return S.nivel;
@@ -559,7 +571,7 @@ function updateObjective(){
   const o = $('objtext');
   if (S.stats.rochas === 0) o.textContent = 'Encontre uma rocha com cristais brilhando e segure o botão ⛏ MINERAR para quebrá-la.';
   else if (invTotal() > 0 && S.stats.vendidoItens === 0) o.textContent = 'Mineral na mochila! Volte à barraca no centro do Vale (ou abra a mochila) para vender. Na barraca você ganha +10%.';
-  else if (S.moedas >= 60 && S.up.picareta === 0) o.textContent = 'Você já pode comprar a Picareta Nv. 2 na loja 🛒 — ela quase dobra seu dano!';
+  else if (S.moedas >= 60 && S.up.picareta === 0) o.textContent = 'Você já pode comprar a Picareta de Pedra na loja 🛒 — ela quase dobra seu dano!';
   else if (!S.descoberto.safira) o.textContent = 'Procure Safiras nas colinas ao norte e na entrada da mina. Use o detector 📡 para achar depósitos.';
   else if (!S.descoberto.rubi) o.textContent = 'Entre na mina (a caverna na montanha) e procure Rubis. Um capacete com lanterna 🔦 ajuda lá dentro.';
   else if (S.up.broca === 0) o.textContent = 'Junte 500 moedas e compre a Broca 🌀 na loja para liberar a câmara secreta do Cristal do Vazio.';
@@ -570,7 +582,7 @@ function updateObjective(){
    MUNDO 3D — Vale dos Cristais
    ============================================================ */
 let scene, camera, renderer, clock;
-let player, pBody, pArmR, pArmL, pLegR, pLegL, pHead, lamp;
+let player, pBody, pArmR, pArmL, pLegR, pLegL, pHead, lamp, pickMat;
 let deposits = [], fragments = [], obstacles = [];
 let flashLight = null, flashT = 0, shakeT = 0; // efeitos da quebra (luz e tremor reutilizáveis)
 let impactT = 0; // micro-tremor de cada golpe da picareta (timer separado do tremor da quebra)
@@ -1108,7 +1120,8 @@ function buildPlayer(){
   const pick = new THREE.Group();
   const handle = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 1.15, 7), mat(0x8a5a33));
   handle.rotation.z = .5; pick.add(handle);
-  const headBar = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 1.05, 7), mat(0x9aa2ab,{metalness:.7, roughness:.35}));
+  pickMat = mat(0x9aa2ab, {metalness:.7, roughness:.35});
+  const headBar = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 1.05, 7), pickMat);
   headBar.rotation.z = Math.PI/2; headBar.position.set(-.28, .5, 0); pick.add(headBar);
   const tip1 = new THREE.Mesh(new THREE.ConeGeometry(.07, .34, 6), headBar.material);
   tip1.rotation.z = Math.PI/2+.5; tip1.position.set(-.85, .42, 0); pick.add(tip1);
@@ -1117,7 +1130,9 @@ function buildPlayer(){
   pArmR.add(pick);
   player.position.set(0, 0, 26);
   scene.add(player);
+  aplicarVisualPicareta();
 }
+function aplicarVisualPicareta(){ const p = PICARETAS[S.up.picareta]; if (!p) return; pickMat.color.setHex(p.cor); pickMat.emissive.setHex(p.brilho); }
 
 /* ---------------- Depósitos minerais ---------------- */
 function rollMineral(zone){
@@ -1634,7 +1649,7 @@ function strikeRock(dep){
       const agora = performance.now();
       if (agora - lockHintVeioAt > 3000){
         lockHintVeioAt = agora;
-        toast('⛏️ O ' + v.nome + ' exige a Picareta Nv. ' + v.picaretaMin + ' (compre na Loja).');
+        toast('⛏️ O ' + v.nome + ' exige a ' + PICARETAS[v.picaretaMin - 1].nome + ' (Nv. ' + v.picaretaMin + ') (compre na Loja).');
         sndDeny();
       }
       return;
@@ -1827,7 +1842,7 @@ function renderShop(b){
     const u = UPGRADES[key], lvl = S.up[key], maxed = lvl >= u.max;
     let pips = ''; for (let i = 0; i < u.max; i++) pips += '<i class="' + (i < lvl ? 'on' : '') + '"></i>';
     h += '<div class="shopitem"><div class="shead"><span class="sic">' + u.icone + '</span>' +
-         '<span class="snm">' + u.nome + '</span><span class="pips">' + pips + '</span></div>' +
+         '<span class="snm">' + (key === 'picareta' ? PICARETAS[lvl].nome : u.nome) + '</span><span class="pips">' + pips + '</span></div>' +
          '<div class="sdesc">Agora: <b style="color:var(--txt)">' + u.efeito[lvl] + '</b>' +
          (maxed ? '' : '<br/>Próximo: <b style="color:var(--teal)">' + u.efeito[lvl+1] + '</b>') +
          '<br/>' + u.desc(lvl) + '</div>';
@@ -1850,7 +1865,8 @@ function buyUpgrade(key){
   if (key === 'broca' && S.nivel >= 6) openVolcanicGate(true); // Broca comprada já no Nv. 6+: a Mina Vulcânica se abre
   if (key === 'broca' && S.up.broca >= 2 && S.nivel >= 10) openAncestralGate(true); // Broca Nv. 2 comprada já no Nv. 10+: a Mina Ancestral se abre
   if (key === 'capacete') lamp.intensity = LANTERNA[S.up.capacete] * .09;
-  sndBuy(); toast('✅ ' + u.nome + ' agora: ' + u.efeito[S.up[key]], true);
+  if (key === 'picareta'){ aplicarVisualPicareta(); if (S.up.picareta >= 5) unlockAch('a15'); }
+  sndBuy(); toast(key === 'picareta' ? '✅ ' + PICARETAS[S.up.picareta].nome + ' equipada! ' + u.efeito[S.up.picareta] : '✅ ' + u.nome + ' agora: ' + u.efeito[S.up[key]], true);
   refreshHUD(); renderPanel();
   saveAuto();
 }
@@ -2252,9 +2268,10 @@ function animate(t){
     while (diff < -Math.PI) diff += Math.PI*2;
     player.rotation.y += diff * Math.min(1, dt*14);
     if (swingT === 0){ strikeRock(target); struckThisSwing = true; if (shakeT <= 0) impactT = .12; } // 1º golpe é imediato
-    const prevCyc = swingT % .46;
+    const ciclo = TEMPO_GOLPE();
+    const prevCyc = swingT % ciclo;
     swingT += dt;
-    const cyc = swingT % .46, ph = cyc/.46;
+    const cyc = swingT % ciclo, ph = cyc/ciclo;
     if (cyc < prevCyc){ // virada do ciclo: a picareta chegou na rocha — dano, som e partículas caem aqui
       if (target.alive) strikeRock(target);
       struckThisSwing = true;
@@ -2475,7 +2492,6 @@ if (restored && temProgresso(S)) toast('✅ Progresso restaurado! Nv. ' + S.nive
 requestAnimationFrame(animate);
 if (window.__hideSplash) window.__hideSplash(); /* boot concluído: a tela de abertura some com fade */
 </script>
-
 <script>if ("serviceWorker" in navigator && (location.protocol === "http:" || location.protocol === "https:")) { navigator.serviceWorker.register("sw.js").catch(function(){}); }</script>
 </body>
 </html>
