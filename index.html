@@ -8,9 +8,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Crystal Hunter" />
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
     
     <script>
       /* Tela de abertura: some com fade quando o jogo inicia; se o boot falhar,
@@ -261,7 +261,6 @@
         </div>
         <div id="topbtns">
           <button class="iconbtn" id="btnbag" aria-label="Mochila">🎒<span class="bdg" id="bagbdg" style="display:none">!</span></button>
-          <button class="iconbtn" id="btnshop" aria-label="Loja">🛒</button>
           <button class="iconbtn" id="btnmissions" aria-label="Missões">📜<span class="bdg" id="misbdg" style="display:none">!</span></button>
           <button class="iconbtn" id="btnmenu" aria-label="Menu e salvamento">⚙️</button>
         </div>
@@ -1766,7 +1765,7 @@ function updateDetector(dt){
 }
 
 /* ---------------- Venda ---------------- */
-let nearStall = false;
+let nearStall = false, nearShop = false;
 function sellAll(bonus){
   const total = invTotal();
   if (total === 0){ toast('🎒 Sua mochila está vazia.'); sndDeny(); return; }
@@ -1787,6 +1786,7 @@ function sellAll(bonus){
 /* ---------------- Painéis ---------------- */
 let panelOpen = false, panelTab = 'bag';
 function openPanel(tab){
+  if (tab === 'shop' && !nearShop) { toast('🛒 A Loja fica na praça do Vale — vá até a barraca azul para comprar.'); sndDeny(); return; }
   panelTab = tab || 'bag'; panelOpen = true;
   $('panelwrap').classList.add('open'); renderPanel();
 }
@@ -1816,12 +1816,9 @@ function renderBag(b){
            '<span class="nm">' + M.nome + '<small>' + M.raridade + ' · 🪙' + M.valor + ' cada</small></span>' +
            '<span class="qt">×' + q + '</span><span class="vl">🪙' + (q*M.valor) + '</span></div>';
     }
-    h += '<button class="bigbtn" id="sellbtn">💰 Vender tudo por 🪙' + invValor() + '</button>';
-    h += '<p style="color:var(--muted);font-size:13px;text-align:center;margin:9px 0 0">Na barraca de vendas do Vale você ganha <b style="color:var(--amber)">+10%</b> sobre esse valor.</p>';
+    h += '<p style="color:var(--muted);font-size:13px;text-align:center;margin:9px 0 0">💰 Para vender, vá até a barraca de vendas do centro do Vale — lá você ganha <b style="color:var(--amber)">+10%</b>.</p>';
   }
   b.innerHTML = h;
-  const sb = $('sellbtn');
-  if (sb) sb.onclick = () => sellAll(nearStall);
 }
 function renderShop(b){
   let h = '<div style="font-size:14px;color:var(--muted)">Você tem <b style="color:var(--amber)">🪙 ' + S.moedas + '</b>. Cada melhoria muda o jogo de verdade.</div><div style="height:12px"></div>';
@@ -1913,7 +1910,7 @@ function renderMenu(b){
     '<div class="secttl">🎮 Como jogar</div>' +
     '<p>🕹️ <b>Joystick</b> anda (empurre até o fim para correr) · arraste a tela para girar a câmera. (No PC: WASD + mouse, Espaço minera.)</p>' +
     '<p>⛏️ <b>Segure MINERAR</b> perto de uma rocha: cada golpe tira resistência, a rocha quebra soltando fragmentos. Ande sobre eles para coletar.</p>' +
-    '<p>💰 <b>Vender</b>: na barraca 💰 do centro do Vale (ganha +10%) ou pela mochila · compre melhorias na <b>Loja</b>.</p>' +
+    '<p>💰 <b>Vender</b>: só na barraca 💰 do centro do Vale (ganha +10%) · compre melhorias só na <b>Loja</b> 🛒 da praça.</p>' +
     '<p>🎓 <b>Novo por aqui?</b> O tutorial guia os primeiros passos.</p>' +
     '<div class="secttl">🗺️ Regiões do Vale</div>' +
     '<p>🗺️ <b>Regiões</b>: Caverna Congelada Nv. 4 · Mina Vulcânica Nv. 6 + Broca · Abismo Cristalino Nv. 8 · Mina Ancestral Nv. 10 + Broca Nv. 2.</p>' +
@@ -2061,12 +2058,14 @@ function setupInput(){
     toast(detectorOn ? '📡 Detector ligado — siga o apito!' : '📡 Detector desligado');
   });
   $('btnbag').addEventListener('click', () => openPanel('bag'));
-  $('btnshop').addEventListener('click', () => openPanel('shop'));
   $('btnmissions').addEventListener('click', () => openPanel('missions'));
   $('btnmenu').addEventListener('click', () => openPanel('menu'));
   $('panelclose').addEventListener('click', closePanel);
   $('panelwrap').addEventListener('click', e => { if (e.target === $('panelwrap')) closePanel(); });
-  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => { panelTab = t.dataset.tab; renderPanel(); }));
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+    if (t.dataset.tab === 'shop' && !nearShop) { toast('🛒 A Loja fica na praça do Vale — vá até a barraca azul para comprar.'); sndDeny(); return; }
+    panelTab = t.dataset.tab; renderPanel();
+  }));
   $('ctxbtn').addEventListener('click', () => { if (ctxAction) ctxAction(); });
 
   addEventListener('keydown', e => {
@@ -2090,7 +2089,7 @@ let ctxAction = null;
 function updateContext(){
   const p = player.position;
   nearStall = Math.hypot(p.x - STALL_POS.x, p.z - STALL_POS.z) < 5.2;
-  const nearShop = Math.hypot(p.x - SHOP_POS.x, p.z - SHOP_POS.z) < 7;
+  nearShop = Math.hypot(p.x - SHOP_POS.x, p.z - SHOP_POS.z) < 7;
   const nearBoard = Math.hypot(p.x - BOARD_POS.x, p.z - BOARD_POS.z) < 4.6;
   let gate = null;
   for (const g of lockedGates) if (!g.open && Math.hypot(p.x - g.pos.x, p.z - g.pos.z) < 6) gate = g;
@@ -2446,6 +2445,5 @@ if (restored && temProgresso(S)) toast('✅ Progresso restaurado! Nv. ' + S.nive
 requestAnimationFrame(animate);
 if (window.__hideSplash) window.__hideSplash(); /* boot concluído: a tela de abertura some com fade */
 </script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
-</body>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script> </body>
 </html>
