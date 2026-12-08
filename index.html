@@ -2036,6 +2036,26 @@ function applyRockDamage(dep, frac){
    do normal. Rocha quebrada (ou com o grupo invisível) não pulsa: a
    intensidade congela no valor da quebra. */
 const PULSO_CRISTAL = { periodo: 2.4, amplitude: 0.25, amplitude2: 0.12 };
+/* Veio em cadeia: depois da 1ª quebra de um veio, o próximo elo (a próxima
+   rocha intacta na ordem das posições do veio) pulsa com o dobro da
+   amplitude e ganha um feixe fino na cor do mineral, guiando o jogador
+   até esgotar o veio. O anel colorido já marca o grupo antes disso. */
+const CADEIA_VEIO = { feixeAltura: 6, feixeRaio: 0.16, feixeOpacidade: 0.32, boostPulso: 2 };
+/* Próximo elo do veio: a primeira posição ainda intacta, na ordem de
+   VEIOS[].posicoes. Devolve null quando o veio não existe, não há
+   progresso, o veio já está completo ou nenhuma rocha foi quebrada
+   ainda. O respawn não renova o veio: uma chave quebrada nunca volta. */
+function proximoEloVeio(veioId){
+  const v = VEIOS.find(x => x.id === veioId);
+  if (!v) return null;
+  const st = (S && S.veios) ? S.veios[v.id] : null;
+  if (!st || st.completo || !Array.isArray(st.quebradas) || st.quebradas.length === 0) return null;
+  for (const p of v.posicoes){
+    const chave = p[0] + ',' + p[1];
+    if (st.quebradas.indexOf(chave) === -1) return chave;
+  }
+  return null;
+}
 function intensidadePulso(base, tempo, fase, amplitude, periodo){
   const b = (typeof base === 'number' && isFinite(base)) ? base : 0;
   const t = (typeof tempo === 'number' && isFinite(tempo)) ? tempo : 0;
@@ -2056,8 +2076,9 @@ function atualizarPulsoCristais(dt){
   for (const d of deposits){
     if (!d.alive || !d.group.visible) continue; // quebrada não pulsa: congela no valor da quebra
     if (!d.cristalMat) continue;
-    d.cristalMat.emissiveIntensity = intensidadePulso(d.emissivaBase, tempoPulso, d.pulsoFase, PULSO_CRISTAL.amplitude, PULSO_CRISTAL.periodo);
-    if (d.cristalMat2) d.cristalMat2.emissiveIntensity = intensidadePulso(d.emissivaBase - .1, tempoPulso, d.pulsoFase, PULSO_CRISTAL.amplitude2, PULSO_CRISTAL.periodo);
+    const boost = d.cadeia ? CADEIA_VEIO.boostPulso : 1; // o elo da cadeia brilha com o dobro do pulso
+    d.cristalMat.emissiveIntensity = intensidadePulso(d.emissivaBase, tempoPulso, d.pulsoFase, PULSO_CRISTAL.amplitude * boost, PULSO_CRISTAL.periodo);
+    if (d.cristalMat2) d.cristalMat2.emissiveIntensity = intensidadePulso(d.emissivaBase - .1, tempoPulso, d.pulsoFase, PULSO_CRISTAL.amplitude2 * boost, PULSO_CRISTAL.periodo);
   }
 }
 function makeDeposit(mineralKey, x, z, zone, giant, veio, mestre){
@@ -2197,9 +2218,39 @@ function buildVeioVisuals(){
       beam.position.y = 5;
       grp.add(beam);
     }
+    // feixe fino da cadeia: nasce escondido e aparece sobre o próximo elo
+    // quando a cadeia começa (ver atualizarCadeiaVeio)
+    const feixeCadeia = new THREE.Mesh(
+      new THREE.CylinderGeometry(CADEIA_VEIO.feixeRaio, CADEIA_VEIO.feixeRaio, CADEIA_VEIO.feixeAltura, 8, 1, true),
+      new THREE.MeshBasicMaterial({ color:M.cor, transparent:true, opacity:CADEIA_VEIO.feixeOpacidade, depthWrite:false, side:THREE.DoubleSide })
+    );
+    feixeCadeia.visible = false;
+    grp.add(feixeCadeia);
     grp.position.set(v.centro[0], 0, v.centro[1]);
     scene.add(grp);
-    veioVisuals.push({ id:v.id, ring, beam });
+    veioVisuals.push({ id:v.id, ring, beam, feixeCadeia });
+  }
+}
+/* Atualiza a cadeia de cada veio: marca o depósito do próximo elo com
+   d.cadeia (e desmarca os outros do veio) e posiciona/mostra o feixe
+   fino sobre ele. Sem elo (veio intacto, completo ou inexistente), o
+   feixe some e nenhum depósito fica marcado. */
+function atualizarCadeiaVeio(){
+  for (const v of VEIOS){
+    const elo = proximoEloVeio(v.id);
+    for (const d of deposits){
+      if (d.veio === v.id) d.cadeia = (elo !== null && (d.x + ',' + d.z) === elo);
+    }
+    const vv = veioVisuals.find(x => x.id === v.id);
+    if (vv && vv.feixeCadeia){
+      if (elo){
+        const partes = elo.split(',');
+        vv.feixeCadeia.position.set(Number(partes[0]) - v.centro[0], CADEIA_VEIO.feixeAltura / 2, Number(partes[1]) - v.centro[1]);
+        vv.feixeCadeia.visible = true;
+      } else {
+        vv.feixeCadeia.visible = false;
+      }
+    }
   }
 }
 /* ---------------- Baús escondidos ----------------
@@ -3110,6 +3161,7 @@ function breakRock(dep){
       const chave = dep.x + ',' + dep.z;
       if (!st.completo && st.quebradas.indexOf(chave) === -1){
         st.quebradas.push(chave);
+        atualizarCadeiaVeio(); // o registro mudou: o próximo elo (ou nenhum) passa a brilhar
         if (st.quebradas.length >= v.posicoes.length){
           st.completo = true;
           S.stats.veiosCompletos = (S.stats.veiosCompletos||0) + 1;
@@ -3153,7 +3205,16 @@ function breakRock(dep){
     nomesDiaria = []; // idem: aviso já dado no toast da expedição
     limparEventoAtivo();
   }
-  feed('Rocha quebrada! Recolha os fragmentos 💎' + sufixoDiaria(nomesDiaria) + comboSufixo, '#ffd98a');
+  // sufixo da cadeia: calculado DEPOIS do registro do veio acima — só na
+  // 1ª quebra de um veio que ainda não completou
+  let cadeiaSufixo = '';
+  if (dep.veio){
+    const vCadeia = VEIOS.find(x => x.id === dep.veio);
+    const stCadeia = vCadeia ? S.veios[vCadeia.id] : null;
+    if (vCadeia && stCadeia && !stCadeia.completo && stCadeia.quebradas.length === 1)
+      cadeiaSufixo = ' ⛏️ O próximo elo do ' + vCadeia.nome + ' brilha — siga o feixe!';
+  }
+  feed('Rocha quebrada! Recolha os fragmentos 💎' + sufixoDiaria(nomesDiaria) + comboSufixo + cadeiaSufixo, '#ffd98a');
   refreshHUD();
   saveAuto();
   if (dep.evento) removerRochaEvento(dep); // rocha de evento não renasce: sai do mundo ao quebrar
@@ -3748,6 +3809,7 @@ function applyLoadedState(e){
   atualizarVendedor(); // o nível do Bento é derivado do total vendido: save antigo já abre na banca certa
   if (nivelVendedor() >= 3) S.conquistas.a17 = true; // conquista tipo 'vendedor' de quem já chegou ao Empório (sem toast no carregamento)
   if ((S.stats.escuros||0) >= 1) S.conquistas.a33 = true; // conquista tipo 'escuro' (a33) de quem já quebrou rocha no escuro; a missão m32 lê stats.escuros direto em missionProgress, então o progresso dela já nasce certo no save antigo
+  atualizarCadeiaVeio(); // save com progresso parcial num veio já nasce com o elo certo brilhando
 }
 function loadAutoSave(){
   if (!autosaveOk) return false;
@@ -4367,9 +4429,11 @@ function animate(t){
     if (esgotado){
       vv.ring.material.opacity = .15;
       if (vv.beam) vv.beam.visible = false;
+      if (vv.feixeCadeia) vv.feixeCadeia.visible = false; // veio esgotado: a cadeia apaga junto
     } else {
       vv.ring.material.opacity = .38 + .14*pulse;
       if (vv.beam){ vv.beam.visible = true; vv.beam.material.opacity = .11 + .07*pulse; }
+      if (vv.feixeCadeia && vv.feixeCadeia.visible) vv.feixeCadeia.material.opacity = CADEIA_VEIO.feixeOpacidade + .08*pulse; // o feixe do elo respira com o anel
     }
   }
 
