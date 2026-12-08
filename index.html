@@ -210,6 +210,7 @@
       .dmgnum{ position:absolute; transform:translate(-50%,-50%); font-family:'Chakra Petch',sans-serif; font-weight:700; font-size:17px; color:#fff; text-shadow:-1px 0 0 rgba(0,0,0,.9), 1px 0 0 rgba(0,0,0,.9), 0 -1px 0 rgba(0,0,0,.9), 0 1px 0 rgba(0,0,0,.9), 0 2px 5px rgba(0,0,0,.6); opacity:0; white-space:nowrap; }
       .dmgnum.crit{ color:#ffd23f; font-size:25px; }
       .dmgnum.show{ animation:dmgfloat .9s ease-out forwards; }
+      body.hitstop .dmgnum.show{ animation-play-state:paused; } /* hit-stop: o número congela junto com o mundo e retoma depois da pausa */
       @keyframes dmgfloat{ 0%{ opacity:0; transform:translate(-50%,-50%); } 12%{ opacity:1; } 66%{ opacity:1; transform:translate(-50%,-50%) translateY(-34px); } 100%{ opacity:0; transform:translate(-50%,-50%) translateY(-52px); } }
 
       /* ---------- Paisagem (celular deitado, tela baixa) ---------- */
@@ -965,6 +966,36 @@ let deposits = [], fragments = [], obstacles = [];
 let flashLight = null, flashT = 0, shakeT = 0, quakeT = 0; // efeitos da quebra (luz e tremor reutilizáveis) + tremor do abalo
 let impactT = 0; // micro-tremor de cada golpe da picareta (timer separado do tremor da quebra)
 let impactDur = .12, impactAmp = .03; // duração/amplitude do micro-tremor do último golpe (o crítico usa .15 s / 0,05)
+
+/* ---------------- Hit-stop: a micro-pausa que vende o impacto ----------------
+   O golpe já tinha som por material, partículas, tremor e número de dano —
+   faltava a pausa de alguns quadros em que o mundo inteiro congela: é ela
+   que o cérebro lê como força. Tabela em segundos de tempo REAL: golpe
+   comum 0,03 (2 quadros a 60 FPS), crítico 0,06, quebra 0,10; o teto de
+   0,12 garante que a pausa nunca leia como travamento (acima de ~0,15 s
+   leria). Pedidos NUNCA somam: vale sempre o maior. */
+const HITSTOP = { golpe: 0.03, critico: 0.06, quebra: 0.10, teto: 0.12 };
+let hitStopRestante = 0; // segundos de pausa ainda por consumir (contados em tempo real)
+let tempoJogo = 0; // relógio do jogo em ms: só anda com o dt do jogo — NPCs, pulsos e anéis leem ele, não o relógio real
+/* Pede uma pausa: devolve Math.max(restante, Math.min(pedido, teto)) — o
+   maior pedido vence, sem somar e sem passar do teto. Valor inválido
+   (NaN, texto, negativo) vira pedido 0; pedir nunca lança erro. */
+function pedirHitStop(segundos){
+  const pedido = (typeof segundos === 'number' && isFinite(segundos) && segundos > 0) ? segundos : 0;
+  hitStopRestante = Math.max(hitStopRestante, Math.min(pedido, HITSTOP.teto));
+  return hitStopRestante;
+}
+/* Consome a pausa em tempo REAL e devolve o dt que sobra para o jogo andar
+   neste quadro: tira do restante o que o quadro real gastou (ex.: 0,01 s
+   restante num quadro de 0,016 s → o jogo anda 0,006 s). A pausa é contada
+   no dt real, nunca no dt do jogo — senão, com o mundo andando 0, ela
+   nunca acabaria e o jogo congelaria para sempre. */
+function consumirHitStop(dtReal){
+  if (hitStopRestante <= 0) return dtReal;
+  const consumido = Math.min(hitStopRestante, dtReal);
+  hitStopRestante -= consumido;
+  return dtReal - consumido;
+}
 let camYaw = Math.PI, camPitch = 0.42;
 const WORLD_R = 92;
 const MINE_CENTER = new THREE.Vector3(38, 0, -52); // centro da câmara da mina
@@ -2721,6 +2752,7 @@ function strikeRock(dep){
   const dmg = danoPicareta(dep, crit);
   dep.hp -= dmg;
   sndHit(dep.mineral);
+  pedirHitStop(crit ? HITSTOP.critico : HITSTOP.golpe); // hit-stop do golpe: a micro-pausa cai junto com som, tremor, partículas e número
   if (crit){
     sndCrit(); // som agudo do crítico por cima do som do material
     S.stats.criticos = (S.stats.criticos||0) + 1; // alimenta a missão m30 (tipo 'critico')
@@ -2748,6 +2780,7 @@ function breakRock(dep){
   if ((MINERALS[dep.mineral].picaretaMin || 0) > 0){ S.stats.travadas = (S.stats.travadas||0) + 1; unlockAch('a16'); }
   if (temAfinidade(S.up.picareta, dep.mineral)){ S.stats.afinidades = (S.stats.afinidades||0) + 1; unlockAch('a30'); }
   sndBreak();
+  pedirHitStop(HITSTOP.quebra); // hit-stop da quebra: 0,10 s — sobrepõe a pausa do golpe pelo maior, sem somar
   // explosão do mineral: 18 partículas na cor dele, 1,6x mais rápidas e com vida ~40% maior
   burst(new THREE.Vector3(dep.x, 1, dep.z), MINERALS[dep.mineral].cor, 18, 2.4, 1.6, 1.4);
   burst(new THREE.Vector3(dep.x, 1, dep.z), 0x8a8378, 18, 3);
@@ -3748,9 +3781,12 @@ function atualizarEscuridao(dt){
 
 function animate(t){
   requestAnimationFrame(animate);
-  const dt = Math.min(.05, (t - lastT)/1000 || .016); lastT = t;
-  registrarQuadro(t, dt); // medidor de FPS roda em todo quadro, mesmo antes de começar
+  const dtReal = Math.min(.05, (t - lastT)/1000 || .016); lastT = t;
+  registrarQuadro(t, dtReal); // medidor de FPS recebe o dt REAL (antes da pausa): o hit-stop não conta como queda de FPS nem derruba a qualidade automática
+  const dt = consumirHitStop(dtReal); // dt do jogo: com pausa ativa o mundo anda 0 (ou só o resto do quadro); o render continua e tremor/partículas/números congelam junto
+  document.body.classList.toggle('hitstop', hitStopRestante > 0); // segura a animação CSS dos números de dano enquanto a pausa durar
   if (!started) { renderer.render(scene, camera); return; }
+  tempoJogo += dt*1000; // o relógio do jogo anda com o dt do jogo: congela no hit-stop junto com o mundo
 
   /* --- movimento --- */
   let ix = joy.x, iy = joy.y;
@@ -3851,7 +3887,7 @@ function animate(t){
       pLegL.rotation.x *= .8; pLegR.rotation.x *= .8;
       pArmL.rotation.x *= .8;
       armTarget = holding ? -1.2 : 0;
-      pBody.position.y = Math.sin(t*.002)*.03;
+      pBody.position.y = Math.sin(tempoJogo*.002)*.03;
     }
     pArmR.rotation.x += (armTarget - pArmR.rotation.x) * blend;
     pBody.rotation.x += (0 - pBody.rotation.x) * blend;
@@ -3941,7 +3977,7 @@ function animate(t){
     }
   }
   /* --- pulso do farol dos gigantes: feixe e anel respiram devagar --- */
-  const pulse = Math.sin(t*.0025);
+  const pulse = Math.sin(tempoJogo*.0025);
   for (const d of deposits){
     if (d.beacon){
       d.beacon.beam.material.opacity = .16 + .08*pulse;
@@ -3969,11 +4005,11 @@ function animate(t){
   updateTargetPanel();
   updateDetector(dt);
   updateContext();
-  animarVendedor(t);
-  animarMoradores(t);
-  updateBaus(dt, t);
+  animarVendedor(tempoJogo);
+  animarMoradores(tempoJogo);
+  updateBaus(dt, tempoJogo);
   updateSegredos();
-  updateTutorial(t);
+  updateTutorial(tempoJogo);
   if (!panelOpen) updateRain(dt); // o relógio da chuva só anda com o jogo rodando (sem pausa/menu)
   if (!panelOpen) updateEventos(dt); // idem o agendador de eventos do vale
 
