@@ -20,7 +20,6 @@
     navigator.serviceWorker.register('sw.js').catch(function () {});
   }
 </script>
-    
     <script>
       /* Tela de abertura: some com fade quando o jogo inicia; se o boot falhar,
          some na hora para não cobrir a tela de erro. */
@@ -338,6 +337,15 @@ const MINERALS = {
 };
 const MIN_KEYS = Object.keys(MINERALS);
 
+/* Veios minerais: formações em grupo de rochas do mesmo mineral, marcadas por
+   um anel colorido no chão. Quebrar todas as rochas do veio paga um bônus em
+   moedas e XP — uma única vez por save. */
+const VEIOS = [
+  { id:'ametista', nome:'Veio de Ametista', mineral:'ametista', tier:'pequeno',  picaretaMin:1, recompensaMoedas:150, recompensaXp:40,  centro:[-38,16],  raioAnel:4.5, posicoes:[[-38,12],[-34,17],[-41,20]] },
+  { id:'safira',   nome:'Veio de Safira',   mineral:'safira',   tier:'medio',    picaretaMin:1, recompensaMoedas:300, recompensaXp:70,  centro:[28,-27],  raioAnel:5.5, posicoes:[[24,-24],[30,-24],[27,-30],[32,-29]] },
+  { id:'rubi',     nome:'Veio de Rubi',     mineral:'rubi',     tier:'lendario', picaretaMin:2, recompensaMoedas:600, recompensaXp:120, centro:[-36,-32], raioAnel:6.5, posicoes:[[-36,-28],[-31,-31],[-39,-35],[-33,-37],[-40,-29]] }
+];
+
 /* Lojas: cada trilha tem níveis reais de efeito */
 const UPGRADES = {
   picareta: { nome:'Picareta', icone:'⛏️', max:5,
@@ -384,7 +392,8 @@ const MISSIONS = [
   { id:'m10', nome:'Calor do núcleo', desc:'Recolha 2 Cristais de Magma na Mina Vulcânica.', meta:2, tipo:'mineral', mineral:'magma', recompensa:{moedas:350, xp:60} },
   { id:'m11', nome:'Profundezas do abismo', desc:'Recolha 2 Cristais do Abismo no Abismo Cristalino.', meta:2, tipo:'mineral', mineral:'abismo', recompensa:{moedas:400, xp:70} },
   { id:'m12', nome:'Segredo dos antigos', desc:'Recolha 2 Cristais Ancestrais na Mina Ancestral.', meta:2, tipo:'mineral', mineral:'ancestral', recompensa:{moedas:450, xp:80} },
-  { id:'m13', nome:'Núcleo escondido', desc:'Descubra 3 núcleos escondidos dentro das rochas.', meta:3, tipo:'nucleo', recompensa:{moedas:350, xp:60} }
+  { id:'m13', nome:'Núcleo escondido', desc:'Descubra 3 núcleos escondidos dentro das rochas.', meta:3, tipo:'nucleo', recompensa:{moedas:350, xp:60} },
+  { id:'m14', nome:'Caçador de veios', desc:'Esgote 2 veios minerais (quebre todas as rochas de um veio).', meta:2, tipo:'veio', recompensa:{moedas:400, xp:70} }
 ];
 const ACHIEVEMENTS = [
   { id:'a1', icone:'🪨', nome:'Primeira rocha', desc:'Quebre sua primeira rocha.' },
@@ -399,7 +408,8 @@ const ACHIEVEMENTS = [
   { id:'a10', icone:'🌋', nome:'Coração de lava', desc:'Recolha um Cristal de Magma.' },
   { id:'a11', icone:'💠', nome:'Coração do abismo', desc:'Recolha um Cristal do Abismo.' },
   { id:'a12', icone:'🏺', nome:'Coração ancestral', desc:'Recolha um Cristal Ancestral.' },
-  { id:'a13', icone:'💎', nome:'Coração oculto', desc:'Descubra um núcleo escondido.' }
+  { id:'a13', icone:'💎', nome:'Coração oculto', desc:'Descubra um núcleo escondido.' },
+  { id:'a14', icone:'⛏️', nome:'Veio esgotado', desc:'Esgote um veio mineral.' }
 ];
 
 /* ---------------- Estado ---------------- */
@@ -409,7 +419,8 @@ function freshState(){
     inv:{}, descoberto:{},
     up:{ picareta:0, mochila:0, detector:0, capacete:0, botas:0, broca:0 },
     missoesResgatadas:{}, conquistas:{},
-    stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, porMineral:{} },
+    veios:{},
+    stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, porMineral:{} },
     tutorialConcluido:false,
     som:true
   };
@@ -525,6 +536,7 @@ function missionProgress(m){
   if (m.tipo==='gigante') return S.stats.gigantes||0;
   if (m.tipo==='chuva') return S.stats.cristaisChuva||0;
   if (m.tipo==='nucleo') return S.stats.nucleosDescobertos||0;
+  if (m.tipo==='veio') return S.stats.veiosCompletos||0;
   return 0;
 }
 function updateObjective(){
@@ -1155,7 +1167,7 @@ function applyRockDamage(dep, frac){
   const dark = st === 0 ? 1 : st === 1 ? .82 : .62;
   dep.rock.material.color.setHex(dep.corBase).multiplyScalar(dark);
 }
-function makeDeposit(mineralKey, x, z, zone, giant){
+function makeDeposit(mineralKey, x, z, zone, giant, veio){
   const M = MINERALS[mineralKey];
   const ID = ROCK_ID[mineralKey];
   const nucleo = rollNucleo(mineralKey, giant);
@@ -1227,10 +1239,50 @@ function makeDeposit(mineralKey, x, z, zone, giant){
   }
   const dep = { group:g, rock, cracks, corBase:ID.corBase, mineral:mineralKey, zone,
     maxHp: M.hp * (giant?3:1), hp: M.hp * (giant?3:1), giant:!!giant, beacon,
-    nucleo, nucleoRevelado:false, nucleoMesh,
+    nucleo, nucleoRevelado:false, nucleoMesh, veio: veio || null,
     alive:true, respawnAt:0, x, z, radius: 1.25*scale, baseY: rock.position.y };
   deposits.push(dep);
   return dep;
+}
+/* Visual dos veios: anel colorido no chão + 5 cristalzinhos dentro do anel;
+   só o veio lendário ganha o feixe vertical (mesmo padrão do farol do
+   gigante — só meshes básicos, nenhuma luz nova). O pulso e o esmaecimento
+   de veio esgotado acontecem no loop de animação, lendo S.veios. */
+let veioVisuals = [];
+function buildVeioVisuals(){
+  veioVisuals = [];
+  for (const v of VEIOS){
+    const M = MINERALS[v.mineral];
+    const grp = new THREE.Group();
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(v.raioAnel, v.raioAnel + .6, 48),
+      new THREE.MeshBasicMaterial({ color:M.cor, transparent:true, opacity:.45, depthWrite:false, side:THREE.DoubleSide })
+    );
+    ring.rotation.x = -Math.PI/2;
+    ring.position.y = .06;
+    grp.add(ring);
+    const crysMat = new THREE.MeshStandardMaterial({ color:M.cor, roughness:.18, metalness:.15,
+      emissive:(M.brilho !== undefined ? M.brilho : M.cor), emissiveIntensity:.7, transparent:true, opacity:.96 });
+    for (let i = 0; i < 5; i++){
+      const a = i * 2.4 + .7, d = v.raioAnel * (.3 + (i % 3) * .22);
+      const c = new THREE.Mesh(new THREE.OctahedronGeometry(.28, 0), crysMat);
+      c.position.set(Math.cos(a)*d, .3, Math.sin(a)*d);
+      c.rotation.set(i*.6, i*1.1, i*.35);
+      grp.add(c);
+    }
+    let beam = null;
+    if (v.tier === 'lendario'){
+      beam = new THREE.Mesh(
+        new THREE.CylinderGeometry(.3, .3, 10, 12, 1, true),
+        new THREE.MeshBasicMaterial({ color:M.cor, transparent:true, opacity:.15, depthWrite:false, side:THREE.DoubleSide })
+      );
+      beam.position.y = 5;
+      grp.add(beam);
+    }
+    grp.position.set(v.centro[0], 0, v.centro[1]);
+    scene.add(grp);
+    veioVisuals.push({ id:v.id, ring, beam });
+  }
 }
 function spawnDeposits(){
   const used = [];
@@ -1250,12 +1302,22 @@ function spawnDeposits(){
     }
     return null;
   }
+  // veios minerais: os 12 depósitos fixos nascem PRIMEIRO e as posições
+  // deles entram em `used`, para os depósitos aleatórios do campo manterem
+  // 6u de distância das rochas de veio
+  for (const v of VEIOS){
+    for (const p of v.posicoes){
+      makeDeposit(v.mineral, p[0], p[1], 'campo', false, v.id);
+      used.push([p[0], p[1]]);
+    }
+  }
   for (let i = 0; i < 13; i++){ const s = spot(10, 62, true); if (s) makeDeposit(rollMineral('campo'), s[0], s[1], 'campo'); }
   for (let i = 0; i < 8; i++){
     const a = rand(-.4, Math.PI+.4), d = rand(38, 66);
     const x = Math.cos(a)*d, z = -Math.abs(Math.sin(a))*d*.8 - 12;
     if (Math.hypot(x-MINE_CENTER.x, z-MINE_CENTER.z) < MINE_R+6) continue;
     if (Math.hypot(x+70, z+46) < 14) continue; // nem no oco de gelo
+    if (VEIOS.some(v => v.posicoes.some(p => Math.hypot(p[0]-x, p[1]-z) < 7))) continue; // nem colado nas rochas de veio
     makeDeposit(rollMineral('colina'), x, z, 'colina');
   }
   const VAZIO_X = MINE_CENTER.x, VAZIO_Z = MINE_CENTER.z - (MINE_R - 5); // (38, -68) fundo norte da câmara
@@ -1459,6 +1521,7 @@ let lockHintAt = 0; // trava anti-spam da dica de mineração bloqueada (Gelo)
 let lockHintMagmaAt = 0; // trava anti-spam da dica de mineração bloqueada (Magma)
 let lockHintAbismoAt = 0; // trava anti-spam da dica de mineração bloqueada (Abismo)
 let lockHintAncestralAt = 0; // trava anti-spam da dica de mineração bloqueada (Ancestral)
+let lockHintVeioAt = 0; // trava anti-spam da dica de mineração bloqueada (Veio)
 let currentTarget = null;
 /* Conta uma descoberta de núcleo: estatística + missão m13 (via
    missionProgress, tipo 'nucleo') + conquista a13. A conquista é checada
@@ -1545,6 +1608,21 @@ function strikeRock(dep){
     }
     return;
   }
+  if (dep.veio){
+    // trava do veio: rochas de veio com picaretaMin só quebram com a picareta
+    // exigida (a Nv. do jogador é S.up.picareta + 1); a dica repete no
+    // máximo a cada 3 s, como nas travas de região
+    const v = VEIOS.find(x => x.id === dep.veio);
+    if (v && S.up.picareta + 1 < v.picaretaMin){
+      const agora = performance.now();
+      if (agora - lockHintVeioAt > 3000){
+        lockHintVeioAt = agora;
+        toast('⛏️ O ' + v.nome + ' exige a Picareta Nv. ' + v.picaretaMin + ' (compre na Loja).');
+        sndDeny();
+      }
+      return;
+    }
+  }
   const dmg = danoPicareta(dep);
   dep.hp -= dmg;
   sndHit();
@@ -1601,6 +1679,28 @@ function breakRock(dep){
   if (tutStep === 1 || tutStep === 2){ tutSetMarker(dep.x, dep.z); tutAdvance(3); }
   gainXP(MINERALS[dep.mineral].xp);
   if (S.stats.rochas === 1) unlockAch('a1');
+  if (dep.veio){
+    // registra a quebra no veio: a mesma rocha (chave "x,z") nunca conta
+    // duas vezes e um veio completo nunca paga o bônus de novo. Fica por
+    // último de propósito: o toast do veio esgotado é o último da quebra.
+    const v = VEIOS.find(x => x.id === dep.veio);
+    if (v){
+      const st = S.veios[v.id] || (S.veios[v.id] = { quebradas:[], completo:false });
+      const chave = dep.x + ',' + dep.z;
+      if (!st.completo && st.quebradas.indexOf(chave) === -1){
+        st.quebradas.push(chave);
+        if (st.quebradas.length >= v.posicoes.length){
+          st.completo = true;
+          S.stats.veiosCompletos = (S.stats.veiosCompletos||0) + 1;
+          S.moedas += v.recompensaMoedas;
+          gainXP(v.recompensaXp);
+          unlockAch('a14');
+          sndNucleo();
+          toast('⛏️ ' + v.nome + ' esgotado! +' + nFrags + ' fragmentos, +' + v.recompensaMoedas + ' 🪙 e +' + v.recompensaXp + ' XP!', true);
+        }
+      }
+    }
+  }
   feed('Rocha quebrada! Recolha os fragmentos 💎', '#ffd98a');
   refreshHUD();
   saveAuto();
@@ -1641,7 +1741,7 @@ function updateDetector(dt){
   const prox = 1 - bd/range; // 0 longe → 1 colado
   const lit = Math.max(1, Math.ceil(prox*5));
   for (let i = 0; i < bars.length; i++) bars[i].className = i < lit ? 'on' : '';
-  $('detdist').textContent = 'sinal a ' + bd.toFixed(0) + ' m' + (bd < 6 ? ' — quase lá!' : '') + (best.giant ? ' 💎 gigante!' : '');
+  $('detdist').textContent = 'sinal a ' + bd.toFixed(0) + ' m' + (bd < 6 ? ' — quase lá!' : '') + (best.giant ? ' 💎 gigante!' : '') + (best.veio ? ' ⛏️ veio!' : '');
   const ang = Math.atan2(best.x - player.position.x, best.z - player.position.z);
   $('detarrow').style.transform = 'rotate(' + ((ang - camYaw) * 180/Math.PI - 90 + 360) % 360 + 'deg)';
   beepT -= dt;
@@ -1798,6 +1898,7 @@ function renderMenu(b){
     '<p>⛏ <b>Segure MINERAR</b> perto de uma rocha: cada golpe tira resistência, rachaduras aparecem e a rocha quebra soltando fragmentos. Ande sobre eles para coletar.</p>' +
     '<p>🪨 <b>Cada mineral tem sua rocha</b>: forma, tamanho e cor da pedra denunciam o que há dentro — dá para reconhecer o mineral de longe, sem precisar chegar perto.</p>' +
     '<p>💎 <b>Depósitos gigantes</b> têm 3× a resistência e soltam o dobro de fragmentos — procure o <b>feixe dourado</b> no Vale.</p>' +
+    '<p>⛏️ <b>Veios minerais</b>: grupos de rochas do mesmo mineral marcados por um anel colorido no chão — quebre todas as rochas do veio para ganhar um bônus em moedas e XP. O Veio de Rubi lendário, com feixe vermelho, exige a Picareta Nv. 2.</p>' +
     '<p>✨ Algumas rochas escondem um núcleo de mineral mais raro — quando a rocha estiver quase quebrando, o brilho do núcleo aparece: quebre-a para soltar o fragmento dele.</p>' +
     '<p>💎 <b>Chuva de Cristais</b>: de tempos em tempos, cristais caem do céu no Vale aberto durante <b>45 segundos</b> (o chip dourado no topo mostra a contagem). Corra para recolher os fragmentos que pousarem — eles valem o mesmo que os de mineração, contam nas missões de coleta e na missão <b>Chuva de cristais</b>. Cristal de Gelo e Cristal do Vazio nunca caem do céu: continuam exclusivos das regiões deles.</p>' +
     '<p>📡 <b>Detector</b>: apita e mostra seta/distância do depósito mais próximo. Melhore o alcance na loja.</p>' +
@@ -2249,6 +2350,19 @@ function animate(t){
       d.beacon.ring.scale.set(rs, rs, 1);
     }
   }
+  /* --- pulso dos veios: anel e feixe respiram junto do farol; veio
+     esgotado fica esmaecido, sem pulso e sem feixe. Lê S.veios a cada
+     frame, então o estado de um save carregado se aplica sozinho. --- */
+  for (const vv of veioVisuals){
+    const esgotado = !!(S.veios && S.veios[vv.id] && S.veios[vv.id].completo);
+    if (esgotado){
+      vv.ring.material.opacity = .15;
+      if (vv.beam) vv.beam.visible = false;
+    } else {
+      vv.ring.material.opacity = .38 + .14*pulse;
+      if (vv.beam){ vv.beam.visible = true; vv.beam.material.opacity = .11 + .07*pulse; }
+    }
+  }
 
   updateParticles(dt);
   updateTargetPanel();
@@ -2304,6 +2418,7 @@ buildPlayer();
 camera.position.set(player.position.x, 6, player.position.z + 13);
 camera.lookAt(player.position.x, 2, player.position.z);
 spawnDeposits();
+buildVeioVisuals();
 initParticles();
 buildTutMarker();
 lamp.intensity = 0;
