@@ -7,9 +7,7 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Crystal Hunter" />
-    <link rel="manifest" href="manifest.json"> <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-    
+    <meta name="apple-mobile-web-app-title" content="Crystal Hunter" /> <link rel="manifest" href="manifest.json"> <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
     <script>
       /* Tela de abertura: some com fade quando o jogo inicia; se o boot falhar,
          some na hora para não cobrir a tela de erro. */
@@ -361,6 +359,20 @@ const MINERALS = {
   ancestral:{ nome:'Cristal Ancestral', raridade:'Ancestral', cor:0xf2d06b, css:'#f0d060', valor:300, hp:260, xp:150, picaretaMin:4, fragmentos:5, brilho:0xd9a520, probabilidade:0, regiao:'Mina Ancestral — abre no Nv. 10 com a Broca Nv. 2', desc:'Dourado antigo, guardado na Mina Ancestral. Dizem que os primeiros mineradores do Vale o deixaram lá.' },
   vazio:    { nome:'Cristal do Vazio', raridade:'Secreto', cor:0x6a35a8, css:'#8b52d6', valor:600, hp:320, xp:160, picaretaMin:4, regiao:'Câmara secreta da mina — precisa da Broca', desc:'Roxo escuro, quase preto, com um brilho que parece engolir a luz. O mineral mais raro — e o mais valioso do Vale.' }
 };
+/* Timbre do golpe da picareta por mineral: freq = tom base, tipo = onda,
+   corte = passa-baixa do ruído de impacto. Cada material "soa" diferente. */
+const SOM_GOLPE = {
+  quartzo:  { freq:880,  tipo:'sine',     corte:1400 },
+  ametista: { freq:660,  tipo:'triangle', corte:1100 },
+  safira:   { freq:520,  tipo:'triangle', corte:1000 },
+  rubi:     { freq:380,  tipo:'square',   corte:800 },
+  gelo:     { freq:1250, tipo:'sine',     corte:2000 },
+  magma:    { freq:220,  tipo:'square',   corte:500 },
+  abismo:   { freq:300,  tipo:'sine',     corte:700 },
+  solar:    { freq:980,  tipo:'sine',     corte:1600 },
+  ancestral:{ freq:740,  tipo:'triangle', corte:1200 },
+  vazio:    { freq:160,  tipo:'square',   corte:400 }
+};
 const MIN_KEYS = Object.keys(MINERALS);
 
 /* Coleções do catálogo: conjuntos de minerais que, quando todos descobertos,
@@ -605,7 +617,7 @@ function tone(freq, dur, type, vol, when, slideTo){
   g.gain.exponentialRampToValueAtTime(0.001, t+dur);
   o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+dur+0.02);
 }
-const sndHit   = () => { tone(1400+Math.random()*500, .06, 'square', .06); tone(300, .05, 'triangle', .08); };
+const sndHit = (mineral) => { const s = SOM_GOLPE[mineral] || { freq:140, tipo:'square', corte:700 }; tone(s.freq, .07, s.tipo, .09, 0, s.freq*.5); noiseBurst(.09, .45, s.corte); };
 let noiseBuf = null;
 function noiseBurst(dur, vol, cutoff){
   if (!S.som) return; const ac = audio(); if (!ac) return;
@@ -2515,7 +2527,7 @@ function strikeRock(dep){
   }
   const dmg = danoPicareta(dep);
   dep.hp -= dmg;
-  sndHit();
+  sndHit(dep.mineral);
   burst(new THREE.Vector3(dep.x, 1.1, dep.z), MINERALS[dep.mineral].cor, 7);
   burst(new THREE.Vector3(dep.x, 1.1, dep.z), 0x8a8378, 5);
   dep.group.position.y = .12;
@@ -3486,19 +3498,23 @@ function animate(t){
       struckThisSwing = true;
       if (shakeT <= 0) impactT = .12; // micro-tremor do impacto (o tremor maior da quebra tem prioridade)
     }
+    // balanço varia com a picareta (S.up.picareta, 0..5): idx 0 = valores originais;
+    // picaretas melhores levantam mais alto, cravam mais fundo e inclinam mais o corpo
+    const idx = S.up.picareta;
+    const arco = 2.3 + .12*idx, seg = .55 + .05*idx, inc = 1 + .08*idx;
     if (ph < .7){
       // vento (70% do ciclo): braço sobe com easing de saída cúbico — desacelera e para no alto
       const u = ph/.7, e = 1 - Math.pow(1-u, 3);
-      pArmR.rotation.x = -2.3 * e;
-      pBody.rotation.x = .05 * e;      // corpo recua levemente
-      pBody.rotation.y = .1 * e;       // leve torção do tronco
+      pArmR.rotation.x = -arco * e;
+      pBody.rotation.x = .05 * inc * e;   // corpo recua levemente
+      pBody.rotation.y = .1 * inc * e;    // leve torção do tronco
     } else {
       // golpe (30% finais): braço desce rápido e acelerando (easing de entrada quadrático),
-      // passando do repouso até +0,55 (follow-through); corpo inclina para frente até 0,18
+      // passando do repouso até +seg (follow-through); corpo inclina para frente
       const u = (ph-.7)/.3, e = u*u;
-      pArmR.rotation.x = -2.3 + 2.85 * e;
-      pBody.rotation.x = .05 + .13 * e;
-      pBody.rotation.y = .1 * (1 - e);
+      pArmR.rotation.x = -arco + (arco + seg) * e;
+      pBody.rotation.x = (.05 + .13 * e) * inc;
+      pBody.rotation.y = .1 * inc * (1 - e);
     }
     pArmL.rotation.x = .25; pLegL.rotation.x = 0; pLegR.rotation.x = 0;
     target.group.position.y = Math.max(0, target.group.position.y - dt*1.4);
