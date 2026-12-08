@@ -405,6 +405,18 @@ const BAUS = [
   { id:'sul',    nome:'Baú do Sul',    x:30,  z:52,  moedas:400, xp:90, mineral:'rubi',     fragmentos:3 }
 ];
 
+/* Cristais-mestres: um segredo por região — uma rocha enorme do mineral da
+   região, com espigão alto e farol na cor do mineral. Quebrar paga o bônus
+   UMA única vez por save (S.segredos[id]) e o mestre nunca renasce: fica
+   só o toco apagado no lugar. As posições ficam perto da coroa de cada
+   região, do lado oposto ao portão, com o feixe visível de dentro dela. */
+const SEGREDOS = [
+  { id:'gelo', nome:'Cristal-mestre de Gelo', regiao:'congelada', mineral:'gelo', x:-62.5, z:-47, recompensaMoedas:400, recompensaXp:80 },
+  { id:'magma', nome:'Cristal-mestre de Magma', regiao:'vulcanica', mineral:'magma', x:65.75, z:31, recompensaMoedas:600, recompensaXp:100 },
+  { id:'abismo', nome:'Cristal-mestre do Abismo', regiao:'abismo', mineral:'abismo', x:-23, z:60.5, recompensaMoedas:800, recompensaXp:120 },
+  { id:'ancestral', nome:'Cristal-mestre Ancestral', regiao:'ancestral', mineral:'ancestral', x:64, z:56.5, recompensaMoedas:1000, recompensaXp:150 }
+];
+
 /* Lojas: cada trilha tem níveis reais de efeito */
 /* Rebalance de preços (ciclo 31, Super Missão 2 §14): só os custos mudaram — a renda cresceu (missões, coleções, metas, eventos, veios, baús, +10% na barraca) e cada melhoria custava menos de 2 min de mineração. Agora o 1º degrau custa ~1 min de renda do estágio e o último vira objetivo (~4 min). */
 const UPGRADES = {
@@ -478,7 +490,8 @@ const MISSIONS = [
   { id:'m24', nome:'Coleção do Vale', desc:'Complete uma coleção no catálogo (ex.: os 4 minerais do Vale).', meta:1, tipo:'colecao', recompensa:{moedas:400, xp:80} },
   { id:'m25', nome:'Abalo subterrâneo', desc:'Quebre 3 rochas de abalo subterrâneo.', meta:3, tipo:'abalo', recompensa:{moedas:350, xp:60} },
   { id:'m26', nome:'Veio raro', desc:'Esgote 1 veio raro (quebre as 5 rochas antes do tempo acabar).', meta:1, tipo:'veioraro', recompensa:{moedas:400, xp:70} },
-  { id:'m27', nome:'Expedição especial', desc:'Complete 1 expedição do sinal misterioso.', meta:1, tipo:'expedicao', recompensa:{moedas:450, xp:90} }
+  { id:'m27', nome:'Expedição especial', desc:'Complete 1 expedição do sinal misterioso.', meta:1, tipo:'expedicao', recompensa:{moedas:450, xp:90} },
+  { id:'m28', nome:'Segredos das regiões', desc:'Quebre os 4 cristais-mestres escondidos nas regiões.', meta:4, tipo:'segredo', recompensa:{moedas:600, xp:120} }
 ];
 /* Metas diárias: todo dia o jogo sorteia 3 desafios desta tabela (sorteio
    determinístico pela data — ver sortearMetasDiarias) e eles aparecem no
@@ -523,7 +536,8 @@ const ACHIEVEMENTS = [
   { id:'a25', icone:'📅', nome:'Rotina de minerador', desc:'Complete as 3 metas diárias num só dia.' },
   { id:'a26', icone:'🌋', nome:'Terra tremeu', desc:'Quebre uma rocha de abalo subterrâneo.' },
   { id:'a27', icone:'🌟', nome:'Veio raro', desc:'Esgote um veio raro.' },
-  { id:'a28', icone:'🗺️', nome:'Sinal misterioso', desc:'Complete uma expedição do sinal misterioso.' }
+  { id:'a28', icone:'🗺️', nome:'Sinal misterioso', desc:'Complete uma expedição do sinal misterioso.' },
+  { id:'a29', icone:'🔮', nome:'Caçador de segredos', desc:'Quebre um cristal-mestre escondido numa região.' }
 ];
 
 /* Bento, o vendedor da barraca: 4 níveis derivados do TOTAL de moedas
@@ -582,8 +596,9 @@ function freshState(){
     diarias:null,
     veios:{},
     baus:{},
+    segredos:{},
     npcs:{},
-    stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, travadas:0, bausAbertos:0, abaloQuebradas:0, veiosRarosCompletos:0, expedicoesCompletas:0, porMineral:{} },
+    stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, travadas:0, bausAbertos:0, abaloQuebradas:0, veiosRarosCompletos:0, expedicoesCompletas:0, segredosQuebrados:0, porMineral:{} },
     tutorialConcluido:false,
     som:true,
     config:{ qualidadeAuto:true, mostrarFps:false }
@@ -709,6 +724,7 @@ function missionProgress(m){
   if (m.tipo==='veio') return S.stats.veiosCompletos||0;
   if (m.tipo==='travada') return S.stats.travadas||0;
   if (m.tipo==='bau') return S.stats.bausAbertos||0;
+  if (m.tipo==='segredo') return S.stats.segredosQuebrados||0;
   if (m.tipo==='coletar') return S.stats.porMineral[m.mineral]||0;
   if (m.tipo==='colecao') return Object.keys(S.colecoes||{}).length;
   if (m.tipo==='abalo') return S.stats.abaloQuebradas||0;
@@ -1685,12 +1701,12 @@ function applyRockDamage(dep, frac){
   const dark = st === 0 ? 1 : st === 1 ? .82 : .62;
   dep.rock.material.color.setHex(dep.corBase).multiplyScalar(dark);
 }
-function makeDeposit(mineralKey, x, z, zone, giant, veio){
+function makeDeposit(mineralKey, x, z, zone, giant, veio, mestre){
   const M = MINERALS[mineralKey];
   const ID = ROCK_ID[mineralKey];
-  const nucleo = rollNucleo(mineralKey, giant);
+  const nucleo = rollNucleo(mineralKey, giant || !!mestre); // o mestre nunca tem núcleo escondido
   const g = new THREE.Group();
-  const scale = giant ? 1.9 : rand(.85, 1.2);
+  const scale = (giant || mestre) ? 1.9 : rand(.85, 1.2);
   // inner carrega a identidade na escala da tabela; o scale do depósito
   // (variação/gigante) continua aplicado por fora, sem tocar na colisão.
   const inner = new THREE.Group(); inner.scale.setScalar(scale); g.add(inner);
@@ -1707,12 +1723,21 @@ function makeDeposit(mineralKey, x, z, zone, giant, veio){
   const crysMat2 = crysMat.clone(); crysMat2.emissiveIntensity = ID.emissiva - .1;
   const c2 = new THREE.Mesh(new THREE.OctahedronGeometry(ID.cristal2, 0), crysMat2);
   c2.position.set(-.45, cristalY - .3, -.2); c2.rotation.z = -.4; inner.add(c2);
+  // espigão do cristal-mestre: um cristal alto no topo da rocha, na cor do
+  // mineral — é o que denuncia o segredo de longe, junto do farol colorido
+  if (mestre){
+    const espigao = new THREE.Mesh(new THREE.OctahedronGeometry(.5, 0),
+      new THREE.MeshStandardMaterial({ color:M.cor, roughness:.18, metalness:.15,
+        emissive:(M.brilho !== undefined ? M.brilho : M.cor), emissiveIntensity:.9, transparent:true, opacity:.96 }));
+    espigao.position.set(0, 2.3, 0); espigao.scale.y = 1.8; espigao.rotation.z = .15;
+    espigao.castShadow = true; inner.add(espigao);
+  }
   // núcleo escondido: mesh pequena embutida na face da rocha, invisível até a
   // revelação. Existe em TODA rocha elegível (mesmo sem núcleo sorteado),
   // porque o respawn pode sortear um núcleo novo para ela; a cor segue o
   // núcleo sorteado — ou o alvo da tabela, quando nenhum foi sorteado.
   let nucleoMesh = null;
-  if (NUCLEO_DE[mineralKey] && !giant){
+  if (NUCLEO_DE[mineralKey] && !giant && !mestre){
     const corN = MINERALS[nucleo || NUCLEO_DE[mineralKey]].cor;
     nucleoMesh = new THREE.Mesh(new THREE.OctahedronGeometry(.22),
       new THREE.MeshStandardMaterial({ color:corN, roughness:.2, metalness:.15,
@@ -1733,20 +1758,23 @@ function makeDeposit(mineralKey, x, z, zone, giant, veio){
   g.position.set(x, 0, z);
   g.rotation.y = rand(0, Math.PI*2);
   scene.add(g);
-  // farol dourado do gigante: feixe vertical + anel no chão (só meshes básicos,
-  // nenhuma luz nova — o teto de PointLights continua em 5)
+  // farol do gigante (dourado) e do cristal-mestre (na cor do mineral):
+  // feixe vertical + anel no chão (só meshes básicos, nenhuma luz nova —
+  // o teto de PointLights continua em 5). O pulso do loop de animação
+  // cobre os dois, porque itera todo depósito com beacon.
   let beacon = null;
-  if (giant){
+  if (giant || mestre){
+    const corFarol = giant ? 0xffd700 : M.cor;
     const bGroup = new THREE.Group();
     const beam = new THREE.Mesh(
       new THREE.CylinderGeometry(.35, .35, 12, 12, 1, true),
-      new THREE.MeshBasicMaterial({ color:0xffd700, transparent:true, opacity:.22, depthWrite:false, side:THREE.DoubleSide })
+      new THREE.MeshBasicMaterial({ color:corFarol, transparent:true, opacity:.22, depthWrite:false, side:THREE.DoubleSide })
     );
     beam.position.y = 6;
     bGroup.add(beam);
     const ring = new THREE.Mesh(
       new THREE.RingGeometry(1.7, 2.2, 40),
-      new THREE.MeshBasicMaterial({ color:0xffd700, transparent:true, opacity:.5, depthWrite:false, side:THREE.DoubleSide })
+      new THREE.MeshBasicMaterial({ color:corFarol, transparent:true, opacity:.5, depthWrite:false, side:THREE.DoubleSide })
     );
     ring.rotation.x = -Math.PI/2;
     ring.position.y = .06;
@@ -1755,8 +1783,20 @@ function makeDeposit(mineralKey, x, z, zone, giant, veio){
     scene.add(bGroup);
     beacon = { group:bGroup, beam, ring };
   }
+  // toco apagado do mestre: nasce invisível e aparece na quebra, para
+  // sempre — o mestre não renasce, então o lugar fica marcado
+  let toco = null;
+  if (mestre){
+    toco = new THREE.Mesh(new THREE.OctahedronGeometry(.35, 0),
+      new THREE.MeshStandardMaterial({ color:0x3a3f4a, roughness:.9, emissive:0x11131a, emissiveIntensity:.4 }));
+    toco.position.set(x, .32, z);
+    toco.visible = false;
+    scene.add(toco);
+  }
+  const hpMult = mestre ? 4 : (giant ? 3 : 1);
   const dep = { group:g, rock, cracks, corBase:ID.corBase, mineral:mineralKey, zone,
-    maxHp: M.hp * (giant?3:1), hp: M.hp * (giant?3:1), giant:!!giant, beacon,
+    maxHp: M.hp * hpMult, hp: M.hp * hpMult, giant:!!giant, beacon,
+    mestre: mestre || null, toco, segredoAplicado:false, dicaSegredo:false,
     nucleo, nucleoRevelado:false, nucleoMesh, veio: veio || null,
     alive:true, respawnAt:0, x, z, radius: 1.25*scale, baseY: rock.position.y };
   deposits.push(dep);
@@ -1981,6 +2021,31 @@ function updateBaus(dt, t){
     }
   }
 }
+/* ----- Cristais-mestres -----
+   Por frame, no mesmo padrão de updateBaus: o mundo é construído ANTES do
+   save carregar, então o estado de mestre já quebrado (S.segredos[id]) é
+   aplicado aqui, na primeira vez que aparece — o depósito nasce quebrado
+   (grupo e farol escondidos, toco visível, sem respawn). Também mostra a
+   dica de proximidade: a 8u de um mestre ainda inteiro, uma vez por mestre
+   por sessão (flag dicaSegredo, só da sessão, como a dica dos baús). */
+function updateSegredos(){
+  for (const d of deposits){
+    if (!d.mestre) continue;
+    if (S.segredos[d.mestre.id] && !d.segredoAplicado){
+      d.segredoAplicado = true;
+      d.alive = false;
+      d.respawnAt = Infinity;
+      d.group.visible = false;
+      if (d.beacon) d.beacon.group.visible = false;
+      if (d.toco) d.toco.visible = true;
+    }
+    if (d.alive && !d.dicaSegredo && player &&
+        Math.hypot(player.position.x - d.x, player.position.z - d.z) < 8){
+      d.dicaSegredo = true;
+      toast('✨ Algo brilha diferente por aqui…');
+    }
+  }
+}
 function spawnDeposits(){
   const used = [];
   function spot(minD, maxD, avoidMine){
@@ -2042,6 +2107,9 @@ function spawnDeposits(){
   makeDeposit('ancestral', 57, 60, 'ancestral');
   makeDeposit('ancestral', 60, 63, 'ancestral');
   makeDeposit('ancestral', 54, 63, 'ancestral');
+  // cristais-mestres: um depósito-mestre por região, depois dos depósitos
+  // fixos — posições fixas da tabela SEGREDOS, verificadas livres
+  for (const sg of SEGREDOS) makeDeposit(sg.mineral, sg.x, sg.z, sg.regiao, false, null, sg);
   const g1 = spot(16, 30, true); if (g1) makeDeposit('ametista', g1[0], g1[1], 'campo', true);
   const g2 = spot(30, 48, true); if (g2) makeDeposit('safira', g2[0], g2[1], 'colina', true);
 }
@@ -2087,7 +2155,7 @@ function updateParticles(dt){
 const fragGeo = new THREE.OctahedronGeometry(.3);
 function spawnFragments(dep){
   const M = MINERALS[dep.mineral];
-  const n = dep.giant ? rand(6, 8)|0 : (M.fragmentos || (3 + (Math.random()*2|0)));
+  const n = dep.mestre ? (M.fragmentos || (3 + (Math.random()*2|0))) * 3 : dep.giant ? rand(6, 8)|0 : (M.fragmentos || (3 + (Math.random()*2|0))); // o mestre solta 3× os fragmentos do mineral
   for (let i = 0; i < n; i++){
     const m = new THREE.Mesh(fragGeo, new THREE.MeshStandardMaterial({ color:M.cor, roughness:.2,
       emissive:(M.brilho !== undefined ? M.brilho : M.cor), emissiveIntensity:.55 }));
@@ -2539,7 +2607,7 @@ function strikeRock(dep){
   updateTargetPanel();
 }
 function breakRock(dep){
-  dep.alive = false; dep.respawnAt = performance.now() + 45000;
+  dep.alive = false; dep.respawnAt = dep.mestre ? Infinity : performance.now() + 45000; // o mestre nunca renasce
   dep.group.visible = false;
   if (dep.beacon) dep.beacon.group.visible = false; // o farol apaga junto com o gigante
   S.stats.rochas++;
@@ -2582,6 +2650,23 @@ function breakRock(dep){
     unlockAch('a8');
     toast('💎 Depósito gigante quebrado! +' + nFrags + ' fragmentos de ' + MINERALS[dep.mineral].nome + '!' + sufixoDiaria(nomesDiaria));
     nomesDiaria = []; // idem: aviso já dado no toast do gigante
+  }
+  if (dep.mestre){
+    // cristal-mestre: bônus UMA vez por save (S.segredos marca para sempre),
+    // o farol já apagou acima junto do grupo e o toco apagado fica no lugar.
+    // A conquista a29 desbloqueia ANTES do toast do prêmio, como no gigante.
+    const sg = dep.mestre;
+    dep.segredoAplicado = true;
+    if (dep.toco) dep.toco.visible = true;
+    if (!S.segredos[sg.id]){
+      S.segredos[sg.id] = true;
+      S.stats.segredosQuebrados = (S.stats.segredosQuebrados||0) + 1;
+      S.moedas += sg.recompensaMoedas;
+      unlockAch('a29');
+      gainXP(sg.recompensaXp); // pelo caminho central: subir de nível abre os portões na hora
+      sndNucleo(); // som de descoberta, o mesmo do veio esgotado
+      toast('🔮 ' + sg.nome + ' quebrado! +' + nFrags + ' fragmentos, +' + sg.recompensaMoedas + ' 🪙 e +' + sg.recompensaXp + ' XP!');
+    }
   }
   if (tutStep === 1 || tutStep === 2){ tutSetMarker(dep.x, dep.z); tutAdvance(3); }
   gainXP(MINERALS[dep.mineral].xp);
@@ -2713,7 +2798,7 @@ function updateDetector(dt){
   const distTxt = detNv >= 1 ? bd.toFixed(1).replace('.', ',') : bd.toFixed(0);
   let txt = M.nome;
   if (detNv >= 2) txt += ' · <span style="color:' + (COR_RARIDADE[M.raridade] || '#fff') + '">' + M.raridade + '</span>';
-  txt += ' a ' + distTxt + ' m' + (bd < 6 ? ' — quase lá!' : '') + (best.giant ? ' 💎 gigante!' : '') + (best.veio ? ' ⛏️ veio!' : '') + (M.picaretaMin > S.up.picareta ? ' 🔒 precisa da ' + PICARETAS[M.picaretaMin].nome : '');
+  txt += ' a ' + distTxt + ' m' + (bd < 6 ? ' — quase lá!' : '') + (best.giant ? ' 💎 gigante!' : '') + (best.mestre ? ' 🔮 cristal-mestre!' : '') + (best.veio ? ' ⛏️ veio!' : '') + (M.picaretaMin > S.up.picareta ? ' 🔒 precisa da ' + PICARETAS[M.picaretaMin].nome : '');
   if (best.nucleo && !best.nucleoRevelado && detNv >= 3){
     if (detNv >= 4) txt += ' 💠 núcleo de ' + MINERALS[best.nucleo].nome;
     else txt += ' 💠 núcleo oculto';
@@ -3120,6 +3205,7 @@ function applyLoadedState(e){
   S.inv = e.inv||{}; S.up = Object.assign(freshState().up, e.up||{});
   S.stats = Object.assign(freshState().stats, e.stats||{});
   S.baus = e.baus || {}; // save antigo sem baús: todos nascem fechados
+  S.segredos = (e.segredos && typeof e.segredos === 'object' && !Array.isArray(e.segredos)) ? e.segredos : {}; // save antigo (ou valor inválido) sem segredos: nenhum mestre nasce quebrado
   S.veios = migrarIdsVeiosBaus(S.veios, MAPA_IDS_VEIOS); // ids com prefixo dos arquivos viram os ids curtos das tabelas
   S.baus = migrarIdsVeiosBaus(S.baus, MAPA_IDS_BAUS);
   S.npcs = e.npcs || {}; // save antigo sem moradores
@@ -3621,7 +3707,7 @@ function animate(t){
   }
   /* --- respawn de depósitos --- */
   for (const d of deposits){
-    if (!d.alive && now > d.respawnAt){
+    if (!d.alive && !d.mestre && now > d.respawnAt){ // o cristal-mestre nunca renasce: quebrou, fica o toco (o respawnAt dele também é infinito)
       d.alive = true; d.hp = d.maxHp; d.group.visible = true;
       d.group.position.y = 0;
       applyRockDamage(d, 0); // renasce intacta: sem rachaduras e na cor própria da rocha
@@ -3680,6 +3766,7 @@ function animate(t){
   animarVendedor(t);
   animarMoradores(t);
   updateBaus(dt, t);
+  updateSegredos();
   updateTutorial(t);
   if (!panelOpen) updateRain(dt); // o relógio da chuva só anda com o jogo rodando (sem pausa/menu)
   if (!panelOpen) updateEventos(dt); // idem o agendador de eventos do vale
