@@ -406,6 +406,20 @@ const SOM_GOLPE = {
   ancestral:{ freq:740,  tipo:'triangle', corte:1200 },
   vazio:    { freq:160,  tipo:'square',   corte:400 }
 };
+/* Ambiente sonoro vivo por zona: cada zona tem o seu "ar" — duas camas
+   contínuas de ruído filtrado (vento = passa-banda, fundo = grave
+   passa-baixa) e eventos curtos aleatórios com a cadência da zona.
+   vento/fundo são frações do ganho mestre 0,25 (a hospedada emula o
+   mestre multiplicando por 0,25 ao escrever nos nós e nos eventos). */
+const AMBIENTE = {
+  vale:      { vento: .10, fundo: .03, eventos: [{ tipo:'passaro', base:14 }, { tipo:'folha', base:22 }] },
+  caverna:   { vento: .04, fundo: .10, eventos: [{ tipo:'gotejo', base:7 }, { tipo:'pedra', base:45 }] },
+  congelada: { vento: .08, fundo: .08, eventos: [{ tipo:'gotejo', base:9 }, { tipo:'rajada', base:18 }] },
+  vulcanica: { vento: .02, fundo: .14, eventos: [{ tipo:'borbulho', base:6 }, { tipo:'pedra', base:40 }] },
+  abismo:    { vento: .06, fundo: .12, eventos: [{ tipo:'sussurro', base:11 }, { tipo:'gotejo', base:16 }] },
+  ancestral: { vento: .03, fundo: .13, eventos: [{ tipo:'sussurro', base:9 }, { tipo:'gotejo', base:12 }] }
+};
+const AMBIENTE_CONFIG = { crossfade: 1.5, aleatoriedade: .7, volumeMaxEvento: .25 };
 const MIN_KEYS = Object.keys(MINERALS);
 
 /* Coleções do catálogo: conjuntos de minerais que, quando todos descobertos,
@@ -687,6 +701,7 @@ function invValor(){ let t=0; for (const k in S.inv) t += S.inv[k]*MINERALS[k].v
 let AC = null;
 function audio(){
   if (!AC){ try{ AC = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ AC=null; } }
+  if (AC) iniciarAmbiente(); // o ambiente nasce junto com o contexto, no primeiro gesto do usuário — nunca antes
   if (AC && AC.state === 'suspended') AC.resume();
   return AC;
 }
@@ -708,7 +723,7 @@ const sndHit = (mineral) => { const s = SOM_GOLPE[mineral] || { freq:140, tipo:'
 /* crítico: duas notas agudas subindo (1560 Hz → 2200 Hz) por cima do som do material */
 const sndCrit = () => { tone(1560, .09, 'sine', .12); tone(2200, .15, 'sine', .11, .06); };
 let noiseBuf = null;
-function noiseBurst(dur, vol, cutoff){
+function noiseBurst(dur, vol, cutoff, tipoFiltro){
   if (!S.som) return; const ac = audio(); if (!ac) return;
   if (!noiseBuf){ // buffer de ruído criado uma única vez e reutilizado
     noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
@@ -717,7 +732,7 @@ function noiseBurst(dur, vol, cutoff){
   }
   const t = ac.currentTime;
   const src = ac.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
-  const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cutoff;
+  const f = ac.createBiquadFilter(); f.type = tipoFiltro || 'lowpass'; f.frequency.value = cutoff;
   const g = ac.createGain();
   g.gain.setValueAtTime(vol, t);
   g.gain.exponentialRampToValueAtTime(0.001, t + dur);
@@ -739,6 +754,100 @@ const sndNucleo = () => { [1047, 1319, 1568].forEach((f,i)=>tone(f,.22,'sine',.1
 const sndFanfarra = tier => { [523,659,784,1047,1319,1568].slice(0, Math.min(6, 3 + (tier||0))).forEach((f,i)=>tone(f,.2,'triangle',.14,i*.1)); };
 /* abalo subterrâneo: ruído baixo filtrado + tom grave de 55 Hz — o vale inteiro treme */
 const sndAbalo = () => { noiseBurst(.6, .9, 220); tone(55, .7, 'sine', .5); };
+
+/* ---------------- Ambiente sonoro vivo por zona ----------------
+   Duas camas contínuas de ruído filtrado (vento + fundo grave) e eventos
+   curtos aleatórios com a cadência de cada zona (tabela AMBIENTE). Tudo
+   sintetizado por WebAudio, sem nenhum arquivo de áudio. O ambiente
+   sorteia no seu próprio gerador (ambRnd), sem consumir o Math.random
+   do jogo. A hospedada não tem ganho mestre: os efeitos vão diretos ao
+   destino, então as camas e os eventos são escritos já multiplicados
+   por 0,25 — o mesmo nível efetivo da versão de arquivos (por baixo dos
+   efeitos, ~1/3 de um golpe). */
+let amb = { iniciado:false, zona:'vale', vento:null, fundo:null, lfo:null, ganhos:{vento:0,fundo:0}, alvos:{vento:0,fundo:0}, timers:{}, ultimoEvento:null, totalEventos:0 };
+let ambSeed = 20261208; function ambRnd(){ ambSeed = (ambSeed * 1664525 + 1013904223) % 4294967296; return ambSeed / 4294967296; }
+function iniciarAmbiente(){
+  if (!AC || amb.iniciado) return;
+  try{
+    // buffer de ruído de 2 s criado uma única vez e reutilizado nas duas camas
+    const buf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random()*2 - 1;
+    // cama do vento: passa-banda 400 Hz (Q 0,8) com LFO de 0,07 Hz abrindo e fechando o filtro (as rajadas)
+    const srcV = AC.createBufferSource(); srcV.buffer = buf; srcV.loop = true;
+    const fV = AC.createBiquadFilter(); fV.type = 'bandpass'; fV.frequency.value = 400; fV.Q.value = .8;
+    const gV = AC.createGain(); gV.gain.value = 0;
+    srcV.connect(fV); fV.connect(gV); gV.connect(AC.destination); srcV.start();
+    const lfo = AC.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = .07;
+    const lfoG = AC.createGain(); lfoG.gain.value = 180;
+    lfo.connect(lfoG); lfoG.connect(fV.frequency); lfo.start();
+    // cama do fundo grave: passa-baixa 140 Hz
+    const srcF = AC.createBufferSource(); srcF.buffer = buf; srcF.loop = true;
+    const fF = AC.createBiquadFilter(); fF.type = 'lowpass'; fF.frequency.value = 140;
+    const gF = AC.createGain(); gF.gain.value = 0;
+    srcF.connect(fF); fF.connect(gF); gF.connect(AC.destination); srcF.start();
+    amb.vento = gV; amb.fundo = gF; amb.lfo = lfo; amb.iniciado = true;
+  }catch(e){ /* se a criação falhar, o jogo segue com os efeitos de sempre */ }
+}
+/* Evento curto e baixo da zona. O registro (ultimoEvento/totalEventos)
+   entra ANTES de tocar: é ele que prova o ambiente sem áudio. Os volumes
+   já estão multiplicados por 0,25 (emulação do ganho mestre). */
+function sndAmbiente(tipo){
+  amb.ultimoEvento = { tipo: tipo, zona: amb.zona };
+  amb.totalEventos++;
+  if (!S.som) return;
+  if (tipo === 'gotejo') tone(880, .14, 'sine', .035, 0, 320);
+  else if (tipo === 'pedra') noiseBurst(.3, .05, 260);
+  else if (tipo === 'sussurro') noiseBurst(.9, .025, 1400, 'bandpass');
+  else if (tipo === 'borbulho') tone(120, .25, 'sine', .035, 0, 70);
+  else if (tipo === 'passaro') tone(2400, .12, 'sine', .025, 0, 3200);
+  else if (tipo === 'folha') noiseBurst(.7, .03, 2400);
+  else if (tipo === 'rajada') noiseBurst(1.4, .045, 420);
+}
+/* Roda todo quadro com o dt do jogo (dt 0 = hit-stop/pausa: nada anda).
+   A zona segue a posição do jogador; ao trocar de zona, os relógios da
+   zona nova começam do zero. Os ganhos fazem crossfade para os alvos a
+   1,5/s (mesma velocidade da escuridão) e são escritos nos nós ×0,25.
+   Com S.som desligado os alvos são 0: o mudo desliga as camas. Sem AC os
+   nós não existem e só o estado anda. */
+function atualizarAmbiente(dt){
+  if (!(dt > 0)) return;
+  const zona = zonaAmbienteEm(player.position.x, player.position.z);
+  const cfg = AMBIENTE[zona] || AMBIENTE.vale;
+  if (zona !== amb.zona){
+    amb.zona = zona;
+    amb.timers = {};
+    for (const ev of cfg.eventos) amb.timers[ev.tipo] = proximoEventoAmbiente(ev.base, AMBIENTE_CONFIG.aleatoriedade, ambRnd);
+  }
+  amb.alvos.vento = S.som ? cfg.vento : 0;
+  amb.alvos.fundo = S.som ? cfg.fundo : 0;
+  const k = Math.min(1, dt * AMBIENTE_CONFIG.crossfade);
+  for (const key of ['vento', 'fundo']){
+    const alvo = amb.alvos[key];
+    amb.ganhos[key] += (alvo - amb.ganhos[key]) * k;
+    if (Math.abs(alvo - amb.ganhos[key]) < .001) amb.ganhos[key] = alvo;
+  }
+  if (amb.iniciado){
+    if (amb.vento) amb.vento.gain.value = amb.ganhos.vento * .25;
+    if (amb.fundo) amb.fundo.gain.value = amb.ganhos.fundo * .25;
+  }
+  for (const ev of cfg.eventos){
+    if (amb.timers[ev.tipo] == null) amb.timers[ev.tipo] = proximoEventoAmbiente(ev.base, AMBIENTE_CONFIG.aleatoriedade, ambRnd);
+    amb.timers[ev.tipo] -= dt;
+    if (amb.timers[ev.tipo] <= 0){
+      sndAmbiente(ev.tipo);
+      amb.timers[ev.tipo] = proximoEventoAmbiente(ev.base, AMBIENTE_CONFIG.aleatoriedade, ambRnd);
+    }
+  }
+}
+/* O mudo vale na hora, mesmo com o jogo pausado: escreve nos nós os
+   ganhos atuais ×0,25 × (S.som ? 1 : 0). */
+function aplicarMudoAmbiente(){
+  if (!amb.iniciado) return;
+  const m = S.som ? 1 : 0;
+  if (amb.vento) amb.vento.gain.value = amb.ganhos.vento * .25 * m;
+  if (amb.fundo) amb.fundo.gain.value = amb.ganhos.fundo * .25 * m;
+}
 
 /* ---------------- UI helpers ---------------- */
 const $ = id => document.getElementById(id);
@@ -3416,7 +3525,7 @@ function renderMenu(b){
     '</div>';
   $('expbtn').onclick = exportSave;
   $('impbtn').onclick = () => $('savefile').click();
-  $('sndbtn').onclick = () => { S.som = !S.som; renderPanel(); };
+  $('sndbtn').onclick = () => { S.som = !S.som; aplicarMudoAmbiente(); renderPanel(); };
   $('fpsbtn').onclick = () => { S.config.mostrarFps = !S.config.mostrarFps; sincronizarChipFps(); saveAuto(); renderPanel(); };
   $('qautobtn').onclick = () => {
     S.config.qualidadeAuto = !S.config.qualidadeAuto;
@@ -3851,6 +3960,13 @@ function zonaEscuraEm(x, z){
   }
   return melhor;
 }
+/* Zona do ambiente sonoro na posição: a hospedada identifica as zonas
+   escuras só pelo nome, então o mapa nome→id traduz para as chaves da
+   tabela AMBIENTE; fora de qualquer zona escura, o ar é o do vale. */
+function zonaAmbienteEm(x, z){ const ze = zonaEscuraEm(x, z); if (!ze) return 'vale'; const mapa = {'Caverna Congelada':'congelada','Mina Vulcânica':'vulcanica','Abismo Cristalino':'abismo','Mina Ancestral':'ancestral','A caverna':'caverna'}; return mapa[ze.nome] || 'vale'; }
+/* Próximo intervalo de um evento do ambiente: base × (1 ± aleatoriedade),
+   com entradas inválidas caindo nos padrões seguros (base 7, aleat 0,7). */
+function proximoEventoAmbiente(base, aleat, rng){ const b = (typeof base === 'number' && isFinite(base) && base > 0) ? base : 7; const a = (typeof aleat === 'number' && isFinite(aleat) && aleat >= 0 && aleat <= 1) ? aleat : .7; let r = (typeof rng === 'function') ? rng() : Math.random(); if (typeof r !== 'number' || !isFinite(r)) r = .5; r = Math.max(0, Math.min(1, r)); return b * (1 + (r * 2 - 1) * a); }
 /* Roda todo quadro, logo depois do movimento: a escuridão atual converge
    para o alvo da zona (lerp ~1,5/s, sem salto) e apaga o céu e o sol na
    mesma proporção — céu 0,75×(1−0,7e), sol 1,05×(1−0,85e) — enquanto a névoa
@@ -3932,6 +4048,7 @@ function animate(t){
   }
   atualizarEscuridao(dt); // a escuridão da zona acompanha a posição já resolvida do quadro
   atualizarPulsoCristais(dt); // os cristais dos depósitos respiram com o dt do jogo: congelam no hit-stop e na pausa
+  atualizarAmbiente(dt); // o ar da zona (vento, fundo e eventos) anda com o mesmo dt do jogo: congela no hit-stop e na pausa
 
   /* --- animação do personagem --- */
   if (miningNow){
