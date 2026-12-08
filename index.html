@@ -458,6 +458,24 @@ const MISSIONS = [
   { id:'m23', nome:'Detector profissional', desc:'Compre o Detector Profissional (Nv. 4) na Loja.', meta:4, tipo:'detector', recompensa:{moedas:400, xp:80} },
   { id:'m24', nome:'Coleção do Vale', desc:'Complete uma coleção no catálogo (ex.: os 4 minerais do Vale).', meta:1, tipo:'colecao', recompensa:{moedas:400, xp:80} }
 ];
+/* Metas diárias: todo dia o jogo sorteia 3 desafios desta tabela (sorteio
+   determinístico pela data — ver sortearMetasDiarias) e eles aparecem no
+   topo do Quadro de Missões. Os tipos reutilizam os das missões
+   (rochas/coletar/vendido/nucleo/chuva/gigante). 'veio' e 'bau' ficam de
+   fora de propósito: são uma vez por save, então uma meta diária deles
+   seria impossível depois de esgotados. */
+const METAS_DIARIAS = [
+  { id:'d-rochas-5', nome:'Dia de picareta', desc:'Quebre 5 rochas minerais.', tipo:'rochas', meta:5, recompensa:{moedas:120, xp:25} },
+  { id:'d-rochas-10', nome:'Ritmo de minerador', desc:'Quebre 10 rochas minerais.', tipo:'rochas', meta:10, recompensa:{moedas:200, xp:40} },
+  { id:'d-quartzo-5', nome:'Quartzo do dia', desc:'Recolha 5 Quartzos.', tipo:'coletar', mineral:'quartzo', meta:5, recompensa:{moedas:100, xp:20} },
+  { id:'d-ametista-3', nome:'Roxo do dia', desc:'Recolha 3 Ametistas.', tipo:'coletar', mineral:'ametista', meta:3, recompensa:{moedas:150, xp:30} },
+  { id:'d-safira-2', nome:'Azul do dia', desc:'Recolha 2 Safiras.', tipo:'coletar', mineral:'safira', meta:2, recompensa:{moedas:250, xp:50} },
+  { id:'d-vendido-200', nome:'Bom negócio', desc:'Ganhe 200 moedas vendendo minerais.', tipo:'vendido', meta:200, recompensa:{moedas:150, xp:30} },
+  { id:'d-vendido-500', nome:'Dia de lucro', desc:'Ganhe 500 moedas vendendo minerais.', tipo:'vendido', meta:500, recompensa:{moedas:300, xp:60} },
+  { id:'d-nucleo-1', nome:'Segredo do dia', desc:'Descubra 1 núcleo escondido dentro de uma rocha.', tipo:'nucleo', meta:1, recompensa:{moedas:250, xp:50} },
+  { id:'d-chuva-3', nome:'Caça-chuva', desc:'Recolha 3 cristais durante uma Chuva de Cristais.', tipo:'chuva', meta:3, recompensa:{moedas:250, xp:50} },
+  { id:'d-gigante-1', nome:'Gigante do dia', desc:'Quebre 1 depósito gigante.', tipo:'gigante', meta:1, recompensa:{moedas:350, xp:60} }
+];
 const ACHIEVEMENTS = [
   { id:'a1', icone:'🪨', nome:'Primeira rocha', desc:'Quebre sua primeira rocha.' },
   { id:'a2', icone:'🔷', nome:'Caçador de raros', desc:'Recolha uma Safira ou algo mais raro.' },
@@ -479,7 +497,8 @@ const ACHIEVEMENTS = [
   { id:'a18', icone:'🎁', nome:'Primeiro segredo', desc:'Abra um baú escondido.' },
   { id:'a19', icone:'🧑‍🤝‍🧑', nome:'Amigo do Vale', desc:'Conheça os 4 moradores do Vale.' },
   { id:'a23', icone:'📡', nome:'Detector profissional', desc:'Tenha o Detector Profissional (Nv. 4) — ele identifica a raridade e fareja núcleos ocultos.' },
-  { id:'a24', icone:'🏆', nome:'Coleção completa', desc:'Descubra os 10 minerais do catálogo.' }
+  { id:'a24', icone:'🏆', nome:'Coleção completa', desc:'Descubra os 10 minerais do catálogo.' },
+  { id:'a25', icone:'📅', nome:'Rotina de minerador', desc:'Complete as 3 metas diárias num só dia.' }
 ];
 
 /* Bento, o vendedor da barraca: 4 níveis derivados do TOTAL de moedas
@@ -535,6 +554,7 @@ function freshState(){
     inv:{}, descoberto:{}, descobertoEm:{}, colecoes:{},
     up:{ picareta:0, mochila:0, detector:0, capacete:0, botas:0, broca:0 },
     missoesResgatadas:{}, conquistas:{},
+    diarias:null,
     veios:{},
     baus:{},
     npcs:{},
@@ -617,12 +637,14 @@ function feed(msg, cor){
   setTimeout(()=>d.classList.add('out'), 2100); setTimeout(()=>d.remove(), 2600);
 }
 function refreshHUD(){
+  garantirDiarias(); // o badge de missões não pode ficar com o dia de ontem
   $('coins').textContent = S.moedas;
   $('lvl').textContent = 'Nv. '+S.nivel;
   $('xptext').textContent = Math.floor(S.xp)+'/'+xpNecessario()+' XP';
   $('xpfill').style.width = Math.min(100, S.xp/xpNecessario()*100)+'%';
   $('bagcount').textContent = invTotal()+'/'+capacidade();
-  const anyMission = MISSIONS.some(m => !S.missoesResgatadas[m.id] && missionProgress(m) >= m.meta);
+  const anyMission = MISSIONS.some(m => !S.missoesResgatadas[m.id] && missionProgress(m) >= m.meta) ||
+    (S.diarias && S.diarias.metas.some(m => m.concluida && !m.resgatada));
   $('misbdg').style.display = anyMission ? 'flex' : 'none';
   updateObjective();
 }
@@ -684,6 +706,66 @@ function verificarColecoes(silencioso){
     saveAuto();
   }
   return pagos;
+}
+/* ---------------- Metas diárias ----------------
+   S.diarias = { data:'AAAA-MM-DD', metas:[{ id, progresso, concluida,
+   resgatada }] } — o save guarda só o progresso; nome, descrição, meta e
+   prêmio vêm da tabela METAS_DIARIAS pelo id. */
+/* Data de hoje no formato AAAA-MM-DD (mesma convenção da data de 1ª
+   descoberta do catálogo). O reset acontece à meia-noite UTC — 21h em
+   Brasília. */
+function hojeISO(){ return new Date().toISOString().slice(0,10); }
+/* Sorteio determinístico das 3 metas do dia: a MESMA data sempre sorteia
+   as MESMAS metas (hash da data + mulberry32 + Fisher-Yates), então o
+   jogador pode fechar e reabrir o jogo sem trocar os desafios. */
+function sortearMetasDiarias(dataISO){
+  let semente = 0;
+  for (let i = 0; i < dataISO.length; i++) semente = (semente*31 + dataISO.charCodeAt(i)) >>> 0;
+  let s = semente;
+  function rng(){
+    s = (s + 0x6D2B79F5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  const copia = METAS_DIARIAS.slice();
+  for (let i = copia.length - 1; i > 0; i--){
+    const j = Math.floor(rng() * (i + 1));
+    const tmp = copia[i]; copia[i] = copia[j]; copia[j] = tmp;
+  }
+  return copia.slice(0, 3);
+}
+/* Garante que S.diarias é o trio de hoje: devolve true quando criou um
+   trio novo (o dia virou ou é a primeira vez) e false quando o de hoje
+   já estava valendo. */
+function garantirDiarias(){
+  const hoje = hojeISO();
+  if (S.diarias && S.diarias.data === hoje && Array.isArray(S.diarias.metas) && S.diarias.metas.length === 3) return false;
+  S.diarias = { data: hoje, metas: sortearMetasDiarias(hoje).map(m => ({ id:m.id, progresso:0, concluida:false, resgatada:false })) };
+  return true;
+}
+/* Avança as metas de hoje que combinam com o evento (mesmo tipo e, quando
+   o modelo tem mineral, o mesmo mineral). Devolve os nomes das metas
+   concluídas NESTA chamada — vazia quando nada concluiu. */
+function avancarDiaria(tipo, mineral, qtd){
+  garantirDiarias();
+  const concluidas = [];
+  for (const dm of S.diarias.metas){
+    if (dm.concluida) continue;
+    const modelo = METAS_DIARIAS.find(x => x.id === dm.id);
+    if (!modelo || modelo.tipo !== tipo) continue;
+    if (modelo.mineral && modelo.mineral !== mineral) continue;
+    dm.progresso = Math.min(modelo.meta, dm.progresso + qtd);
+    if (dm.progresso >= modelo.meta){ dm.concluida = true; concluidas.push(modelo.nome); }
+  }
+  return concluidas;
+}
+/* Sufixo que entra no FIM do toast do evento que concluiu a meta — nunca
+   num toast separado, para não apagar o payoff da quebra/coleta/venda. */
+function sufixoDiaria(nomes){
+  if (!nomes || !nomes.length) return '';
+  return ' 🎯 Meta diária: ' + nomes.join(', ') + ' — resgate no Quadro!';
 }
 /* Nível do Bento (0..3), derivado do total vendido — ver VENDEDOR. */
 function nivelVendedor(){
@@ -1921,9 +2003,12 @@ function collectFragment(f){
   const k = f.mineral;
   S.inv[k] = (S.inv[k]||0) + 1;
   S.stats.coletados++; S.stats.porMineral[k] = (S.stats.porMineral[k]||0) + 1;
+  // metas diárias avançam ANTES da mensagem da coleta, para o aviso entrar nela
+  let nomesDiaria = avancarDiaria('coletar', k, 1);
   if (f.fromRain){ // cristal que caiu do céu: conta p/ estatística, missão m9 e conquista a9
     S.stats.cristaisChuva = (S.stats.cristaisChuva||0) + 1;
     if (rain.active) rain.collected++;
+    nomesDiaria = nomesDiaria.concat(avancarDiaria('chuva', null, 1));
     unlockAch('a9');
   }
   const first = !S.descoberto[k];
@@ -1931,7 +2016,7 @@ function collectFragment(f){
   if (first) S.descobertoEm[k] = new Date().toISOString().slice(0,10); // data da 1ª descoberta (catálogo)
   scene.remove(f.mesh);
   sndPick(); gainXP(Math.round(MINERALS[k].xp/3));
-  feed('+1 '+MINERALS[k].nome, MINERALS[k].css);
+  feed('+1 '+MINERALS[k].nome + sufixoDiaria(nomesDiaria), MINERALS[k].css);
   burst(f.mesh.position, MINERALS[k].cor, 6, 1.2);
   if (first) toast('💎 Novo no catálogo: '+MINERALS[k].nome+' ('+MINERALS[k].raridade+')', true);
   if (first) verificarColecoes();
@@ -2038,13 +2123,16 @@ let lockHintVeioAt = 0; // trava anti-spam da dica de mineração bloqueada (Vei
 let lockHintPicaretaAt = 0; // trava anti-spam da dica de mineração bloqueada (picareta do mineral)
 let currentTarget = null;
 /* Conta uma descoberta de núcleo: estatística + missão m13 (via
-   missionProgress, tipo 'nucleo') + conquista a13. A conquista é checada
-   ANTES de qualquer toast de revelação, para o toast dela não apagar o
-   toast da descoberta. */
+   missionProgress, tipo 'nucleo') + conquista a13 + meta diária do tipo
+   'nucleo'. A conquista é checada ANTES de qualquer toast de revelação,
+   para o toast dela não apagar o toast da descoberta. Devolve os nomes
+   das metas diárias concluídas nesta descoberta. */
 function registrarNucleo(){
   S.stats.nucleosDescobertos = (S.stats.nucleosDescobertos||0) + 1;
+  const concluidas = avancarDiaria('nucleo', null, 1);
   unlockAch('a13');
   refreshHUD();
+  return concluidas;
 }
 /* Revelação do núcleo: a rocha chegou a 1/3 do HP — a mesh escondida fica
    visível na cor certa do mineral do núcleo, com explosão de partículas na
@@ -2059,8 +2147,8 @@ function revealNucleo(dep){
   }
   burst(new THREE.Vector3(dep.x, 1.1, dep.z), NM.cor, 14, 1.6);
   sndNucleo();
-  registrarNucleo(); // a conquista (e o toast dela) vem antes do toast da revelação
-  toast('✨ Algo brilha dentro da rocha — um núcleo de ' + NM.nome + '!');
+  const nomesNucleo = registrarNucleo(); // a conquista (e o toast dela) vem antes do toast da revelação
+  toast('✨ Algo brilha dentro da rocha — um núcleo de ' + NM.nome + '!' + sufixoDiaria(nomesNucleo));
   saveAuto();
 }
 function nearestDeposit(maxDist){
@@ -2168,6 +2256,7 @@ function breakRock(dep){
   dep.group.visible = false;
   if (dep.beacon) dep.beacon.group.visible = false; // o farol apaga junto com o gigante
   S.stats.rochas++;
+  let nomesDiaria = avancarDiaria('rochas', null, 1); // metas diárias concluídas nesta quebra (o aviso vai no toast da quebra)
   if ((MINERALS[dep.mineral].picaretaMin || 0) > 0){ S.stats.travadas = (S.stats.travadas||0) + 1; unlockAch('a16'); }
   sndBreak();
   // explosão do mineral: 18 partículas na cor dele, 1,6x mais rápidas e com vida ~40% maior
@@ -2185,7 +2274,7 @@ function breakRock(dep){
   if (dep.nucleo){
     // núcleo escondido: se a rocha quebrou antes da revelação, a descoberta
     // conta em silêncio (estatística + missão + conquista, sem toast próprio)
-    if (!dep.nucleoRevelado){ dep.nucleoRevelado = true; registrarNucleo(); }
+    if (!dep.nucleoRevelado){ dep.nucleoRevelado = true; nomesDiaria = nomesDiaria.concat(registrarNucleo()); }
     // +1 fragmento do mineral do núcleo, pelo mesmo pipeline dos fragmentos
     // normais (mesma geometria, mesmo voo balístico, cor do núcleo)
     const NM = MINERALS[dep.nucleo];
@@ -2197,12 +2286,15 @@ function breakRock(dep){
     fm.castShadow = true; scene.add(fm);
     fragments.push({ mesh:fm, mineral:dep.nucleo, t: rand(0, 6), dieAt: performance.now() + 150000,
       flying:true, vx: Math.cos(fa)*fhs, vy: rand(2.2, 4.2), vz: Math.sin(fa)*fhs, spin: rand(6, 11) });
-    toast('💥 Rocha de ' + MINERALS[dep.mineral].nome + ' quebrada! ✨ +1 ' + NM.nome + ' do núcleo!');
+    toast('💥 Rocha de ' + MINERALS[dep.mineral].nome + ' quebrada! ✨ +1 ' + NM.nome + ' do núcleo!' + sufixoDiaria(nomesDiaria));
+    nomesDiaria = []; // o aviso da meta já entrou neste toast — não repete nos próximos
   }
   if (dep.giant){
     S.stats.gigantes = (S.stats.gigantes||0) + 1;
+    nomesDiaria = nomesDiaria.concat(avancarDiaria('gigante', null, 1));
     unlockAch('a8');
-    toast('💎 Depósito gigante quebrado! +' + nFrags + ' fragmentos de ' + MINERALS[dep.mineral].nome + '!');
+    toast('💎 Depósito gigante quebrado! +' + nFrags + ' fragmentos de ' + MINERALS[dep.mineral].nome + '!' + sufixoDiaria(nomesDiaria));
+    nomesDiaria = []; // idem: aviso já dado no toast do gigante
   }
   if (tutStep === 1 || tutStep === 2){ tutSetMarker(dep.x, dep.z); tutAdvance(3); }
   gainXP(MINERALS[dep.mineral].xp);
@@ -2224,12 +2316,13 @@ function breakRock(dep){
           gainXP(v.recompensaXp);
           unlockAch('a14');
           sndNucleo();
-          toast('⛏️ ' + v.nome + ' esgotado! +' + nFrags + ' fragmentos, +' + v.recompensaMoedas + ' 🪙 e +' + v.recompensaXp + ' XP!', true);
+          toast('⛏️ ' + v.nome + ' esgotado! +' + nFrags + ' fragmentos, +' + v.recompensaMoedas + ' 🪙 e +' + v.recompensaXp + ' XP!' + sufixoDiaria(nomesDiaria), true);
+          nomesDiaria = []; // idem: aviso já dado no toast do veio
         }
       }
     }
   }
-  feed('Rocha quebrada! Recolha os fragmentos 💎', '#ffd98a');
+  feed('Rocha quebrada! Recolha os fragmentos 💎' + sufixoDiaria(nomesDiaria), '#ffd98a');
   refreshHUD();
   saveAuto();
 }
@@ -2307,6 +2400,7 @@ function sellAll(bonus){
   if (bonus) val = Math.round(val * 1.1);
   S.moedas += val;
   S.stats.vendidoMoedas += val; S.stats.vendidoItens += total;
+  const nomesDiaria = avancarDiaria('vendido', null, val); // metas diárias de venda concluídas nesta leva
   S.inv = {};
   sndCoin(); gainXP(Math.round(val * .15));
   // conquistas checadas ANTES do toast da venda: o toast da venda é sempre o último
@@ -2316,6 +2410,7 @@ function sellAll(bonus){
   // a notícia da subida de nível vai NO MESMO toast, sem apagar o valor recebido
   let msg = '🧑 Bento: "Boa leva! ' + total + ' minerais por ' + val + ' 🪙"';
   if (nivelDepois > nivelAntes) msg += ' 🎉 A banca cresceu — agora é ' + VENDEDOR.niveis[nivelDepois].titulo + '!';
+  msg += sufixoDiaria(nomesDiaria); // o aviso da meta diária vai no fim do MESMO toast da venda
   toast(msg);
   if (tutStep === 3 && tutPhase === 'vender') tutEnd(true);
   refreshHUD();
@@ -2497,7 +2592,24 @@ function buyUpgrade(key){
   saveAuto();
 }
 function renderMissions(b){
+  garantirDiarias(); // o dia pode ter virado enquanto o jogador jogava
   let h = '';
+  // Metas diárias no TOPO do Quadro: 3 desafios novos todo dia
+  const dp = S.diarias.data.split('-');
+  h += '<div class="secttl" style="margin-top:2px">☀️ Metas de hoje — ' + dp[2] + '/' + dp[1] + '</div>';
+  S.diarias.metas.forEach((dm, i) => {
+    const modelo = METAS_DIARIAS.find(x => x.id === dm.id);
+    if (!modelo) return;
+    const prog = Math.min(dm.progresso, modelo.meta), done = dm.concluida, claimed = dm.resgatada;
+    const recomp = '🪙' + modelo.recompensa.moedas + ' · +' + modelo.recompensa.xp + ' XP';
+    h += '<div class="mission' + (done && !claimed ? ' done' : '') + '"><div class="mnm">' + modelo.nome + '</div>' +
+         '<div class="mdesc">' + modelo.desc + ' Recompensa: ' + recomp + '</div>' +
+         '<span class="mprog">' + prog + '/' + modelo.meta + '</span>';
+    if (claimed) h += '<br/><span class="claimed">✓ Resgatada</span>';
+    else if (done) h += '<br/><button class="claimbtn" data-claim-diaria="' + i + '">Resgatar 🪙' + modelo.recompensa.moedas + '</button>';
+    h += '</div>';
+  });
+  h += '<p style="color:var(--muted);font-size:13px;line-height:1.5;margin:2px 2px 14px">Novas metas todo dia — complete as 3 e ganhe a conquista Rotina de minerador. 📅</p>';
   for (const m of MISSIONS){
     const prog = Math.min(missionProgress(m), m.meta), done = prog >= m.meta, claimed = !!S.missoesResgatadas[m.id];
     const recomp = '🪙' + m.recompensa.moedas + (m.recompensa.xp ? ' · +' + m.recompensa.xp + ' XP' : '');
@@ -2516,6 +2628,19 @@ function renderMissions(b){
     S.moedas += m.recompensa.moedas;
     if (m.recompensa.xp) gainXP(m.recompensa.xp);
     sndCoin(); toast('📜 Missão completa: ' + m.nome + ' (+🪙' + m.recompensa.moedas + ')', true);
+    refreshHUD(); renderPanel();
+    saveAuto();
+  });
+  b.querySelectorAll('[data-claim-diaria]').forEach(btn => btn.onclick = () => {
+    const dm = S.diarias && S.diarias.metas[parseInt(btn.dataset.claimDiaria, 10)];
+    if (!dm || !dm.concluida || dm.resgatada) return;
+    const modelo = METAS_DIARIAS.find(x => x.id === dm.id);
+    if (!modelo) return;
+    dm.resgatada = true;
+    S.moedas += modelo.recompensa.moedas;
+    gainXP(modelo.recompensa.xp); // o gainXP já abre os portões no loop de subida de nível, como nas missões
+    sndCoin(); toast('🎯 Meta diária: ' + modelo.nome + ' (+🪙' + modelo.recompensa.moedas + ' +' + modelo.recompensa.xp + ' XP)', true);
+    if (S.diarias.metas.filter(m => m.resgatada).length >= 3) unlockAch('a25');
     refreshHUD(); renderPanel();
     saveAuto();
   });
@@ -2622,6 +2747,7 @@ function applyLoadedState(e){
   S.stats = Object.assign(freshState().stats, e.stats||{});
   S.baus = e.baus || {}; // save antigo sem baús: todos nascem fechados
   S.npcs = e.npcs || {}; // save antigo sem moradores
+  S.diarias = (e.diarias && e.diarias.data && Array.isArray(e.diarias.metas) && e.diarias.metas.length === 3) ? e.diarias : null; // save antigo nasce sem metas diárias: o boot cria as de hoje
   S.descobertoEm = e.descobertoEm || {}; S.colecoes = e.colecoes || {}; // save antigo sem datas de descoberta/coleções
   // save antigo sem o flag, mas já com progresso: veterano não refaz o tutorial
   if (e.tutorialConcluido === undefined && temProgresso(e)) S.tutorialConcluido = true;
@@ -3147,6 +3273,7 @@ buildTutMarker();
 lamp.intensity = 0;
 const restored = loadAutoSave();
 verificarColecoes(true); // acerto do boot: save antigo com conjunto já fechado recebe o prêmio atrasado sem toast (o jogador está na tela de abertura; o catálogo mostra ✅ Completo!)
+if (garantirDiarias() && S.tutorialConcluido) toast('☀️ Metas de hoje no Quadro de Missões — 3 desafios novos todo dia!', true); // dia novo (ou 1ª vez): avisa uma vez por manhã; jogo novo não mostra, porque o tutorial já guia os primeiros passos
 if (S.nivel >= 4) openFrozenGate(false); // save já no Nv. 4+: o portão nasce aberto, sem toast
 if (S.nivel >= 6 && S.up.broca >= 1) openVolcanicGate(false); // save já no Nv. 6 com a Broca: o portão nasce aberto, sem toast
 if (S.nivel >= 8) openAbyssGate(false); // save já no Nv. 8+: o portão nasce aberto, sem toast
