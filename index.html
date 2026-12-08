@@ -204,6 +204,34 @@
       .help b{ color:var(--txt); }
       .empty{ color:var(--muted); text-align:center; padding:22px 10px; font-size:14.5px; line-height:1.5; }
 
+      /* ---------- Mini-jogo Facetar (Lapidação 21b) ---------- */
+      #facetwrap{ position:fixed; inset:0; z-index:26; background:rgba(4,9,13,.72); display:none; align-items:flex-end; justify-content:center; }
+      #facetwrap.open{ display:flex; }
+      #facetpanel{ background:var(--panel2); width:min(680px,100%); max-height:92vh; overflow-y:auto; border-radius:20px 20px 0 0; border:1px solid var(--line); padding:0 16px calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+      @media (min-width:700px){ #facetwrap{ align-items:center; } #facetpanel{ border-radius:20px; } }
+      #facethead{ display:flex; align-items:center; justify-content:space-between; padding:14px 0 4px; }
+      #facettitle{ font-family:'Chakra Petch',sans-serif; font-size:20px; font-weight:700; }
+      #facetclose{ width:44px; height:44px; border-radius:12px; border:1px solid var(--line); background:transparent; color:var(--txt); font-size:19px; }
+      #facetsub{ color:var(--muted); font-size:13.5px; line-height:1.45; margin-bottom:12px; }
+      #facettrack{ position:relative; height:64px; border-radius:14px; border:1px solid rgba(127,212,247,.45); background:linear-gradient(90deg, #0d2c47 0%, #17557f 30%, #3f9fd8 50%, #17557f 70%, #0d2c47 100%); overflow:hidden; box-shadow:inset 0 0 18px rgba(10,40,70,.65); }
+      #facetbeam{ position:absolute; top:0; bottom:0; width:4px; margin-left:-2px; background:#ffc21c; border-radius:2px; box-shadow:0 0 10px 3px rgba(255,194,28,.85), 0 0 26px 8px rgba(255,170,20,.4); }
+      .facetmark{ position:absolute; top:50%; transform:translate(-50%,-50%); font-size:27px; line-height:1; color:rgba(230,245,255,.5); text-shadow:0 1px 4px rgba(0,0,0,.5); }
+      .facetmark.atual{ color:#ffd94d; animation:facetpulse 0.8s ease-in-out infinite; }
+      .facetmark.perfeito{ color:#ffc21c; text-shadow:0 0 12px rgba(255,194,28,.95), 0 0 22px rgba(255,170,20,.55); }
+      .facetmark.bom{ color:#7fd4f7; text-shadow:0 0 10px rgba(127,212,247,.8); }
+      .facetmark.erro{ color:rgba(200,205,212,.45); text-shadow:none; }
+      @keyframes facetpulse{ 0%,100%{ transform:translate(-50%,-50%) scale(1); text-shadow:0 0 6px rgba(255,194,28,.6); } 50%{ transform:translate(-50%,-50%) scale(1.35); text-shadow:0 0 16px rgba(255,194,28,1); } }
+      #facetprog{ text-align:center; font-size:23px; letter-spacing:8px; margin:14px 0 2px; min-height:30px; }
+      #facetprog .fp-perfeito{ color:#ffc21c; text-shadow:0 0 9px rgba(255,194,28,.8); }
+      #facetprog .fp-bom{ color:#7fd4f7; }
+      #facetprog .fp-erro{ color:rgba(200,205,212,.5); }
+      #facetprog .fp-falta{ color:rgba(255,255,255,.35); }
+      #facetresult{ text-align:center; font-weight:700; font-size:15.5px; line-height:1.45; min-height:24px; margin:6px 0 4px; }
+      #facetbtn{ width:100%; min-height:64px; background:var(--amber); color:#241a02; border:none; border-radius:14px; font-size:19px; font-weight:800; font-family:'Chakra Petch',sans-serif; margin-top:10px; touch-action:manipulation; }
+      #facetbtn:active{ filter:brightness(1.12); }
+      #facetdone{ width:100%; min-height:64px; background:var(--teal); color:#03211c; border:none; border-radius:14px; font-size:17px; font-weight:800; font-family:'Chakra Petch',sans-serif; margin-top:10px; }
+      #facetskip{ display:block; margin:12px auto 0; background:transparent; border:none; color:var(--muted); font-size:13.5px; font-weight:600; text-decoration:underline; padding:8px; }
+
       /* ---------- Start / toast ---------- */
       #start{ position:fixed; inset:0; z-index:30; background:linear-gradient(180deg, rgba(6,14,20,.55), rgba(6,14,20,.88)); display:flex; align-items:center; justify-content:center; padding:18px; }
       #startcard{ max-width:520px; width:100%; text-align:center; }
@@ -374,6 +402,19 @@
           <button class="tab" data-tab="menu">⚙️ Menu</button>
         </div>
         <div id="panelbody"></div>
+      </div>
+    </div>
+
+    <div id="facetwrap">
+      <div id="facetpanel" role="dialog" aria-modal="true">
+        <div id="facethead"><span id="facettitle">✨ Facetar</span><button id="facetclose" aria-label="Fechar">✕</button></div>
+        <div id="facetsub">Toque em <b>✦ FACETAR</b> quando o feixe de luz cruzar a faceta dourada. São 5 facetas — quanto mais no centro, maior o brilho da picareta.</div>
+        <div id="facettrack"><div id="facetbeam"></div></div>
+        <div id="facetprog"></div>
+        <div id="facetresult"></div>
+        <button id="facetbtn">✦ FACETAR</button>
+        <button id="facetdone" style="display:none">💎 CONCLUIR LAPIDAÇÃO</button>
+        <button id="facetskip">Pular o facetar →</button>
       </div>
     </div>
 
@@ -694,6 +735,7 @@ function freshState(){
     inv:{}, descoberto:{}, descobertoEm:{}, colecoes:{},
     up:{ picareta:0, mochila:0, detector:0, capacete:0, botas:0, broca:0 },
     missoesResgatadas:{}, conquistas:{},
+    lapidacao:null,
     diarias:null,
     veios:{},
     baus:{},
@@ -3655,7 +3697,7 @@ function openPanel(tab){
   panelTab = tab || 'bag'; panelOpen = true;
   $('panelwrap').classList.add('open'); renderPanel();
 }
-function closePanel(){ panelOpen = false; $('panelwrap').classList.remove('open'); }
+function closePanel(){ fecharFacetar(); panelOpen = false; $('panelwrap').classList.remove('open'); }
 function renderPanel(){
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('sel', t.dataset.tab === panelTab));
   const titles = { bag:'🎒 Mochila', sell:'💰 Ponto de Venda', shop:'🛒 Loja de Equipamentos', lapidar:'💎 Lapidação', missions:'📜 Missões', catalog:'💎 Catálogo de Descobertas', menu:'⚙️ Menu', npc:'🗣️ Conversa' };
@@ -3787,27 +3829,39 @@ function receitaLapidarEm(){
   else if (S.moedas < moedas) motivo = 'Faltam moedas: você tem 🪙 ' + S.moedas + ' de 🪙 ' + moedas + '.';
   return { nivel:prox, nome:p.nome, mineral:f.mineral, qtd:f.qtd, moedas:moedas, pode:!motivo, motivo:motivo };
 }
-function lapidarPicaretaEm(){
+/* Concluir a lapidação: SÓ aqui a receita é cobrada (revalidada na hora)
+   e a picareta é entregue. `resultados` são as 5 facetas do mini-jogo
+   Facetar ('perfeito'|'bom'|'erro'); o brilho fica guardado em
+   S.lapidacao, mas NÃO muda dano, trava, preço, HP, XP ou missão — é
+   registro da lapidação, a qualidade com bônus vem numa fatia futura. */
+function lapidarPicaretaEm(resultados){
   const r = receitaLapidarEm();
-  if (!r) return;
-  if (!r.pode){ toast('💎 ' + r.motivo); sndDeny(); return; }
+  if (!r) return false;
+  if (!r.pode){ toast('💎 ' + r.motivo); sndDeny(); return false; }
   S.inv[r.mineral] -= r.qtd; S.moedas -= r.moedas; S.up.picareta++;
-  toast('💎 ' + PICARETAS[S.up.picareta].nome + ' lapidada! (Nv. ' + S.up.picareta + ')', true);
+  const res = facetarResumoEm(resultados);
+  S.lapidacao = { nivel:S.up.picareta, perfeitos:res.perfeitos, acertos:res.acertos, total:res.total, estrelas:res.estrelas };
+  toast('💎 ' + PICARETAS[S.up.picareta].nome + ' lapidada! (Nv. ' + S.up.picareta + ') — Brilho ' + res.perfeitos + '/5', true);
   aplicarVisualPicareta();
   if (S.up.picareta >= 5) unlockAch('a15');
   atualizarCristalBancada();
   sndBuy();
   refreshHUD(); renderPanel();
   saveAuto();
+  return true;
 }
 function renderLapidar(b){
   const u = UPGRADES.picareta, lvl = S.up.picareta, r = receitaLapidarEm();
   let h = '<div style="font-size:14px;color:var(--muted)">Você tem <b style="color:var(--amber)">🪙 ' + S.moedas + '</b>. ' + u.desc + '</div><div style="height:12px"></div>';
   let pips = ''; for (let i = 0; i < u.max; i++) pips += '<i class="' + (i < lvl ? 'on' : '') + '"></i>';
+  // brilho da lapidação que fez a picareta atual (só aparece quando o nível
+  // registrado é o nível atual — picareta de Madeira nunca foi lapidada)
+  const brilho = (S.lapidacao && S.lapidacao.nivel === lvl && lvl > 0)
+    ? '<br/><span style="color:#ffc21c">' + facetarEstrelasEm(S.lapidacao.perfeitos) + ' Brilho ' + S.lapidacao.perfeitos + '/5</span>' : '';
   h += '<div class="shopitem"><div class="shead"><span class="sic">⛏️</span>' +
        '<span class="snm">' + PICARETAS[lvl].nome + '</span><span class="pips">' + pips + '</span></div>' +
        '<div class="sdesc">Agora: <b style="color:var(--txt)">' + u.efeito[lvl] + '</b>' +
-       '<br/>⚡ +25% de dano em ' + nomesAfinidade(lvl) + '</div></div>';
+       '<br/>⚡ +25% de dano em ' + nomesAfinidade(lvl) + brilho + '</div></div>';
   if (!r){
     h += '<button class="buybtn" disabled>NÍVEL MÁXIMO ✓</button>';
   } else {
@@ -3822,7 +3876,151 @@ function renderLapidar(b){
   }
   b.innerHTML = h;
   const lb = b.querySelector('[data-lapidar]');
-  if (lb) lb.onclick = () => lapidarPicaretaEm();
+  if (lb) lb.onclick = () => abrirFacetar();
+}
+
+/* ---------------- Mini-jogo Facetar (Lapidação 21b) ----------------
+   Fabricar a picareta agora é jogar: o feixe de luz varre a trilha de
+   cristal num pingue-pongue LINEAR (1,6 s para cruzar, velocidade
+   constante — a janela em % da trilha é a janela em ms: perfeito ±96 ms,
+   bom ±240 ms) e o jogador toca em FACETAR quando o feixe cruza cada uma
+   das 5 facetas, em ordem. A posição anda por TEMPO acumulado no rAF
+   próprio do painel (o jogo está pausado com painel aberto), com dt
+   travado em 50 ms por quadro. Nada é cobrado até o CONCLUIR: fechar no
+   ✕ cancela sem custo, e "Pular o facetar" preenche as 5 facetas como
+   erro (brilho 0/5) para quem só quer a ferramenta. */
+const FACETAS_POS = [0.12, 0.30, 0.50, 0.70, 0.88];
+const FACETAR_PERIODO = 1600; // ms para o feixe cruzar a trilha (ida OU volta)
+const FACETAR_JANELA_PERFEITO = 0.06, FACETAR_JANELA_BOM = 0.15;
+const arred6 = v => Math.round(v * 1e6) / 1e6;
+/* Posição do feixe (0..1) num instante: triângulo linear, ida em
+   FACETAR_PERIODO ms e volta em outros tantos. Arredondada em 6 casas. */
+function facetarPosicaoEm(tempoMs){
+  const ciclo = FACETAR_PERIODO * 2;
+  let t = tempoMs % ciclo; if (t < 0) t += ciclo;
+  const pos = t <= FACETAR_PERIODO ? t / FACETAR_PERIODO : (ciclo - t) / FACETAR_PERIODO;
+  return arred6(pos);
+}
+/* Avaliação de um toque pela distância (em fração da trilha) até a faceta.
+   A distância é arredondada em 6 casas ANTES de comparar: sem isso
+   0,45 − 0,30 = 0,15000000000000002 e o toque exatamente na borda do
+   "bom" viraria "erro". */
+function facetarAvaliarEm(distancia){
+  const d = arred6(Math.abs(distancia));
+  if (d <= FACETAR_JANELA_PERFEITO) return 'perfeito';
+  if (d <= FACETAR_JANELA_BOM) return 'bom';
+  return 'erro';
+}
+/* Linha de estrelas do brilho: ✦ por faceta perfeita, ✧ pelas demais. */
+function facetarEstrelasEm(perfeitos){
+  let s = ''; for (let i = 0; i < 5; i++) s += i < perfeitos ? '✦' : '✧'; return s;
+}
+/* Resumo das 5 facetas: perfeitos = brilho (e as estrelas), acertos =
+   perfeito + bom. Faceta que falta na lista conta como 'erro'. O texto é
+   o que o painel mostra no fim e o que o CONCLUIR grava em S.lapidacao. */
+function facetarResumoEm(resultados){
+  const lista = [];
+  for (let i = 0; i < 5; i++) lista.push(resultados && resultados[i] ? resultados[i] : 'erro');
+  const perfeitos = lista.filter(x => x === 'perfeito').length;
+  const acertos = lista.filter(x => x === 'perfeito' || x === 'bom').length;
+  const estrelasTxt = facetarEstrelasEm(perfeitos);
+  let texto;
+  if (perfeitos === 5) texto = '✨ FACETAR PERFEITO! ' + estrelasTxt + ' Brilho 5/5!';
+  else if (perfeitos === 0) texto = estrelasTxt + ' Brilho 0/5 — nenhuma faceta perfeita desta vez.';
+  else texto = estrelasTxt + ' Brilho ' + perfeitos + '/5 — ' + acertos + ' de 5 facetas acertadas.';
+  return { perfeitos:perfeitos, acertos:acertos, total:5, estrelas:perfeitos, estrelasTxt:estrelasTxt, texto:texto, lista:lista };
+}
+/* sons do toque, nos primitivos e volumes da casa: perfeito agudo em sine,
+   bom em triangle, erro grave e curto em square */
+const sndFacetar = res => {
+  if (res === 'perfeito') tone(1319, .2, 'sine', .14);
+  else if (res === 'bom') tone(880, .15, 'triangle', .13);
+  else tone(220, .12, 'square', .1);
+};
+let facet = null; // sessão aberta do mini-jogo: { resultados, tempo, pos, raf, ultimo, pronto }
+function desenharFacetas(){
+  const track = $('facettrack');
+  track.querySelectorAll('.facetmark').forEach(m => m.remove());
+  FACETAS_POS.forEach((p, i) => {
+    const m = document.createElement('span');
+    m.className = 'facetmark'; m.textContent = '✦';
+    m.style.left = (p * 100) + '%'; m.dataset.i = i;
+    track.appendChild(m);
+  });
+}
+function atualizarFacetUI(){
+  if (!facet) return;
+  const marks = $('facettrack').querySelectorAll('.facetmark');
+  marks.forEach((m, i) => {
+    m.className = 'facetmark' + (facet.resultados[i] ? ' ' + facet.resultados[i] : (i === facet.resultados.length && !facet.pronto ? ' atual' : ''));
+  });
+  let prog = '';
+  for (let i = 0; i < 5; i++){
+    const r = facet.resultados[i];
+    prog += '<span class="fp-' + (r || 'falta') + '">' + (r === 'perfeito' ? '✦' : r === 'bom' ? '●' : r === 'erro' ? '✕' : '○') + '</span>';
+  }
+  $('facetprog').innerHTML = prog;
+}
+function pararFacetRaf(){ if (facet && facet.raf) cancelAnimationFrame(facet.raf); if (facet) facet.raf = 0; }
+function abrirFacetar(){
+  const r = receitaLapidarEm();
+  if (!r) return;
+  if (!r.pode){ toast('💎 ' + r.motivo); sndDeny(); return; }
+  fecharFacetar();
+  facet = { resultados:[], tempo:0, pos:0, raf:0, ultimo:0, pronto:false };
+  desenharFacetas(); atualizarFacetUI();
+  $('facetresult').textContent = '';
+  $('facetbtn').style.display = '';
+  $('facetskip').style.display = '';
+  $('facetdone').style.display = 'none';
+  $('facetwrap').classList.add('open');
+  facet.ultimo = performance.now();
+  const loop = ts => {
+    if (!facet) return;
+    const dt = Math.min(50, Math.max(0, ts - facet.ultimo)); // dt travado: nunca mais de 50 ms por quadro
+    facet.ultimo = ts;
+    facet.tempo += dt;
+    facet.pos = facetarPosicaoEm(facet.tempo);
+    $('facetbeam').style.left = (facet.pos * 100) + '%';
+    facet.raf = requestAnimationFrame(loop);
+  };
+  facet.raf = requestAnimationFrame(loop);
+}
+function finalizarFacetar(){
+  if (!facet || facet.pronto) return;
+  facet.pronto = true;
+  pararFacetRaf();
+  atualizarFacetUI();
+  $('facetresult').textContent = facetarResumoEm(facet.resultados).texto;
+  $('facetbtn').style.display = 'none';
+  $('facetskip').style.display = 'none';
+  $('facetdone').style.display = '';
+}
+function facetarToque(){
+  if (!facet || facet.pronto) return;
+  const i = facet.resultados.length;
+  if (i >= 5) return;
+  const res = facetarAvaliarEm(Math.abs(facet.pos - FACETAS_POS[i]));
+  facet.resultados.push(res);
+  sndFacetar(res);
+  atualizarFacetUI();
+  if (facet.resultados.length >= 5) finalizarFacetar();
+}
+function pularFacetar(){
+  if (!facet || facet.pronto) return;
+  facet.resultados = ['erro', 'erro', 'erro', 'erro', 'erro']; // pular = brilho 0/5, mas a ferramenta sai
+  finalizarFacetar();
+}
+function concluirFacetar(){
+  if (!facet || !facet.pronto) return;
+  const resultados = facet.resultados.slice();
+  fecharFacetar();
+  lapidarPicaretaEm(resultados); // revalida a receita, cobra e entrega — ou avisa o motivo, sem cobrar
+}
+function fecharFacetar(){
+  pararFacetRaf();
+  facet = null;
+  const w = $('facetwrap'); if (w) w.classList.remove('open');
 }
 /* ---------- Estatísticas do jogador (fim do Quadro de Missões) ----------
    Os recordes vivem em S.stats desde sempre, mas ninguém os via: o Quadro
@@ -4113,6 +4311,7 @@ function applyLoadedState(e){
   S.veios = migrarIdsVeiosBaus(S.veios, MAPA_IDS_VEIOS); // ids com prefixo dos arquivos viram os ids curtos das tabelas
   S.baus = migrarIdsVeiosBaus(S.baus, MAPA_IDS_BAUS);
   S.npcs = e.npcs || {}; // save antigo sem moradores
+  S.lapidacao = (e.lapidacao && typeof e.lapidacao === 'object' && typeof e.lapidacao.perfeitos === 'number') ? e.lapidacao : null; // save antigo (ou valor inválido) sem o brilho da lapidação: nenhum brilho registrado
   S.diarias = (e.diarias && e.diarias.data && Array.isArray(e.diarias.metas) && e.diarias.metas.length === 3) ? e.diarias : null; // save antigo nasce sem metas diárias: o boot cria as de hoje
   S.descobertoEm = e.descobertoEm || {}; S.colecoes = e.colecoes || {}; // save antigo sem datas de descoberta/coleções
   // migração da config de desempenho: save antigo sem config nasce com os padrões; valor não booleano volta ao padrão
@@ -4228,6 +4427,12 @@ function setupInput(){
   $('btnmenu').addEventListener('click', () => openPanel('menu'));
   $('panelclose').addEventListener('click', closePanel);
   $('panelwrap').addEventListener('click', e => { if (e.target === $('panelwrap')) closePanel(); });
+  // mini-jogo Facetar: FACETAR avalia o toque, ✕ cancela sem cobrar, fundo idem
+  $('facetbtn').addEventListener('click', () => { audio(); facetarToque(); });
+  $('facetdone').addEventListener('click', concluirFacetar);
+  $('facetskip').addEventListener('click', pularFacetar);
+  $('facetclose').addEventListener('click', fecharFacetar);
+  $('facetwrap').addEventListener('click', e => { if (e.target === $('facetwrap')) fecharFacetar(); });
   document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
     if (t.dataset.tab === 'shop' && !nearShop) { toast('🛒 A Loja fica na praça do Vale — vá até a barraca azul para comprar.'); sndDeny(); return; }
     if (t.dataset.tab === 'lapidar' && !nearLapidar) { toast('💎 A Bancada de Lapidação fica na praça do Vale — vá até a bancada do Ferrão.'); sndDeny(); return; }
