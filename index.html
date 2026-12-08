@@ -68,6 +68,13 @@
       #chip-evento{ position:absolute; top:calc(10px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); display:none; background:linear-gradient(180deg,#ffd968,#f2b134); color:#3a2a02; border:1px solid #ffe9a8; border-radius:99px; padding:7px 16px; font-family:'Chakra Petch',sans-serif; font-weight:700; font-size:15px; white-space:nowrap; z-index:6; animation:rainpulse 1.6s ease-in-out infinite; }
       #fpschip{ font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12px; font-weight:600; padding:4px 9px; }
       @media (max-width:640px){ #chip-evento{ top:calc(196px + env(safe-area-inset-top)); font-size:13.5px; padding:6px 13px; } }
+      /* chip do combo de mineração: laranja/vermelho, abaixo da barra do topo, com a barrinha da janela de 6 s e pulso a cada golpe */
+      #combochip{ position:absolute; top:calc(58px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); display:none; background:linear-gradient(180deg,#ff9a3d,#e5534b); color:#fff; border:1px solid #ffc98a; border-radius:99px; padding:6px 14px 8px; font-family:'Chakra Petch',sans-serif; font-weight:700; font-size:16px; white-space:nowrap; z-index:6; text-align:center; box-shadow:0 6px 18px rgba(0,0,0,.35); }
+      #combochip.pulse{ animation:combopulse .22s ease-out; }
+      @keyframes combopulse{ 0%{ transform:translateX(-50%) scale(1); } 40%{ transform:translateX(-50%) scale(1.16); } 100%{ transform:translateX(-50%) scale(1); } }
+      #combobar{ height:4px; background:rgba(255,255,255,.35); border-radius:99px; overflow:hidden; margin-top:4px; }
+      #combofill{ height:100%; width:100%; background:#fff; border-radius:99px; }
+      @media (max-width:640px){ #combochip{ top:calc(242px + env(safe-area-inset-top)); font-size:14px; } }
       #objective{ position:absolute; top:calc(118px + env(safe-area-inset-top)); left:10px; max-width:min(330px,72vw); background:var(--chip); border:1px solid var(--line); border-left:4px solid var(--amber); border-radius:10px; padding:8px 11px; font-size:13px; line-height:1.35; color:var(--txt); }
       #objective b{ color:var(--amber); display:block; font-size:11px; letter-spacing:.6px; text-transform:uppercase; margin-bottom:2px; }
 
@@ -291,6 +298,7 @@
       </div>
       <div id="rainchip">💎 Chuva de Cristais <span id="rainsecs">45</span>s</div>
       <div id="chip-evento"><span id="eventlabel">🌟 Veio raro</span> <span id="eventsecs">90</span>s</div>
+      <div id="combochip"><span id="combotext">🔥 2</span><div id="combobar"><div id="combofill"></div></div></div>
       <div id="objective"><b>Objetivo</b><span id="objtext">Encontre uma rocha com cristais brilhando e segure o botão ⛏ MINERAR para quebrá-la.</span></div>
       <div id="feed"></div>
       <div id="target">
@@ -520,7 +528,8 @@ const MISSIONS = [
   { id:'m29', nome:'Ferramenta afinada', desc:'Quebre 3 rochas com a afinidade da sua picareta (a ferramenta certa para o mineral — o ⚡ na loja mostra quais são).', meta:3, tipo:'afinidade', recompensa:{moedas:300, xp:50} },
   { id:'m30', nome:'Golpe de sorte', desc:'Acerte 10 golpes críticos (1 em cada 10 golpes é um CRÍTICO — o dobro do dano, em dourado).', meta:10, tipo:'critico', recompensa:{moedas:350, xp:60} },
   { id:'m31', nome:'Caçador de novidades', desc:'Descubra 5 minerais diferentes no catálogo — cada primeiro fragmento conta.', meta:5, tipo:'catalogo', recompensa:{moedas:300, xp:60} },
-  { id:'m32', nome:'Luz nas profundezas', desc:'Quebre 5 rochas dentro das regiões escuras — a luz do seu capacete revela os depósitos.', meta:5, tipo:'escuro', recompensa:{moedas:400, xp:80} }
+  { id:'m32', nome:'Luz nas profundezas', desc:'Quebre 5 rochas dentro das regiões escuras — a luz do seu capacete revela os depósitos.', meta:5, tipo:'escuro', recompensa:{moedas:400, xp:80} },
+  { id:'m33', nome:'Em ritmo de picareta', desc:'Acerte 20 golpes seguidos sem parar 6 s — o combo some se você ficar sem golpear.', meta:20, tipo:'combo', recompensa:{moedas:350, xp:60} }
 ];
 /* Metas diárias: todo dia o jogo sorteia 3 desafios desta tabela (sorteio
    determinístico pela data — ver sortearMetasDiarias) e eles aparecem no
@@ -570,7 +579,8 @@ const ACHIEVEMENTS = [
   { id:'a30', icone:'⚡', nome:'Ferramenta afinada', desc:'Quebre uma rocha com a afinidade da sua picareta.', tipo:'afinidade', alvo:1 },
   { id:'a31', icone:'💥', nome:'CRÍT!', desc:'Acerte o seu primeiro golpe crítico.', tipo:'critico', alvo:1 },
   { id:'a32', icone:'✨', nome:'Olho de caçador', desc:'Descubra 5 minerais diferentes no catálogo.', tipo:'catalogo', alvo:5 },
-  { id:'a33', icone:'💡', nome:'Luz nas profundezas', desc:'Quebre uma rocha no escuro de uma região.', tipo:'escuro', alvo:1 }
+  { id:'a33', icone:'💡', nome:'Luz nas profundezas', desc:'Quebre uma rocha no escuro de uma região.', tipo:'escuro', alvo:1 },
+  { id:'a34', icone:'🔥', nome:'Em ritmo!', desc:'Acerte 10 golpes seguidos sem parar — o combo está no ar.', tipo:'combo', alvo:10 }
 ];
 
 /* Bento, o vendedor da barraca: 4 níveis derivados do TOTAL de moedas
@@ -631,7 +641,7 @@ function freshState(){
     baus:{},
     segredos:{},
     npcs:{},
-    stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, travadas:0, afinidades:0, bausAbertos:0, abaloQuebradas:0, veiosRarosCompletos:0, expedicoesCompletas:0, segredosQuebrados:0, criticos:0, escuros:0, porMineral:{} },
+    stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, travadas:0, afinidades:0, bausAbertos:0, abaloQuebradas:0, veiosRarosCompletos:0, expedicoesCompletas:0, segredosQuebrados:0, criticos:0, escuros:0, maiorCombo:0, porMineral:{} },
     tutorialConcluido:false,
     som:true,
     config:{ qualidadeAuto:true, mostrarFps:false, ordemMochila:'raridade' }
@@ -690,7 +700,11 @@ function tone(freq, dur, type, vol, when, slideTo){
   g.gain.exponentialRampToValueAtTime(0.001, t+dur);
   o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+dur+0.02);
 }
-const sndHit = (mineral) => { const s = SOM_GOLPE[mineral] || { freq:140, tipo:'square', corte:700 }; tone(s.freq, .07, s.tipo, .09, 0, s.freq*.5); noiseBurst(.09, .45, s.corte); };
+/* o tom do golpe sobe com o combo de mineração: +0,5% por golpe, teto de
+   +10% no combo 20 — só a frequência muda; o timbre do mineral (onda e
+   ruído) fica intacto. comboAtual é declarado na seção de mineração e só
+   é lido aqui em tempo de jogo, depois de toda a página carregar. */
+const sndHit = (mineral) => { const s = SOM_GOLPE[mineral] || { freq:140, tipo:'square', corte:700 }; const tom = 1 + Math.min(comboAtual, 20) * .005; tone(s.freq * tom, .07, s.tipo, .09, 0, s.freq * .5 * tom); noiseBurst(.09, .45, s.corte); };
 /* crítico: duas notas agudas subindo (1560 Hz → 2200 Hz) por cima do som do material */
 const sndCrit = () => { tone(1560, .09, 'sine', .12); tone(2200, .15, 'sine', .11, .06); };
 let noiseBuf = null;
@@ -828,6 +842,7 @@ function missionProgress(m){
   if (m.tipo==='critico') return S.stats.criticos||0;
   if (m.tipo==='catalogo') return Object.keys(S.descoberto).length;
   if (m.tipo==='escuro') return S.stats.escuros||0;
+  if (m.tipo==='combo') return S.stats.maiorCombo||0;
   return 0;
 }
 /* Coleções do catálogo: paga (uma única vez por conjunto) todo conjunto de
@@ -2623,6 +2638,46 @@ function updateEventos(dt){
 }
 
 /* ---------------- Mineração ---------------- */
+/* Combo de mineração: cada golpe que acerta soma 1 e renova a janela de
+   6 s; ficar 6 s sem golpear zera a sequência. A quebra NÃO zera o combo
+   — ele continua para a próxima rocha. Na quebra, o combo paga um bônus
+   em moedas na hora: +1% por golpe sobre o valor dos fragmentos soltos
+   da rocha, teto de +20% (combo 20) e zero abaixo de 5 golpes. O recorde
+   fica em S.stats.maiorCombo (missão m33 e conquista a34 leem dele). O
+   decaimento da janela anda com o dt do jogo (atualizarCombo é chamado
+   no loop principal), então congela junto no hit-stop e na pausa. */
+let comboAtual = 0, comboJanela = 0;
+const COMBO_JANELA = 6, COMBO_MARCOS = [5, 10, 15, 20];
+let comboMarcosMostrados = {}; // marcos já anunciados nesta sequência (um toast por marco por sequência)
+function registrarGolpeCombo(){
+  comboAtual++;
+  comboJanela = COMBO_JANELA;
+  if (comboAtual > (S.stats.maiorCombo || 0)) S.stats.maiorCombo = comboAtual; // recorde: alimenta a m33 e a a34
+  if (comboAtual >= 10) unlockAch('a34'); // unlockAch ignora repetição
+  if (COMBO_MARCOS.indexOf(comboAtual) !== -1 && !comboMarcosMostrados[comboAtual]){
+    comboMarcosMostrados[comboAtual] = true;
+    toast('🔥 COMBO ×' + comboAtual + '! A quebra agora paga +' + comboAtual + '% em moedas!', true);
+  }
+  atualizarChipCombo(true);
+}
+function atualizarChipCombo(pulsar){
+  const chip = $('combochip');
+  if (comboAtual < 2){ chip.style.display = 'none'; return; }
+  chip.style.display = 'block';
+  $('combotext').textContent = '🔥 ' + comboAtual;
+  $('combofill').style.width = (comboJanela / COMBO_JANELA * 100) + '%';
+  if (pulsar){ chip.classList.remove('pulse'); void chip.offsetWidth; chip.classList.add('pulse'); } // reinicia a animação de pulso a cada golpe
+}
+function atualizarCombo(dt){
+  if (comboAtual <= 0) return;
+  comboJanela -= dt;
+  if (comboJanela <= 0){
+    comboAtual = 0; comboJanela = 0; comboMarcosMostrados = {};
+    $('combochip').style.display = 'none';
+    return;
+  }
+  atualizarChipCombo(false);
+}
 let miningHeld = false, swingT = 0, struckThisSwing = false;
 let lockHintAt = 0; // trava anti-spam da dica de mineração bloqueada (Gelo)
 let lockHintMagmaAt = 0; // trava anti-spam da dica de mineração bloqueada (Magma)
@@ -2751,6 +2806,7 @@ function strikeRock(dep){
   const crit = rollCrit();
   const dmg = danoPicareta(dep, crit);
   dep.hp -= dmg;
+  registrarGolpeCombo(); // o golpe acertou: combo soma 1 e a janela de 6 s renova — antes do som, para o tom já subir neste golpe
   sndHit(dep.mineral);
   pedirHitStop(crit ? HITSTOP.critico : HITSTOP.golpe); // hit-stop do golpe: a micro-pausa cai junto com som, tremor, partículas e número
   if (crit){
@@ -2793,6 +2849,14 @@ function breakRock(dep){
   }
   shakeT = .3; // tremor curto de câmera (amplitude 0,14, decai a zero)
   const nFrags = spawnFragments(dep);
+  /* Bônus do combo pago na hora: piso(valor do mineral × fragmentos soltos
+     × min(combo,20) × 0,01) — só os fragmentos desta rocha contam (sem
+     bônus de veio, baú ou mestre) e abaixo de 5 golpes o bônus é zero.
+     O combo NÃO zera aqui: ele segue para a próxima rocha. */
+  let comboBonus = 0;
+  if (comboAtual >= 5) comboBonus = Math.floor(MINERALS[dep.mineral].valor * nFrags * Math.min(comboAtual, 20) * .01);
+  const comboSufixo = comboBonus > 0 ? ' 🔥 Combo ×' + comboAtual + ': +' + comboBonus + ' 🪙!' : '';
+  if (comboBonus > 0) S.moedas += comboBonus;
   if (dep.nucleo){
     // núcleo escondido: se a rocha quebrou antes da revelação, a descoberta
     // conta em silêncio (estatística + missão + conquista, sem toast próprio)
@@ -2808,14 +2872,14 @@ function breakRock(dep){
     fm.castShadow = true; scene.add(fm);
     fragments.push({ mesh:fm, mineral:dep.nucleo, t: rand(0, 6), dieAt: performance.now() + 150000,
       flying:true, vx: Math.cos(fa)*fhs, vy: rand(2.2, 4.2), vz: Math.sin(fa)*fhs, spin: rand(6, 11) });
-    toast('💥 Rocha de ' + MINERALS[dep.mineral].nome + ' quebrada! ✨ +1 ' + NM.nome + ' do núcleo!' + sufixoDiaria(nomesDiaria));
+    toast('💥 Rocha de ' + MINERALS[dep.mineral].nome + ' quebrada! ✨ +1 ' + NM.nome + ' do núcleo!' + sufixoDiaria(nomesDiaria) + comboSufixo);
     nomesDiaria = []; // o aviso da meta já entrou neste toast — não repete nos próximos
   }
   if (dep.giant){
     S.stats.gigantes = (S.stats.gigantes||0) + 1;
     nomesDiaria = nomesDiaria.concat(avancarDiaria('gigante', null, 1));
     unlockAch('a8');
-    toast('💎 Depósito gigante quebrado! +' + nFrags + ' fragmentos de ' + MINERALS[dep.mineral].nome + '!' + sufixoDiaria(nomesDiaria));
+    toast('💎 Depósito gigante quebrado! +' + nFrags + ' fragmentos de ' + MINERALS[dep.mineral].nome + '!' + sufixoDiaria(nomesDiaria) + comboSufixo);
     nomesDiaria = []; // idem: aviso já dado no toast do gigante
   }
   if (dep.mestre){
@@ -2832,7 +2896,7 @@ function breakRock(dep){
       unlockAch('a29');
       gainXP(sg.recompensaXp); // pelo caminho central: subir de nível abre os portões na hora
       sndNucleo(); // som de descoberta, o mesmo do veio esgotado
-      toast('🔮 ' + sg.nome + ' quebrado! +' + nFrags + ' fragmentos, +' + sg.recompensaMoedas + ' 🪙 e +' + sg.recompensaXp + ' XP!');
+      toast('🔮 ' + sg.nome + ' quebrado! +' + nFrags + ' fragmentos, +' + sg.recompensaMoedas + ' 🪙 e +' + sg.recompensaXp + ' XP!' + comboSufixo);
     }
   }
   if (tutStep === 1 || tutStep === 2){ tutSetMarker(dep.x, dep.z); tutAdvance(3); }
@@ -2855,7 +2919,7 @@ function breakRock(dep){
           gainXP(v.recompensaXp);
           unlockAch('a14');
           sndNucleo();
-          toast('⛏️ ' + v.nome + ' esgotado! +' + nFrags + ' fragmentos, +' + v.recompensaMoedas + ' 🪙 e +' + v.recompensaXp + ' XP!' + sufixoDiaria(nomesDiaria), true);
+          toast('⛏️ ' + v.nome + ' esgotado! +' + nFrags + ' fragmentos, +' + v.recompensaMoedas + ' 🪙 e +' + v.recompensaXp + ' XP!' + sufixoDiaria(nomesDiaria) + comboSufixo, true);
           nomesDiaria = []; // idem: aviso já dado no toast do veio
         }
       }
@@ -2875,7 +2939,7 @@ function breakRock(dep){
       gainXP(50); // XP pelo caminho central: sobe de nível e abre portões na hora certa
       unlockAch('a27');
       sndCoin();
-      toast('🌟 Veio raro esgotado! +250 🪙 e +50 XP!' + sufixoDiaria(nomesDiaria), true);
+      toast('🌟 Veio raro esgotado! +250 🪙 e +50 XP!' + sufixoDiaria(nomesDiaria) + comboSufixo, true);
       nomesDiaria = []; // o aviso da meta diária já entrou neste toast — não repete
       limparEventoAtivo();
     }
@@ -2887,11 +2951,11 @@ function breakRock(dep){
     gainXP(60); // idem: XP pelo caminho central (gainXP)
     unlockAch('a28');
     sndCoin();
-    toast('🗺️ Expedição completa! O sinal era ' + MINERALS[dep.mineral].nome + '! +300 🪙 e +60 XP!' + sufixoDiaria(nomesDiaria), true);
+    toast('🗺️ Expedição completa! O sinal era ' + MINERALS[dep.mineral].nome + '! +300 🪙 e +60 XP!' + sufixoDiaria(nomesDiaria) + comboSufixo, true);
     nomesDiaria = []; // idem: aviso já dado no toast da expedição
     limparEventoAtivo();
   }
-  feed('Rocha quebrada! Recolha os fragmentos 💎' + sufixoDiaria(nomesDiaria), '#ffd98a');
+  feed('Rocha quebrada! Recolha os fragmentos 💎' + sufixoDiaria(nomesDiaria) + comboSufixo, '#ffd98a');
   refreshHUD();
   saveAuto();
   if (dep.evento) removerRochaEvento(dep); // rocha de evento não renasce: sai do mundo ao quebrar
@@ -3787,6 +3851,7 @@ function animate(t){
   document.body.classList.toggle('hitstop', hitStopRestante > 0); // segura a animação CSS dos números de dano enquanto a pausa durar
   if (!started) { renderer.render(scene, camera); return; }
   tempoJogo += dt*1000; // o relógio do jogo anda com o dt do jogo: congela no hit-stop junto com o mundo
+  atualizarCombo(dt); // a janela do combo decai com o mesmo dt do jogo: congela no hit-stop e na pausa, junto com o mundo
 
   /* --- movimento --- */
   let ix = joy.x, iy = joy.y;
