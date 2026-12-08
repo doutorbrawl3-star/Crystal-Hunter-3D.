@@ -649,8 +649,8 @@ function addObstacle(x, z, r){ const o = { x, z, r }; obstacles.push(o); return 
 
 function buildWorld(){
   scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x8ec9e8);
-  scene.fog = new THREE.Fog(0x8ec9e8, 70, 165);
+  scene.background = new THREE.Color(0xe3d2ab);
+  scene.fog = new THREE.Fog(0xe3d2ab, 70, 165);
   camera = new THREE.PerspectiveCamera(innerWidth > innerHeight ? 66 : 58, innerWidth/innerHeight, .1, 400);
 
   renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:'high-performance' });
@@ -1105,6 +1105,96 @@ function buildWorld(){
     if (Math.hypot(x-MINE_CENTER.x, z-MINE_CENTER.z) < MINE_R+8) continue;
     const f = new THREE.Mesh(new THREE.BoxGeometry(.28, 1.5, .28), mat(0x74522f));
     f.position.set(x, .75, z); scene.add(f);
+  }
+  construirCeu();
+}
+
+/* ============================================================
+   CÉU DO VALE — domo em gradiente, sol visível, nuvens à deriva,
+   anel de montanhas na bruma e chão distante. Só visual: nenhuma
+   luz nova, nenhum colisor, nenhuma regra tocada.
+   ============================================================ */
+const CEU_HORIZONTE = 0xf2d8a8; // creme quente no horizonte do domo
+const CEU_ZENITE    = 0x6fa8dc; // azul no topo do domo
+const CEU_NEVOA     = 0xe3d2ab; // cor da névoa e do fundo (horizonte contínuo)
+const SOL_NUCLEO    = 0xfff3c4; // núcleo brilhante do sol
+const SOL_HALO      = 0xffe9a8; // halo transparente do sol
+const MONTANHA_CORES = [0x6f8a9a, 0x7d9a8a, 0x5f7a8a, 0x8a9a7d]; // silhuetas azul-esverdeadas
+const CHAO_DISTANTE_COR = 0x9aa87a; // anel que liga a grama às montanhas
+const NUVENS_QTD = 8;
+const MONTANHAS_QTD = 12;
+const nuvens = []; // { grupo, velocidade } — preenchido por construirCeu()
+
+function construirCeu(){
+  /* --- domo em gradiente por vértice: horizonte quente → zênite azul --- */
+  const domoGeo = new THREE.SphereGeometry(240, 24, 12);
+  const pos = domoGeo.attributes.position;
+  const cores = new Float32Array(pos.count * 3);
+  const cHor = new THREE.Color(CEU_HORIZONTE), cZen = new THREE.Color(CEU_ZENITE), cTmp = new THREE.Color();
+  for (let i = 0; i < pos.count; i++){
+    const t = Math.max(0, Math.min(1, pos.getY(i) / 240)); // abaixo do horizonte fica na cor quente
+    cTmp.copy(cHor).lerp(cZen, t);
+    cores[i*3] = cTmp.r; cores[i*3+1] = cTmp.g; cores[i*3+2] = cTmp.b;
+  }
+  domoGeo.setAttribute('color', new THREE.BufferAttribute(cores, 3));
+  const domo = new THREE.Mesh(domoGeo, new THREE.MeshBasicMaterial({ vertexColors:true, side:THREE.BackSide, fog:false }));
+  scene.add(domo);
+
+  /* --- sol visível: mesma direção da luz direcional (45, 70, 25) --- */
+  const solDir = new THREE.Vector3(45, 70, 25).normalize().multiplyScalar(220);
+  const solNucleo = new THREE.Mesh(new THREE.SphereGeometry(8, 16, 12),
+    new THREE.MeshBasicMaterial({ color:SOL_NUCLEO, fog:false }));
+  solNucleo.position.copy(solDir); scene.add(solNucleo);
+  const solHalo = new THREE.Mesh(new THREE.SphereGeometry(13, 16, 12),
+    new THREE.MeshBasicMaterial({ color:SOL_HALO, transparent:true, opacity:.25, fog:false, depthWrite:false }));
+  solHalo.position.copy(solDir); scene.add(solHalo);
+
+  /* --- nuvens low-poly à deriva: 8 grupos × 3 bolhas achatadas --- */
+  const nuvemGeo = new THREE.IcosahedronGeometry(1, 0); // compartilhada por todas as bolhas
+  const nuvemMat = new THREE.MeshLambertMaterial({ color:0xffffff, fog:false }); // compartilhado
+  for (let i = 0; i < NUVENS_QTD; i++){
+    const grupo = new THREE.Group();
+    const ang = (i / NUVENS_QTD) * Math.PI * 2 + rand(-.4, .4);
+    const dist = rand(70, 190);
+    grupo.position.set(Math.cos(ang) * dist, rand(42, 58), Math.sin(ang) * dist);
+    const bolhas = [ [0, 0, 0, rand(3.2, 4.4)], [-2.6, -.4, .6, rand(2.2, 3)], [2.7, -.3, -.5, rand(2.4, 3.4)] ];
+    for (const b of bolhas){
+      const bolha = new THREE.Mesh(nuvemGeo, nuvemMat);
+      bolha.position.set(b[0], b[1], b[2]);
+      bolha.scale.set(b[3], b[3] * .42, b[3] * .78); // achatada: larga e baixa
+      grupo.add(bolha);
+    }
+    scene.add(grupo);
+    nuvens.push({ grupo, velocidade: rand(.4, .9) });
+  }
+
+  /* --- anel de montanhas no horizonte: cones low-poly COM névoa,
+         para sumirem na bruma como silhuetas suaves --- */
+  for (let i = 0; i < MONTANHAS_QTD; i++){
+    const ang = (i / MONTANHAS_QTD) * Math.PI * 2 + rand(-.14, .14);
+    const dist = rand(100, 115);
+    const baseR = rand(14, 26), altura = rand(18, 36);
+    const mont = new THREE.Mesh(new THREE.ConeGeometry(baseR, altura, 6),
+      mat(MONTANHA_CORES[i % MONTANHA_CORES.length], { roughness:1, flatShading:true }));
+    mont.position.set(Math.cos(ang) * dist, altura / 2 - .5, Math.sin(ang) * dist);
+    mont.rotation.y = rand(0, Math.PI);
+    scene.add(mont);
+  }
+
+  /* --- chão distante: anel plano da borda da grama até as montanhas.
+         y levemente acima de 0 para não piscar (z-fighting) onde
+         encosta no círculo de grama do vale. --- */
+  const chaoDist = new THREE.Mesh(new THREE.RingGeometry(85, 140, 48),
+    mat(CHAO_DISTANTE_COR, { roughness:1 }));
+  chaoDist.rotation.x = -Math.PI / 2; chaoDist.position.y = .01;
+  scene.add(chaoDist);
+}
+
+/* Nuvens derivam para +x e voltam do outro lado ao passar de x=210. */
+function animarCeu(dt){
+  for (const n of nuvens){
+    n.grupo.position.x += n.velocidade * dt;
+    if (n.grupo.position.x > 210) n.grupo.position.x -= 420;
   }
 }
 const lockedGates = [];
@@ -2608,6 +2698,7 @@ function animate(t){
   }
 
   updateParticles(dt);
+  animarCeu(dt);
   updateTargetPanel();
   updateDetector(dt);
   updateContext();
