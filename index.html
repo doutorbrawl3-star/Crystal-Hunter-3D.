@@ -4268,7 +4268,7 @@ function updateDetector(dt){
       const gl = Math.max(0, Math.min(3, Math.ceil(proxE * 3)));
       $('detdist').textContent = '📡 ❓ Sinal misterioso a ' + Math.round(distE) + 'm ' + '▮'.repeat(gl) + '▯'.repeat(3 - gl);
       const angE = Math.atan2(rock.x - player.position.x, rock.z - player.position.z);
-      $('detarrow').style.transform = 'rotate(' + ((angE - camYaw) * 180/Math.PI - 90 + 360) % 360 + 'deg)';
+      $('detarrow').style.transform = 'rotate(' + ((camYaw - angE) * 180/Math.PI - 90 + 360) % 360 + 'deg)';
       beepT -= dt;
       if (beepT <= 0){ sndBeep(proxE > .55); beepT = .28 + (1 - proxE) * 1.3; }
       return;
@@ -4311,7 +4311,7 @@ function updateDetector(dt){
   }
   $('detdist').innerHTML = txt;
   const ang = Math.atan2(best.x - player.position.x, best.z - player.position.z);
-  $('detarrow').style.transform = 'rotate(' + ((ang - camYaw) * 180/Math.PI - 90 + 360) % 360 + 'deg)';
+  $('detarrow').style.transform = 'rotate(' + ((camYaw - ang) * 180/Math.PI - 90 + 360) % 360 + 'deg)';
   beepT -= dt;
   if (beepT <= 0){ sndBeep(prox > .55); beepT = .28 + (1-prox)*1.3; }
 }
