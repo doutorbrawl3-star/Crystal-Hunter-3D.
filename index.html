@@ -1551,6 +1551,433 @@ function construirArvoresRegiaoEm(){
   });
 }
 
+/* ============================================================
+   CHÃO COM TEXTURA ASSADA POR REGIÃO (ciclo 73, fatia 24e)
+   Até aqui cada superfície era UMA cor chapada: o vale inteiro
+   verde liso, cada disco de região liso, o chão da caverna liso.
+   Agora cada superfície ganha UMA textura assada num canvas no
+   boot (vale 512px, caverna 256px, 4 discos de região 256px):
+   base → clareiras grandes → manchas → grão → trilhas → acento
+   → clareira central → anel da borda. Zero assets, sem shader
+   novo e sem decalques: um CanvasTexture sRGB com anisotropia 4
+   num MeshLambertMaterial branco (só o mapa). Sem canvas ou sem
+   CanvasTexture, cada superfície cai no material chapado de
+   sempre — o jogo nunca quebra por falta de textura. Nenhuma
+   regra, preço, dano, HP, XP, missão ou conquista muda; nenhuma
+   luz e nenhum mesh novo. Além do raio 85 das manchas, o vale
+   fica só com a cor de base da textura (o "anel distante").
+   Coordenadas DESTA versão hospedada: praça (0, 12), lagoa
+   (-34, 30), venda (-6, 8), loja (9, 13), arco da caverna
+   (38, -32), discos em (-70,-46) r12, (74,30) r10, (-30,66) r6
+   e (57,62) r6; o corredor da caverna é a câmara da mina em
+   (38, -52).
+   ============================================================ */
+const CHAO_EM = {
+  semente: 20261208,
+  vale: {
+    tamanho: 512, raio: 85, base: '#4a7d46',
+    manchas: { qtd: 42, raioMin: 2, raioMax: 6, alfaMin: 0.10, alfaMax: 0.22, tons: ['#3d6b3a', '#568a4e', '#436f3e'] },
+    pontos: { qtd: 600, raioMin: 0.15, raioMax: 0.45, alfaMin: 0.06, alfaMax: 0.14, tons: ['#2f5c2c', '#6a9a58'] },
+    trilha: { cor: '#8a6f4d', largura: 1.6, alfa: 0.55, ondulacao: 0.9, passos: 14 },
+    praca: { x: 0, z: 12, raio: 9 },
+    clareiraPraca: { raio: 13, cor: '#5d8a52', alfa: 0.20 },
+    areiaLagoa: { raio: 8.5, cor: '#b8a06a', alfa: 0.35 }
+  },
+  caverna: {
+    tamanho: 256, meiaLargura: 16, meiaAltura: 17, centro: { x: 0, z: -60 }, base: '#2e4a3a',
+    manchas: { qtd: 16, raioMin: 1.5, raioMax: 4, alfaMin: 0.10, alfaMax: 0.22, tons: ['#243d2f', '#38543f'] },
+    pontos: { qtd: 220, raioMin: 0.15, raioMax: 0.45, alfaMin: 0.06, alfaMax: 0.14, tons: ['#223a2c', '#40684a'] },
+    trilha: { cor: '#4a3f30', largura: 2.2, alfa: 0.5, ondulacao: 0.5, passos: 10, de: { x: 0, z: -44 }, para: { x: 0, z: -75 } }
+  },
+  regioes: {
+    congelada: {
+      tamanho: 256, base: '#9fd8e8',
+      manchas: { qtd: 12, raioMin: 0.8, raioMax: 2, alfaMin: 0.12, alfaMax: 0.25, tons: ['#8ec8dd', '#b5e4f2'] },
+      pontos: { qtd: 150, raioMin: 0.1, raioMax: 0.35, alfaMin: 0.08, alfaMax: 0.16, tons: ['#8ec8dd', '#b5e4f2'] },
+      acento: { qtd: 24, raioMin: 0.08, raioMax: 0.25, alfa: 0.5, cor: '#ffffff' },
+      clareiraCentro: { raio: 2.5, alfa: 0.14 },
+      anelBorda: { de: 0.85, cor: '#000000', alfa: 0.25 }
+    },
+    vulcanica: {
+      tamanho: 256, base: '#3a2018',
+      manchas: { qtd: 12, raioMin: 0.8, raioMax: 2, alfaMin: 0.12, alfaMax: 0.25, tons: ['#2e1812', '#4a2a1c'] },
+      pontos: { qtd: 150, raioMin: 0.1, raioMax: 0.35, alfaMin: 0.08, alfaMax: 0.16, tons: ['#2e1812', '#4a2a1c'] },
+      acento: { qtd: 24, raioMin: 0.08, raioMax: 0.25, alfa: 0.5, cor: '#ff7b00' },
+      clareiraCentro: { raio: 2.5, alfa: 0.10 },
+      anelBorda: { de: 0.85, cor: '#000000', alfa: 0.25 }
+    },
+    abismo: {
+      tamanho: 256, base: '#14333a',
+      manchas: { qtd: 12, raioMin: 0.8, raioMax: 2, alfaMin: 0.12, alfaMax: 0.25, tons: ['#0f2830', '#1a4048'] },
+      pontos: { qtd: 150, raioMin: 0.1, raioMax: 0.35, alfaMin: 0.08, alfaMax: 0.16, tons: ['#0f2830', '#1a4048'] },
+      acento: { qtd: 24, raioMin: 0.08, raioMax: 0.25, alfa: 0.5, cor: '#2fd6c8' },
+      clareiraCentro: { raio: 2.5, alfa: 0.14 },
+      anelBorda: { de: 0.85, cor: '#000000', alfa: 0.25 }
+    },
+    ancestral: {
+      tamanho: 256, base: '#453a20',
+      manchas: { qtd: 12, raioMin: 0.8, raioMax: 2, alfaMin: 0.12, alfaMax: 0.25, tons: ['#382e1a', '#524627'] },
+      pontos: { qtd: 150, raioMin: 0.1, raioMax: 0.35, alfaMin: 0.08, alfaMax: 0.16, tons: ['#382e1a', '#524627'] },
+      acento: { qtd: 24, raioMin: 0.08, raioMax: 0.25, alfa: 0.5, cor: '#f2d06b' },
+      clareiraCentro: { raio: 2.5, alfa: 0.14 },
+      anelBorda: { de: 0.85, cor: '#000000', alfa: 0.25 }
+    }
+  }
+};
+
+// resumo das texturas já assadas: { largura, manchas, pontos, trilhas, clareiras }
+const texturasChaoEm = {};
+
+// o mesmo LCG do resto do jogo (ambiente/música), em forma pura:
+// recebe o estado e devolve { valor 0..1, estado } sem tocar em globais
+function proximoLCGEm(s){ if (typeof s !== 'number' || !isFinite(s)) return {valor: 0, estado: 0}; var novo = (s * 1664525 + 1013904223) % 4294967296; return {valor: novo / 4294967296, estado: novo}; }
+
+// '#rrggbb' + alfa → 'rgba(r, g, b, a)'; hex inválido vira transparente
+// e o alfa é sempre travado em [0, 1]
+function corRgbaEm(hex, alfa){
+  var a = (typeof alfa === 'number' && isFinite(alfa)) ? Math.max(0, Math.min(1, alfa)) : 0;
+  if (typeof hex !== 'string') return 'rgba(0, 0, 0, 0)';
+  var m = /^#([0-9a-fA-F]{6})$/.exec(hex);
+  if (!m) return 'rgba(0, 0, 0, 0)';
+  var n = parseInt(m[1], 16);
+  return 'rgba(' + ((n >> 16) & 255) + ', ' + ((n >> 8) & 255) + ', ' + (n & 255) + ', ' + a + ')';
+}
+
+// true se o ponto (x, z) cai dentro de algum círculo {x, z, raio} da lista
+function dentroZonaEvitarEm(x, z, zonas){
+  if (typeof x !== 'number' || typeof z !== 'number' || !isFinite(x) || !isFinite(z)) return false;
+  if (!zonas || typeof zonas.length !== 'number') return false;
+  for (var i = 0; i < zonas.length; i++){
+    var zn = zonas[i];
+    if (!zn || typeof zn.x !== 'number' || typeof zn.z !== 'number' || typeof zn.raio !== 'number') continue;
+    if (!isFinite(zn.x) || !isFinite(zn.z) || !isFinite(zn.raio)) continue;
+    if (Math.hypot(x - zn.x, z - zn.z) < zn.raio) return true;
+  }
+  return false;
+}
+
+// sorteia def.qtd manchas num disco de raio def.raioMundo em volta de
+// centro (coordenadas de mundo), fora das zonas a evitar; cada mancha é
+// {x, z, raio, tom}; no máximo def.qtd*3 tentativas; tabela inválida → []
+function manchasChaoEm(semente, def, evitar, centro){
+  var resultado = [];
+  if (!def || typeof def.qtd !== 'number' || !isFinite(def.qtd) || def.qtd <= 0) return resultado;
+  if (typeof def.raioMundo !== 'number' || !isFinite(def.raioMundo) || def.raioMundo <= 0) return resultado;
+  if (typeof def.raioMin !== 'number' || typeof def.raioMax !== 'number' || !isFinite(def.raioMin) || !isFinite(def.raioMax)) return resultado;
+  if (!def.tons || typeof def.tons.length !== 'number' || def.tons.length === 0) return resultado;
+  if (!centro || typeof centro.x !== 'number' || typeof centro.z !== 'number' || !isFinite(centro.x) || !isFinite(centro.z)) return resultado;
+  var estado = (typeof semente === 'number' && isFinite(semente)) ? semente : 0;
+  var maxTent = Math.floor(def.qtd) * 3, tent = 0;
+  while (resultado.length < def.qtd && tent < maxTent){
+    tent++;
+    var r1 = proximoLCGEm(estado); estado = r1.estado;
+    var r2 = proximoLCGEm(estado); estado = r2.estado;
+    var r3 = proximoLCGEm(estado); estado = r3.estado;
+    var r4 = proximoLCGEm(estado); estado = r4.estado;
+    var ang = r1.valor * Math.PI * 2;
+    var dist = Math.sqrt(r2.valor) * def.raioMundo;
+    var x = centro.x + Math.cos(ang) * dist;
+    var z = centro.z + Math.sin(ang) * dist;
+    if (dentroZonaEvitarEm(x, z, evitar)) continue;
+    var raio = def.raioMin + r3.valor * (def.raioMax - def.raioMin);
+    var ti = Math.floor(r4.valor * def.tons.length);
+    if (ti >= def.tons.length) ti = def.tons.length - 1;
+    if (ti < 0) ti = 0;
+    resultado.push({ x: x, z: z, raio: raio, tom: def.tons[ti] });
+  }
+  return resultado;
+}
+
+// zonas onde a textura do vale NÃO ganha manchas: a praça e a lagoa
+// (centro e raio da tabela + 2), os 4 discos de região (raio + 2) e o
+// corredor da caverna — nesta versão, a câmara da mina em (38, -52),
+// coberta por 3 círculos da entrada ao fundo
+function zonasEvitarValeEm(){
+  var praca = CHAO_EM.vale.praca;
+  return [
+    { x: praca.x, z: praca.z, raio: praca.raio + 2 },
+    { x: -34, z: 30, raio: CHAO_EM.vale.areiaLagoa.raio + 2 },
+    { x: -70, z: -46, raio: 12 + 2 },
+    { x: 74, z: 30, raio: 10 + 2 },
+    { x: -30, z: 66, raio: 6 + 2 },
+    { x: 57, z: 62, raio: 6 + 2 },
+    { x: 38, z: -44, raio: 12 },
+    { x: 38, z: -56, raio: 12 },
+    { x: 38, z: -66, raio: 10 }
+  ];
+}
+
+// polilinha de passos+1 pontos de a até b, com ondulação senoidal
+// perpendicular de amplitude*sin(π*t) — zero nas pontas: começa
+// exatamente em a e termina exatamente em b; sem rng; inválido → []
+function pontosTrilhaEm(a, b, passos, amplitude){
+  if (!a || !b || typeof a.x !== 'number' || typeof a.z !== 'number' || typeof b.x !== 'number' || typeof b.z !== 'number') return [];
+  if (!isFinite(a.x) || !isFinite(a.z) || !isFinite(b.x) || !isFinite(b.z)) return [];
+  if (typeof passos !== 'number' || !isFinite(passos) || Math.floor(passos) !== passos || passos <= 0) return [];
+  if (typeof amplitude !== 'number' || !isFinite(amplitude)) return [];
+  var dx = b.x - a.x, dz = b.z - a.z;
+  var len = Math.hypot(dx, dz);
+  if (!(len > 0)) return [];
+  var px = -dz / len, pz = dx / len;
+  var pts = [];
+  for (var i = 0; i <= passos; i++){
+    var t = i / passos;
+    var off = amplitude * Math.sin(Math.PI * t);
+    pts.push({ x: a.x + dx * t + px * off, z: a.z + dz * t + pz * off });
+  }
+  pts[0] = { x: a.x, z: a.z };
+  pts[passos] = { x: b.x, z: b.z };
+  return pts;
+}
+
+// ponto na borda da praça (raio + 0,5) na direção do destino; null se inválido
+function inicioTrilhaValeEm(destino){
+  var praca = CHAO_EM.vale.praca;
+  if (!destino || typeof destino.x !== 'number' || typeof destino.z !== 'number' || !isFinite(destino.x) || !isFinite(destino.z)) return null;
+  var dx = destino.x - praca.x, dz = destino.z - praca.z;
+  var len = Math.hypot(dx, dz);
+  if (!(len > 0)) return null;
+  var d = praca.raio + 0.5;
+  return { x: praca.x + dx / len * d, z: praca.z + dz / len * d };
+}
+
+// ponto a (raioRegiao + 1,5) antes do destino (o centro do disco da
+// região), na direção a partir da praça — a trilha para na borda do
+// disco; null se inválido ou se o destino está perto demais
+function fimTrilhaRegiaoEm(destino, raioRegiao){
+  var praca = CHAO_EM.vale.praca;
+  if (!destino || typeof destino.x !== 'number' || typeof destino.z !== 'number' || !isFinite(destino.x) || !isFinite(destino.z)) return null;
+  if (typeof raioRegiao !== 'number' || !isFinite(raioRegiao) || raioRegiao < 0) return null;
+  var dx = destino.x - praca.x, dz = destino.z - praca.z;
+  var len = Math.hypot(dx, dz);
+  var d = len - (raioRegiao + 1.5);
+  if (!(len > 0) || d < 0) return null;
+  return { x: praca.x + dx / len * d, z: praca.z + dz / len * d };
+}
+
+// as 7 trilhas do vale {id, de, para}: venda, loja, caverna e os 4
+// portões — início na borda da praça; para venda/loja/caverna o fim é
+// o próprio destino, para as regiões é a borda do disco. Pontos DESTA
+// versão: venda (-6, 8), loja (9, 13), arco da caverna (38, -32) e os
+// centros reais dos discos de região
+function trilhasValeEm(){
+  var simples = [
+    { id: 'venda', destino: { x: -6, z: 8 } },
+    { id: 'loja', destino: { x: 9, z: 13 } },
+    { id: 'caverna', destino: { x: 38, z: -32 } }
+  ];
+  var regioes = [
+    { id: 'congelada', destino: { x: -70, z: -46 }, raioRegiao: 12 },
+    { id: 'vulcanica', destino: { x: 74, z: 30 }, raioRegiao: 10 },
+    { id: 'abismo', destino: { x: -30, z: 66 }, raioRegiao: 6 },
+    { id: 'ancestral', destino: { x: 57, z: 62 }, raioRegiao: 6 }
+  ];
+  var lista = [];
+  simples.forEach(function(d){
+    var de = inicioTrilhaValeEm(d.destino);
+    if (de) lista.push({ id: d.id, de: de, para: { x: d.destino.x, z: d.destino.z } });
+  });
+  regioes.forEach(function(d){
+    var de = inicioTrilhaValeEm(d.destino);
+    var para = fimTrilhaRegiaoEm(d.destino, d.raioRegiao);
+    if (de && para) lista.push({ id: d.id, de: de, para: para });
+  });
+  return lista;
+}
+
+// mundo → pixel do canvas da superfície: sup é {tipo 'circulo',
+// centroX, centroZ, raio, tamanho} ou {tipo 'retangulo', centroX,
+// centroZ, meiaLargura, meiaAltura, tamanho}; fora de [0,1] ou
+// inválido → null; senão {px, py} arredondados
+function pontoCanvasChaoEm(x, z, sup){
+  if (typeof x !== 'number' || typeof z !== 'number' || !isFinite(x) || !isFinite(z) || !sup) return null;
+  if (typeof sup.centroX !== 'number' || typeof sup.centroZ !== 'number' || !isFinite(sup.centroX) || !isFinite(sup.centroZ)) return null;
+  if (typeof sup.tamanho !== 'number' || !isFinite(sup.tamanho) || sup.tamanho <= 0) return null;
+  var u, v;
+  if (sup.tipo === 'circulo'){
+    if (typeof sup.raio !== 'number' || !isFinite(sup.raio) || sup.raio <= 0) return null;
+    u = (x - sup.centroX) / (2 * sup.raio) + 0.5;
+    v = (z - sup.centroZ) / (2 * sup.raio) + 0.5;
+  } else if (sup.tipo === 'retangulo'){
+    if (typeof sup.meiaLargura !== 'number' || !isFinite(sup.meiaLargura) || sup.meiaLargura <= 0) return null;
+    if (typeof sup.meiaAltura !== 'number' || !isFinite(sup.meiaAltura) || sup.meiaAltura <= 0) return null;
+    u = (x - sup.centroX) / (2 * sup.meiaLargura) + 0.5;
+    v = (z - sup.centroZ) / (2 * sup.meiaAltura) + 0.5;
+  } else return null;
+  if (u < 0 || u > 1 || v < 0 || v > 1) return null;
+  return { px: Math.round(u * sup.tamanho), py: Math.round(v * sup.tamanho) };
+}
+
+// orçamento das 6 texturas assadas, lido da tabela CHAO_EM:
+// { texturas: 6, pixels: 589824, mb: 2.25 } (RGBA, 4 bytes por pixel)
+function orcamentoTexturasChaoEm(){
+  var tamanhos = [CHAO_EM.vale.tamanho, CHAO_EM.caverna.tamanho];
+  Object.keys(CHAO_EM.regioes).forEach(function(k){ tamanhos.push(CHAO_EM.regioes[k].tamanho); });
+  var pixels = 0;
+  tamanhos.forEach(function(t){ pixels += t * t; });
+  return { texturas: tamanhos.length, pixels: pixels, mb: Math.round(pixels * 4 / (1024 * 1024) * 100) / 100 };
+}
+
+// canvas quadrado de 'tamanho' px com contexto 2d disponível; null
+// sem document, sem createElement ou sem getContext — nunca lança
+function criarCanvasChaoEm(tamanho){
+  if (typeof document === 'undefined' || !document || typeof document.createElement !== 'function') return null;
+  if (typeof tamanho !== 'number' || !isFinite(tamanho) || tamanho <= 0) return null;
+  var canvas = null;
+  try { canvas = document.createElement('canvas'); } catch (e) { return null; }
+  if (!canvas || typeof canvas.getContext !== 'function') return null;
+  canvas.width = tamanho;
+  canvas.height = tamanho;
+  var ctx = null;
+  try { ctx = canvas.getContext('2d'); } catch (e) { return null; }
+  if (!ctx) return null;
+  return canvas;
+}
+
+// clareira suave: gradiente radial de corRgbaEm(c.cor, c.alfa) no
+// centro até transparente na borda, preenchendo o quadrado do raio;
+// false se o centro cai fora da superfície
+function desenharClareiraChaoEm(ctx, sup, c){
+  if (!ctx || !sup || !c) return false;
+  if (typeof c.raio !== 'number' || !isFinite(c.raio) || c.raio <= 0) return false;
+  var p = pontoCanvasChaoEm(c.x, c.z, sup);
+  if (!p) return false;
+  var escala = (sup.tipo === 'retangulo') ? sup.tamanho / (2 * sup.meiaLargura) : sup.tamanho / (2 * sup.raio);
+  var rp = c.raio * escala;
+  var g = null;
+  try { g = ctx.createRadialGradient(p.px, p.py, 0, p.px, p.py, rp); } catch (e) { return false; }
+  if (!g) return false;
+  g.addColorStop(0, corRgbaEm(c.cor, c.alfa));
+  g.addColorStop(1, corRgbaEm(c.cor, 0));
+  ctx.fillStyle = g;
+  ctx.fillRect(p.px - rp, p.py - rp, rp * 2, rp * 2);
+  return true;
+}
+
+// assa a textura de UMA superfície e devolve o CanvasTexture (sRGB,
+// anisotropia 4); null sem THREE.CanvasTexture ou sem canvas — quem
+// chama cai no material chapado. Camadas, nesta ordem: base,
+// clareiras grandes (op.clareiras), manchas (semente), grão/pontos
+// (semente+1), trilhas (op.trilhas, 2 passes), acento (semente+2,
+// alfa fixo), clareira central e anel da borda (só em círculo).
+// Guarda o resumo em texturasChaoEm[id].
+function gerarTexturaChaoEm(id, def, sup, op){
+  if (typeof THREE === 'undefined' || !THREE || typeof THREE.CanvasTexture !== 'function') return null;
+  if (!def || !sup || typeof sup.tamanho !== 'number' || !isFinite(sup.tamanho) || sup.tamanho <= 0) return null;
+  if (typeof def.base !== 'string') return null;
+  op = op || {};
+  var semente = (typeof op.semente === 'number' && isFinite(op.semente)) ? op.semente : CHAO_EM.semente;
+  var canvas = criarCanvasChaoEm(sup.tamanho);
+  if (!canvas) return null;
+  var ctx = null;
+  try { ctx = canvas.getContext('2d'); } catch (e) { return null; }
+  if (!ctx) return null;
+  var escala = (sup.tipo === 'retangulo') ? sup.tamanho / (2 * sup.meiaLargura) : sup.tamanho / (2 * sup.raio);
+  var raioMundo = (typeof def.raio === 'number' && isFinite(def.raio) && def.raio > 0) ? def.raio
+    : (sup.tipo === 'circulo' ? sup.raio : Math.max(sup.meiaLargura || 0, sup.meiaAltura || 0));
+  function desenharManchas(lista, defM, alfaFixo, sementeAlfa){
+    var n = 0, estado = sementeAlfa;
+    lista.forEach(function(mn){
+      var p = pontoCanvasChaoEm(mn.x, mn.z, sup);
+      if (!p) return;
+      var alfa = alfaFixo;
+      if (alfa === null){
+        var r = proximoLCGEm(estado); estado = r.estado;
+        alfa = defM.alfaMin + r.valor * (defM.alfaMax - defM.alfaMin);
+      }
+      ctx.fillStyle = corRgbaEm(mn.tom, alfa);
+      ctx.beginPath();
+      ctx.arc(p.px, p.py, Math.max(0.5, mn.raio * escala), 0, Math.PI * 2);
+      ctx.fill();
+      n++;
+    });
+    return n;
+  }
+  // base
+  ctx.fillStyle = def.base;
+  ctx.fillRect(0, 0, sup.tamanho, sup.tamanho);
+  // clareiras grandes
+  var nClareiras = 0;
+  if (op.clareiras && typeof op.clareiras.length === 'number'){
+    op.clareiras.forEach(function(c){ if (desenharClareiraChaoEm(ctx, sup, c)) nClareiras++; });
+  }
+  // manchas
+  var nManchas = 0;
+  if (def.manchas){
+    var lm = manchasChaoEm(semente, Object.assign({}, def.manchas, { raioMundo: raioMundo }), op.evitar, op.centro);
+    nManchas = desenharManchas(lm, def.manchas, null, semente + 101);
+  }
+  // grão (pontos)
+  var nPontos = 0;
+  if (def.pontos){
+    var lp = manchasChaoEm(semente + 1, Object.assign({}, def.pontos, { raioMundo: raioMundo }), op.evitar, op.centro);
+    nPontos = desenharManchas(lp, def.pontos, null, semente + 103);
+  }
+  // trilhas: halo largo e transparente, depois o miolo
+  var nTrilhas = 0;
+  if (def.trilha && op.trilhas && typeof op.trilhas.length === 'number'){
+    op.trilhas.forEach(function(t){
+      var pts = pontosTrilhaEm(t.de, t.para, def.trilha.passos, def.trilha.ondulacao);
+      var pxs = [];
+      pts.forEach(function(pt){ var p = pontoCanvasChaoEm(pt.x, pt.z, sup); if (p) pxs.push(p); });
+      if (pxs.length < 2) return;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = corRgbaEm(def.trilha.cor, def.trilha.alfa * 0.5);
+      ctx.lineWidth = Math.max(1, def.trilha.largura * escala * 2);
+      ctx.beginPath();
+      pxs.forEach(function(p, i){ if (i === 0) ctx.moveTo(p.px, p.py); else ctx.lineTo(p.px, p.py); });
+      ctx.stroke();
+      ctx.strokeStyle = corRgbaEm(def.trilha.cor, def.trilha.alfa);
+      ctx.lineWidth = Math.max(1, def.trilha.largura * escala);
+      ctx.beginPath();
+      pxs.forEach(function(p, i){ if (i === 0) ctx.moveTo(p.px, p.py); else ctx.lineTo(p.px, p.py); });
+      ctx.stroke();
+      nTrilhas++;
+    });
+  }
+  // acento (só regiões): pontinhos da cor de destaque, alfa fixo
+  if (def.acento){
+    var la = manchasChaoEm(semente + 2, { qtd: def.acento.qtd, raioMin: def.acento.raioMin, raioMax: def.acento.raioMax, raioMundo: raioMundo, tons: [def.acento.cor] }, op.evitar, op.centro);
+    desenharManchas(la, def.acento, def.acento.alfa, semente);
+  }
+  // clareira central: brilho suave da cor do acento no centro do disco
+  if (def.clareiraCentro && op.centro){
+    desenharClareiraChaoEm(ctx, sup, { x: op.centro.x, z: op.centro.z, raio: def.clareiraCentro.raio, cor: (def.acento && def.acento.cor) || '#ffffff', alfa: def.clareiraCentro.alfa });
+  }
+  // anel da borda (só em círculo): faixa escura rente à borda do disco
+  if (def.anelBorda && sup.tipo === 'circulo'){
+    var pc = pontoCanvasChaoEm(sup.centroX, sup.centroZ, sup);
+    if (pc){
+      var deB = def.anelBorda.de;
+      ctx.strokeStyle = corRgbaEm(def.anelBorda.cor, def.anelBorda.alfa);
+      ctx.lineWidth = (1 - deB) * sup.raio * escala;
+      ctx.beginPath();
+      ctx.arc(pc.px, pc.py, (deB + (1 - deB) / 2) * sup.raio * escala, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+  texturasChaoEm[id] = { largura: sup.tamanho, manchas: nManchas, pontos: nPontos, trilhas: nTrilhas, clareiras: nClareiras };
+  var tex = new THREE.CanvasTexture(canvas);
+  if (typeof THREE.sRGBEncoding !== 'undefined') tex.encoding = THREE.sRGBEncoding;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+// material do disco de uma região: a textura assada da região
+// (semente = CHAO_EM.semente + 2 + indice) num Lambert branco, ou o
+// material chapado recebido quando a textura não pode ser assada
+function materialDiscoRegiaoEm(idRegiao, indice, cx, cz, raio, matChapado){
+  var defBase = CHAO_EM.regioes[idRegiao];
+  if (!defBase) return matChapado;
+  var def = Object.assign({}, defBase, { raio: raio });
+  var sup = { tipo: 'circulo', centroX: cx, centroZ: cz, raio: raio, tamanho: defBase.tamanho };
+  var op = { semente: CHAO_EM.semente + 2 + indice, centro: { x: cx, z: cz }, evitar: null, trilhas: null, clareiras: null };
+  var tex = gerarTexturaChaoEm(idRegiao, def, sup, op);
+  if (!tex) return matChapado;
+  return new THREE.MeshLambertMaterial({ map: tex });
+}
+
 function buildWorld(){
   scene = new THREE.Scene();
   scene.background = new THREE.Color(0xe3d2ab);
@@ -1585,10 +2012,29 @@ function buildWorld(){
   scene.add(flashLight);
 
   /* ----- chão ----- */
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(WORLD_R+14, 48), mat(0x69a854, { roughness:1 }));
+  // textura assada do vale (fatia 24e): manchas, grão, as 7 trilhas da
+  // praça aos destinos e as clareiras da praça e da lagoa; o mapa cobre o
+  // disco inteiro (raio WORLD_R+14) e as manchas param no raio 85 da
+  // tabela — sem textura, cai no verde chapado de sempre
+  const texValeEm = gerarTexturaChaoEm('vale', CHAO_EM.vale,
+    { tipo:'circulo', centroX:0, centroZ:0, raio:WORLD_R+14, tamanho:CHAO_EM.vale.tamanho },
+    { semente:CHAO_EM.semente, centro:{ x:0, z:0 }, evitar:zonasEvitarValeEm(), trilhas:trilhasValeEm(),
+      clareiras:[
+        { x:CHAO_EM.vale.praca.x, z:CHAO_EM.vale.praca.z, raio:CHAO_EM.vale.clareiraPraca.raio, cor:CHAO_EM.vale.clareiraPraca.cor, alfa:CHAO_EM.vale.clareiraPraca.alfa },
+        { x:LAGOA.x, z:LAGOA.z, raio:CHAO_EM.vale.areiaLagoa.raio, cor:CHAO_EM.vale.areiaLagoa.cor, alfa:CHAO_EM.vale.areiaLagoa.alfa }
+      ] });
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(WORLD_R+14, 48),
+    texValeEm ? new THREE.MeshLambertMaterial({ map:texValeEm }) : mat(0x69a854, { roughness:1 }));
   ground.rotation.x = -Math.PI/2; ground.receiveShadow = true; scene.add(ground);
-  // chão escuro da mina
-  const mineFloor = new THREE.Mesh(new THREE.CircleGeometry(MINE_R+2, 32), mat(0x4c4238, { roughness:1 }));
+  // chão escuro da mina — nesta versão a caverna é a câmara da mina:
+  // textura assada (fatia 24e) com manchas, grão e a trilha central do
+  // arco de entrada ao fundo da câmara; sem textura, o chapado de sempre
+  const texCavernaEm = gerarTexturaChaoEm('caverna', CHAO_EM.caverna,
+    { tipo:'circulo', centroX:MINE_CENTER.x, centroZ:MINE_CENTER.z, raio:MINE_R+2, tamanho:CHAO_EM.caverna.tamanho },
+    { semente:CHAO_EM.semente + 1, centro:{ x:MINE_CENTER.x, z:MINE_CENTER.z }, evitar:null,
+      trilhas:[{ id:'caverna', de:{ x:MINE_CENTER.x, z:MINE_CENTER.z + MINE_R - 2 }, para:{ x:MINE_CENTER.x, z:MINE_CENTER.z - (MINE_R - 4) } }] });
+  const mineFloor = new THREE.Mesh(new THREE.CircleGeometry(MINE_R+2, 32),
+    texCavernaEm ? new THREE.MeshLambertMaterial({ map:texCavernaEm }) : mat(0x4c4238, { roughness:1 }));
   mineFloor.rotation.x = -Math.PI/2; mineFloor.position.set(MINE_CENTER.x, .02, MINE_CENTER.z);
   mineFloor.receiveShadow = true; scene.add(mineFloor);
   // caminhos de terra
@@ -1686,7 +2132,7 @@ function buildWorld(){
   (function frozenHollow(){
     const CX = -70, CZ = -46;
     // disco de gelo no chão
-    const disc = new THREE.Mesh(new THREE.CircleGeometry(12, 36), mat(0x9fd8e8, { roughness:.3 }));
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(12, 36), materialDiscoRegiaoEm('congelada', 0, CX, CZ, 12, mat(0x9fd8e8, { roughness:.3 })));
     disc.rotation.x = -Math.PI/2; disc.position.set(CX, .04, CZ); disc.receiveShadow = true; scene.add(disc);
     // brilho azul-claro do oco — a única PointLight nova desta região
     const glow = new THREE.PointLight(0x7fd4ff, .7, 18);
@@ -1714,7 +2160,7 @@ function buildWorld(){
   (function volcanicHollow(){
     const CX = 74, CZ = 30;
     // disco de basalto no chão
-    const disc = new THREE.Mesh(new THREE.CircleGeometry(10, 36), mat(0x3a2018, { roughness:1 }));
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(10, 36), materialDiscoRegiaoEm('vulcanica', 1, CX, CZ, 10, mat(0x3a2018, { roughness:1 })));
     disc.rotation.x = -Math.PI/2; disc.position.set(CX, .04, CZ); disc.receiveShadow = true; scene.add(disc);
     // brilho laranja do oco — a única PointLight nova desta região
     const glow = new THREE.PointLight(0xff6a2a, .8, 18);
@@ -1748,7 +2194,7 @@ function buildWorld(){
   (function abyssHollow(){
     const CX = -30, CZ = 66;
     // disco escuro no chão
-    const disc = new THREE.Mesh(new THREE.CircleGeometry(6, 36), mat(0x14262e, { roughness:1 }));
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(6, 36), materialDiscoRegiaoEm('abismo', 2, CX, CZ, 6, mat(0x14262e, { roughness:1 })));
     disc.rotation.x = -Math.PI/2; disc.position.set(CX, .04, CZ); disc.receiveShadow = true; scene.add(disc);
     // brilho verde-água do oco — a única PointLight nova desta região
     const glow = new THREE.PointLight(0x2fd6c8, .7, 18);
@@ -1782,7 +2228,7 @@ function buildWorld(){
   (function ancestralHollow(){
     const CX = 57, CZ = 62;
     // disco de pedra antiga no chão
-    const disc = new THREE.Mesh(new THREE.CircleGeometry(6, 36), mat(0x4a3d24, { roughness:1 }));
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(6, 36), materialDiscoRegiaoEm('ancestral', 3, CX, CZ, 6, mat(0x4a3d24, { roughness:1 })));
     disc.rotation.x = -Math.PI/2; disc.position.set(CX, .04, CZ); disc.receiveShadow = true; scene.add(disc);
     // brilho dourado do oco — a única PointLight nova desta região
     const glow = new THREE.PointLight(0xffc861, .7, 18);
