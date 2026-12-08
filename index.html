@@ -1362,6 +1362,7 @@ const FOG_ESCURA = new THREE.Color(0x232c3d); // índigo profundo das regiões e
 let player, pBody, pArmR, pArmL, pLegR, pLegL, pHead, lamp, lampBeam, pickMat;
 let vendedor = null; // Bento, o NPC da barraca: { grupo, corpo, cabeca, bracoD, bracoE, decor, nivel }
 let lapidCristal = null, lapidCristalMat = null; // cristal da Bancada de Lapidação: a cor segue o mineral da próxima receita
+let lapidNucleoVivo = null, lapidEntradaViva = null; // núcleo vivo do cristal da bancada (ciclo 79): a cor e o pulso acompanham a receita, via atualizarCristalBancada
 let ROUPAS_BENTO = null; // material do avental por nível do vendedor (preenchido ao construir a barraca)
 let deposits = [], fragments = [], obstacles = [];
 let flashLight = null, flashT = 0, shakeT = 0, quakeT = 0; // efeitos da quebra (luz e tremor reutilizáveis) + tremor do abalo
@@ -2102,6 +2103,7 @@ function buildWorld(){
       addObstacle(px, CZ+6, 1.2);
       const top = new THREE.Mesh(new THREE.OctahedronGeometry(.5), voidMat);
       top.scale.y = 1.5; top.position.set(px, 6.4, CZ+6); scene.add(top);
+      criarCristalVivoDecorativoEm(top, .5, 'vazio', 'camara', px, CZ+6);
     });
     const lin = new THREE.Mesh(new THREE.BoxGeometry(10.5, 1, 1.2), archMat);
     lin.position.set(CX, 5.5, CZ+6); lin.castShadow = true; scene.add(lin);
@@ -2119,10 +2121,12 @@ function buildWorld(){
     glow.position.set(CX, 3.5, CZ); scene.add(glow);
     // seis cristais decorativos: arco na metade de trás (parede do anel) e nos flancos — sul livre
     [0, Math.PI, Math.PI*1.25, Math.PI*1.42, Math.PI*1.58, Math.PI*1.75].forEach(a=>{
-      const c = new THREE.Mesh(new THREE.OctahedronGeometry(rand(.3,.45)), voidMat);
+      const raioCamara = rand(.3,.45);
+      const c = new THREE.Mesh(new THREE.OctahedronGeometry(raioCamara), voidMat);
       c.scale.y = rand(1.5, 2.1);
       c.position.set(CX + Math.cos(a)*3.4, .35, CZ + Math.sin(a)*3.4);
       c.rotation.y = rand(0, 3); scene.add(c);
+      criarCristalVivoDecorativoEm(c, raioCamara, 'vazio', 'camara', CX + Math.cos(a)*3.4, CZ + Math.sin(a)*3.4);
     });
     // placa acima do arco, virada para a entrada da mina (sul)
     const sign = textSign('🌑 CÂMARA SECRETA', '#241a33', '#c9a6ff', 7.4);
@@ -2413,7 +2417,13 @@ function buildWorld(){
     sign.position.set(0, 3.1, -.45); g.add(sign);
     g.position.copy(LAPID_POS); g.rotation.y = Math.atan2(LAPID_POS.x, LAPID_POS.z); scene.add(g);
     addObstacle(LAPID_POS.x, LAPID_POS.z, 1.8);
-    atualizarCristalBancada();
+    // o vivo da bancada nasce no mineral da receita atual (ciclo 79): só o
+    // núcleo, papel 'bancada' — atualizarCristalBancada devolve o mineral
+    const mineralBancada = atualizarCristalBancada();
+    if (mineralBancada){
+      lapidEntradaViva = criarCristalVivoDecorativoEm(cristal, .5, mineralBancada, 'bancada', LAPID_POS.x, LAPID_POS.z);
+      lapidNucleoVivo = lapidEntradaViva ? lapidEntradaViva.nucleo : null;
+    }
   })();
 
   /* ----- quadro de missões ----- */
@@ -2811,12 +2821,25 @@ function buildPlayer(){
 }
 function aplicarVisualPicareta(){ const p = PICARETAS[S.up.picareta]; if (!p) return; pickMat.color.setHex(p.cor); pickMat.emissive.setHex(p.brilho); pickMat.emissiveIntensity = intensidadeQualidadeEm(qualidadeAtualEm()); }
 /* O cristal da Bancada de Lapidação brilha na cor do mineral da próxima
-   receita — no nível máximo fica Rubi, o último mineral da escada. */
+   receita — no nível máximo fica Rubi, o último mineral da escada.
+   Devolve o mineral da receita (null sem material). O núcleo vivo do
+   cristal (ciclo 79) acompanha: ganha a cor de brilho do mineral novo e
+   o período/amplitude de pulso dele; antes de o vivo existir, os guardas
+   pulam sem erro. */
 function atualizarCristalBancada(){
-  if (!lapidCristalMat) return;
+  if (!lapidCristalMat) return null;
   const prox = PICARETAS[S.up.picareta + 1];
-  const cor = prox ? MINERALS[prox.fabrica.mineral].cor : MINERALS.rubi.cor;
+  const mineral = prox ? prox.fabrica.mineral : 'rubi';
+  const cor = MINERALS[mineral].cor;
   lapidCristalMat.color.setHex(cor); lapidCristalMat.emissive.setHex(cor);
+  if (lapidNucleoVivo && lapidEntradaViva){
+    const M = MINERALS[mineral];
+    lapidNucleoVivo.material.color.setHex(M.brilho !== undefined ? M.brilho : M.cor);
+    const ID = ROCK_ID[mineral];
+    if (ID && ID.pulso){ lapidEntradaViva.periodo = ID.pulso.periodo; lapidEntradaViva.amp = ID.pulso.amp; }
+    lapidEntradaViva.mineral = mineral;
+  }
+  return mineral;
 }
 /* O feixe do capacete acompanha o nível comprado: o comprimento é o
    alcance da luz do nível (FEIXE_COMP) e a base cresce com ele — comprar
@@ -2925,7 +2948,10 @@ const CRISTAL_VIVO = { escalaNucleo: 0.55, opacidadeBase: 0.75, ampNucleo: 0.6, 
    (mesmo gating de qualidade dos depósitos). A casca continua com o
    material compartilhado de sempre e NÃO pulsa — só o núcleo pulsa.
    Nenhuma posição, escala, rotação ou material dos cristais existentes
-   muda; nenhuma luz nova. */
+   muda; nenhuma luz nova. Ciclo 79: os papéis 'camara' (os 8 cristais do
+   Vazio da câmara secreta) e 'bancada' (o cristal da Bancada de Lapidação)
+   ganham só o núcleo, sem facetas — o da bancada troca de cor e de pulso
+   junto com a receita, em atualizarCristalBancada. */
 const cristaisVivosEm = [];
 function temFacetasDecorativasEm(papel){
   return papel === 'central' || papel === 'veio';
@@ -2956,14 +2982,17 @@ function criarCristalVivoDecorativoEm(cristalMesh, raio, mineralId, papel, x, z)
 }
 /* Contagem pura das meshes novas do cristal vivo decorativo: todo cristal
    decorativo ganha 1 núcleo; facetas só nos papéis 'central' e 'veio'
-   (os laterais da coroa não têm). Contagens inválidas valem 0.
+   (os laterais da coroa não têm). Os papéis só-núcleo além dos laterais
+   entram em nOutros (ciclo 79: 8 da câmara secreta + 1 da bancada).
+   Contagens inválidas valem 0.
    Ex.: 12 centrais + 48 laterais (24 da coroa + 24 da borda, estes só
    núcleo, sem facetas) + 15 de veio = 75 núcleos + 27 facetas
-   = 102 meshes novas. */
-function meshesDecorativosVivosEm(nCentrais, nLados, nVeios){
+   = 102 meshes novas; com os 9 de nOutros: 84 núcleos + 27 facetas
+   = 111 meshes novas. */
+function meshesDecorativosVivosEm(nCentrais, nLados, nVeios, nOutros){
   const conta = n => (typeof n === 'number' && isFinite(n) && n > 0) ? Math.floor(n) : 0;
-  const c = conta(nCentrais), l = conta(nLados), v = conta(nVeios);
-  const nucleos = c + l + v;
+  const c = conta(nCentrais), l = conta(nLados), v = conta(nVeios), o = conta(nOutros);
+  const nucleos = c + l + v + o;
   const facetas = c + v;
   return { nucleos, facetas, total: nucleos + facetas };
 }
