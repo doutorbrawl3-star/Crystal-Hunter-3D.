@@ -368,6 +368,7 @@
         <div id="tabs">
           <button class="tab" data-tab="bag">🎒 Mochila</button>
           <button class="tab" data-tab="shop">🛒 Loja</button>
+          <button class="tab" data-tab="lapidar">💎 Lapidação</button>
           <button class="tab" data-tab="missions">📜 Missões</button>
           <button class="tab" data-tab="catalog">💎 Catálogo</button>
           <button class="tab" data-tab="menu">⚙️ Menu</button>
@@ -413,14 +414,14 @@
 /* ---------------- Dados ---------------- */
 /* Escada de picareta (campo picaretaMin, índice 0..5 — igual a S.up.picareta):
    quartzo 0, ametista 0 — quebram com qualquer picareta (o novato começa minerando);
-   safira 1, gelo 1 — pedem a Picareta de Pedra; rubi 2, magma 2 — pedem a de Ferro;
-   solar 3, abismo 3 — pedem a de Aço; vazio 4, ancestral 4 — pedem a de Cristal.
+   safira 1, gelo 1 — pedem a Picareta de Quartzo; rubi 2, magma 2 — pedem a de Ametista;
+   solar 3, abismo 3 — pedem a de Safira; vazio 4, ancestral 4 — pedem a de Rubi.
    A picareta é a segunda trava: os minerais de região já têm trava de nível/Broca.
    O núcleo escondido NÃO é travado (o fragmento é bônus de uma rocha já quebrável). */
 const MINERALS = {
   quartzo:  { nome:'Quartzo',        raridade:'Comum',    cor:0xe9e6da, css:'#e9e6da', valor:8,   hp:30,  xp:6,  picaretaMin:0, regiao:'Campo aberto do Vale', desc:'Branco e leitoso, o cristal mais comum do Vale. Todo minerador começa por ele — brilha discreto ao sol da tarde.' },
   ametista: { nome:'Ametista',       raridade:'Incomum',  cor:0xa06cd5, css:'#a06cd5', valor:20,  hp:50,  xp:12, picaretaMin:0, regiao:'Campo e colinas do Vale', desc:'Roxa e calma, a favorita do Nico, o colecionador da praça. Aparece nas colinas e vale mais que o Quartzo.' },
-  safira:   { nome:'Safira',         raridade:'Raro',     cor:0x2f6fd0, css:'#2f6fd0', valor:45,  hp:80,  xp:22, picaretaMin:1, regiao:'Colinas e entrada da mina', desc:'Azul profunda como o céu do fim da tarde. Só quebra com a Picareta de Pedra — o detector a encontra nas colinas.' },
+  safira:   { nome:'Safira',         raridade:'Raro',     cor:0x2f6fd0, css:'#2f6fd0', valor:45,  hp:80,  xp:22, picaretaMin:1, regiao:'Colinas e entrada da mina', desc:'Azul profunda como o céu do fim da tarde. Só quebra com a Picareta de Quartzo — o detector a encontra nas colinas.' },
   rubi:     { nome:'Rubi',           raridade:'Épico',    cor:0xd0344a, css:'#d0344a', valor:90,  hp:120, xp:38, picaretaMin:2, regiao:'Interior da mina', desc:'Vermelha como brasa, escondida no interior da mina. O primeiro mineral que pede ferramenta e coragem.' },
   gelo:     { nome:'Cristal de Gelo', raridade:'Gélido',  cor:0x9fdcf0, css:'#7fe3ff', valor:130, hp:150, xp:80, picaretaMin:1, fragmentos:4, brilho:0x4fc3f7, regiao:'Caverna Congelada — abre no Nv. 4', desc:'Frio que não derrete: só existe na Caverna Congelada, a oeste. A luz azul dele ilumina a caverna inteira.' },
   magma:    { nome:'Cristal de Magma', raridade:'Ígneo',  cor:0xff5a1c, css:'#ff8a3d', valor:180, hp:180, xp:100, picaretaMin:2, fragmentos:4, brilho:0xff7b00, regiao:'Mina Vulcânica — abre no Nv. 6 com a Broca', desc:'Quente por dentro, pulsa como o coração da Mina Vulcânica. Só a Broca abre o caminho até ele.' },
@@ -506,8 +507,8 @@ const SEGREDOS = [
 const UPGRADES = {
   picareta: { nome:'Picareta', icone:'⛏️', max:5,
     efeito:['Dano 10 por golpe · 0,46 s por golpe','Dano 18 por golpe · 0,46 s por golpe · quebra Safira e Cristal de Gelo','Dano 30 por golpe · 0,43 s por golpe · quebra Rubi e Cristal de Magma','Dano 48 por golpe · 0,40 s por golpe · quebra Cristal Solar e Cristal do Abismo','Dano 75 por golpe · 0,37 s por golpe · quebra Cristal do Vazio e Cristal Ancestral','Dano 110 por golpe · 0,34 s por golpe'],
-    desc:l=>'Cada nível muda o dano e o ritmo do golpe — e a lâmina da picareta muda de cor na sua mão.',
-    custos:[150,400,1000,1800,2500] },
+    desc:'Fabricada na Bancada de Lapidação com fragmentos do mineral — a Loja não vende picaretas.',
+    custos:[50,150,300,600,1200] },
   mochila: { nome:'Mochila', icone:'🎒', max:5,
     efeito:['10 espaços','16 espaços','24 espaços','36 espaços','50 espaços','70 espaços'],
     desc:l=>'Mais espaço para carregar minerais antes de precisar vender.',
@@ -532,11 +533,11 @@ const UPGRADES = {
 const PIC_DANO   = [10,18,30,48,75,110];
 const PICARETAS = [
   { nome:'Picareta de Madeira', tempo:.46, cor:0x9aa2ab, brilho:0x000000 },
-  { nome:'Picareta de Pedra', tempo:.46, cor:0x7d8590, brilho:0x000000 },
-  { nome:'Picareta de Ferro', tempo:.43, cor:0xc7d0d8, brilho:0x111111 },
-  { nome:'Picareta de Aço', tempo:.40, cor:0x6fa8dc, brilho:0x0a2038 },
-  { nome:'Picareta de Cristal', tempo:.37, cor:0x2fd6c8, brilho:0x0a4a44 },
-  { nome:'Picareta Solar', tempo:.34, cor:0xffc21c, brilho:0x7a4d00 }
+  { nome:'Picareta de Quartzo', tempo:.46, cor:0xe9e6da, brilho:0x7fb2d9, fabrica:{ mineral:'quartzo', qtd:5 } },
+  { nome:'Picareta de Ametista', tempo:.43, cor:0xa06cd5, brilho:0x6a2fb0, fabrica:{ mineral:'ametista', qtd:5 } },
+  { nome:'Picareta de Safira', tempo:.40, cor:0x2f6fd0, brilho:0x1a4fc0, fabrica:{ mineral:'safira', qtd:5 } },
+  { nome:'Picareta de Rubi', tempo:.37, cor:0xd0344a, brilho:0xa01028, fabrica:{ mineral:'rubi', qtd:5 } },
+  { nome:'Picareta Solar', tempo:.34, cor:0xf5b921, brilho:0x7a4d00, fabrica:{ mineral:'solar', qtd:5 } }
 ];
 const TEMPO_GOLPE = () => PICARETAS[S.up.picareta].tempo;
 const MOCH_CAP   = [10,16,24,36,50,70];
@@ -568,11 +569,11 @@ const MISSIONS = [
   { id:'m12', nome:'Segredo dos antigos', desc:'Recolha 2 Cristais Ancestrais na Mina Ancestral.', meta:2, tipo:'mineral', mineral:'ancestral', recompensa:{moedas:450, xp:80} },
   { id:'m13', nome:'Núcleo escondido', desc:'Descubra 3 núcleos escondidos dentro das rochas.', meta:3, tipo:'nucleo', recompensa:{moedas:350, xp:60} },
   { id:'m14', nome:'Caçador de veios', desc:'Esgote 2 veios minerais (quebre todas as rochas de um veio).', meta:2, tipo:'veio', recompensa:{moedas:400, xp:70} },
-  { id:'m15', nome:'Picareta lendária', desc:'Compre a Picareta Solar (Nv. 5) na Loja.', meta:5, tipo:'picareta', recompensa:{moedas:500, xp:100} },
+  { id:'m15', nome:'Picareta lendária', desc:'Lapide a Picareta Solar (Nv. 5) na Bancada de Lapidação.', meta:5, tipo:'picareta', recompensa:{moedas:500, xp:100} },
   { id:'m16', nome:'Ferramenta certa', desc:'Quebre uma rocha que exige uma picareta melhor que a de Madeira.', meta:1, tipo:'travada', recompensa:{moedas:300, xp:50} },
   { id:'m17', nome:'Cliente fiel do Bento', desc:'Ganhe 2000 moedas no total vendendo para o Bento.', meta:2000, tipo:'vendido', recompensa:{moedas:400, xp:80} },
   { id:'m18', nome:'Caçador de segredos', desc:'Abra os 3 baús escondidos do Vale.', meta:3, tipo:'bau', recompensa:{moedas:450, xp:90} },
-  { id:'m19', nome:'Ferramenta de verdade', desc:'Compre a Picareta de Ferro na Loja.', meta:2, tipo:'picareta', recompensa:{moedas:350, xp:60} },
+  { id:'m19', nome:'Ferramenta de verdade', desc:'Lapide a Picareta de Ametista (Nv. 2) na Bancada de Lapidação.', meta:2, tipo:'picareta', recompensa:{moedas:350, xp:60} },
   { id:'m20', nome:'Coração de pedra', desc:'Descubra 2 núcleos escondidos dentro das rochas.', meta:2, tipo:'nucleo', recompensa:{moedas:300, xp:50} },
   { id:'m21', nome:'Olho de exploradora', desc:'Esgote um veio mineral (quebre todas as rochas de um veio).', meta:1, tipo:'veio', recompensa:{moedas:300, xp:50} },
   { id:'m22', nome:'Coleção do Nico', desc:'Recolha 3 Ametistas para o colecionador Nico.', meta:3, tipo:'coletar', mineral:'ametista', recompensa:{moedas:350, xp:60} },
@@ -648,9 +649,9 @@ const VENDEDOR = {
   nome:'Bento',
   niveis:[
     { minimo:0,    titulo:'Banca do Bento',   fala:'Bem-vindo! Traga seus cristais que eu pago bem. 💰' },
-    { minimo:500,  titulo:'Banca Próspera',   fala:'Você já é cliente da casa! E olha: a Safira só quebra com a Picareta de Pedra. ⛏️' },
-    { minimo:2000, titulo:'Banca de Ouro',    fala:'Minha banca cresceu graças a você! O Rubi pede a Picareta de Ferro, viu? 🪙' },
-    { minimo:5000, titulo:'Empório do Bento', fala:'Você é meu melhor cliente! Lembre: o Cristal do Vazio só quebra com a Picareta Solar (e a Broca). 👑' }
+    { minimo:500,  titulo:'Banca Próspera',   fala:'Você já é cliente da casa! E olha: a Safira só quebra com a Picareta de Quartzo. ⛏️' },
+    { minimo:2000, titulo:'Banca de Ouro',    fala:'Minha banca cresceu graças a você! O Rubi pede a Picareta de Ametista, viu? 🪙' },
+    { minimo:5000, titulo:'Empório do Bento', fala:'Você é meu melhor cliente! Lembre: o Cristal do Vazio pede a Picareta de Rubi (e a Broca). 👑' }
   ]
 };
 
@@ -662,9 +663,9 @@ const VENDEDOR = {
 const NPCS = [
   { id:'ferrao', nome:'Ferrão', titulo:'o Ferramenteiro', icone:'🔨', x:20, z:8, rot:-1.37, cor:0x7a4a26, chapeu:false, acessorio:'martelo', missao:'m19',
     falas:[
-      'Ferramenta boa é metade do serviço! A Safira só quebra com a Picareta de Pedra. ⛏️',
-      'O Rubi pede a Picareta de Ferro, e o Solar, a de Aço. Não adianta forçar a Madeira! 🔨',
-      'Traga moedas que eu deixo sua picareta tinindo. A Loja é logo ali! 🪙'
+      'Ferramenta boa é metade do serviço! A Safira só quebra com a Picareta de Quartzo. ⛏️',
+      'O Rubi pede a Picareta de Ametista, e o Solar, a de Safira. Não adianta forçar a Madeira! 🔨',
+      'Traga fragmentos e moedas até a minha Bancada de Lapidação que eu deixo sua picareta tinindo. 💎'
     ] },
   { id:'rocha', nome:'Dra. Rocha', titulo:'a Geóloga', icone:'🔬', x:44, z:-28, rot:-0.83, cor:0xe8dcc2, chapeu:false, acessorio:'amostra', missao:'m20',
     falas:[
@@ -710,8 +711,8 @@ const capacidade = () => MOCH_CAP[S.up.mochila];
 /* Afinidade ferramenta ↔ material: cada nível da picareta é a ferramenta
    certa para os minerais que ele desbloqueia — neles o golpe rende +25%
    de dano (aplicado depois do bônus de nível e da dobra da broca). Os
-   índices 4 e 5 dividem os nativos do topo (Ancestral e Vazio) porque a
-   hospedada tem um nível a mais (Picareta de Cristal) que a de arquivos. */
+   índices 4 e 5 dividem os nativos do topo (Ancestral e Vazio) — a
+   Picareta Solar no topo repete a afinidade do degrau anterior. */
 const AFINIDADE = {0:['quartzo','ametista'], 1:['safira','gelo'], 2:['rubi','magma'], 3:['abismo','solar'], 4:['ancestral','vazio'], 5:['ancestral','vazio']};
 const AFINIDADE_MULT = 1.25;
 function temAfinidade(idx, mineral){
@@ -1191,8 +1192,8 @@ function updateObjective(){
   const o = $('objtext');
   if (S.stats.rochas === 0) o.textContent = 'Encontre uma rocha com cristais brilhando e segure o botão ⛏ MINERAR para quebrá-la.';
   else if (invTotal() > 0 && S.stats.vendidoItens === 0) o.textContent = 'Mineral na mochila! Volte à barraca no centro do Vale (ou abra a mochila) para vender. Na barraca você ganha +10%.';
-  else if (S.moedas >= UPGRADES.picareta.custos[0] && S.up.picareta === 0) o.textContent = 'Você já pode comprar a Picareta de Pedra na loja 🛒 — ela quase dobra seu dano!';
-  else if (!S.descoberto.safira) o.textContent = 'Procure Safiras nas colinas ao norte e na entrada da mina. Use o detector 📡 para achar depósitos.' + (S.up.picareta === 0 ? ' A Safira só quebra com a Picareta de Pedra — compre na Loja 🛒.' : '');
+  else if (S.moedas >= UPGRADES.picareta.custos[0] && (S.inv.quartzo||0) >= 5 && S.up.picareta === 0) o.textContent = 'Você já pode lapidar a Picareta de Quartzo na Bancada de Lapidação 💎 — 5 Quartzos + 50 🪙!';
+  else if (!S.descoberto.safira) o.textContent = 'Procure Safiras nas colinas ao norte e na entrada da mina. Use o detector 📡 para achar depósitos.' + (S.up.picareta === 0 ? ' A Safira só quebra com a Picareta de Quartzo — lapide na Bancada de Lapidação 💎.' : '');
   else if (!S.descoberto.rubi) o.textContent = 'Entre na mina (a caverna na montanha) e procure Rubis. Um capacete com lanterna 🔦 ajuda lá dentro.';
   else if (S.up.broca === 0) o.textContent = 'Junte ' + UPGRADES.broca.custos[0] + ' moedas e compre a Broca 🌀 na loja para liberar a câmara secreta do Cristal do Vazio.';
   else if (!S.descoberto.gelo) o.textContent = 'A Caverna Congelada abre no Nv. 4 — lá dentro espera o Cristal de Gelo ❄️.';
@@ -1229,6 +1230,7 @@ const FOG_ESCURA = new THREE.Color(0x232c3d); // índigo profundo das regiões e
 
 let player, pBody, pArmR, pArmL, pLegR, pLegL, pHead, lamp, lampBeam, pickMat;
 let vendedor = null; // Bento, o NPC da barraca: { grupo, corpo, cabeca, bracoD, bracoE, decor, nivel }
+let lapidCristal = null, lapidCristalMat = null; // cristal da Bancada de Lapidação: a cor segue o mineral da próxima receita
 let ROUPAS_BENTO = null; // material do avental por nível do vendedor (preenchido ao construir a barraca)
 let deposits = [], fragments = [], obstacles = [];
 let flashLight = null, flashT = 0, shakeT = 0, quakeT = 0; // efeitos da quebra (luz e tremor reutilizáveis) + tremor do abalo
@@ -1270,6 +1272,7 @@ const MINE_CENTER = new THREE.Vector3(38, 0, -52); // centro da câmara da mina
 const MINE_R = 21;
 const STALL_POS = new THREE.Vector3(-6, 0, 8);
 const SHOP_POS  = new THREE.Vector3(9, 0, 13);
+const LAPID_POS = new THREE.Vector3(15, 0, 9);
 const BOARD_POS = new THREE.Vector3(-1, 0, 18);
 
 const rand = (a,b) => a + Math.random()*(b-a);
@@ -1672,6 +1675,33 @@ function buildWorld(){
     addObstacle(SHOP_POS.x, SHOP_POS.z, 4.4);
   })();
 
+  /* ----- bancada de lapidação ----- */
+  (function lapid(){
+    const g = new THREE.Group();
+    const wood = mat(0x7a5230), wood2 = mat(0x5d3d20);
+    const tampo = new THREE.Mesh(new THREE.BoxGeometry(2.6, .22, 1.4), wood);
+    tampo.position.y = 1.0; tampo.castShadow = true; g.add(tampo);
+    [[-1.1,-.5],[1.1,-.5],[-1.1,.5],[1.1,.5]].forEach(p=>{
+      const perna = new THREE.Mesh(new THREE.BoxGeometry(.22, 1.0, .22), wood2);
+      perna.position.set(p[0], .5, p[1]); g.add(perna);
+    });
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(.42, .55, .3, 8), mat(0x4e4238));
+    base.position.y = 1.26; g.add(base);
+    lapidCristalMat = new THREE.MeshStandardMaterial({ color:0xe9e6da, roughness:.15, metalness:.1, emissive:0xe9e6da, emissiveIntensity:.55 });
+    const cristal = new THREE.Mesh(new THREE.OctahedronGeometry(.5), lapidCristalMat);
+    cristal.position.y = 1.85; cristal.castShadow = true; g.add(cristal);
+    lapidCristal = cristal;
+    [[-1.5],[1.5]].forEach(p=>{
+      const poste = new THREE.Mesh(new THREE.BoxGeometry(.18, 3.0, .18), wood2);
+      poste.position.set(p[0], 1.5, -.45); g.add(poste);
+    });
+    const sign = textSign('💎 LAPIDAÇÃO', '#3a2b52', '#e6d7ff', 4.6);
+    sign.position.set(0, 3.1, -.45); g.add(sign);
+    g.position.copy(LAPID_POS); g.rotation.y = Math.atan2(LAPID_POS.x, LAPID_POS.z); scene.add(g);
+    addObstacle(LAPID_POS.x, LAPID_POS.z, 1.8);
+    atualizarCristalBancada();
+  })();
+
   /* ----- quadro de missões ----- */
   (function board(){
     const g = new THREE.Group();
@@ -2071,6 +2101,14 @@ function buildPlayer(){
   aplicarVisualPicareta();
 }
 function aplicarVisualPicareta(){ const p = PICARETAS[S.up.picareta]; if (!p) return; pickMat.color.setHex(p.cor); pickMat.emissive.setHex(p.brilho); }
+/* O cristal da Bancada de Lapidação brilha na cor do mineral da próxima
+   receita — no nível máximo fica Rubi, o último mineral da escada. */
+function atualizarCristalBancada(){
+  if (!lapidCristalMat) return;
+  const prox = PICARETAS[S.up.picareta + 1];
+  const cor = prox ? MINERALS[prox.fabrica.mineral].cor : MINERALS.rubi.cor;
+  lapidCristalMat.color.setHex(cor); lapidCristalMat.emissive.setHex(cor);
+}
 /* O feixe do capacete acompanha o nível comprado: o comprimento é o
    alcance da luz do nível (FEIXE_COMP) e a base cresce com ele — comprar
    o Capacete deixa o feixe visivelmente mais longo. No nível 0 não há
@@ -3157,7 +3195,7 @@ function strikeRock(dep){
       const agora = performance.now();
       if (agora - lockHintVeioAt > 3000){
         lockHintVeioAt = agora;
-        toast('⛏️ O ' + v.nome + ' exige a ' + PICARETAS[v.picaretaMin - 1].nome + ' (Nv. ' + v.picaretaMin + ') (compre na Loja).');
+        toast('⛏️ O ' + v.nome + ' exige a ' + PICARETAS[v.picaretaMin - 1].nome + ' (Nv. ' + v.picaretaMin + ') (lapide na Bancada de Lapidação).');
         sndDeny();
       }
       return;
@@ -3171,7 +3209,7 @@ function strikeRock(dep){
     const agora = performance.now();
     if (agora - lockHintPicaretaAt > 3000){
       lockHintPicaretaAt = agora;
-      toast('⛏️ O ' + MINERALS[dep.mineral].nome + ' só quebra com a ' + PICARETAS[MREQ].nome + ' (Nv. ' + (MREQ + 1) + ') (compre na Loja).');
+      toast('⛏️ O ' + MINERALS[dep.mineral].nome + ' só quebra com a ' + PICARETAS[MREQ].nome + ' (Nv. ' + (MREQ + 1) + ') (lapide na Bancada de Lapidação).');
       sndDeny();
     }
     return;
@@ -3431,7 +3469,7 @@ function updateDetector(dt){
 }
 
 /* ---------------- Venda ---------------- */
-let nearStall = false, nearShop = false;
+let nearStall = false, nearShop = false, nearLapidar = false;
 function sellAll(bonus){
   const total = invTotal();
   if (total === 0){ toast('🎒 Sua mochila está vazia.'); sndDeny(); return; }
@@ -3613,19 +3651,21 @@ function renderNpcDialog(b){
 let panelOpen = false, panelTab = 'bag';
 function openPanel(tab){
   if (tab === 'shop' && !nearShop) { toast('🛒 A Loja fica na praça do Vale — vá até a barraca azul para comprar.'); sndDeny(); return; }
+  if (tab === 'lapidar' && !nearLapidar) { toast('💎 A Bancada de Lapidação fica na praça do Vale — vá até a bancada do Ferrão.'); sndDeny(); return; }
   panelTab = tab || 'bag'; panelOpen = true;
   $('panelwrap').classList.add('open'); renderPanel();
 }
 function closePanel(){ panelOpen = false; $('panelwrap').classList.remove('open'); }
 function renderPanel(){
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('sel', t.dataset.tab === panelTab));
-  const titles = { bag:'🎒 Mochila', sell:'💰 Ponto de Venda', shop:'🛒 Loja de Equipamentos', missions:'📜 Missões', catalog:'💎 Catálogo de Descobertas', menu:'⚙️ Menu', npc:'🗣️ Conversa' };
+  const titles = { bag:'🎒 Mochila', sell:'💰 Ponto de Venda', shop:'🛒 Loja de Equipamentos', lapidar:'💎 Lapidação', missions:'📜 Missões', catalog:'💎 Catálogo de Descobertas', menu:'⚙️ Menu', npc:'🗣️ Conversa' };
   $('paneltitle').textContent = titles[panelTab];
   const b = $('panelbody');
   if (panelTab === 'bag') renderBag(b);
   else if (panelTab === 'npc') renderNpcDialog(b);
   else if (panelTab === 'sell') renderSell(b);
   else if (panelTab === 'shop') renderShop(b);
+  else if (panelTab === 'lapidar') renderLapidar(b);
   else if (panelTab === 'missions') renderMissions(b);
   else if (panelTab === 'catalog') renderCatalog(b);
   else renderMenu(b);
@@ -3695,6 +3735,7 @@ function renderSell(b){
 function renderShop(b){
   let h = '<div style="font-size:14px;color:var(--muted)">Você tem <b style="color:var(--amber)">🪙 ' + S.moedas + '</b>. Cada melhoria muda o jogo de verdade.</div><div style="height:12px"></div>';
   for (const key of Object.keys(UPGRADES)){
+    if (key === 'picareta') continue; // picaretas não se compram: se lapidam na Bancada de Lapidação
     const u = UPGRADES[key], lvl = S.up[key], maxed = lvl >= u.max;
     let pips = ''; for (let i = 0; i < u.max; i++) pips += '<i class="' + (i < lvl ? 'on' : '') + '"></i>';
     h += '<div class="shopitem"><div class="shead"><span class="sic">' + u.icone + '</span>' +
@@ -3714,6 +3755,7 @@ function renderShop(b){
   b.querySelectorAll('[data-buy]').forEach(btn => btn.onclick = () => buyUpgrade(btn.dataset.buy));
 }
 function buyUpgrade(key){
+  if (key === 'picareta'){ toast('Picaretas se fabricam na Bancada de Lapidação 💎 — a Loja não vende mais picaretas.'); sndDeny(); return; }
   const u = UPGRADES[key], lvl = S.up[key];
   if (lvl >= u.max) return;
   const cost = u.custos[lvl];
@@ -3727,6 +3769,59 @@ function buyUpgrade(key){
   sndBuy(); toast(key === 'picareta' ? '✅ ' + PICARETAS[S.up.picareta].nome + ' equipada! ' + u.efeito[S.up.picareta] : '✅ ' + u.nome + ' agora: ' + u.efeito[S.up[key]], true);
   refreshHUD(); renderPanel();
   saveAuto();
+}
+/* ---------------- Bancada de Lapidação ----------------
+   A picareta não se compra mais: cada degrau da escada é lapidado na
+   bancada do Ferrão com 5 fragmentos do mineral do degrau + moedas
+   (UPGRADES.picareta.custos). Escada rígida, sem pular tier: a receita
+   é sempre a do próximo nível (S.up.picareta + 1). */
+function receitaLapidarEm(){
+  const prox = S.up.picareta + 1;
+  if (prox >= PICARETAS.length) return null; // já tem a Picareta Solar
+  const p = PICARETAS[prox], f = p.fabrica;
+  const moedas = UPGRADES.picareta.custos[S.up.picareta];
+  const frags = S.inv[f.mineral] || 0;
+  let motivo = '';
+  if (frags < f.qtd) motivo = 'Faltam fragmentos de ' + MINERALS[f.mineral].nome + ': você tem ' + frags + ' de ' + f.qtd + '.';
+  else if (S.moedas < moedas) motivo = 'Faltam moedas: você tem 🪙 ' + S.moedas + ' de 🪙 ' + moedas + '.';
+  return { nivel:prox, nome:p.nome, mineral:f.mineral, qtd:f.qtd, moedas:moedas, pode:!motivo, motivo:motivo };
+}
+function lapidarPicaretaEm(){
+  const r = receitaLapidarEm();
+  if (!r) return;
+  if (!r.pode){ toast('💎 ' + r.motivo); sndDeny(); return; }
+  S.inv[r.mineral] -= r.qtd; S.moedas -= r.moedas; S.up.picareta++;
+  toast('💎 ' + PICARETAS[S.up.picareta].nome + ' lapidada! (Nv. ' + S.up.picareta + ')', true);
+  aplicarVisualPicareta();
+  if (S.up.picareta >= 5) unlockAch('a15');
+  atualizarCristalBancada();
+  sndBuy();
+  refreshHUD(); renderPanel();
+  saveAuto();
+}
+function renderLapidar(b){
+  const u = UPGRADES.picareta, lvl = S.up.picareta, r = receitaLapidarEm();
+  let h = '<div style="font-size:14px;color:var(--muted)">Você tem <b style="color:var(--amber)">🪙 ' + S.moedas + '</b>. ' + u.desc + '</div><div style="height:12px"></div>';
+  let pips = ''; for (let i = 0; i < u.max; i++) pips += '<i class="' + (i < lvl ? 'on' : '') + '"></i>';
+  h += '<div class="shopitem"><div class="shead"><span class="sic">⛏️</span>' +
+       '<span class="snm">' + PICARETAS[lvl].nome + '</span><span class="pips">' + pips + '</span></div>' +
+       '<div class="sdesc">Agora: <b style="color:var(--txt)">' + u.efeito[lvl] + '</b>' +
+       '<br/>⚡ +25% de dano em ' + nomesAfinidade(lvl) + '</div></div>';
+  if (!r){
+    h += '<button class="buybtn" disabled>NÍVEL MÁXIMO ✓</button>';
+  } else {
+    const M = MINERALS[r.mineral], frags = S.inv[r.mineral] || 0;
+    h += '<div class="shopitem"><div class="shead"><span class="sic">💎</span>' +
+         '<span class="snm">Lapidar: ' + r.nome + '</span></div>' +
+         '<div class="sdesc">Desbloqueia: <b style="color:var(--teal)">' + u.efeito[r.nivel] + '</b>' +
+         '<br/>⚡ +25% de dano em ' + nomesAfinidade(r.nivel) +
+         '<br/>Receita: <b style="color:var(--txt)">' + r.qtd + '× ' + M.nome + '</b> (você tem ' + frags + ') + <b style="color:var(--txt)">🪙 ' + r.moedas + '</b>' +
+         (r.pode ? '' : '<br/><span style="color:var(--amber)">' + r.motivo + '</span>') + '</div>' +
+         '<button class="buybtn" data-lapidar="1" ' + (r.pode ? '' : 'disabled') + '>💎 Lapidar por ' + r.qtd + '× ' + M.nome + ' + 🪙 ' + r.moedas + '</button></div>';
+  }
+  b.innerHTML = h;
+  const lb = b.querySelector('[data-lapidar]');
+  if (lb) lb.onclick = () => lapidarPicaretaEm();
 }
 /* ---------- Estatísticas do jogador (fim do Quadro de Missões) ----------
    Os recordes vivem em S.stats desde sempre, mas ninguém os via: o Quadro
@@ -4133,6 +4228,7 @@ function setupInput(){
   $('panelwrap').addEventListener('click', e => { if (e.target === $('panelwrap')) closePanel(); });
   document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
     if (t.dataset.tab === 'shop' && !nearShop) { toast('🛒 A Loja fica na praça do Vale — vá até a barraca azul para comprar.'); sndDeny(); return; }
+    if (t.dataset.tab === 'lapidar' && !nearLapidar) { toast('💎 A Bancada de Lapidação fica na praça do Vale — vá até a bancada do Ferrão.'); sndDeny(); return; }
     panelTab = t.dataset.tab; renderPanel();
   }));
   $('ctxbtn').addEventListener('click', () => { if (ctxAction) ctxAction(); });
@@ -4159,6 +4255,7 @@ function updateContext(){
   const p = player.position;
   nearStall = Math.hypot(p.x - STALL_POS.x, p.z - STALL_POS.z) < 5.2;
   nearShop = Math.hypot(p.x - SHOP_POS.x, p.z - SHOP_POS.z) < 7;
+  nearLapidar = Math.hypot(p.x - LAPID_POS.x, p.z - LAPID_POS.z) < 7;
   const nearBoard = Math.hypot(p.x - BOARD_POS.x, p.z - BOARD_POS.z) < 4.6;
   let bauPerto = null;
   for (const bv of bauVisuals){
@@ -4178,6 +4275,8 @@ function updateContext(){
     ctxAction = () => openPanel('sell');
   } else if (nearShop){
     btn.textContent = '🛒 Abrir a loja'; ctxAction = () => openPanel('shop');
+  } else if (nearLapidar){
+    btn.textContent = '💎 Lapidar'; ctxAction = () => openPanel('lapidar');
   } else if (nearBoard){
     btn.textContent = '📜 Ver missões'; ctxAction = () => openPanel('missions');
   } else if (bauPerto){
@@ -4998,6 +5097,7 @@ initDmgNums();
 buildTutMarker();
 lamp.intensity = 0;
 const restored = loadAutoSave();
+atualizarCristalBancada(); // o save pode já ter picareta lapidada: a cor do cristal da bancada acompanha
 verificarColecoes(true); // acerto do boot: save antigo com conjunto já fechado recebe o prêmio atrasado sem toast (o jogador está na tela de abertura; o catálogo mostra ✅ Completo!)
 reiniciarSessaoEm(Date.now()); // a sessão começa agora — depois do acerto de boot (coleções pagam XP no boot e não são "desta sessão")
 if (garantirDiarias() && S.tutorialConcluido) toast('☀️ Metas de hoje no Quadro de Missões — 3 desafios novos todo dia!', true); // dia novo (ou 1ª vez): avisa uma vez por manhã; jogo novo não mostra, porque o tutorial já guia os primeiros passos
