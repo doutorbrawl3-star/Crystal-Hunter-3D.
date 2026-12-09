@@ -774,6 +774,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 95, data: '2026-12-09', titulo: 'Cada mineral tem a sua rocha: Quartzo redondo, Ametista em ponta, Safira em placas, Rubi em lascas', onde: 'Em todo o Vale — cada rocha tem a forma do mineral dela: dá para reconhecer de longe, sem chegar perto' },
   { ciclo: 94, data: '2026-12-09', titulo: '5 picaretas novas: Gelo, Magma, Abismo, Ancestral e Vazio — lapide na Bancada', onde: 'Bancada de Lapidação, na praça — as 5 receitas novas estão na lista, com o dano e o preço de cada uma' },
   { ciclo: 93, data: '2026-12-09', titulo: 'Escolha qual picareta lapidar — e troque entre as que você já tem', onde: 'Bancada de Lapidação, na praça — as receitas agora são uma lista: lapide a que quiser e equipe qualquer uma das suas' },
   { ciclo: 92, data: '2026-12-09', titulo: 'Você não atravessa mais a barraca e a bancada: a colisão da praça foi corrigida', onde: 'Na praça — ande contra a barraca do Bento e a Bancada de Lapidação: você para na borda, sem entrar' },
@@ -3096,27 +3097,35 @@ function rollNucleo(mineralKey, giant){
    forma, tamanho, proporção, cor da pedra e cristal próprios, para o
    jogador reconhecer o mineral de longe. Só visual: nenhuma regra, preço,
    HP, XP, posição, colisão ou respawn muda.
-   - cristalY (altura do cristal) = 0,75 + tamanho*escalaY - 0,28, para o
-     cristal nascer no topo da base, sem flutuar nem ficar enterrado.
+   - topo: metade da altura da geometria em unidades de tamanho;
+     cristalY (altura do cristal) = 0,75 + tamanho*topo*escalaY - 0,28,
+     para o cristal nascer 0,28u abaixo do topo da base, sem flutuar nem
+     ficar enterrado.
    - rachZ: fator da posição das rachaduras na face da frente; a caixa da
      rachadura tem 0,04 de profundidade e fica meio embutida, então o valor
-     segue a silhueta (quase esférica 0,94; octaedro afunila 0,89/0,93;
-     rubi achatado 0,89). */
+     segue a silhueta de cada forma (cone e pirâmide afunilam: 0,44; caixa
+     0,65; cilindro 0,56; esfera 0,98). */
 const ROCK_ID = {
-  quartzo:  { forma:'dodecaedro', tamanho:1.00, escalaY:0.85, corBase:0x9aa0a8, cristal:0.55, cristal2:0.32, emissiva:0.55, rachZ:0.94, pulso:{ periodo:2.0, amp:0.20 } },
-  ametista: { forma:'icosaedro',  tamanho:1.08, escalaY:0.95, corBase:0x6f5a80, cristal:0.60, cristal2:0.34, emissiva:0.55, rachZ:0.94, pulso:{ periodo:2.1, amp:0.21 } },
-  safira:   { forma:'octaedro',   tamanho:0.95, escalaY:1.00, corBase:0x3a4a6e, cristal:0.60, cristal2:0.34, emissiva:0.60, rachZ:0.89, pulso:{ periodo:2.2, amp:0.22 } },
-  rubi:     { forma:'dodecaedro', tamanho:1.18, escalaY:0.65, corBase:0x6e3f47, cristal:0.65, cristal2:0.36, emissiva:0.60, rachZ:0.89, pulso:{ periodo:2.4, amp:0.24 } },
-  gelo:     { forma:'octaedro',   tamanho:1.05, escalaY:1.25, corBase:0x7fa8b8, cristal:0.68, cristal2:0.36, emissiva:0.65, rachZ:0.93, pulso:{ periodo:2.5, amp:0.25 } },
-  magma:    { forma:'dodecaedro', tamanho:1.12, escalaY:0.80, corBase:0x5a2e20, cristal:0.62, cristal2:0.34, emissiva:0.70, rachZ:0.94, pulso:{ periodo:2.6, amp:0.26 } },
-  abismo:   { forma:'icosaedro',  tamanho:1.15, escalaY:1.10, corBase:0x1f3a44, cristal:0.69, cristal2:0.37, emissiva:0.70, rachZ:0.94, pulso:{ periodo:2.8, amp:0.28 } },
-  solar:    { forma:'octaedro',   tamanho:1.20, escalaY:1.30, corBase:0x8a7a44, cristal:0.70, cristal2:0.38, emissiva:0.75, rachZ:0.93, pulso:{ periodo:3.0, amp:0.30 } },
-  ancestral:{ forma:'dodecaedro', tamanho:1.18, escalaY:1.15, corBase:0x6b5a33, cristal:0.72, cristal2:0.39, emissiva:0.70, rachZ:0.94, pulso:{ periodo:3.2, amp:0.32 } },
-  vazio:    { forma:'icosaedro',  tamanho:1.20, escalaY:0.90, corBase:0x2e2440, cristal:0.70, cristal2:0.38, emissiva:0.80, rachZ:0.94, pulso:{ periodo:3.6, amp:0.35 } }
+  quartzo: { forma:'dodecaedro', tamanho:1.00, escalaY:0.85, topo:1.00, corBase:0x9aa0a8, cristal:0.55, cristal2:0.32, emissiva:0.55, rachZ:0.94, pulso:{ periodo:2.0, amp:0.20 } },
+  ametista: { forma:'cone', tamanho:1.08, escalaY:0.95, topo:0.85, corBase:0x6f5a80, cristal:0.60, cristal2:0.34, emissiva:0.55, rachZ:0.44, pulso:{ periodo:2.1, amp:0.21 } },
+  safira: { forma:'caixa', tamanho:0.95, escalaY:1.00, topo:0.35, corBase:0x3a4a6e, cristal:0.60, cristal2:0.34, emissiva:0.60, rachZ:0.65, pulso:{ periodo:2.2, amp:0.22 } },
+  rubi: { forma:'tetraedro', tamanho:1.18, escalaY:0.65, topo:1.00, corBase:0x6e3f47, cristal:0.65, cristal2:0.36, emissiva:0.60, rachZ:0.68, pulso:{ periodo:2.4, amp:0.24 } },
+  gelo: { forma:'esfera', tamanho:1.05, escalaY:1.25, topo:1.00, corBase:0x7fa8b8, cristal:0.68, cristal2:0.36, emissiva:0.65, rachZ:0.98, pulso:{ periodo:2.5, amp:0.25 } },
+  magma: { forma:'icosaedro', tamanho:1.12, escalaY:0.80, topo:1.00, corBase:0x5a2e20, cristal:0.62, cristal2:0.35, emissiva:0.70, rachZ:0.94, pulso:{ periodo:2.6, amp:0.26 } },
+  abismo: { forma:'cilindro', tamanho:1.15, escalaY:1.10, topo:0.90, corBase:0x1f3a44, cristal:0.69, cristal2:0.37, emissiva:0.70, rachZ:0.56, pulso:{ periodo:2.8, amp:0.28 } },
+  ancestral: { forma:'piramide', tamanho:1.18, escalaY:1.15, topo:0.55, corBase:0x6b5a33, cristal:0.72, cristal2:0.38, emissiva:0.70, rachZ:0.44, pulso:{ periodo:3.2, amp:0.32 } },
+  solar: { forma:'icosaedro', tamanho:1.20, escalaY:1.30, topo:1.00, detalhe:1, corBase:0x8a7a44, cristal:0.70, cristal2:0.38, emissiva:0.75, rachZ:0.96, pulso:{ periodo:3.0, amp:0.30 } },
+  vazio: { forma:'octaedro', tamanho:1.20, escalaY:0.90, topo:1.00, corBase:0x2e2440, cristal:0.70, cristal2:0.38, emissiva:0.80, rachZ:0.90, pulso:{ periodo:3.6, amp:0.35 } }
 };
 function rockGeometry(id){
-  if (id.forma === 'icosaedro') return new THREE.IcosahedronGeometry(id.tamanho, 0);
-  if (id.forma === 'octaedro') return new THREE.OctahedronGeometry(id.tamanho, 0);
+  if (id.forma === 'esfera') return new THREE.SphereGeometry(id.tamanho, 12, 8);
+  if (id.forma === 'cone') return new THREE.ConeGeometry(id.tamanho, id.tamanho*1.7, 6);
+  if (id.forma === 'caixa') return new THREE.BoxGeometry(id.tamanho*1.3, id.tamanho*0.7, id.tamanho*1.3);
+  if (id.forma === 'tetraedro') return new THREE.TetrahedronGeometry(id.tamanho);
+  if (id.forma === 'cilindro') return new THREE.CylinderGeometry(id.tamanho*0.45, id.tamanho*0.7, id.tamanho*1.8, 8);
+  if (id.forma === 'piramide') return new THREE.ConeGeometry(id.tamanho*1.05, id.tamanho*1.1, 4);
+  if (id.forma === 'icosaedro') return new THREE.IcosahedronGeometry(id.tamanho, id.detalhe || 0);
+  if (id.forma === 'octaedro') return new THREE.OctahedronGeometry(id.tamanho);
   return new THREE.DodecahedronGeometry(id.tamanho, 0);
 }
 /* Aplica o visual de dano de uma rocha: rachaduras por estágio (0 = nenhuma,
@@ -3273,7 +3282,7 @@ function makeDeposit(mineralKey, x, z, zone, giant, veio, mestre, camada){
   rock.position.y = .75; rock.scale.y = ID.escalaY;
   rock.castShadow = true; rock.receiveShadow = true; inner.add(rock);
   // cristais: o principal nasce no topo da base; o menor acompanha o tamanho dele
-  const cristalY = .75 + ID.tamanho*ID.escalaY - .28;
+  const cristalY = .75 + ID.tamanho*(ID.topo || 1)*ID.escalaY - .28;
   const crysMat = new THREE.MeshStandardMaterial({ color:M.cor, roughness:.18, metalness:.15,
     emissive:(M.brilho !== undefined ? M.brilho : M.cor), emissiveIntensity: ID.emissiva, transparent:true, opacity:.96 });
   const c1 = new THREE.Mesh(new THREE.OctahedronGeometry(ID.cristal, 0), crysMat);
