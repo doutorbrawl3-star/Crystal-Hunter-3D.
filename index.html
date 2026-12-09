@@ -774,6 +774,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 99, data: '2026-12-09', titulo: 'Rochas da mina não nascem mais grudadas — e nenhuma rocha cai na lagoa', onde: 'Na mina (câmara do Cristal Solar e do Vazio): as 9 rochas nascem com 6u entre elas, longe dos pilares da câmara; no Vale, nenhuma rocha — do campo, de gigante ou de evento — nasce dentro da água' },
   { ciclo: 98, data: '2026-12-09', titulo: 'Mais coisa na Loja: 5 níveis novos — e a Broca Nv. 3 fura rochas endurecidas', onde: 'Na Loja, na praça — Mochila Nv. 6, Detector Nv. 5 (115u de alcance), Capacete Nv. 5 (luz de 24u), Botas Nv. 5 (×1,70) e Broca Nv. 3 (dano ×2,5 em rochas endurecidas)' },
   { ciclo: 97, data: '2026-12-09', titulo: 'Tempero com bônus por mineral: um Vazio vale 5× um Quartzo', onde: 'Bancada de Lapidação, na praça — ao temperar, cada slot mostra o bônus do mineral (+1% a +5%); a sorte da picareta agora soma o mineral usado' },
   { ciclo: 96, data: '2026-12-09', titulo: 'O jogo ficou mais difícil: rochas com mais resistência e Rochas Endurecidas', onde: 'Em todo o Vale — cada rocha leva ~6 golpes com a picareta certa; as endurecidas (pedra escura + fragmento de aço) têm 2,5× a resistência' },
@@ -3733,6 +3734,7 @@ function spawnDeposits(){
       if (Math.hypot(x-SHOP_POS.x, z-SHOP_POS.z) < 8) continue;
       if (Math.hypot(x-LAPID_POS.x, z-LAPID_POS.z) < 6) continue;
       if (Math.hypot(x-BOARD_POS.x, z-BOARD_POS.z) < 6) continue;
+      if (Math.hypot(x-LAGOA.x, z-LAGOA.z) < 8) continue; // nada nasce dentro da lagoa (ciclo 99)
       if (Math.hypot(x, z-26) < 6) continue;
       if (used.some(u => Math.hypot(u[0]-x, u[1]-z) < 6)) continue;
       used.push([x,z]); return [x,z];
@@ -3768,11 +3770,23 @@ function spawnDeposits(){
     used.push([x, z]);
   }
   const VAZIO_X = MINE_CENTER.x, VAZIO_Z = MINE_CENTER.z - (MINE_R - 5); // (38, -68) fundo norte da câmara
+  // ciclo 99: as 9 rochas da mina nascem separadas — 6u entre elas, 3u dos
+  // pilares do arco da câmara ((33.5,-62) e (42.5,-62)) e 5u do Vazio;
+  // cada rocha tenta até 40 vezes e é pulada se nenhuma posição passar
+  const PILARES_MINA = [[MINE_CENTER.x-4.5, VAZIO_Z+6], [MINE_CENTER.x+4.5, VAZIO_Z+6]];
+  const minaUsadas = [];
   for (let i = 0; i < 9; i++){
-    const a = rand(0, Math.PI*2), d = rand(3, MINE_R-4.5);
-    const x = MINE_CENTER.x+Math.cos(a)*d, z = MINE_CENTER.z+Math.sin(a)*d;
-    if (Math.hypot(x-VAZIO_X, z-VAZIO_Z) < 5) continue; // nada nasce em cima da câmara secreta
-    makeDeposit(rollMineral('mina'), x, z, 'mina');
+    let ok = false;
+    for (let t = 0; t < 40 && !ok; t++){
+      const a = rand(0, Math.PI*2), d = rand(3, MINE_R-4.5);
+      const x = MINE_CENTER.x+Math.cos(a)*d, z = MINE_CENTER.z+Math.sin(a)*d;
+      if (Math.hypot(x-VAZIO_X, z-VAZIO_Z) < 5) continue; // nada nasce em cima da câmara secreta
+      if (PILARES_MINA.some(p => Math.hypot(x-p[0], z-p[1]) < 3)) continue; // longe dos pilares da câmara
+      if (minaUsadas.some(u => Math.hypot(u[0]-x, u[1]-z) < 6)) continue; // 6u entre as rochas da mina
+      minaUsadas.push([x, z]); used.push([x, z]);
+      makeDeposit(rollMineral('mina'), x, z, 'mina');
+      ok = true;
+    }
   }
   // depósito do Vazio: fixo, garantido e sempre no mesmo lugar (o respawn usa a mesma posição)
   makeDeposit('vazio', VAZIO_X, VAZIO_Z, 'mina');
@@ -4001,6 +4015,9 @@ const mineralRaroAcessivel = () => RARO_POR_PICARETA[S.up.picareta] || 'ametista
 function lugarLivreEvento(x, z){
   if (x < -58 || x > 58 || z < -40 || z > 56) return false;
   if (Math.hypot(x - MINE_CENTER.x, z - MINE_CENTER.z) < MINE_R + 2) return false;
+  // lagoa: 8u basta aqui porque o veio raro checa cada uma das 5 rochas com
+  // esta função (na versão de arquivos só o centro é checado, lá a margem é 12u)
+  if (Math.hypot(x - LAGOA.x, z - LAGOA.z) < 8) return false; // nada nasce dentro da lagoa (ciclo 99)
   if (Math.hypot(x - STALL_POS.x, z - STALL_POS.z) < 6) return false;
   if (Math.hypot(x - SHOP_POS.x, z - SHOP_POS.z) < 7) return false;
   if (Math.hypot(x - BOARD_POS.x, z - BOARD_POS.z) < 6) return false;
