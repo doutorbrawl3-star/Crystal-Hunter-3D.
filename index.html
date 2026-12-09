@@ -809,6 +809,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 105, data: '2026-12-09', titulo: 'O golpe da picareta não teleporta mais: o braço volta ao repouso e segura no alto antes de cravar', onde: 'Minerando qualquer rocha — a cada golpe o braço volta do seguimento ao repouso sem salto, sobe, segura um instante no alto (antecipação) e desce cravando; o impacto continua caindo no mesmo instante do dano' },
   { ciclo: 104, data: '2026-12-09', titulo: 'Lenda do Vale: o feito final — complete as 35 missões', onde: 'No Quadro de Missões — a missão Lenda do Vale (1.500 🪙 + 300 XP) e a conquista 👑 esperam quem completar as 35 missões; o próximo passo agora aponta para ela' },
   { ciclo: 103, data: '2026-12-09', titulo: 'A chuva revela um tesouro: uma rocha rara surge quando ela passa', onde: 'No Vale, quando a Chuva de Cristais termina — a chuva lava o chão e expõe uma rocha rara (a mais rara que a sua picareta quebra) com anel dourado por 120 s; o detector aponta para ela, sem dizer o mineral' },
   { ciclo: 102, data: '2026-12-09', titulo: 'Estalagmites da mina não nascem mais em cima das rochas', onde: 'Na mina, no fundo da caverna onde ficam o Cristal Solar e o Vazio: as 12 estalagmites agora nascem longe das rochas, dos pilares e umas das outras — nenhuma rocha fica enterrada num cone' },
@@ -4382,6 +4383,7 @@ function atualizarCombo(dt){
   atualizarChipCombo(false);
 }
 let miningHeld = false, swingT = 0, struckThisSwing = false;
+let swingPeso = 1, armIni = 0, corpoXIni = 0, corpoYIni = 0, wasMining = false; // ciclo 105: mistura de entrada na mineração
 let lockHintAt = 0; // trava anti-spam da dica de mineração bloqueada (Gelo)
 let lockHintMagmaAt = 0; // trava anti-spam da dica de mineração bloqueada (Magma)
 let lockHintAbismoAt = 0; // trava anti-spam da dica de mineração bloqueada (Abismo)
@@ -6990,6 +6992,28 @@ function resolverColisaoEm(){
     if (d > .001 && d < min){ player.position.x = o.x + dx/d*min; player.position.z = o.z + dz/d*min; }
   }
 }
+// ciclo 105 (item 41, fatia 41a) — pose pura do golpe em 4 fases: recuperação
+// (0–0,22: do seguimento de volta ao repouso), vento (0,22–0,62: braço sobe),
+// espera (0,62–0,75: segura no alto, antecipação) e golpe (0,75–1: desce
+// cravando até o seguimento). A pose em ph=0 é igual à de ph=1, então o ciclo
+// fecha sem salto na virada.
+function poseGolpeEm(ph, arco, seg, inc){
+  ph = Math.max(0, Math.min(1, ph || 0));
+  arco = arco || 2.3; seg = seg || .55; inc = inc || 1;
+  if (ph < .22){
+    const u = ph/.22, e = 1 - Math.pow(1-u, 3);
+    return { braco: seg*(1-e), corpoX: .18*inc*(1-e), corpoY: 0 };
+  }
+  if (ph < .62){
+    const u = (ph-.22)/.4, e = 1 - Math.pow(1-u, 3);
+    return { braco: -arco*e, corpoX: .05*inc*e, corpoY: .1*inc*e };
+  }
+  if (ph < .75){
+    return { braco: -arco, corpoX: .05*inc, corpoY: .1*inc };
+  }
+  const u = (ph-.75)/.25, e = u*u;
+  return { braco: -arco + (arco+seg)*e, corpoX: (.05+.13*e)*inc, corpoY: .1*inc*(1-e) };
+}
 function animate(t){
   requestAnimationFrame(animate);
   const dtReal = Math.min(.05, (t - lastT)/1000 || .016); lastT = t;
@@ -7061,24 +7085,20 @@ function animate(t){
     // picaretas melhores levantam mais alto, cravam mais fundo e inclinam mais o corpo
     const idx = S.up.picareta;
     const arco = 2.3 + .12*idx, seg = .55 + .05*idx, inc = 1 + .08*idx;
-    if (ph < .7){
-      // vento (70% do ciclo): braço sobe com easing de saída cúbico — desacelera e para no alto
-      const u = ph/.7, e = 1 - Math.pow(1-u, 3);
-      pArmR.rotation.x = -arco * e;
-      pBody.rotation.x = .05 * inc * e;   // corpo recua levemente
-      pBody.rotation.y = .1 * inc * e;    // leve torção do tronco
-    } else {
-      // golpe (30% finais): braço desce rápido e acelerando (easing de entrada quadrático),
-      // passando do repouso até +seg (follow-through); corpo inclina para frente
-      const u = (ph-.7)/.3, e = u*u;
-      pArmR.rotation.x = -arco + (arco + seg) * e;
-      pBody.rotation.x = (.05 + .13 * e) * inc;
-      pBody.rotation.y = .1 * inc * (1 - e);
-    }
+    // ciclo 105 — o golpe sem salto: a pose vem da pura poseGolpeEm (4 fases,
+    // contínua na virada do ciclo) e a entrada na mineração mistura da pose
+    // em que o braço estava (sem teleporte).
+    if (!wasMining){ armIni = pArmR.rotation.x; corpoXIni = pBody.rotation.x; corpoYIni = pBody.rotation.y; swingPeso = 0; }
+    wasMining = true;
+    swingPeso = Math.min(1, swingPeso + dt*12);
+    const pose = poseGolpeEm(ph, arco, seg, inc);
+    pArmR.rotation.x = armIni*(1-swingPeso) + pose.braco*swingPeso;
+    pBody.rotation.x = corpoXIni*(1-swingPeso) + pose.corpoX*swingPeso;
+    pBody.rotation.y = corpoYIni*(1-swingPeso) + pose.corpoY*swingPeso;
     pArmL.rotation.x = .25; pLegL.rotation.x = 0; pLegR.rotation.x = 0;
     target.group.position.y = Math.max(0, target.group.position.y - dt*1.4);
   } else {
-    swingT = 0; struckThisSwing = false;
+    swingT = 0; struckThisSwing = false; wasMining = false;
     // ao soltar o botão de minerar, braço e corpo voltam suaves ao repouso/caminhada, sem salto
     const blend = Math.min(1, dt*18);
     let armTarget;
