@@ -765,6 +765,19 @@ const ACHIEVEMENTS = [
   { id:'a34', icone:'🔥', nome:'Em ritmo!', desc:'Acerte 10 golpes seguidos sem parar — o combo está no ar.', tipo:'combo', alvo:10 }
 ];
 
+/* Novidades: o que mudou em cada atualização, a mais nova primeiro.
+   Aparece completo no menu inicial e com as 3 últimas no Quadro de
+   Missões — para quem testa ver a diferença na hora, e onde olhar. */
+const NOVIDADES = [
+  { ciclo: 91, data: '2026-12-08', titulo: 'Painel de novidades: o que mudou em cada atualização', onde: 'Aqui mesmo — no menu inicial, seção 📰 Novidades — e no topo do Quadro de Missões' },
+  { ciclo: 90, data: '2026-12-08', titulo: 'Veio Grande de Quartzo a leste, com feixe de luz: 5 rochas e bônus de 450 🪙 + 95 XP', onde: 'A leste do Vale, em (46, 10) — precisa da Picareta de Quartzo (Nv. 2)' },
+  { ciclo: 89, data: '2026-12-08', titulo: 'Rochas em camadas: 3 rochas escondem um núcleo mais raro — quebre a casca e o núcleo aparece', onde: 'No Vale: Quartzo→Ametista em (-52, 4), Ametista→Safira em (-16, -48), Safira→Rubi em (10, -78)' },
+  { ciclo: 88, data: '2026-12-08', titulo: 'Cada mineral brilha na cor certa: o Quartzo brilha azul-claro e o Vazio, violeta vivo', onde: 'Nas rochas do Vale e na câmara secreta do Vazio' },
+  { ciclo: 87, data: '2026-12-08', titulo: 'O cartão do próximo passo fala igual nas duas versões do jogo', onde: 'No menu inicial, cartão 🎯 Próximo passo' },
+  { ciclo: 86, data: '2026-12-08', titulo: 'O dia do jogo agora é o dia do seu celular: metas e mineral em alta viram à meia-noite', onde: 'No Quadro de Missões — Metas de hoje e 🔥 Em alta hoje' },
+  { ciclo: 85, data: '2026-12-08', titulo: 'As letras do jogo agora moram no jogo: Chakra Petch + Rubik sem depender da internet', onde: 'Em todo o jogo — títulos, botões e HUD, mesmo offline' }
+];
+
 /* Bento, o vendedor da barraca: 4 níveis derivados do TOTAL de moedas
    ganhas com vendas (S.stats.vendidoMoedas — o mesmo valor que as missões
    de venda usam). Nenhum campo novo no save: saves antigos abrem no nível
@@ -1468,6 +1481,17 @@ function htmlCartaoProximoPassoEm(){
     '<div style="font-size:15px;font-weight:700;margin-bottom:4px">🎯 Próximo passo</div>' +
     '<div style="font-size:15px;font-weight:700;color:var(--amber);line-height:1.45">' + passo.texto + '</div>' +
     '<div style="color:var(--muted);font-size:13px;line-height:1.5;margin-top:4px">' + passo.detalhe + '</div></div>';
+}
+/* O HTML das novidades — uma só função para o menu (todas) e o Quadro
+   (as 3 últimas), no mesmo padrão das linhas de coleção/conquista. */
+function htmlNovidadesEm(limite){
+  const lista = (typeof limite === 'number') ? NOVIDADES.slice(0, limite) : NOVIDADES;
+  let h = '';
+  for (const n of lista){
+    const dp = n.data.split('-');
+    h += '<div class="achrow"><span class="aic">📰</span><span><b>Ciclo ' + n.ciclo + ' — ' + n.titulo + '</b><small>📅 ' + dp[2] + '/' + dp[1] + ' · Onde olhar: ' + n.onde + '</small></span></div>';
+  }
+  return h;
 }
 function updateObjective(){
   const o = $('objtext');
@@ -5623,6 +5647,9 @@ function renderMissions(b){
     h += '</div>';
   });
   h += '<p style="color:var(--muted);font-size:13px;line-height:1.5;margin:2px 2px 14px">Novas metas todo dia — complete as 3 e ganhe a conquista Rotina de minerador. 📅</p>';
+  h += '<div class="secttl">📰 Novidades</div>';
+  h += htmlNovidadesEm(3);
+  h += '<p style="color:var(--muted);font-size:13px;line-height:1.5;margin:2px 2px 14px">A lista completa está no menu inicial.</p>';
   for (const m of MISSIONS){
     const prog = Math.min(missionProgress(m), m.meta), done = prog >= m.meta, claimed = !!S.missoesResgatadas[m.id];
     const recomp = '🪙' + m.recompensa.moedas + (m.recompensa.xp ? ' · +' + m.recompensa.xp + ' XP' : '');
@@ -5724,6 +5751,9 @@ function renderMenu(b){
     '<div class="help">' +
     saveStatus +
     htmlCartaoProximoPassoEm() +
+    '<div class="secttl">📰 Novidades</div>' +
+    htmlNovidadesEm() +
+    '<p style="color:var(--muted);font-size:13px;line-height:1.5;margin:2px 2px 14px">O que mudou em cada atualização — e onde olhar para testar. As 3 últimas também estão no Quadro de Missões.</p>' +
     '<button class="bigbtn" id="expbtn">⬇️ Exportar progresso (.json)</button>' +
     '<button class="ghostbtn" id="impbtn">⬆️ Importar progresso</button>' +
     '<button class="ghostbtn" id="sndbtn">' + (S.som ? '🔊 Som: ligado' : '🔇 Som: desligado') + '</button>' +
