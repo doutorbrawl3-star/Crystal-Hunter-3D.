@@ -769,6 +769,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 93, data: '2026-12-09', titulo: 'Escolha qual picareta lapidar — e troque entre as que você já tem', onde: 'Bancada de Lapidação, na praça — as receitas agora são uma lista: lapide a que quiser e equipe qualquer uma das suas' },
   { ciclo: 92, data: '2026-12-09', titulo: 'Você não atravessa mais a barraca e a bancada: a colisão da praça foi corrigida', onde: 'Na praça — ande contra a barraca do Bento e a Bancada de Lapidação: você para na borda, sem entrar' },
   { ciclo: 91, data: '2026-12-08', titulo: 'Painel de novidades: o que mudou em cada atualização', onde: 'Aqui mesmo — no menu inicial, seção 📰 Novidades — e no topo do Quadro de Missões' },
   { ciclo: 90, data: '2026-12-08', titulo: 'Veio Grande de Quartzo a leste, com feixe de luz: 5 rochas e bônus de 450 🪙 + 95 XP', onde: 'A leste do Vale, em (46, 10) — precisa da Picareta de Quartzo (Nv. 2)' },
@@ -833,6 +834,7 @@ function freshState(){
     up:{ picareta:0, mochila:0, detector:0, capacete:0, botas:0, broca:0 },
     missoesResgatadas:{}, conquistas:{},
     lapidacao:null,
+    picaretas:{}, // mapa nível → registro da lapidação de cada picareta fabricada (ciclo 93); S.lapidacao segue como espelho da picareta na mão
     estacao:{ lapidadas:0, nivel:1 }, // nível da Bancada de Lapidação (21d): sobe por picaretas lapidadas e libera slots de tempero
     diarias:null,
     veios:{},
@@ -1252,7 +1254,7 @@ function unlockAch(id){
   saveAuto();
 }
 function missionProgress(m){
-  if (m.tipo==='picareta') return S.up.picareta;
+  if (m.tipo==='picareta') return maiorPicaretaEm(); // o maior nível FABRICADO (ciclo 93): equipar um tier menor nunca desmarca m15/m19
   if (m.tipo==='detector') return S.up.detector;
   if (m.tipo==='rochas') return S.stats.rochas;
   if (m.tipo==='vendido') return S.stats.vendidoMoedas;
@@ -2983,16 +2985,20 @@ function buildPlayer(){
   aplicarVisualPicareta();
 }
 function aplicarVisualPicareta(){ const p = PICARETAS[S.up.picareta]; if (!p) return; pickMat.color.setHex(p.cor); pickMat.emissive.setHex(p.brilho); pickMat.emissiveIntensity = intensidadeQualidadeEm(qualidadeAtualEm()); }
-/* O cristal da Bancada de Lapidação brilha na cor do mineral da próxima
-   receita — no nível máximo fica Rubi, o último mineral da escada.
+/* O cristal da Bancada de Lapidação brilha na cor do mineral da primeira
+   receita pendente — sem pendente, segue a picareta equipada.
    Devolve o mineral da receita (null sem material). O núcleo vivo do
    cristal (ciclo 79) acompanha: ganha a cor de brilho do mineral novo e
    o período/amplitude de pulso dele; antes de o vivo existir, os guardas
    pulam sem erro. */
 function atualizarCristalBancada(){
   if (!lapidCristalMat) return null;
-  const prox = PICARETAS[S.up.picareta + 1];
-  const mineral = prox ? prox.fabrica.mineral : 'rubi';
+  // ciclo 93: o cristal segue a PRIMEIRA receita pendente da lista (a
+  // menor picareta ainda não fabricada); sem pendente, o mineral da
+  // fabrica da picareta equipada (Madeira não tem fabrica: Rubi).
+  const pendente = receitasLapidarEm().find(r => r && !r.jaTem);
+  const equipada = PICARETAS[S.up.picareta];
+  const mineral = pendente ? pendente.mineral : (equipada && equipada.fabrica ? equipada.fabrica.mineral : 'rubi');
   const cor = MINERALS[mineral].cor;
   lapidCristalMat.color.setHex(cor); lapidCristalMat.emissive.setHex(cor);
   if (lapidNucleoVivo && lapidEntradaViva){
@@ -4895,18 +4901,79 @@ function buyUpgrade(key){
 /* ---------------- Bancada de Lapidação ----------------
    A picareta não se compra mais: cada degrau da escada é lapidado na
    bancada do Ferrão com 5 fragmentos do mineral do degrau + moedas
-   (UPGRADES.picareta.custos). Escada rígida, sem pular tier: a receita
-   é sempre a do próximo nível (S.up.picareta + 1). */
-function receitaLapidarEm(){
-  const prox = S.up.picareta + 1;
-  if (prox >= PICARETAS.length) return null; // já tem a Picareta Solar
+   (UPGRADES.picareta.custos). Ciclo 93: a escada deixou de ser rígida —
+   o jogador escolhe QUAL picareta lapidar (receitaLapidarEm com nível)
+   e troca entre as que já fabricou (equiparPicaretaEm). As fabricadas
+   vivem em S.picaretas (nível → registro); S.lapidacao segue como
+   espelho do registro da picareta NA MÃO (null na Madeira). */
+/* A picareta de Madeira (nível 0) sempre conta como possuída; os tiers
+   1..5 contam quando há registro deles em S.picaretas. */
+function temPicaretaEm(nivel){
+  if (nivel === 0) return true;
+  if (typeof nivel !== 'number' || !isFinite(nivel) || nivel < 1 || nivel > 5) return false;
+  return !!(S && S.picaretas && typeof S.picaretas === 'object' && S.picaretas[nivel]);
+}
+/* O maior nível fabricado (0 = nenhuma além da Madeira). É ele que as
+   missões 'picareta' e a conquista a15 contam: nunca desce ao equipar
+   um tier menor. */
+function maiorPicaretaEm(){
+  let maior = 0;
+  for (let n = 1; n <= 5; n++) if (temPicaretaEm(n)) maior = n;
+  return maior;
+}
+/* Os níveis fabricados, em ordem crescente (sem a Madeira). */
+function picaretasPossuidasEm(){
+  const lista = [];
+  for (let n = 1; n <= 5; n++) if (temPicaretaEm(n)) lista.push(n);
+  return lista;
+}
+/* O registro da lapidação de um nível (null sem ele — Madeira inclusa). */
+function registroPicaretaEm(nivel){
+  if (!temPicaretaEm(nivel) || nivel === 0) return null;
+  const reg = S.picaretas[nivel];
+  return (reg && typeof reg === 'object') ? reg : null;
+}
+/* A sorte de um registro qualquer: temperos × 2 (0 sem registro válido). */
+function sorteDeRegistroEm(registro){
+  if (!registro || typeof registro !== 'object' || !Array.isArray(registro.temperos)) return 0;
+  return registro.temperos.filter(m => typeof m === 'string').length * TEMPERO.sortePorFragmento;
+}
+/* Troca a picareta da mão por uma já fabricada — SEM toast/UI (a UI fica
+   no handler do painel). Ao trocar, S.up.picareta vira o nível e
+   S.lapidacao vira o registro dela (null na Madeira). Equipar a que já
+   está na mão é ok com jaEquipada true; equipar sem ter é ok false. */
+function equiparPicaretaEm(nivel){
+  const p = (typeof nivel === 'number' && isFinite(nivel)) ? PICARETAS[nivel] : null;
+  if (!p) return { ok:false, motivo:'Picareta inválida.', nome:'', nivel:nivel, jaEquipada:false };
+  if (!temPicaretaEm(nivel)) return { ok:false, motivo:'Você ainda não lapidou a ' + p.nome + '.', nome:p.nome, nivel:nivel, jaEquipada:false };
+  if (S.up.picareta === nivel) return { ok:true, motivo:'', nome:p.nome, nivel:nivel, jaEquipada:true };
+  S.up.picareta = nivel;
+  S.lapidacao = registroPicaretaEm(nivel);
+  return { ok:true, motivo:'', nome:p.nome, nivel:nivel, jaEquipada:false };
+}
+/* A receita de lapidar um nível: sem argumento é a próxima da escada
+   (S.up.picareta + 1, o comportamento de sempre); com argumento é a
+   receita daquele nível. Fora de 1..5 vale null. Picareta já fabricada
+   (jaTem) nunca pode: o motivo manda equipar na Bancada. */
+function receitaLapidarEm(nivelAlvo){
+  const prox = (nivelAlvo === undefined || nivelAlvo === null) ? S.up.picareta + 1 : nivelAlvo;
+  if (typeof prox !== 'number' || !isFinite(prox) || prox < 1 || prox > 5) return null;
   const p = PICARETAS[prox], f = p.fabrica;
-  const moedas = UPGRADES.picareta.custos[S.up.picareta];
+  if (!f) return null;
+  const moedas = UPGRADES.picareta.custos[prox - 1];
+  const jaTem = temPicaretaEm(prox);
+  if (jaTem) return { nivel:prox, nome:p.nome, mineral:f.mineral, qtd:f.qtd, moedas:moedas, pode:false, motivo:'Você já tem a ' + p.nome + ' — equipe-a na Bancada de Lapidação.', jaTem:true };
   const frags = S.inv[f.mineral] || 0;
   let motivo = '';
   if (frags < f.qtd) motivo = 'Faltam fragmentos de ' + MINERALS[f.mineral].nome + ': você tem ' + frags + ' de ' + f.qtd + '.';
   else if (S.moedas < moedas) motivo = 'Faltam moedas: você tem 🪙 ' + S.moedas + ' de 🪙 ' + moedas + '.';
-  return { nivel:prox, nome:p.nome, mineral:f.mineral, qtd:f.qtd, moedas:moedas, pode:!motivo, motivo:motivo };
+  return { nivel:prox, nome:p.nome, mineral:f.mineral, qtd:f.qtd, moedas:moedas, pode:!motivo, motivo:motivo, jaTem:false };
+}
+/* As receitas dos 5 tiers (1..5), na ordem da escada. */
+function receitasLapidarEm(){
+  const lista = [];
+  for (let n = 1; n <= 5; n++) lista.push(receitaLapidarEm(n));
+  return lista;
 }
 /* Concluir a lapidação: SÓ aqui a receita é cobrada (revalidada na hora)
    e a picareta é entregue. `resultados` são as 5 facetas do mini-jogo
@@ -4918,13 +4985,15 @@ function receitaLapidarEm(){
    Fatia 21d: o 4º argumento é o tempero (fragmentos de outros minerais,
    1 por slot da Bancada) — validado e cobrado junto com a receita, aqui
    no CONCLUIR; sem ele a picareta sai sem tempero, como nas fatias
-   anteriores. O racho custa 1 fragmento de tempero (o último escolhido)
+   anteriores. Ciclo 93: o 5º argumento é o nível alvo — sem ele vale a
+   próxima da escada; o registro vai para S.picaretas[nivel] e a picareta
+   nova só vai para a mão quando é maior que a atual. O racho custa 1 fragmento de tempero (o último escolhido)
    quando a picareta leva tempero; sem tempero, só custa a qualidade.
    Cada lapidação conta para o nível da Bancada (S.estacao), que nunca
    desce. Devolve os temperos guardados, perdeuTempero, subiuEstacao,
    nivelEstacao e slots (false quando a receita não pode ser paga). */
-function lapidarPicaretaEm(resultados, carga, temperos){
-  const r = receitaLapidarEm();
+function lapidarPicaretaEm(resultados, carga, temperos, nivelAlvo){
+  const r = receitaLapidarEm(nivelAlvo);
   if (!r) return false;
   if (!r.pode){ toast('💎 ' + r.motivo); sndDeny(); return false; }
   const motivoTempero = validarTemperosEm(temperos, r.mineral);
@@ -4933,7 +5002,6 @@ function lapidarPicaretaEm(resultados, carga, temperos){
   if (Array.isArray(temperos)) temperos.forEach(m => { if (typeof m === 'string' && m) escolhidos.push(m); });
   S.inv[r.mineral] -= r.qtd; S.moedas -= r.moedas;
   escolhidos.forEach(m => { S.inv[m] -= 1; }); // o tempero é cobrado junto com a receita, só no CONCLUIR
-  S.up.picareta++;
   const res = facetarResumoEm(resultados);
   const cargaValida = (carga === 'na-faixa' || carga === 'fraca' || carga === 'racho') ? carga : 'fraca';
   const qualidade = qualidadeLapidarEm(res.perfeitos, res.total, cargaValida);
@@ -4943,7 +5011,15 @@ function lapidarPicaretaEm(resultados, carga, temperos){
     temperosGuardados = temperosGuardados.slice(0, -1); // o racho perde o último tempero escolhido — os fragmentos pagos não voltam
     perdeuTempero = true;
   }
-  S.lapidacao = { nivel:S.up.picareta, perfeitos:res.perfeitos, acertos:res.acertos, total:res.total, estrelas:res.estrelas, carga:cargaValida, qualidade:qualidade, temperos:temperosGuardados };
+  // ciclo 93: o registro vai SEMPRE para S.picaretas[nivel] — inclusive
+  // sem mini-jogo, quando sai o registro padrão Comum do resumo vazio.
+  // Equipar (mão + espelho S.lapidacao) SÓ quando o nível é maior que o
+  // da mão: fabricar um tier menor não rebaixa ninguém — fica guardada.
+  const registro = { nivel:r.nivel, perfeitos:res.perfeitos, acertos:res.acertos, total:res.total, estrelas:res.estrelas, carga:cargaValida, qualidade:qualidade, temperos:temperosGuardados };
+  if (!S.picaretas || typeof S.picaretas !== 'object' || Array.isArray(S.picaretas)) S.picaretas = {};
+  S.picaretas[r.nivel] = registro;
+  const equipou = r.nivel > S.up.picareta;
+  if (equipou){ S.up.picareta = r.nivel; S.lapidacao = registro; }
   // Níveis da estação (21d): cada picareta que sai da Bancada conta para
   // o nível dela, sem custo extra; o nível é recalculado pelos degraus e
   // nunca desce.
@@ -4954,14 +5030,15 @@ function lapidarPicaretaEm(resultados, carga, temperos){
   S.estacao.nivel = nivelEstacaoEm(S.estacao.lapidadas);
   const subiuEstacao = S.estacao.nivel > nivelAntes;
   const slots = slotsTemperoEm();
-  const sorte = sortePicaretaEm(); // lê os temperos já guardados em S.lapidacao (depois do racho)
-  let msg = '💎 ' + PICARETAS[S.up.picareta].nome + ' lapidada! ' + qualidadeTextoEm(qualidade) + ' — Brilho ' + res.perfeitos + '/5';
+  const sorte = sorteDeRegistroEm(registro); // a sorte DESTA lapidação (a da mão só coincide quando equipou)
+  let msg = '💎 ' + PICARETAS[r.nivel].nome + ' lapidada! ' + qualidadeTextoEm(qualidade) + ' — Brilho ' + res.perfeitos + '/5';
   if (sorte > 0) msg += ' · 🍀 Sorte +' + sorte + '%';
   if (perdeuTempero) msg += ' · 💔 1 tempero perdido no racho';
   if (subiuEstacao) msg += ' · 🔨 A Bancada subiu para o Nv. ' + S.estacao.nivel + ' — agora são ' + slots + ' slots de tempero!';
+  if (!equipou) msg += ' · guardada na Bancada — equipe quando quiser usar';
   toast(msg, true);
   aplicarVisualPicareta();
-  if (S.up.picareta >= 5) unlockAch('a15');
+  if (maiorPicaretaEm() >= 5) unlockAch('a15');
   atualizarCristalBancada();
   sndBuy();
   refreshHUD(); renderPanel();
@@ -4969,48 +5046,64 @@ function lapidarPicaretaEm(resultados, carga, temperos){
   return { ok:true, temperos:temperosGuardados, perdeuTempero:perdeuTempero, subiuEstacao:subiuEstacao, nivelEstacao:S.estacao.nivel, slots:slots };
 }
 function renderLapidar(b){
-  const u = UPGRADES.picareta, lvl = S.up.picareta, r = receitaLapidarEm();
+  const u = UPGRADES.picareta;
   // o painel abre com a linha da estação (21d): é ela que diz quantos
-  // slots de tempero a próxima picareta pode levar e quantas lapidações
+  // slots de tempero uma lapidação pode levar e quantas lapidações
   // faltam para o próximo nível da Bancada
   let h = '<div style="font-size:14px;color:var(--muted)">' + textoEstacaoEm() + '</div><div style="height:8px"></div>';
   h += '<div style="font-size:14px;color:var(--muted)">Você tem <b style="color:var(--amber)">🪙 ' + S.moedas + '</b>. ' + u.desc + '</div><div style="height:12px"></div>';
-  let pips = ''; for (let i = 0; i < u.max; i++) pips += '<i class="' + (i < lvl ? 'on' : '') + '"></i>';
-  // brilho da lapidação que fez a picareta atual (só aparece quando o nível
-  // registrado é o nível atual — picareta de Madeira nunca foi lapidada)
-  const brilho = (S.lapidacao && S.lapidacao.nivel === lvl && lvl > 0)
-    ? '<br/><span style="color:#ffc21c">' + facetarEstrelasEm(S.lapidacao.perfeitos) + ' Brilho ' + S.lapidacao.perfeitos + '/5</span>' : '';
-  // qualidade da lapidação que fez a picareta atual (21c): só aparece com
-  // o brilho e quando a lapidação registrada tem qualidade válida —
-  // lapidação antiga (sem o campo) não mostra nada
-  const qualidadeLinha = (S.lapidacao && S.lapidacao.nivel === lvl && lvl > 0 && qualidadeTextoEm(S.lapidacao.qualidade))
-    ? ' · ' + qualidadeTextoEm(S.lapidacao.qualidade) : '';
-  // sorte do tempero da lapidação que fez a picareta atual (21d): aparece
-  // junto com o brilho e a qualidade — textoSorteEm devolve null quando a
-  // lapidação guardada não é desta picareta ou não tem tempero
-  const sorteLinha = (lvl > 0 && textoSorteEm()) ? ' · ' + textoSorteEm() : '';
-  // eventos raros da sorte (21e): linha própria embaixo — textoSorteEventosEm
-  // devolve null quando a picareta não tem tempero (sorte 0)
-  const eventosLinha = (lvl > 0 && textoSorteEventosEm()) ? '<br/>' + textoSorteEventosEm() : '';
-  h += '<div class="shopitem"><div class="shead"><span class="sic">⛏️</span>' +
-       '<span class="snm">' + PICARETAS[lvl].nome + '</span><span class="pips">' + pips + '</span></div>' +
-       '<div class="sdesc">Agora: <b style="color:var(--txt)">' + u.efeito[lvl] + '</b>' +
-       '<br/>⚡ +25% de dano em ' + nomesAfinidade(lvl) + brilho + qualidadeLinha + sorteLinha + eventosLinha + '</div></div>';
-  if (!r){
-    h += '<button class="buybtn" disabled>NÍVEL MÁXIMO ✓</button>';
-  } else {
-    const M = MINERALS[r.mineral], frags = S.inv[r.mineral] || 0;
-    h += '<div class="shopitem"><div class="shead"><span class="sic">💎</span>' +
-         '<span class="snm">Lapidar: ' + r.nome + '</span></div>' +
-         '<div class="sdesc">Desbloqueia: <b style="color:var(--teal)">' + u.efeito[r.nivel] + '</b>' +
-         '<br/>⚡ +25% de dano em ' + nomesAfinidade(r.nivel) +
-         '<br/>Receita: <b style="color:var(--txt)">' + r.qtd + '× ' + M.nome + '</b> (você tem ' + frags + ') + <b style="color:var(--txt)">🪙 ' + r.moedas + '</b>' +
-         (r.pode ? '' : '<br/><span style="color:var(--amber)">' + r.motivo + '</span>') + '</div>' +
-         '<button class="buybtn" data-lapidar="1" ' + (r.pode ? '' : 'disabled') + '>💎 Lapidar por ' + r.qtd + '× ' + M.nome + ' + 🪙 ' + r.moedas + '</button></div>';
-  }
+  // ciclo 93: a Bancada lista os 5 TIERS — lapide o que quiser e equipe
+  // qualquer picareta já fabricada; cada tier mostra o registro DELA
+  // (brilho, qualidade, sorte e odds de eventos da sua lapidação).
+  receitasLapidarEm().forEach(r => {
+    if (!r) return;
+    const nivel = r.nivel, M = MINERALS[r.mineral], frags = S.inv[r.mineral] || 0;
+    const fabricada = !!r.jaTem, emUso = S.up.picareta === nivel, reg = registroPicaretaEm(nivel);
+    let pips = ''; for (let i = 0; i < u.max; i++) pips += '<i class="' + (i < nivel ? 'on' : '') + '"></i>';
+    let desc = 'Efeito: <b style="color:var(--txt)">' + u.efeito[nivel] + '</b>' +
+      '<br/>⚡ +25% de dano em ' + nomesAfinidade(nivel) +
+      '<br/>Receita: <b style="color:var(--txt)">' + r.qtd + '× ' + M.nome + '</b> (você tem ' + frags + ') + <b style="color:var(--txt)">🪙 ' + r.moedas + '</b>';
+    if (fabricada){
+      desc += '<br/><span style="color:var(--teal)">✓ Já lapidada</span>';
+      if (reg){
+        desc += '<br/><span style="color:#ffc21c">' + facetarEstrelasEm(reg.perfeitos || 0) + ' Brilho ' + (reg.perfeitos || 0) + '/5</span>';
+        if (qualidadeTextoEm(reg.qualidade)) desc += '<br/>' + qualidadeTextoEm(reg.qualidade);
+        const sTx = textoSorteEm(null, reg); if (sTx) desc += '<br/>' + sTx;
+        const eTx = textoSorteEventosEm(null, reg); if (eTx) desc += '<br/>' + eTx;
+      }
+      if (!emUso) desc += '<br/>Equipe para usar esta picareta — o dano, o ritmo e as travas passam a ser os dela.';
+    } else if (!r.pode){
+      desc += '<br/><span style="color:var(--amber)">' + r.motivo + '</span>';
+    }
+    h += '<div class="shopitem"><div class="shead"><span class="sic">' + (fabricada ? '⛏️' : '💎') + '</span>' +
+         '<span class="snm">' + r.nome + ' · Nv. ' + nivel + '</span><span class="pips">' + pips + '</span></div>' +
+         '<div class="sdesc">' + desc + '</div>';
+    if (emUso) h += '<button class="buybtn" disabled>✓ EM USO</button>';
+    else if (fabricada) h += '<button class="buybtn" data-equipar="' + nivel + '">⛏️ EQUIPAR</button>';
+    else h += '<button class="buybtn" data-lapidar="' + nivel + '" ' + (r.pode ? '' : 'disabled') + '>💎 Lapidar por ' + r.qtd + '× ' + M.nome + ' + 🪙 ' + r.moedas + '</button>';
+    h += '</div>';
+  });
   b.innerHTML = h;
-  const lb = b.querySelector('[data-lapidar]');
-  if (lb) lb.onclick = () => abrirFacetar();
+  b.querySelectorAll('[data-lapidar]').forEach(lb => {
+    lb.onclick = () => abrirFacetar(parseInt(lb.getAttribute('data-lapidar'), 10));
+  });
+  b.querySelectorAll('[data-equipar]').forEach(eb => {
+    eb.onclick = () => {
+      const nivel = parseInt(eb.getAttribute('data-equipar'), 10);
+      const res = equiparPicaretaEm(nivel);
+      if (!res.ok){ toast(res.motivo); sndDeny(); return; }
+      if (res.jaEquipada){ toast(res.nome + ' já está na sua mão.'); }
+      else {
+        let msg = res.nome + ' equipada!';
+        const s = sorteDeRegistroEm(registroPicaretaEm(nivel));
+        if (s > 0) msg += ' · 🍀 Sorte +' + s + '%';
+        toast(msg, true);
+      }
+      aplicarVisualPicareta();
+      atualizarCristalBancada();
+      refreshHUD(); renderPanel(); saveAuto();
+    };
+  });
 }
 
 /* ---------------- Mini-jogo Facetar (Lapidação 21b) ----------------
@@ -5223,9 +5316,13 @@ function sortearDropSorteEm(mineralKey, sorte, rng){
   const r = (typeof rng === 'function') ? rng() : Math.random();
   return r < chance ? alvo : null;
 }
-/* A linha '🍀 Sorte +4%' (null sem tempero). */
-function textoSorteEm(){
-  const s = sortePicaretaEm();
+/* A linha '🍀 Sorte +4%' (null sem tempero). Ciclo 93: aceita um
+   registro opcional como 2º argumento (ou 1º) — com ele, a sorte é a
+   DESTA picareta; sem ele, a da picareta na mão (S.lapidacao), como
+   sempre foi. */
+function textoSorteEm(_ignorado, registro){
+  const reg = (registro !== undefined) ? registro : ((typeof _ignorado === 'object' && _ignorado !== null) ? _ignorado : undefined);
+  const s = (reg !== undefined) ? sorteDeRegistroEm(reg) : sortePicaretaEm();
   if (s <= 0) return null;
   return '🍀 Sorte +' + s + '%';
 }
@@ -5263,9 +5360,11 @@ function sortearTipoEventoEm(ultimoTipo, sorte, rng){
   }
   return candidatos[candidatos.length - 1];
 }
-/* A linha '🌟 Eventos raros: 71% dos eventos' (null sem sorte). */
-function textoSorteEventosEm(){
-  const s = sortePicaretaEm();
+/* A linha '🌟 Eventos raros: 71% dos eventos' (null sem sorte). Aceita
+   o mesmo registro opcional de textoSorteEm (ciclo 93). */
+function textoSorteEventosEm(_ignorado, registro){
+  const reg = (registro !== undefined) ? registro : ((typeof _ignorado === 'object' && _ignorado !== null) ? _ignorado : undefined);
+  const s = (reg !== undefined) ? sorteDeRegistroEm(reg) : sortePicaretaEm();
   if (s <= 0) return null;
   return '🌟 Eventos raros: ' + chanceEventoRaroEm(s) + '% dos eventos';
 }
@@ -5342,12 +5441,12 @@ function atualizarFacetUI(){
   $('facetprog').innerHTML = prog;
 }
 function pararFacetRaf(){ if (facet && facet.raf) cancelAnimationFrame(facet.raf); if (facet) facet.raf = 0; }
-function abrirFacetar(){
-  const r = receitaLapidarEm();
+function abrirFacetar(nivelAlvo){
+  const r = receitaLapidarEm(nivelAlvo);
   if (!r) return;
   if (!r.pode){ toast('💎 ' + r.motivo); sndDeny(); return; }
   fecharFacetar();
-  facet = { resultados:[], tempo:0, pos:0, raf:0, ultimo:0, pronto:false };
+  facet = { resultados:[], tempo:0, pos:0, raf:0, ultimo:0, pronto:false, nivel:r.nivel };
   desenharFacetas(); atualizarFacetUI();
   $('facetresult').textContent = '';
   $('facetbtn').style.display = '';
@@ -5432,7 +5531,7 @@ function abrirCarga(){
   // temperos (21d): a escolha de tempero desta lapidação — um mineral por
   // slot (null = vazio), só em memória: nada é cobrado até o CONCLUIR, e
   // fechar no ✕ cancela tudo sem gastar nada
-  carga = { tempo:0, segurando:false, resultado:null, raf:0, ultimo:0, temperos:[] };
+  carga = { tempo:0, segurando:false, resultado:null, raf:0, ultimo:0, temperos:[], nivel: facet ? facet.nivel : undefined };
   $('cargaresult').textContent = '';
   $('cargabtn').style.display = '';
   $('cargadone').style.display = 'none';
@@ -5488,9 +5587,10 @@ function concluirCarga(){
   const resultados = facet.resultados.slice();
   const resultado = carga.resultado;
   const temperos = (carga.temperos || []).slice(); // capturado antes do fecharCarga (que zera a sessão)
+  const nivelAlvo = carga.nivel; // o tier escolhido na lista da Bancada (ciclo 93), capturado antes do fecharCarga
   fecharCarga();
   fecharFacetar();
-  lapidarPicaretaEm(resultados, resultado, temperos); // SÓ aqui a receita é cobrada (revalidada) e a picareta entregue — o tempero escolhido vai junto
+  lapidarPicaretaEm(resultados, resultado, temperos, nivelAlvo); // SÓ aqui a receita é cobrada (revalidada) e a picareta entregue — o tempero escolhido vai junto
 }
 function fecharCarga(){
   pararCargaRaf();
@@ -5543,7 +5643,7 @@ function ciclarTemperoEm(indice){
   const atual = (carga.temperos || [])[indice] || null;
   const usados = {};
   (carga.temperos || []).forEach((m, i) => { if (m && i !== indice) usados[m] = (usados[m] || 0) + 1; });
-  const r = receitaLapidarEm();
+  const r = receitaLapidarEm(carga.nivel);
   const principal = r ? r.mineral : null;
   const lista = [null];
   MIN_KEYS.forEach(id => {
@@ -5859,6 +5959,38 @@ function applyLoadedState(e){
   S.baus = migrarIdsVeiosBaus(S.baus, MAPA_IDS_BAUS);
   S.npcs = e.npcs || {}; // save antigo sem moradores
   S.lapidacao = (e.lapidacao && typeof e.lapidacao === 'object' && typeof e.lapidacao.perfeitos === 'number') ? e.lapidacao : null; // save antigo (ou valor inválido) sem o brilho da lapidação: nenhum brilho registrado
+  // picaretas fabricadas (ciclo 93): save sem o mapa reconstrói a partir
+  // de e.lapidacao — o registro dela vira o do nível dela e os tiers
+  // abaixo nascem com o registro padrão Comum; save com o mapa só é
+  // higienizado (nível fora de 1..5 some, qualidade inválida vira
+  // 'comum', temperos que não são array viram []). S.lapidacao continua
+  // o espelho da picareta na mão.
+  const registroPadraoPicareta = n => ({ nivel:n, perfeitos:0, acertos:0, total:0, estrelas:'', carga:'fraca', qualidade:'comum', temperos:[] });
+  if (e.picaretas && typeof e.picaretas === 'object' && !Array.isArray(e.picaretas)){
+    const mapaLimpo = {};
+    for (let n = 1; n <= 5; n++){
+      const reg = e.picaretas[n];
+      if (!reg || typeof reg !== 'object' || Array.isArray(reg)) continue;
+      const limpo = Object.assign({}, reg);
+      limpo.nivel = n;
+      if (qualidadeTextoEm(limpo.qualidade) === null) limpo.qualidade = 'comum';
+      if (!Array.isArray(limpo.temperos)) limpo.temperos = [];
+      mapaLimpo[n] = limpo;
+    }
+    S.picaretas = mapaLimpo;
+  } else {
+    S.picaretas = {};
+    if (S.lapidacao && typeof S.lapidacao.nivel === 'number' && S.lapidacao.nivel >= 1 && S.lapidacao.nivel <= 5){
+      const nivelLap = Math.floor(S.lapidacao.nivel);
+      for (let n = 1; n < nivelLap; n++) S.picaretas[n] = registroPadraoPicareta(n);
+      S.picaretas[nivelLap] = S.lapidacao;
+    } else if (typeof S.up.picareta === 'number' && S.up.picareta >= 1){
+      // save antigo sem lapidação válida, mas com picareta na mão: os
+      // tiers até a mão nascem com o registro padrão para não perder o
+      // maior nível fabricado das missões m15/m19
+      for (let n = 1; n <= Math.min(5, Math.floor(S.up.picareta)); n++) S.picaretas[n] = registroPadraoPicareta(n);
+    }
+  }
   // estação da Bancada (21d): save antigo sem estacao nasce no Nv. 1 com 0 lapidadas; valor que não é número volta ao padrão e o nível é recalculado pelos degraus — nunca lança e nunca perde o resto do save
   const estSalva = (e.estacao && typeof e.estacao === 'object' && !Array.isArray(e.estacao)) ? e.estacao : {};
   const lapSalvas = (typeof estSalva.lapidadas === 'number' && isFinite(estSalva.lapidadas) && estSalva.lapidadas > 0) ? Math.floor(estSalva.lapidadas) : 0;
