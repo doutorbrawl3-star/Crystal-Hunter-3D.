@@ -3014,6 +3014,35 @@ function rollMineral(zone){
    de novo a cada respawn. */
 const NUCLEO_DE = { quartzo:'ametista', ametista:'safira', safira:'rubi', rubi:'solar' };
 const NUCLEO_CHANCE = .25;
+/* Rochas em camadas (depósitos de duas fases): três depósitos FIXOS do
+   Vale, um por degrau da escada do vale — a casca é o mineral da rocha e
+   o núcleo, um degrau mais raro, nasce VISÍVEL embutido nela desde o
+   início. Quebrada a casca, o núcleo vira a segunda fase minerável e a
+   rocha só renasce depois que o núcleo quebra (renasce como casca).
+   SEM Rubi→Solar: o Solar é o segredo da caverna e não pode ser farmado
+   no Vale. Diferente do núcleo escondido acima (bônus invisível de 25%),
+   a camada é garantida e está à vista — por isso essas rochas nunca
+   sorteiam núcleo escondido. */
+const CAMADAS_FIXAS = [
+  { mineral:'quartzo',  camada:'ametista', x:-52, z:4 },   // oeste do Vale
+  { mineral:'ametista', camada:'safira',   x:-16, z:-48 }, // norte do Vale
+  { mineral:'safira',   camada:'rubi',     x:10,  z:-78 }  // norte distante do Vale
+];
+/* Quebra da casca de uma rocha em camadas: se dep é uma rocha em camadas
+   ainda na fase 'casca' com camada válida, a fase vira 'nucleo', o
+   mineral do depósito passa a ser o da camada e HP/maxHp viram o HP
+   cheio do mineral do núcleo (Ametista 50, Safira 80, Rubi 120);
+   devolve o id do núcleo. Fora disso devolve null e não toca em nada. */
+function quebrarCamadaEm(dep){
+  if (!dep || !dep.camadas || dep.fase !== 'casca') return null;
+  const NM = MINERALS[dep.camadas];
+  if (!NM) return null;
+  dep.fase = 'nucleo';
+  dep.mineral = dep.camadas;
+  dep.hp = NM.hp;
+  dep.maxHp = NM.hp;
+  return dep.camadas;
+}
 const DROP_SORTE = { chanceBase: 5 };
 /* Pesos do sorteio de tipo de evento: o abalo (comum) sempre pesa
    pesoComum; veio raro e expedição pesam pesoRaroBase + pesoRaroPorSorte
@@ -3190,10 +3219,12 @@ function atualizarPulsoCristais(dt){
     if (cv.nucleo) cv.nucleo.material.opacity = intensidadePulso(CRISTAL_VIVO.opacidadeBase, tempoPulso, cv.fase, cv.amp * CRISTAL_VIVO.ampNucleo, cv.periodo);
   }
 }
-function makeDeposit(mineralKey, x, z, zone, giant, veio, mestre){
+function makeDeposit(mineralKey, x, z, zone, giant, veio, mestre, camada){
   const M = MINERALS[mineralKey];
   const ID = ROCK_ID[mineralKey];
-  const nucleo = rollNucleo(mineralKey, giant || !!mestre); // o mestre nunca tem núcleo escondido
+  // rocha em camadas NUNCA sorteia núcleo escondido: a camada É o núcleo
+  // dela (sem bônus duplo e sem o detector farejar o que já está à vista)
+  const nucleo = camada ? null : rollNucleo(mineralKey, giant || !!mestre); // o mestre nunca tem núcleo escondido
   const g = new THREE.Group();
   const scale = (giant || mestre) ? 1.9 : rand(.85, 1.2);
   // inner carrega a identidade na escala da tabela; o scale do depósito
@@ -3238,12 +3269,18 @@ function makeDeposit(mineralKey, x, z, zone, giant, veio, mestre){
   // núcleo sorteado — ou o alvo da tabela, quando nenhum foi sorteado.
   let nucleoMesh = null;
   if (NUCLEO_DE[mineralKey] && !giant && !mestre){
-    const corN = MINERALS[nucleo || NUCLEO_DE[mineralKey]].cor;
+    // rocha em camadas: a mesh nasce com a cor/brilho do mineral da CAMADA
+    // e VISÍVEL desde o início — é ela que anuncia a rocha em camadas.
+    // Nas rochas comuns, segue o núcleo escondido: invisível até a
+    // revelação, na cor do núcleo sorteado (ou do alvo da tabela).
+    const minN = MINERALS[camada || nucleo || NUCLEO_DE[mineralKey]];
+    const corN = minN.cor;
+    const brilhoN = minN.brilho !== undefined ? minN.brilho : minN.cor;
     nucleoMesh = new THREE.Mesh(new THREE.OctahedronGeometry(.22),
       new THREE.MeshStandardMaterial({ color:corN, roughness:.2, metalness:.15,
-        emissive:corN, emissiveIntensity:.85, transparent:true, opacity:.96 }));
+        emissive:brilhoN, emissiveIntensity:.85, transparent:true, opacity:.96 }));
     nucleoMesh.position.set(0, .85, ID.tamanho*ID.rachZ*.72);
-    nucleoMesh.visible = false;
+    nucleoMesh.visible = !!camada;
     inner.add(nucleoMesh);
   }
   // rachaduras progressivas: 3 marcas escuras na face da frente da rocha
@@ -3298,6 +3335,12 @@ function makeDeposit(mineralKey, x, z, zone, giant, veio, mestre){
     maxHp: M.hp * hpMult, hp: M.hp * hpMult, giant:!!giant, beacon,
     mestre: mestre || null, toco, segredoAplicado:false, dicaSegredo:false,
     nucleo, nucleoRevelado:false, nucleoMesh, veio: veio || null,
+    // rocha em camadas: camadas = mineral do núcleo, fase começa na casca;
+    // cristal1/cristal2/nucleoPos0 guardam o visual para a troca de fase
+    // e para o respawn restaurar a casca inteira
+    camadas: camada || null, fase: camada ? 'casca' : null,
+    mineralCasca: camada ? mineralKey : null, maxHpCasca: camada ? M.hp * hpMult : 0,
+    cristal1: c1, cristal2: c2, nucleoPos0: nucleoMesh ? nucleoMesh.position.clone() : null,
     cristalMat: crysMat, cristalMat2: crysMat2, emissivaBase: ID.emissiva, pulsoFase: fasePulso(x, z),
     nucleoMat: nucleoMat, facetas: facetas, pulsoPeriodo: ID.pulso.periodo, pulsoAmp: ID.pulso.amp,
     alive:true, respawnAt:0, x, z, radius: 1.25*scale, baseY: rock.position.y };
@@ -3608,6 +3651,13 @@ function spawnDeposits(){
       used.push([p[0], p[1]]);
     }
   }
+  // rochas em camadas: os 3 depósitos fixos de duas fases nascem junto dos
+  // veios, antes dos aleatórios, e as posições entram em `used` — nada
+  // nasce em cima delas
+  for (const cf of CAMADAS_FIXAS){
+    makeDeposit(cf.mineral, cf.x, cf.z, 'campo', false, null, null, cf.camada);
+    used.push([cf.x, cf.z]);
+  }
   for (let i = 0; i < 13; i++){ const s = spot(10, 62, true); if (s) makeDeposit(rollMineral('campo'), s[0], s[1], 'campo'); }
   for (let i = 0; i < 8; i++){
     const a = rand(-.4, Math.PI+.4), d = rand(38, 66);
@@ -3615,6 +3665,7 @@ function spawnDeposits(){
     if (Math.hypot(x-MINE_CENTER.x, z-MINE_CENTER.z) < MINE_R+6) continue;
     if (Math.hypot(x+70, z+46) < 14) continue; // nem no oco de gelo
     if (VEIOS.some(v => v.posicoes.some(p => Math.hypot(p[0]-x, p[1]-z) < 7))) continue; // nem colado nas rochas de veio
+    if (CAMADAS_FIXAS.some(cf => Math.hypot(cf.x-x, cf.z-z) < 7)) continue; // nem colado nas rochas em camadas
     makeDeposit(rollMineral('colina'), x, z, 'colina');
   }
   const VAZIO_X = MINE_CENTER.x, VAZIO_Z = MINE_CENTER.z - (MINE_R - 5); // (38, -68) fundo norte da câmara
@@ -4203,9 +4254,18 @@ function strikeRock(dep){
 function breakRock(dep){
   const dropSorte = sortearDropSorteEm(dep.mineral, sortePicaretaEm());
   let descobertaTocou = false;
-  dep.alive = false; dep.respawnAt = dep.mestre ? Infinity : performance.now() + 45000; // o mestre nunca renasce
-  dep.group.visible = false;
-  if (dep.beacon) dep.beacon.group.visible = false; // o farol apaga junto com o gigante
+  /* Rocha em camadas quebrando a CASCA: a quebra paga exatamente como uma
+     quebra normal, mas o depósito NÃO morre — não esconde o grupo, não
+     marca respawn e não marca alive=false; depois do pagamento (logo após
+     o gainXP abaixo) a fase vira o núcleo. A quebra do núcleo (fase
+     'nucleo') é uma quebra normal completa, com respawn. */
+  const quebrandoCasca = !!(dep.camadas && dep.fase === 'casca');
+  const nomeCasca = quebrandoCasca ? MINERALS[dep.mineral].nome : null;
+  if (!quebrandoCasca){
+    dep.alive = false; dep.respawnAt = dep.mestre ? Infinity : performance.now() + 45000; // o mestre nunca renasce
+    dep.group.visible = false;
+    if (dep.beacon) dep.beacon.group.visible = false; // o farol apaga junto com o gigante
+  }
   S.stats.rochas++;
   somarSessaoEm('rochas', 1);
   if (escuridaoAtual >= .3){ S.stats.escuros = (S.stats.escuros||0) + 1; unlockAch('a33'); } // quebra no escuro: a estatística (missão m32) entra ANTES da conquista, para a a33 desbloquear nesta mesma quebra
@@ -4279,6 +4339,29 @@ function breakRock(dep){
   }
   if (tutStep === 1 || tutStep === 2){ tutSetMarker(dep.x, dep.z); tutAdvance(3); }
   gainXP(MINERALS[dep.mineral].xp);
+  if (quebrandoCasca){
+    /* A casca já pagou tudo com o mineral dela: fragmentos (spawnFragments,
+       antes da troca), XP (o gainXP acima), estatísticas, missões, metas
+       diárias, bônus do combo e o drop de sorte sorteado no início. Agora
+       a lógica vira o núcleo e o visual troca: os cristais da casca somem,
+       o cristal do núcleo cresce no centro até o tamanho do cristal da
+       casca e as rachaduras zeram; a base de pedra fica — é o pedestal
+       do núcleo. */
+    const nucleoId = quebrarCamadaEm(dep);
+    if (nucleoId){
+      if (dep.cristal1) dep.cristal1.visible = false;
+      if (dep.cristal2) dep.cristal2.visible = false;
+      if (dep.nucleoMesh && dep.cristal1){
+        dep.nucleoMesh.position.copy(dep.cristal1.position);
+        dep.nucleoMesh.scale.setScalar(ROCK_ID[dep.mineralCasca].cristal / .22);
+        dep.nucleoMesh.visible = true;
+      }
+      applyRockDamage(dep, 0); // rachaduras zeradas para a fase do núcleo
+      const sorteSufixo = dropSorte && MINERALS[dropSorte] ? ' 🍀 Sorte: +1 ' + MINERALS[dropSorte].nome + '!' : '';
+      toast('💥 Casca de ' + nomeCasca + ' quebrada! 💠 O núcleo de ' + MINERALS[nucleoId].nome + ' apareceu — continue minerando!' + sufixoDiaria(nomesDiaria) + comboSufixo + sorteSufixo);
+      nomesDiaria = []; // o aviso da meta já entrou neste toast — não repete nos próximos
+    }
+  }
   if (S.stats.rochas === 1) unlockAch('a1');
   if (dep.veio){
     // registra a quebra no veio: a mesma rocha (chave "x,z") nunca conta
@@ -4351,7 +4434,7 @@ function breakRock(dep){
       S.stats.dropsSorte = (S.stats.dropsSorte||0) + 1;
       burst(new THREE.Vector3(dep.x, 1, dep.z), DM.cor, 14, 2.4, 1.6, 1.4);
       if (!descobertaTocou) sndNucleo();
-      toast('🍀 Sorte! +1 ' + DM.nome + ' raro caiu junto!');
+      if (!quebrandoCasca) toast('🍀 Sorte! +1 ' + DM.nome + ' raro caiu junto!'); // na quebra da casca o drop já entrou como sufixo do toast da casca
     }
   }
   // sufixo da cadeia: calculado DEPOIS do registro do veio acima — só na
@@ -4376,7 +4459,7 @@ function updateTargetPanel(){
   el.style.display = 'block';
   const M = MINERALS[dep.mineral];
   $('tdot').style.background = M.css; $('tdot').style.color = M.css;
-  $('tname').textContent = M.nome + (dep.giant ? ' (gigante)' : '');
+  $('tname').textContent = M.nome + (dep.giant ? ' (gigante)' : '') + (dep.camadas && dep.fase === 'nucleo' ? ' (núcleo)' : '');
   $('trar').textContent = M.raridade + ' · vale 🪙' + M.valor + (dep.mineral==='vazio' && S.up.broca<1 ? ' · precisa da Broca' : '') + (M.picaretaMin > S.up.picareta ? ' · 🔒 precisa da ' + PICARETAS[M.picaretaMin].nome : '') + (temAfinidade(S.up.picareta, dep.mineral) ? ' · ⚡ Afinidade +25%' : '');
   $('tfill').style.width = Math.max(0, dep.hp/dep.maxHp*100) + '%';
   $('thp').textContent = Math.max(0, Math.ceil(dep.hp)) + '/' + dep.maxHp;
@@ -6631,14 +6714,32 @@ function animate(t){
       d.alive = true; d.hp = d.maxHp; d.group.visible = true;
       d.group.position.y = 0;
       applyRockDamage(d, 0); // renasce intacta: sem rachaduras e na cor própria da rocha
-      // núcleo escondido: sorteia um núcleo novo, esconde a mesh e atualiza a cor dela
-      d.nucleo = rollNucleo(d.mineral, d.giant);
-      d.nucleoRevelado = false;
-      if (d.nucleoMesh){
-        d.nucleoMesh.visible = false;
-        const alvoN = MINERALS[d.nucleo || NUCLEO_DE[d.mineral]];
-        d.nucleoMesh.material.color.setHex(alvoN.cor);
-        d.nucleoMesh.material.emissive.setHex(alvoN.brilho !== undefined ? alvoN.brilho : alvoN.cor);
+      if (d.camadas){
+        // rocha em camadas: renasce como CASCA — mineral e HP voltam para
+        // os da casca, a fase volta para 'casca', o núcleo continua null
+        // (sem novo sorteio) e o visual volta inteiro: cristais da casca
+        // visíveis e o núcleo embutido e visível no lugar original
+        d.mineral = d.mineralCasca;
+        d.maxHp = d.maxHpCasca; d.hp = d.maxHpCasca;
+        d.fase = 'casca';
+        d.nucleo = null; d.nucleoRevelado = false;
+        if (d.cristal1) d.cristal1.visible = true;
+        if (d.cristal2) d.cristal2.visible = true;
+        if (d.nucleoMesh){
+          d.nucleoMesh.visible = true;
+          if (d.nucleoPos0) d.nucleoMesh.position.copy(d.nucleoPos0);
+          d.nucleoMesh.scale.setScalar(1);
+        }
+      } else {
+        // núcleo escondido: sorteia um núcleo novo, esconde a mesh e atualiza a cor dela
+        d.nucleo = rollNucleo(d.mineral, d.giant);
+        d.nucleoRevelado = false;
+        if (d.nucleoMesh){
+          d.nucleoMesh.visible = false;
+          const alvoN = MINERALS[d.nucleo || NUCLEO_DE[d.mineral]];
+          d.nucleoMesh.material.color.setHex(alvoN.cor);
+          d.nucleoMesh.material.emissive.setHex(alvoN.brilho !== undefined ? alvoN.brilho : alvoN.cor);
+        }
       }
       burst(new THREE.Vector3(d.x, 1, d.z), MINERALS[d.mineral].cor, 8, 1.4);
       if (d.giant){
