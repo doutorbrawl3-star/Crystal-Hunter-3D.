@@ -349,6 +349,7 @@
       #falabento{ position:fixed; left:0; top:0; z-index:37; pointer-events:none; transform:translate(-50%,-118%); background:#fff7e0; color:#3a2a05; border:2px solid #f2b134; border-radius:14px; padding:8px 13px; font-family:'Chakra Petch',sans-serif; font-size:14px; font-weight:700; line-height:1.35; text-align:center; max-width:78vw; box-shadow:0 8px 20px rgba(0,0,0,.4); }
       #falabento::after{ content:''; position:absolute; left:50%; bottom:-8px; width:12px; height:12px; background:#fff7e0; border-right:2px solid #f2b134; border-bottom:2px solid #f2b134; transform:translateX(-50%) rotate(45deg); }
       .dmgnum.crit{ color:#ffd23f; font-size:25px; }
+      .dmgnum.pf{ color:#ffd23f; font-size:25px; }
       .dmgnum.show{ animation:dmgfloat .9s ease-out forwards; }
       body.hitstop .dmgnum.show{ animation-play-state:paused; } /* hit-stop: o número congela junto com o mundo e retoma depois da pausa */
       @keyframes dmgfloat{ 0%{ opacity:0; transform:translate(-50%,-50%); } 12%{ opacity:1; } 66%{ opacity:1; transform:translate(-50%,-50%) translateY(-34px); } 100%{ opacity:0; transform:translate(-50%,-50%) translateY(-52px); } }
@@ -763,7 +764,8 @@ const MISSIONS = [
   { id:'m33', nome:'Em ritmo de picareta', desc:'Acerte 20 golpes seguidos sem parar 6 s — o combo some se você ficar sem golpear.', meta:20, tipo:'combo', recompensa:{moedas:350, xp:60} },
   { id:'m34', nome:'Ferramenta do vazio', desc:'Lapide a Picareta do Vazio (Nv. 10) na Bancada de Lapidação — a última picareta do Vale.', meta:10, tipo:'picareta', recompensa:{moedas:800, xp:150} },
   { id:'m35', nome:'Rocha revelada', desc:'Quebre 3 rochas reveladas pela chuva', meta:3, tipo:'revelado', recompensa:{moedas:350, xp:60} },
-  { id:'m36', nome:'Lenda do Vale', desc:'Complete as 35 missões do Quadro de Missões — o feito final do Vale.', meta:35, tipo:'missoes', recompensa:{moedas:1500, xp:300} }
+  { id:'m36', nome:'Lenda do Vale', desc:'Complete as 36 missões do Quadro de Missões — o feito final do Vale.', meta:36, tipo:'missoes', recompensa:{moedas:1500, xp:300} },
+  { id:'m37', nome:'No ponto fraco', desc:'Acerte 25 golpes no ponto fraco da rocha — o brilho dourado na lateral dela marca o lado fraco; contorne a rocha e mine por ali.', meta:25, tipo:'pontofraco', recompensa:{moedas:400, xp:80} }
 ];
 /* Metas diárias: todo dia o jogo sorteia 3 desafios desta tabela (sorteio
    determinístico pela data — ver sortearMetasDiarias) e eles aparecem no
@@ -820,13 +822,14 @@ const ACHIEVEMENTS = [
   { id:'a33', icone:'💡', nome:'Luz nas profundezas', desc:'Quebre uma rocha no escuro de uma região.', tipo:'escuro', alvo:1 },
   { id:'a34', icone:'🔥', nome:'Em ritmo!', desc:'Acerte 10 golpes seguidos sem parar — o combo está no ar.', tipo:'combo', alvo:10 },
   { id:'a35', icone:'💧', nome:'Tesouro da chuva', desc:'Quebre uma rocha revelada pela chuva.', tipo:'revelado', alvo:1 },
-  { id:'a36', icone:'👑', nome:'Lenda do Vale', desc:'Complete as 35 missões do Quadro de Missões.', tipo:'missoes', alvo:35 }
+  { id:'a36', icone:'👑', nome:'Lenda do Vale', desc:'Complete as 36 missões do Quadro de Missões.', tipo:'missoes', alvo:36 }
 ];
 
 /* Novidades: o que mudou em cada atualização, a mais nova primeiro.
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 116, data: '2026-12-09', titulo: 'Ponto fraco da rocha: mine do lado dourado e o golpe dá o dobro do dano', onde: 'Em qualquer rocha do Vale — o brilho dourado na lateral marca o lado fraco; contorne a rocha e mine por ali; a cada acerto o ponto fraco muda de lado. A missão No ponto fraco (Quadro) pede 25 acertos' },
   { ciclo: 115, data: '2026-12-09', titulo: 'Escolha o que vender: a barraca do Bento agora vende só o que você marcar', onde: 'Na barraca do Bento, na praça — abra a venda e marque por mineral (e por quantidade) o que vai: o resto fica na mochila; a alta do dia (2×) e os +10% da barraca valem por mineral vendido' },
   { ciclo: 114, data: '2026-12-09', titulo: 'Canteiro de Cristais: plante um fragmento e colha 3 depois', onde: 'Na praça, ao lado da Bancada de Lapidação — 3 vagas: plante 1 fragmento, ele cresce em 30 minutos de verdade (mesmo com o jogo fechado) e rende 3 fragmentos; volte para colher' },
   { ciclo: 113, data: '2026-12-09', titulo: 'O Ferrão trabalha na praça: o ferramenteiro martela um cristal na mão', onde: 'Na praça, ao lado da Loja — o Ferrão agora martela um cristal na mão esquerda em loop; chegue perto e ele para o trabalho para acenar para você' },
@@ -949,20 +952,67 @@ function nomesAfinidade(idx){
   return lista.map(k => MINERALS[k] ? MINERALS[k].nome : k).join(' e ');
 }
 /* Golpe crítico: 1 em cada 10 golpes rende o dobro do dano. O crítico é o
-   ÚLTIMO multiplicador da cadeia (base → qualidade da lapidação → broca
-   ×2 → afinidade ×1,25 → crítico ×2), aplicado igual em todos os níveis
-   — a ordem entre as picaretas nunca muda e o crítico só mexe no dano,
-   nunca nos fragmentos. */
+   penúltimo multiplicador da cadeia (base → qualidade da lapidação → broca
+   ×2 → afinidade ×1,25 → crítico ×2 → ponto fraco ×2), aplicado igual em
+   todos os níveis — a ordem entre as picaretas nunca muda e o crítico só
+   mexe no dano, nunca nos fragmentos. */
 const CRITICO = {chance:0.10, mult:2};
 function rollCrit(){ return Math.random() < chanceCriticoEm(); } // chance total: base 10% + sorte do tempero da picareta (21d)
-const danoPicareta = (rock, crit) => {
+/* Ponto fraco da rocha: cada rocha tem um lado fraco — minerar daquele lado
+   dá o dobro do dano (×2). É o ÚLTIMO fator da cadeia de dano, aplicado
+   depois do crítico: um crítico no ponto fraco dá ×4 no total. O arco é a
+   metade do setor fraco (~0,7 rad ≈ 40° para cada lado do ângulo do ponto
+   fraco). A cada golpe acertado no ponto fraco, ele muda de lado (ver
+   anguloPontoFracoEm) — é pontaria, não sorte: não toca no som do crítico,
+   em stats.criticos nem na conquista do crítico. */
+const PONTO_FRACO_EM = {mult:2, arco:0.7};
+const danoPicareta = (rock, crit, pontoFraco) => {
   let d = PIC_DANO[S.up.picareta];
   d = Math.ceil(d * qualidadeMultEm(qualidadeAtualEm())); // qualidade da lapidação (21c): Perfeita +5%, Boa +2%, Comum ×1 — ceil para o bônus nunca arredondar para zero
   if (S.up.broca >= 3 && rock && rock.endurecida) d = Math.round(d * 2.5); else if (S.up.broca >= 2 && rock && rock.maxHp >= 200) d *= 2;
   if (temAfinidade(S.up.picareta, rock && rock.mineral)) d = Math.round(d * AFINIDADE_MULT);
   if (crit) d = Math.round(d * CRITICO.mult);
+  if (pontoFraco) d = Math.round(d * PONTO_FRACO_EM.mult); // ponto fraco: último fator — crítico no ponto fraco dá ×4
   return d;
 };
+/* Ângulo determinístico do lado fraco da rocha: nasce da posição da rocha
+   e do nº de golpes já acertados no ponto fraco dela (n) — a cada acerto o
+   lado fraco salta para outro ponto (passo áureo 0,618…). Entradas
+   inválidas valem 0; n inválido ou <= 0 vale 0. Nunca lança. */
+function anguloPontoFracoEm(x, z, n){
+  const px = (typeof x === 'number' && isFinite(x)) ? x : 0;
+  const pz = (typeof z === 'number' && isFinite(z)) ? z : 0;
+  const pn = (typeof n === 'number' && isFinite(n) && n > 0) ? Math.floor(n) : 0;
+  let f = (px * 0.37 + pz * 0.73 + pn * 0.6180339887) % 1;
+  if (f < 0) f += 1; // % de negativo devolve negativo em JS: corrige para [0, 1)
+  return f * Math.PI * 2;
+}
+/* Posição do brilho do ponto fraco na lateral da rocha: centro + direção
+   do ângulo × raio. Valores inválidos devolvem o centro da rocha (raio
+   inválido ou <= 0 vale 0; ângulo inválido vale 0). Nunca lança. */
+function posicaoPontoFracoEm(x, z, raio, angulo){
+  const cx = (typeof x === 'number' && isFinite(x)) ? x : 0;
+  const cz = (typeof z === 'number' && isFinite(z)) ? z : 0;
+  const r = (typeof raio === 'number' && isFinite(raio) && raio > 0) ? raio : 0;
+  const a = (typeof angulo === 'number' && isFinite(angulo)) ? angulo : 0;
+  return { x: cx + Math.sin(a) * r, z: cz + Math.cos(a) * r };
+}
+/* true quando o jogador está dentro do setor do ponto fraco da rocha:
+   compara o ângulo do jogador visto da rocha (atan2 no mesmo eixo de
+   posicaoPontoFracoEm) com o ângulo do ponto fraco, enrolando a diferença
+   para [-π, π]. Qualquer coordenada ou ângulo inválido devolve false — e o
+   jogador exatamente em cima da rocha também (sem direção, sem setor). */
+function estaNoPontoFracoEm(jx, jz, rx, rz, angulo){
+  if (typeof jx !== 'number' || !isFinite(jx) || typeof jz !== 'number' || !isFinite(jz) ||
+      typeof rx !== 'number' || !isFinite(rx) || typeof rz !== 'number' || !isFinite(rz) ||
+      typeof angulo !== 'number' || !isFinite(angulo)) return false;
+  const dx = jx - rx, dz = jz - rz;
+  if (dx === 0 && dz === 0) return false;
+  let d = Math.atan2(dx, dz) - angulo;
+  while (d > Math.PI) d -= Math.PI * 2;
+  while (d < -Math.PI) d += Math.PI * 2;
+  return Math.abs(d) <= PONTO_FRACO_EM.arco;
+}
 function invTotal(){ let t=0; for (const k in S.inv) t += S.inv[k]; return t; }
 function invValor(){ let t=0; for (const k in S.inv) t += S.inv[k]*valorFragmentoEm(k); return t; }
 
@@ -1285,15 +1335,15 @@ function initDmgNums(){
     box.appendChild(d); DMG_POOL.push(d);
   }
 }
-function showDmgNum(x, y, z, dmg, crit){
+function showDmgNum(x, y, z, dmg, crit, pontoFraco){
   if (!camera || !DMG_POOL.length) return;
   camera.getWorldDirection(dmgDir);
   dmgTo.set(x, y, z).sub(camera.position);
   if (dmgTo.dot(dmgDir) <= 0) return; // atrás da câmera: o número some
   dmgProj.set(x, y, z).project(camera);
   const el = DMG_POOL[dmgCursor]; dmgCursor = (dmgCursor + 1) % DMG_POOL.length;
-  el.textContent = crit ? 'CRÍT! ' + dmg : String(dmg);
-  el.className = 'dmgnum' + (crit ? ' crit' : '');
+  el.textContent = pontoFraco ? (crit ? '🎯 CRÍT! ' + dmg : '🎯 PONTO FRACO! ' + dmg) : (crit ? 'CRÍT! ' + dmg : String(dmg));
+  el.className = 'dmgnum' + (pontoFraco ? ' pf' : (crit ? ' crit' : ''));
   el.style.left = ((dmgProj.x * .5 + .5) * window.innerWidth) + 'px';
   el.style.top = ((-dmgProj.y * .5 + .5) * window.innerHeight) + 'px';
   el.style.display = 'block';
@@ -1309,7 +1359,7 @@ function refreshHUD(){
   $('bagcount').textContent = invTotal()+'/'+capacidade();
   const anyMission = MISSIONS.some(m => !S.missoesResgatadas[m.id] && missionProgress(m) >= m.meta) ||
     (S.diarias && S.diarias.metas.some(m => m.concluida && !m.resgatada));
-  if (missoesConcluidasEm() >= 35) unlockAch('a36'); // a conquista Lenda do Vale destrava quando a 35ª missão completa; refreshHUD roda após cada ação e unlockAch é idempotente, sem spam nem custo extra
+  if (missoesConcluidasEm() >= 36) unlockAch('a36'); // a conquista Lenda do Vale destrava quando a 36ª missão completa; refreshHUD roda após cada ação e unlockAch é idempotente, sem spam nem custo extra
   $('misbdg').style.display = anyMission ? 'flex' : 'none';
   const sesEm = sessaoAtualEm();
   const chaveSessaoEm = sesEm.moedas + '|' + (sesEm.moedas > 0 ? '1' : '0');
@@ -1361,6 +1411,7 @@ function missionProgress(m){
   if (m.tipo==='expedicao') return S.stats.expedicoesCompletas||0;
   if (m.tipo==='revelado') return S.stats.rochasReveladas||0;
   if (m.tipo==='critico') return S.stats.criticos||0;
+  if (m.tipo==='pontofraco') return S.stats.pontoFraco||0;
   if (m.tipo==='catalogo') return Object.keys(S.descoberto).length;
   if (m.tipo==='escuro') return S.stats.escuros||0;
   if (m.tipo==='combo') return S.stats.maiorCombo||0;
@@ -1559,9 +1610,9 @@ function proximoPassoEm(){
     detalhe:'Coleção ' + colecao + ' — o Solar vale ' + formatarNumero(MINERALS.solar.valor) + ' 🪙.' };
   if (!S.descoberto.vazio) return { texto:'Explore a câmara secreta da mina em busca do Cristal do Vazio 🌑 — o mineral mais valioso do Vale.',
     detalhe:'Coleção ' + colecao + ' — o Vazio vale ' + formatarNumero(MINERALS.vazio.valor) + ' 🪙.' };
-  if (missoesConcluidasEm() < 35) return { texto:'Complete as missões do Quadro de Missões — a Lenda do Vale espera quem fizer as 35. 👑',
-    detalhe:'Missões ' + missoesConcluidasEm() + '/35 — resgate as concluídas no Quadro.' };
-  return { texto:'Lenda do Vale! Você completou as 35 missões do Quadro. 👑',
+  if (missoesConcluidasEm() < 36) return { texto:'Complete as missões do Quadro de Missões — a Lenda do Vale espera quem fizer as 36. 👑',
+    detalhe:'Missões ' + missoesConcluidasEm() + '/36 — resgate as concluídas no Quadro.' };
+  return { texto:'Lenda do Vale! Você completou as 36 missões do Quadro. 👑',
     detalhe:'Coleção 10/10 — todas as missões feitas. O Vale é seu, caçador. ⛏️' };
 }
 /* O HTML do cartão do próximo passo — uma só função para o Quadro e o
@@ -3738,7 +3789,7 @@ function makeDeposit(mineralKey, x, z, zone, giant, veio, mestre, camada, tempor
     cristal1: c1, cristal2: c2, nucleoPos0: nucleoMesh ? nucleoMesh.position.clone() : null,
     cristalMat: crysMat, cristalMat2: crysMat2, emissivaBase: ID.emissiva, pulsoFase: fasePulso(x, z),
     nucleoMat: nucleoMat, facetas: facetas, pulsoPeriodo: ID.pulso.periodo, pulsoAmp: ID.pulso.amp,
-    alive:true, respawnAt:0, x, z, radius: 1.25*scale, baseY: rock.position.y };
+    alive:true, respawnAt:0, golpesPontoFraco:0, x, z, radius: 1.25*scale, baseY: rock.position.y }; // golpesPontoFraco: estado da sessão — a rocha nasce zerada e o respawn recria o depósito
   deposits.push(dep);
   return dep;
 }
@@ -4815,21 +4866,34 @@ function strikeRock(dep){
     return;
   }
   const crit = rollCrit();
-  const dmg = danoPicareta(dep, crit);
+  // ponto fraco: o ângulo do lado fraco vem da posição da rocha e de quantos
+  // golpes já acertaram o ponto fraco dela; estar dentro do setor dobra o dano
+  const angPF = anguloPontoFracoEm(dep.x, dep.z, dep.golpesPontoFraco||0);
+  const noPF = estaNoPontoFracoEm(player.position.x, player.position.z, dep.x, dep.z, angPF);
+  const dmg = danoPicareta(dep, crit, noPF);
   dep.hp -= dmg;
   registrarGolpeCombo(); // o golpe acertou: combo soma 1 e a janela de 6 s renova — antes do som, para o tom já subir neste golpe
   S.stats.golpes = (S.stats.golpes||0) + 1; // total de golpes acertados: alimenta a linha 'Golpes dados' das estatísticas do Quadro
+  if (noPF){
+    dep.golpesPontoFraco = (dep.golpesPontoFraco||0) + 1; // o ponto fraco muda de lado a cada acerto nele
+    S.stats.pontoFraco = (S.stats.pontoFraco||0) + 1; // alimenta a missão m37 (tipo 'pontofraco')
+  }
+  // o golpe no ponto fraco tem o mesmo peso de feedback do crítico (tremor,
+  // hit-stop e explosão de partículas) — mas SEM sndCrit(), sem stats.criticos
+  // e sem a a31: o som do crítico fica só para o crítico, para o jogador
+  // distinguir sorte (crítico) de pontaria (ponto fraco)
+  const forte = crit || noPF;
   sndHit(dep.mineral);
-  pedirHitStop(crit ? HITSTOP.critico : HITSTOP.golpe); // hit-stop do golpe: a micro-pausa cai junto com som, tremor, partículas e número
+  pedirHitStop(forte ? HITSTOP.critico : HITSTOP.golpe); // hit-stop do golpe: a micro-pausa cai junto com som, tremor, partículas e número
   if (crit){
     sndCrit(); // som agudo do crítico por cima do som do material
     S.stats.criticos = (S.stats.criticos||0) + 1; // alimenta a missão m30 (tipo 'critico')
     unlockAch('a31'); // conquista do primeiro crítico (unlockAch ignora repetição)
-    impactDur = .15; impactAmp = .05; // micro-tremor de impacto maior no crítico
   }
-  burst(new THREE.Vector3(dep.x, 1.1, dep.z), MINERALS[dep.mineral].cor, crit ? 12 : 7, 2.4, crit ? 1.4 : 1);
+  if (forte){ impactDur = .15; impactAmp = .05; } // micro-tremor de impacto maior no crítico e no ponto fraco
+  burst(new THREE.Vector3(dep.x, 1.1, dep.z), MINERALS[dep.mineral].cor, forte ? 12 : 7, 2.4, forte ? 1.4 : 1);
   burst(new THREE.Vector3(dep.x, 1.1, dep.z), 0x8a8378, 5);
-  showDmgNum(dep.x, 1.6, dep.z, dmg, crit);
+  showDmgNum(dep.x, 1.6, dep.z, dmg, crit, noPF);
   dep.group.position.y = .12;
   const frac = 1 - dep.hp/dep.maxHp;
   applyRockDamage(dep, frac);
@@ -5050,16 +5114,39 @@ function breakRock(dep){
   saveAuto();
   if (dep.evento) removerRochaEvento(dep); // rocha de evento não renasce: sai do mundo ao quebrar
 }
+/* Marcador do ponto fraco: UMA só mesh compartilhada (um octaedro dourado),
+   criada uma única vez no boot — nunca uma por rocha. updateTargetPanel a
+   posiciona a cada quadro na lateral fraca da rocha-alvo, com pulso de
+   escala no relógio do jogo; sem rocha-alvo, ela some. */
+let marcadorPontoFraco = null;
+function buildMarcadorPontoFraco(){
+  marcadorPontoFraco = new THREE.Mesh(new THREE.OctahedronGeometry(0.22),
+    new THREE.MeshBasicMaterial({ color:0xffd34d }));
+  marcadorPontoFraco.visible = false;
+  scene.add(marcadorPontoFraco);
+}
 function updateTargetPanel(){
   const dep = nearestDeposit(7);
   currentTarget = dep;
   const el = $('target');
-  if (!dep){ el.style.display = 'none'; return; }
+  if (!dep){ el.style.display = 'none'; if (marcadorPontoFraco) marcadorPontoFraco.visible = false; return; }
   el.style.display = 'block';
   const M = MINERALS[dep.mineral];
+  // ponto fraco da rocha-alvo: o marcador dourado pulsa na lateral fraca e o
+  // painel ganha o selo 🎯 quando o jogador já está no setor (o ×2 avisado
+  // antes do golpe)
+  const angPF = anguloPontoFracoEm(dep.x, dep.z, dep.golpesPontoFraco||0);
+  const noPF = estaNoPontoFracoEm(player.position.x, player.position.z, dep.x, dep.z, angPF);
+  if (marcadorPontoFraco){
+    const posPF = posicaoPontoFracoEm(dep.x, dep.z, dep.radius, angPF);
+    marcadorPontoFraco.position.set(posPF.x, 1.0, posPF.z);
+    const pulsoPF = 1 + 0.15 * Math.sin(tempoJogo/1000*6);
+    marcadorPontoFraco.scale.set(pulsoPF, pulsoPF, pulsoPF);
+    marcadorPontoFraco.visible = true;
+  }
   $('tdot').style.background = M.css; $('tdot').style.color = M.css;
   $('tname').textContent = M.nome + (dep.giant ? ' (gigante)' : '') + (dep.camadas && dep.fase === 'nucleo' ? ' (núcleo)' : '') + (dep.endurecida ? ' 🛡 Endurecida' : '');
-  $('trar').textContent = M.raridade + ' · vale 🪙' + M.valor + (dep.mineral==='vazio' && S.up.broca<1 ? ' · precisa da Broca' : '') + (M.picaretaMin > S.up.picareta ? ' · 🔒 precisa da ' + PICARETAS[M.picaretaMin].nome : '') + (temAfinidade(S.up.picareta, dep.mineral) ? ' · ⚡ Afinidade +25%' : '') + (dep.endurecida ? ' · 🛡 2,5× mais resistente' : '');
+  $('trar').textContent = M.raridade + ' · vale 🪙' + M.valor + (dep.mineral==='vazio' && S.up.broca<1 ? ' · precisa da Broca' : '') + (M.picaretaMin > S.up.picareta ? ' · 🔒 precisa da ' + PICARETAS[M.picaretaMin].nome : '') + (temAfinidade(S.up.picareta, dep.mineral) ? ' · ⚡ Afinidade +25%' : '') + (dep.endurecida ? ' · 🛡 2,5× mais resistente' : '') + (noPF ? ' · 🎯 Ponto fraco!' : '');
   $('tfill').style.width = Math.max(0, dep.hp/dep.maxHp*100) + '%';
   $('thp').textContent = Math.max(0, Math.ceil(dep.hp)) + '/' + dep.maxHp;
 }
@@ -6558,6 +6645,7 @@ function renderMenu(b){
     '<div class="secttl">🎮 Como jogar</div>' +
     '<p>🕹️ <b>Joystick</b> anda (empurre até o fim para correr) · arraste a tela para girar a câmera. (No PC: WASD + mouse, Espaço minera.)</p>' +
     '<p>⛏️ <b>Segure MINERAR</b> perto de uma rocha: cada golpe tira resistência, a rocha quebra soltando fragmentos. Ande sobre eles para coletar.</p>' +
+    '<p>🎯 Cada rocha tem um ponto fraco — o brilho dourado na lateral dela marca o lado fraco: mine daquele lado e o golpe dá o dobro do dano! A cada acerto no ponto fraco, ele muda de lado.</p>' +
     '<p>💰 <b>Vender</b>: só com o Bento 🧑‍🌾 na barraca 💰 do centro do Vale (ganha +10%) · compre melhorias só na <b>Loja</b> 🛒 da praça.</p>' +
     '<p>Na barraca, escolha o que vender: marque os minerais e as quantidades — o resto fica na mochila.</p>' +
     '<p>🎓 <b>Novo por aqui?</b> O tutorial guia os primeiros passos. 🎁 Baús escondidos guardam tesouros — procure entre as pedras. 🗣️ Os moradores do Vale têm missões — fale com eles! 💎 Complete coleções no catálogo para ganhar prêmios. 🌋 Eventos agitam o vale — chuva, abalos, veios raros e sinais misteriosos!</p>' +
@@ -7883,6 +7971,7 @@ progressoAberturaEm(70, 'Acendendo a poeira luminosa…');
 initParticles();
 initDmgNums();
 buildTutMarker();
+buildMarcadorPontoFraco(); // a mesh compartilhada do ponto fraco nasce no boot, invisível
 lamp.intensity = 0;
 const restored = loadAutoSave();
 atualizarCanteiroVisualEm(Date.now()); // o canteiro já nasce mostrando o estágio de cada vaga do save (ciclo 114)
