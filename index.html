@@ -809,6 +809,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 110, data: '2026-12-09', titulo: 'A mochila nas costas enche de verdade: o boneco mostra o que carrega', onde: 'Nas costas do minerador, o tempo todo — colete fragmentos e veja a mochila estufar e a aba levantar; venda tudo na barraca do Bento e ela volta murcha' },
   { ciclo: 109, data: '2026-12-09', titulo: 'O minerador comemora: ao quebrar um gigante ou um cristal-mestre, ele ergue os dois braços', onde: 'Quebrando um depósito gigante (o do feixe dourado) ou um cristal-mestre (o do feixe colorido) — o minerador ergue os dois braços e se estica de alegria; numa rocha comum o gesto não dispara' },
   { ciclo: 108, data: '2026-12-09', titulo: 'A rocha se despedaça: estilhaços de pedra e cristal voam ao quebrar', onde: 'Em todo o Vale — quebre qualquer rocha e veja os pedaços voando para fora, girando e encolhendo até sumir; o depósito gigante solta mais estilhaços' },
   { ciclo: 107, data: '2026-12-09', titulo: 'A coleta tem gesto: o braço alcança o cristal e o corpo abaixa um pouco', onde: 'Coletando um fragmento — ande por cima dele depois de quebrar uma rocha: o braço esquerdo estende para frente e o corpo abaixa no instante da coleta; numa pilha de fragmentos é um só alcance, sem travar o andar nem o golpe' },
@@ -1586,7 +1587,7 @@ const ZONAS_ESCURAS = [
 const FOG_CLARA = new THREE.Color(0xe3d2ab);  // névoa do vale claro
 const FOG_ESCURA = new THREE.Color(0x232c3d); // índigo profundo das regiões escuras
 
-let player, pBody, pArmR, pArmL, pLegR, pLegL, pHead, lamp, lampBeam, pickMat;
+let player, pBody, pArmR, pArmL, pLegR, pLegL, pHead, lamp, lampBeam, pickMat, packPivot, packFlap;
 let vendedor = null; // Bento, o NPC da barraca: { grupo, corpo, cabeca, bracoD, bracoE, decor, nivel }
 let lapidCristal = null, lapidCristalMat = null; // cristal da Bancada de Lapidação: a cor segue o mineral da próxima receita
 let lapidNucleoVivo = null, lapidEntradaViva = null; // núcleo vivo do cristal da bancada (ciclo 79): a cor e o pulso acompanham a receita, via atualizarCristalBancada
@@ -3006,9 +3007,21 @@ function buildPlayer(){
   lampBeam.rotation.x = .22; // para frente e levemente para baixo, na direção do olhar
   pHead.add(lampBeam);
   aplicarFeixeCapacete();
-  // mochila visual
+  // mochila visual (ciclo 110 — item 42, fatia 42a): a mochila nas
+  // costas enche de verdade — o pack vive num pivô na base das costas
+  // para a escala em Y crescer para cima (atualizarMochilaCostasEm),
+  // com a aba que levanta conforme enche e as alças no peito. O pack
+  // continua no mesmo lugar de sempre (centro 1,6, de 1,2 a 2,0).
+  packPivot = new THREE.Group();
+  packPivot.position.set(0, 1.2, -.42); pBody.add(packPivot);
   const pack = new THREE.Mesh(new THREE.BoxGeometry(.66, .8, .3), mat(0xb0562f));
-  pack.position.set(0, 1.6, -.42); pack.castShadow = true; pBody.add(pack);
+  pack.position.set(0, .4, 0); pack.castShadow = true; packPivot.add(pack);
+  packFlap = new THREE.Mesh(new THREE.BoxGeometry(.68, .12, .32), mat(0x8a5a2a));
+  packFlap.position.set(0, .82, 0); packFlap.castShadow = true; packPivot.add(packFlap);
+  const strapL = new THREE.Mesh(new THREE.BoxGeometry(.09, .6, .03), mat(0x8a5a2a));
+  strapL.position.set(-.2, 1.55, .26); pBody.add(strapL);
+  const strapR = new THREE.Mesh(new THREE.BoxGeometry(.09, .6, .03), mat(0x8a5a2a));
+  strapR.position.set(.2, 1.55, .26); pBody.add(strapR);
   function limb(w, l, material, x, y){
     const pivot = new THREE.Group(); pivot.position.set(x, y, 0);
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, l, w), material);
@@ -3971,6 +3984,7 @@ function collectFragment(f){
   }
   const k = f.mineral;
   S.inv[k] = (S.inv[k]||0) + 1;
+  atualizarMochilaCostasEm(); // a mochila nas costas estufa um pouco a cada fragmento (ciclo 110)
   S.stats.coletados++; S.stats.porMineral[k] = (S.stats.porMineral[k]||0) + 1;
   somarSessaoEm('coletados', 1);
   registrarDestaqueColetaEm(k);
@@ -4898,6 +4912,7 @@ function sellAll(bonus){
   registrarDestaqueVendaEm(val);
   const nomesDiaria = avancarDiaria('vendido', null, val); // metas diárias de venda concluídas nesta leva
   S.inv = {};
+  atualizarMochilaCostasEm(); // vendeu tudo: a mochila nas costas volta murcha (ciclo 110)
   sndCoin(); gainXP(Math.round(val * .15));
   // conquistas checadas ANTES do toast da venda: o toast da venda é sempre o último
   if (S.stats.vendidoMoedas >= 500) unlockAch('a6');
@@ -5184,6 +5199,7 @@ function buyUpgrade(key){
   const cost = u.custos[lvl];
   if (S.moedas < cost){ sndDeny(); return; }
   S.moedas -= cost; S.up[key]++;
+  atualizarMochilaCostasEm(); // comprar Mochila muda a capacidade — a fração (e o enchimento) muda junto (ciclo 110)
   if (key === 'broca' && S.nivel >= 6) openVolcanicGate(true); // Broca comprada já no Nv. 6+: a Mina Vulcânica se abre
   if (key === 'broca' && S.up.broca >= 2 && S.nivel >= 10) openAncestralGate(true); // Broca Nv. 2 comprada já no Nv. 10+: a Mina Ancestral se abre
   if (key === 'capacete'){ lamp.intensity = LANTERNA[S.up.capacete] * .09; aplicarFeixeCapacete(); } // o feixe cresce junto com a luz
@@ -5297,6 +5313,7 @@ function lapidarPicaretaEm(resultados, carga, temperos, nivelAlvo){
   const escolhidos = [];
   if (Array.isArray(temperos)) temperos.forEach(m => { if (typeof m === 'string' && m) escolhidos.push(m); });
   S.inv[r.mineral] -= r.qtd; S.moedas -= r.moedas;
+  atualizarMochilaCostasEm(); // lapidar/temperar consome fragmentos da mochila — ela murcha um pouco (ciclo 110)
   escolhidos.forEach(m => { S.inv[m] -= 1; }); // o tempero é cobrado junto com a receita, só no CONCLUIR
   const res = facetarResumoEm(resultados);
   const cargaValida = (carga === 'na-faixa' || carga === 'fraca' || carga === 'racho') ? carga : 'fraca';
@@ -6333,6 +6350,7 @@ function applyLoadedState(e){
   if (nivelVendedor() >= 3) S.conquistas.a17 = true; // conquista tipo 'vendedor' de quem já chegou ao Empório (sem toast no carregamento)
   if ((S.stats.escuros||0) >= 1) S.conquistas.a33 = true; // conquista tipo 'escuro' (a33) de quem já quebrou rocha no escuro; a missão m32 lê stats.escuros direto em missionProgress, então o progresso dela já nasce certo no save antigo
   atualizarCadeiaVeio(); // save com progresso parcial num veio já nasce com o elo certo brilhando
+  atualizarMochilaCostasEm(); // o save carregado já nasce com a mochila certa (ciclo 110)
 }
 function loadAutoSave(){
   if (!autosaveOk) return false;
@@ -7091,6 +7109,21 @@ function poseComemoracaoEm(t){
   else { const u = (t-.55)/.45; k = 1 - u*u; }
   return { bracoD: -2.2*k, bracoE: -2.2*k, corpoX: -.08*k, bob: .08*k, k: k };
 }
+const MOCHILA_COSTAS_EM = { escalaYVazia: 0.75, escalaYCheia: 1, escalaZVazia: 0.8, escalaZCheia: 1, abaMax: 0.35 };
+function visualMochilaCostasEm(f){
+  const t = MOCHILA_COSTAS_EM;
+  if (typeof f !== 'number' || !isFinite(f)) f = 0;
+  f = Math.max(0, Math.min(1, f));
+  if (f <= 0) return { escY: t.escalaYVazia, escZ: t.escalaZVazia, aba: 0 };
+  if (f >= 1) return { escY: t.escalaYCheia, escZ: t.escalaZCheia, aba: t.abaMax };
+  return { escY: t.escalaYVazia + (t.escalaYCheia - t.escalaYVazia) * f, escZ: t.escalaZVazia + (t.escalaZCheia - t.escalaZVazia) * f, aba: t.abaMax * f };
+}
+function atualizarMochilaCostasEm(){
+  if (!packPivot) return;
+  const v = visualMochilaCostasEm(Math.min(1, invTotal() / capacidade()));
+  packPivot.scale.set(1, v.escY, v.escZ);
+  if (packFlap) packFlap.rotation.x = -v.aba;
+}
 function animate(t){
   requestAnimationFrame(animate);
   const dtReal = Math.min(.05, (t - lastT)/1000 || .016); lastT = t;
@@ -7460,6 +7493,7 @@ function progressoAberturaEm(pct, texto){
 buildWorld();
 progressoAberturaEm(15, 'Acendendo o motor 3D…');
 buildPlayer();
+atualizarMochilaCostasEm(); // a mochila nasce com o enchimento do save (ciclo 110)
 progressoAberturaEm(35, 'Construindo o Vale dos Cristais…');
 criarPoeira();
 camera.position.set(player.position.x, 6, player.position.z + 13);
