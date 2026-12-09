@@ -484,6 +484,7 @@
           <button class="tab" data-tab="bag">🎒 Mochila</button>
           <button class="tab" data-tab="shop">🛒 Loja</button>
           <button class="tab" data-tab="lapidar">💎 Lapidação</button>
+          <button class="tab" data-tab="canteiro">🌱 Canteiro</button>
           <button class="tab" data-tab="missions">📜 Missões</button>
           <button class="tab" data-tab="catalog">💎 Catálogo</button>
           <button class="tab" data-tab="menu">⚙️ Menu</button>
@@ -821,6 +822,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 114, data: '2026-12-09', titulo: 'Canteiro de Cristais: plante um fragmento e colha 3 depois', onde: 'Na praça, ao lado da Bancada de Lapidação — 3 vagas: plante 1 fragmento, ele cresce em 30 minutos de verdade (mesmo com o jogo fechado) e rende 3 fragmentos; volte para colher' },
   { ciclo: 113, data: '2026-12-09', titulo: 'O Ferrão trabalha na praça: o ferramenteiro martela um cristal na mão', onde: 'Na praça, ao lado da Loja — o Ferrão agora martela um cristal na mão esquerda em loop; chegue perto e ele para o trabalho para acenar para você' },
   { ciclo: 112, data: '2026-12-09', titulo: 'Ímã de Coleta na Loja: os fragmentos voam até você de até 15 m', onde: 'Na Loja, na praça — a trilha nova tem 5 níveis: o ímã puxa os fragmentos de até 7 m no Nv. 2 e 15 m no máximo; quebre uma rocha e veja os cristais deslizarem até você sem andar' },
   { ciclo: 111, data: '2026-12-09', titulo: 'Luvas de Mineração na Loja: golpes até 25% mais rápidos', onde: 'Na Loja, na praça — a trilha nova tem 5 níveis: cada um deixa o golpe 5% mais rápido; no máximo, a picareta golpeia 25% mais rápido' },
@@ -913,6 +915,7 @@ function freshState(){
     baus:{},
     segredos:{},
     npcs:{},
+    canteiro:[null, null, null], // Canteiro de Cristais (ciclo 114): 3 vagas da praça — null = vazia; plantada = { mineral, plantadoEm }
     stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, travadas:0, afinidades:0, bausAbertos:0, abaloQuebradas:0, veiosRarosCompletos:0, expedicoesCompletas:0, rochasReveladas:0, segredosQuebrados:0, criticos:0, escuros:0, maiorCombo:0, maiorVenda:0, dropsSorte:0, porMineral:{} },
     tutorialConcluido:false,
     som:true,
@@ -1208,14 +1211,16 @@ function atualizarMusica(dt){
 
 /* ---------------- UI helpers ---------------- */
 const $ = id => document.getElementById(id);
-function toast(msg, teal){
+function toast(msg, teal, durMs){
   const box = $('toasts');
   const last = box.lastElementChild;
   if (last && last.textContent === msg) return;
   while (box.children.length >= 3) box.firstElementChild.remove();
   const d = document.createElement('div'); d.className = 'toast'+(teal?' teal':''); d.textContent = msg;
-  box.appendChild(d); setTimeout(()=>{ d.style.opacity='0'; d.style.transition='opacity .4s'; }, 2400);
-  setTimeout(()=>d.remove(), 2900);
+  // durMs opcional: sem ele o toast vive o tempo de sempre (2,9 s)
+  const longo = (typeof durMs === 'number' && isFinite(durMs) && durMs > 2900);
+  box.appendChild(d); setTimeout(()=>{ d.style.opacity='0'; d.style.transition='opacity .4s'; }, longo ? durMs - 500 : 2400);
+  setTimeout(()=>d.remove(), longo ? durMs : 2900);
 }
 const AGREGAR_COLETA_MS = 1500;
 function agregarColetaEm(ag, idMineral, agoraMs){
@@ -1649,6 +1654,213 @@ const STALL_POS = new THREE.Vector3(-6, 0, 8);
 const SHOP_POS  = new THREE.Vector3(9, 0, 13);
 const LAPID_POS = new THREE.Vector3(15, 0, 9);
 const BOARD_POS = new THREE.Vector3(-1, 0, 18);
+
+/* ============================================================
+   CANTEIRO DE CRISTAIS (ciclo 114)
+   O gancho de retorno da praça, ao lado da Bancada de Lapidação:
+   plante 1 fragmento de um mineral, ele cresce em 3 estágios de
+   10 min em TEMPO REAL (o relógio é o Date.now() guardado no
+   save — cresce com o jogo fechado) e a colheita rende 3
+   fragmentos do mesmo mineral. Sem XP na colheita, sem missão
+   ou conquista nova e sem luz nova: só o montinho de solo e o
+   cristal octaedro de cada vaga.
+   ============================================================ */
+const CANTEIRO_EM = {
+  vagas: [[18, 12], [21, 12], [17, 4]], // (x, z) das 3 vagas — a 4–7u da bancada, longe da loja, da barraca e do quadro
+  raio: 3.2,           // proximidade do botão de contexto
+  excluir: 4,          // nada nasce a menos de 4u de uma vaga (rochas, eventos e decorações)
+  msPorEstagio: 600000,
+  escalas: [0.25, 0.55, 0.85, 1.15],
+  nomes: ['Semente', 'Broto', 'Cristal jovem', 'Pronto para colher'],
+  colheita: 3,
+  pulsoPeriodoMs: 2400,
+  pulsoAmp: 0.08
+};
+function vagaCanteiroValidaEm(vaga){
+  return !!(vaga && typeof vaga === 'object' && !Array.isArray(vaga) &&
+    typeof vaga.mineral === 'string' && !!MINERALS[vaga.mineral] &&
+    typeof vaga.plantadoEm === 'number' && isFinite(vaga.plantadoEm));
+}
+function estagioCanteiroEm(vaga, agoraMs){
+  if (!vagaCanteiroValidaEm(vaga)) return -1;
+  if (typeof agoraMs !== 'number' || !isFinite(agoraMs)) return -1;
+  const e = Math.floor((agoraMs - vaga.plantadoEm) / CANTEIRO_EM.msPorEstagio);
+  return Math.max(0, Math.min(3, e));
+}
+function escalaCanteiroEm(estagio){
+  if (typeof estagio !== 'number' || !isFinite(estagio)) return 0;
+  const e = Math.floor(estagio);
+  return (e >= 0 && e <= 3) ? CANTEIRO_EM.escalas[e] : 0;
+}
+function nomeEstagioCanteiroEm(estagio){
+  if (typeof estagio !== 'number' || !isFinite(estagio)) return '';
+  const e = Math.floor(estagio);
+  return (e >= 0 && e <= 3) ? CANTEIRO_EM.nomes[e] : '';
+}
+function tempoRestanteCanteiroEm(vaga, agoraMs){
+  if (!vagaCanteiroValidaEm(vaga)) return null;
+  if (typeof agoraMs !== 'number' || !isFinite(agoraMs)) return null;
+  return Math.max(0, vaga.plantadoEm + 3 * CANTEIRO_EM.msPorEstagio - agoraMs);
+}
+function textoTempoCanteiroEm(ms){
+  if (typeof ms !== 'number' || !isFinite(ms) || ms <= 0) return 'pronto!';
+  const min = Math.ceil(ms / 60000);
+  if (min < 60) return 'pronto em ~' + min + ' min';
+  return 'pronto em ~' + Math.floor(min / 60) + 'h ' + (min % 60) + ' min';
+}
+/* Save antigo sem canteiro nasce com as 3 vagas vazias; entrada que
+   não é { mineral conhecido, plantadoEm número } vira vaga vazia —
+   a migração nunca lança e nunca perde o resto do save. */
+function migrarCanteiroEm(valor){
+  const out = [null, null, null];
+  if (!Array.isArray(valor)) return out;
+  for (let i = 0; i < 3; i++){
+    if (vagaCanteiroValidaEm(valor[i])) out[i] = { mineral: valor[i].mineral, plantadoEm: valor[i].plantadoEm };
+  }
+  return out;
+}
+/* Plantar consome 1 fragmento da mochila; recusa vaga ocupada,
+   mineral desconhecido, falta de fragmento e vaga inválida. */
+function plantarCanteiroEm(canteiro, inv, indice, mineral, agoraMs){
+  if (!Array.isArray(canteiro) || !inv || typeof indice !== 'number' || !isFinite(indice) ||
+      Math.floor(indice) !== indice || indice < 0 || indice > 2) return { ok:false, motivo:'invalida' };
+  if (canteiro[indice]) return { ok:false, motivo:'ocupada' };
+  if (typeof mineral !== 'string' || !MINERALS[mineral]) return { ok:false, motivo:'desconhecido' };
+  if ((inv[mineral] || 0) < 1) return { ok:false, motivo:'sem-fragmento' };
+  if (typeof agoraMs !== 'number' || !isFinite(agoraMs)) return { ok:false, motivo:'invalida' };
+  inv[mineral] -= 1;
+  canteiro[indice] = { mineral: mineral, plantadoEm: agoraMs };
+  return { ok:true };
+}
+/* Colher exige o estágio 3 e pelo menos 3 espaços livres na
+   mochila; com a mochila cheia recusa e o cristal SOBREVIVE na
+   vaga (nada é apagado). A colheita não paga XP. */
+function colherCanteiroEm(canteiro, inv, indice, agoraMs, capacidadeTotal){
+  if (!Array.isArray(canteiro) || !inv || typeof indice !== 'number' || !isFinite(indice) ||
+      Math.floor(indice) !== indice || indice < 0 || indice > 2) return { ok:false, motivo:'invalida' };
+  const vaga = canteiro[indice];
+  if (!vagaCanteiroValidaEm(vaga)) return { ok:false, motivo:'vazia' };
+  if (estagioCanteiroEm(vaga, agoraMs) < 3) return { ok:false, motivo:'nao-pronto' };
+  let usados = 0; for (const k in inv) usados += inv[k] || 0;
+  if (typeof capacidadeTotal !== 'number' || !isFinite(capacidadeTotal) ||
+      capacidadeTotal - usados < CANTEIRO_EM.colheita) return { ok:false, motivo:'mochila-cheia' };
+  inv[vaga.mineral] = (inv[vaga.mineral] || 0) + CANTEIRO_EM.colheita;
+  const mineral = vaga.mineral;
+  canteiro[indice] = null;
+  return { ok:true, mineral: mineral };
+}
+function canteirosProntosEm(canteiro, agoraMs){
+  const prontos = [];
+  if (!Array.isArray(canteiro)) return prontos;
+  for (let i = 0; i < 3; i++){
+    if (estagioCanteiroEm(canteiro[i], agoraMs) === 3) prontos.push({ indice: i, mineral: canteiro[i].mineral });
+  }
+  return prontos;
+}
+/* Visual das vagas: montado em buildWorld (solo + cristal por vaga).
+   Vaga vazia = cristal escondido; plantada = cristal na cor e no
+   brilho do mineral, na escala do estágio; pronto (estágio 3) o
+   cristal pulsa ±8% num ritmo de 2,4 s e gira devagar. */
+let canteiroVisuals = [];
+function atualizarCanteiroVisualEm(agoraMs){
+  if (!canteiroVisuals.length) return;
+  const agora = (typeof agoraMs === 'number' && isFinite(agoraMs)) ? agoraMs : Date.now();
+  for (let i = 0; i < canteiroVisuals.length; i++){
+    const vis = canteiroVisuals[i];
+    const vaga = (typeof S !== 'undefined' && S && Array.isArray(S.canteiro)) ? S.canteiro[i] : null;
+    const est = estagioCanteiroEm(vaga, agora);
+    if (est < 0){ vis.cristal.visible = false; continue; }
+    const M = MINERALS[vaga.mineral];
+    vis.cristal.visible = true;
+    vis.cmat.color.setHex(M.cor);
+    vis.cmat.emissive.setHex(M.brilho || M.cor);
+    let esc = escalaCanteiroEm(est);
+    if (est === 3){
+      esc *= 1 + CANTEIRO_EM.pulsoAmp * Math.sin(agora / CANTEIRO_EM.pulsoPeriodoMs * Math.PI * 2);
+      vis.cristal.rotation.y = (agora / 1000) * 0.6; // gira devagar enquanto espera a colheita
+    }
+    vis.cristal.scale.setScalar(esc);
+    vis.cristal.position.y = 0.22 + 0.5 * esc;
+  }
+}
+function plantarNoCanteiro(indice, mineral){
+  const r = plantarCanteiroEm(S.canteiro, S.inv, indice, mineral, Date.now());
+  if (!r.ok){
+    if (r.motivo === 'sem-fragmento') toast('🌱 Você não tem fragmento desse mineral na mochila.');
+    else if (r.motivo === 'ocupada') toast('🌱 Essa vaga já tem um cristal crescendo.');
+    else toast('🌱 Não deu para plantar nessa vaga.');
+    sndDeny(); return;
+  }
+  toast('🌱 Você plantou ' + MINERALS[mineral].nome + '! Volte em 30 min para colher 3 fragmentos.', true);
+  sndPick();
+  atualizarCanteiroVisualEm(Date.now());
+  atualizarMochilaCostasEm(); // plantar consome 1 fragmento: a mochila nas costas murcha um pouco
+  saveAuto();
+  renderPanel();
+}
+function colherDoCanteiro(indice){
+  const r = colherCanteiroEm(S.canteiro, S.inv, indice, Date.now(), capacidade());
+  if (!r.ok){
+    if (r.motivo === 'mochila-cheia') toast('Mochila cheia — venda antes de colher.');
+    else if (r.motivo === 'nao-pronto') toast('🌱 Esse cristal ainda está crescendo.');
+    else toast('🌱 Não há nada para colher nessa vaga.');
+    sndDeny(); return;
+  }
+  toast('✂️ Colheita! +3 ' + MINERALS[r.mineral].nome + ' na mochila.', true);
+  sndPick();
+  atualizarCanteiroVisualEm(Date.now());
+  atualizarMochilaCostasEm(); // a colheita enche a mochila nas costas
+  saveAuto();
+  renderPanel();
+}
+/* Aba 🌱 Canteiro do painel: 1 linha por vaga — vazia mostra os
+   minerais da mochila como chips para plantar; crescendo mostra o
+   estágio, a barra de progresso e o tempo restante; pronta mostra
+   o botão de colher. */
+function renderCanteiroEm(b){
+  const agora = Date.now();
+  let h = '<p style="color:var(--muted);font-size:13px;margin:2px 0 6px">Plante <b style="color:var(--txt)">1 fragmento</b> numa vaga: ele cresce em <b style="color:var(--txt)">30 min de verdade</b> — mesmo com o jogo fechado — e a colheita rende <b style="color:var(--txt)">3 fragmentos</b> do mesmo mineral.</p>';
+  for (let i = 0; i < 3; i++){
+    const vaga = S.canteiro[i];
+    const est = estagioCanteiroEm(vaga, agora);
+    if (est < 0){
+      h += '<div class="invrow"><span style="font-size:24px;line-height:1">🌱</span><span class="nm">Vaga ' + (i + 1) + ' — vazia<small>Toque num mineral da mochila para plantar:</small></span></div>';
+      const chaves = MIN_KEYS.filter(k => (S.inv[k] || 0) > 0);
+      if (!chaves.length){
+        h += '<div class="empty">Sua mochila está vazia — quebre rochas e recolha fragmentos para plantar.</div>';
+      } else {
+        h += '<div style="display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px">';
+        for (const k of chaves){
+          const M = MINERALS[k];
+          h += '<button class="tab" data-plantar="' + i + ':' + k + '" style="padding:6px 12px;font-size:13px"><span style="display:inline-block;width:11px;height:11px;border-radius:4px;background:' + M.css + ';color:' + M.css + ';box-shadow:0 0 6px currentColor;margin-right:6px"></span>' + M.nome + ' ×' + (S.inv[k] || 0) + '</button>';
+        }
+        h += '</div>';
+      }
+    } else if (est < 3){
+      const M = MINERALS[vaga.mineral];
+      const restante = tempoRestanteCanteiroEm(vaga, agora);
+      const prog = Math.max(0, Math.min(100, (agora - vaga.plantadoEm) / (3 * CANTEIRO_EM.msPorEstagio) * 100));
+      h += '<div class="invrow"><span class="dot" style="background:' + M.css + ';color:' + M.css + '"></span>' +
+        '<span class="nm">' + M.nome + '<small>' + nomeEstagioCanteiroEm(est) + ' · ' + textoTempoCanteiroEm(restante) + '</small></span>' +
+        '<span class="qt">🌱</span></div>';
+      h += '<div class="capbar"><i style="width:' + prog.toFixed(1) + '%"></i></div>';
+    } else {
+      const M = MINERALS[vaga.mineral];
+      h += '<div class="invrow"><span class="dot" style="background:' + M.css + ';color:' + M.css + '"></span>' +
+        '<span class="nm">' + M.nome + '<small>Pronto para colher! A colheita rende 3 fragmentos.</small></span>' +
+        '<span class="qt">✨</span></div>';
+      h += '<button class="buybtn" data-colher="' + i + '">✂️ COLHER</button>';
+    }
+  }
+  b.innerHTML = h;
+  b.querySelectorAll('[data-plantar]').forEach(btn => btn.onclick = () => {
+    const partes = btn.dataset.plantar.split(':');
+    plantarNoCanteiro(parseInt(partes[0], 10), partes[1]);
+  });
+  b.querySelectorAll('[data-colher]').forEach(btn => btn.onclick = () => {
+    colherDoCanteiro(parseInt(btn.dataset.colher, 10));
+  });
+}
 
 const rand = (a,b) => a + Math.random()*(b-a);
 function mat(cor, opts){ return new THREE.MeshStandardMaterial(Object.assign({ color:cor, roughness:.85, metalness:.05 }, opts||{})); }
@@ -2663,6 +2875,20 @@ function buildWorld(){
     }
   })();
 
+  /* ----- canteiro de cristais (ciclo 114): por vaga, um montinho
+     de solo e um cristal octaedro que nasce escondido e aparece na
+     cor do mineral plantado — sem luz nova, só material emissivo ----- */
+  canteiroVisuals = CANTEIRO_EM.vagas.map(v => {
+    const g = new THREE.Group();
+    const solo = new THREE.Mesh(new THREE.CylinderGeometry(.85, 1.05, .25, 10), mat(0x6b4a2a, { roughness:1 }));
+    solo.position.y = .12; solo.castShadow = true; g.add(solo);
+    const cmat = new THREE.MeshStandardMaterial({ color:0xffffff, roughness:.15, metalness:.1, emissive:0x000000, emissiveIntensity:.55 });
+    const cristal = new THREE.Mesh(new THREE.OctahedronGeometry(.55), cmat);
+    cristal.castShadow = true; cristal.visible = false; g.add(cristal);
+    g.position.set(v[0], 0, v[1]); scene.add(g);
+    return { x: v[0], z: v[1], cristal: cristal, cmat: cmat };
+  });
+
   /* ----- quadro de missões ----- */
   (function board(){
     const g = new THREE.Group();
@@ -2726,6 +2952,7 @@ function buildWorld(){
     if (Math.hypot(x, z-4) < 10) continue;
     if (Math.hypot(x - PLACA_CAVERNA.x, z - PLACA_CAVERNA.z) < 3) continue; // nem em cima da placa da caverna
     if (NPCS.some(n => Math.hypot(x-n.x, z-n.z) < 4)) continue; // nem a menos de 4u de um morador
+    if (CANTEIRO_EM.vagas.some(v => Math.hypot(x-v[0], z-v[1]) < CANTEIRO_EM.excluir)) continue; // nem em cima do canteiro (ciclo 114)
     construirArvoreEm(x, z, silhuetaValeEm(x, z), 1, true);
   }
   for (let i = 0; i < 26; i++){
@@ -2738,6 +2965,7 @@ function buildWorld(){
     if (Math.hypot(x-57, z-62) < 8.5) continue; // nem dentro do oco ancestral
     if (Math.hypot(x - PLACA_CAVERNA.x, z - PLACA_CAVERNA.z) < 3) continue; // nem em cima da placa da caverna
     if (NPCS.some(n => Math.hypot(x-n.x, z-n.z) < 4)) continue; // nem a menos de 4u de um morador
+    if (CANTEIRO_EM.vagas.some(v => Math.hypot(x-v[0], z-v[1]) < CANTEIRO_EM.excluir)) continue; // nem em cima do canteiro (ciclo 114)
     const r = new THREE.Mesh(new THREE.DodecahedronGeometry(rand(.5,1.3), 0), mat(0x8a8378,{roughness:1}));
     r.position.set(x, .35, z); r.rotation.set(rand(0,3),rand(0,3),0); r.castShadow = true; scene.add(r);
   }
@@ -3824,6 +4052,7 @@ function spawnDeposits(){
       if (Math.hypot(x-STALL_POS.x, z-STALL_POS.z) < 6.5) continue;
       if (Math.hypot(x-SHOP_POS.x, z-SHOP_POS.z) < 8) continue;
       if (Math.hypot(x-LAPID_POS.x, z-LAPID_POS.z) < 6) continue;
+      if (CANTEIRO_EM.vagas.some(v => Math.hypot(x-v[0], z-v[1]) < CANTEIRO_EM.excluir)) continue; // nem em cima do canteiro (ciclo 114)
       if (Math.hypot(x-BOARD_POS.x, z-BOARD_POS.z) < 6) continue;
       if (Math.hypot(x-LAGOA.x, z-LAGOA.z) < 8) continue; // nada nasce dentro da lagoa (ciclo 99)
       if (Math.hypot(x, z-26) < 6) continue;
@@ -4171,6 +4400,7 @@ function lugarLivreEvento(x, z){
   if (Math.hypot(x - SHOP_POS.x, z - SHOP_POS.z) < 7) return false;
   if (Math.hypot(x - BOARD_POS.x, z - BOARD_POS.z) < 6) return false;
   if (Math.hypot(x - LAPID_POS.x, z - LAPID_POS.z) < 6) return false;
+  for (const v of CANTEIRO_EM.vagas) if (Math.hypot(x - v[0], z - v[1]) < CANTEIRO_EM.excluir) return false; // nem em cima do canteiro (ciclo 114)
   if (Math.hypot(x - SPAWN_POS.x, z - SPAWN_POS.z) < 6) return false;
   for (const g of lockedGates) if (Math.hypot(x - g.pos.x, z - g.pos.z) < 7) return false;
   for (const v of VEIOS) if (Math.hypot(x - v.centro[0], z - v.centro[1]) < 8) return false;
@@ -4921,7 +5151,7 @@ function updateDetector(dt){
 }
 
 /* ---------------- Venda ---------------- */
-let nearStall = false, nearShop = false, nearLapidar = false;
+let nearStall = false, nearShop = false, nearLapidar = false, nearCanteiro = false;
 function sellAll(bonus){
   const total = invTotal();
   if (total === 0){ toast('🎒 Sua mochila está vazia.'); sndDeny(); return; }
@@ -5115,13 +5345,14 @@ let panelOpen = false, panelTab = 'bag';
 function openPanel(tab){
   if (tab === 'shop' && !nearShop) { toast('🛒 A Loja fica na praça do Vale — vá até a barraca azul para comprar.'); sndDeny(); return; }
   if (tab === 'lapidar' && !nearLapidar) { toast('💎 A Bancada de Lapidação fica na praça do Vale — vá até a bancada do Ferrão.'); sndDeny(); return; }
+  if (tab === 'canteiro' && !nearCanteiro) { toast('🌱 O Canteiro de Cristais fica na praça, ao lado da Bancada de Lapidação.'); sndDeny(); return; }
   panelTab = tab || 'bag'; panelOpen = true;
   $('panelwrap').classList.add('open'); renderPanel();
 }
 function closePanel(){ fecharFacetar(); panelOpen = false; $('panelwrap').classList.remove('open'); }
 function renderPanel(){
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('sel', t.dataset.tab === panelTab));
-  const titles = { bag:'🎒 Mochila', sell:'💰 Ponto de Venda', shop:'🛒 Loja de Equipamentos', lapidar:'💎 Lapidação', missions:'📜 Missões', catalog:'💎 Catálogo de Descobertas', menu:'⚙️ Menu', npc:'🗣️ Conversa' };
+  const titles = { bag:'🎒 Mochila', sell:'💰 Ponto de Venda', shop:'🛒 Loja de Equipamentos', lapidar:'💎 Lapidação', canteiro:'🌱 Canteiro de Cristais', missions:'📜 Missões', catalog:'💎 Catálogo de Descobertas', menu:'⚙️ Menu', npc:'🗣️ Conversa' };
   $('paneltitle').textContent = titles[panelTab];
   const pw = $('panelwrap');
   pw.classList.toggle('faixa-shop', panelTab === 'shop');
@@ -5132,6 +5363,7 @@ function renderPanel(){
   else if (panelTab === 'sell') renderSell(b);
   else if (panelTab === 'shop') renderShop(b);
   else if (panelTab === 'lapidar') renderLapidar(b);
+  else if (panelTab === 'canteiro') renderCanteiroEm(b);
   else if (panelTab === 'missions') renderMissions(b);
   else if (panelTab === 'catalog') renderCatalog(b);
   else renderMenu(b);
@@ -6329,6 +6561,7 @@ function applyLoadedState(e){
   S.veios = migrarIdsVeiosBaus(S.veios, MAPA_IDS_VEIOS); // ids com prefixo dos arquivos viram os ids curtos das tabelas
   S.baus = migrarIdsVeiosBaus(S.baus, MAPA_IDS_BAUS);
   S.npcs = e.npcs || {}; // save antigo sem moradores
+  S.canteiro = migrarCanteiroEm(e.canteiro); // save antigo sem canteiro nasce com as 3 vagas vazias; entrada inválida vira vaga vazia (ciclo 114)
   S.lapidacao = (e.lapidacao && typeof e.lapidacao === 'object' && typeof e.lapidacao.perfeitos === 'number') ? e.lapidacao : null; // save antigo (ou valor inválido) sem o brilho da lapidação: nenhum brilho registrado
   // picaretas fabricadas (ciclo 93): save sem o mapa reconstrói a partir
   // de e.lapidacao — o registro dela vira o do nível dela e os tiers
@@ -6500,6 +6733,7 @@ function setupInput(){
   document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
     if (t.dataset.tab === 'shop' && !nearShop) { toast('🛒 A Loja fica na praça do Vale — vá até a barraca azul para comprar.'); sndDeny(); return; }
     if (t.dataset.tab === 'lapidar' && !nearLapidar) { toast('💎 A Bancada de Lapidação fica na praça do Vale — vá até a bancada do Ferrão.'); sndDeny(); return; }
+    if (t.dataset.tab === 'canteiro' && !nearCanteiro) { toast('🌱 O Canteiro de Cristais fica na praça, ao lado da Bancada de Lapidação.'); sndDeny(); return; }
     panelTab = t.dataset.tab; renderPanel();
   }));
   $('ctxbtn').addEventListener('click', () => { if (ctxAction) ctxAction(); });
@@ -6528,6 +6762,10 @@ function updateContext(){
   nearShop = Math.hypot(p.x - SHOP_POS.x, p.z - SHOP_POS.z) < 7;
   nearLapidar = Math.hypot(p.x - LAPID_POS.x, p.z - LAPID_POS.z) < 7;
   const nearBoard = Math.hypot(p.x - BOARD_POS.x, p.z - BOARD_POS.z) < 4.6;
+  // canteiro (ciclo 114): a vaga mais próxima dentro do raio vence a bancada
+  let canteiroDist = Infinity;
+  for (const v of CANTEIRO_EM.vagas){ const d = Math.hypot(p.x - v[0], p.z - v[1]); if (d < canteiroDist) canteiroDist = d; }
+  nearCanteiro = canteiroDist < CANTEIRO_EM.raio;
   let bauPerto = null;
   for (const bv of bauVisuals){
     if (!S.baus[bv.def.id] && Math.hypot(p.x - bv.def.x, p.z - bv.def.z) < 3.2){ bauPerto = bv; break; }
@@ -6546,6 +6784,8 @@ function updateContext(){
     ctxAction = () => openPanel('sell');
   } else if (nearShop){
     btn.textContent = '🛒 Abrir a loja'; ctxAction = () => openPanel('shop');
+  } else if (canteiroDist < CANTEIRO_EM.raio){
+    btn.textContent = '🌱 CANTEIRO'; ctxAction = () => openPanel('canteiro');
   } else if (nearLapidar){
     btn.textContent = '💎 Lapidar'; ctxAction = () => openPanel('lapidar');
   } else if (nearBoard){
@@ -7215,6 +7455,7 @@ function animate(t){
   atualizarEscuridao(dt); // a escuridão da zona acompanha a posição já resolvida do quadro
   atualizarPoeira(dt); // a poeira das zonas escuras brilha no feixe do capacete: lê a escuridão já fresca deste quadro
   atualizarPulsoCristais(dt); // os cristais dos depósitos respiram com o dt do jogo: congelam no hit-stop e na pausa
+  atualizarCanteiroVisualEm(Date.now()); // o cristal do canteiro cresce em tempo real e pulsa quando está pronto (ciclo 114)
   atualizarAmbiente(dt); // o ar da zona (vento, fundo e eventos) anda com o mesmo dt do jogo: congela no hit-stop e na pausa
   atualizarMusica(dt); // a melodia generativa da zona anda com o mesmo dt do jogo: congela no hit-stop e na pausa
 
@@ -7555,6 +7796,7 @@ initDmgNums();
 buildTutMarker();
 lamp.intensity = 0;
 const restored = loadAutoSave();
+atualizarCanteiroVisualEm(Date.now()); // o canteiro já nasce mostrando o estágio de cada vaga do save (ciclo 114)
 progressoAberturaEm(85, 'Preparando os controles…');
 atualizarCristalBancada(); // o save pode já ter picareta lapidada: a cor do cristal da bancada acompanha
 verificarColecoes(true); // acerto do boot: save antigo com conjunto já fechado recebe o prêmio atrasado sem toast (o jogador está na tela de abertura; o catálogo mostra ✅ Completo!)
@@ -7569,6 +7811,8 @@ refreshHUD();
 reiniciarMedicao();   // a medição (e o aquecimento de 3 s) começa no boot
 sincronizarChipFps(); // o chip nasce conforme a preferência salva
 if (restored && temProgresso(S)) toast('✅ Progresso restaurado! Nv. ' + S.nivel + ' · 🪙 ' + S.moedas, true);
+const prontosCanteiroBoot = canteirosProntosEm(S.canteiro, Date.now());
+if (prontosCanteiroBoot.length) toast('🌱 Seu cristal de ' + MINERALS[prontosCanteiroBoot[0].mineral].nome + ' cresceu no canteiro! Colha na praça.', true, 5000); // cresceu com o jogo fechado: avisa só a primeira vaga pronta, por 5 s (ciclo 114)
 requestAnimationFrame(animate);
 progressoAberturaEm(100, 'Pronto!');
 if (window.__hideSplash) window.__hideSplash(); /* boot concluído: a tela de abertura some com fade */
