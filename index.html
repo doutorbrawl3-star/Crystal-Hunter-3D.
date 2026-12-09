@@ -809,6 +809,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 106, data: '2026-12-09', titulo: 'O andar não teleporta mais: as pernas entram suaves e o corpo balança no passo certo', onde: 'Andando pelo Vale — ao começar a andar as pernas entram aos poucos em vez de saltar para o balanço cheio, ao parar voltam suaves ao repouso, o corpo sobe quando as pernas se cruzam e inclina para frente ao correr' },
   { ciclo: 105, data: '2026-12-09', titulo: 'O golpe da picareta não teleporta mais: o braço volta ao repouso e segura no alto antes de cravar', onde: 'Minerando qualquer rocha — a cada golpe o braço volta do seguimento ao repouso sem salto, sobe, segura um instante no alto (antecipação) e desce cravando; o impacto continua caindo no mesmo instante do dano' },
   { ciclo: 104, data: '2026-12-09', titulo: 'Lenda do Vale: o feito final — complete as 35 missões', onde: 'No Quadro de Missões — a missão Lenda do Vale (1.500 🪙 + 300 XP) e a conquista 👑 esperam quem completar as 35 missões; o próximo passo agora aponta para ela' },
   { ciclo: 103, data: '2026-12-09', titulo: 'A chuva revela um tesouro: uma rocha rara surge quando ela passa', onde: 'No Vale, quando a Chuva de Cristais termina — a chuva lava o chão e expõe uma rocha rara (a mais rara que a sua picareta quebra) com anel dourado por 120 s; o detector aponta para ela, sem dizer o mineral' },
@@ -4383,7 +4384,7 @@ function atualizarCombo(dt){
   atualizarChipCombo(false);
 }
 let miningHeld = false, swingT = 0, struckThisSwing = false;
-let swingPeso = 1, armIni = 0, corpoXIni = 0, corpoYIni = 0, wasMining = false; // ciclo 105: mistura de entrada na mineração
+let swingPeso = 1, armIni = 0, corpoXIni = 0, corpoYIni = 0, wasMining = false, walkPeso = 0, walkAmp = 0; // ciclo 105: mistura de entrada na mineração
 let lockHintAt = 0; // trava anti-spam da dica de mineração bloqueada (Gelo)
 let lockHintMagmaAt = 0; // trava anti-spam da dica de mineração bloqueada (Magma)
 let lockHintAbismoAt = 0; // trava anti-spam da dica de mineração bloqueada (Abismo)
@@ -6997,6 +6998,25 @@ function resolverColisaoEm(){
 // espera (0,62–0,75: segura no alto, antecipação) e golpe (0,75–1: desce
 // cravando até o seguimento). A pose em ph=0 é igual à de ph=1, então o ciclo
 // fecha sem salto na virada.
+// ciclo 106 (item 41, fatia 41b) — pose pura do andar: pernas em
+// oposição, braço esquerdo em contra-balanço, balanço vertical na fase
+// certa (o corpo sobe quando as pernas se cruzam, |cos|) e inclinação
+// para frente com a velocidade. O peso (0..1) sobe ao começar a andar e
+// desce ao parar — sem salto na largada nem na parada.
+function poseAndarEm(fase, amp, velN, peso){
+  fase = (typeof fase === 'number' && isFinite(fase)) ? fase : 0;
+  amp = (typeof amp === 'number' && isFinite(amp)) ? Math.max(0, amp) : 0;
+  velN = (typeof velN === 'number' && isFinite(velN)) ? Math.max(0, Math.min(1, velN)) : 0;
+  peso = (typeof peso === 'number' && isFinite(peso)) ? Math.max(0, Math.min(1, peso)) : 0;
+  const s = Math.sin(fase);
+  return {
+    pernaE: s*amp*peso,
+    pernaD: -s*amp*peso,
+    bracoE: -s*amp*peso*.7,
+    bob: Math.abs(Math.cos(fase))*.07*peso,
+    inclinacao: .08*velN*peso
+  };
+}
 function poseGolpeEm(ph, arco, seg, inc){
   ph = Math.max(0, Math.min(1, ph || 0));
   arco = arco || 2.3; seg = seg || .55; inc = inc || 1;
@@ -7095,28 +7115,45 @@ function animate(t){
     pArmR.rotation.x = armIni*(1-swingPeso) + pose.braco*swingPeso;
     pBody.rotation.x = corpoXIni*(1-swingPeso) + pose.corpoX*swingPeso;
     pBody.rotation.y = corpoYIni*(1-swingPeso) + pose.corpoY*swingPeso;
-    pArmL.rotation.x = .25; pLegL.rotation.x = 0; pLegR.rotation.x = 0;
+    pArmL.rotation.x = .25;
+    walkPeso = Math.max(0, walkPeso - dt*6);
+    const poseParado = poseAndarEm(walkPhase, walkAmp, 0, walkPeso);
+    pLegL.rotation.x = poseParado.pernaE; pLegR.rotation.x = poseParado.pernaD;
+    pBody.position.y = poseParado.bob;
     target.group.position.y = Math.max(0, target.group.position.y - dt*1.4);
   } else {
     swingT = 0; struckThisSwing = false; wasMining = false;
     // ao soltar o botão de minerar, braço e corpo voltam suaves ao repouso/caminhada, sem salto
     const blend = Math.min(1, dt*18);
-    let armTarget;
+    let armTarget, leanTarget;
     if (moving){
+      // ciclo 106 (item 41, fatia 41b — o andar sem salto): a pose vem da
+      // pura poseAndarEm, com o peso do andar (walkPeso) subindo ao
+      // começar a andar — a amplitude não salta de 0 para o balanço cheio
+      // na largada. A inclinação vai para frente ao correr.
       walkPhase += dt * (4 + speedNow*1.6);
-      const s = Math.sin(walkPhase) * Math.min(.75, .3 + speedNow*.06);
-      pLegL.rotation.x = s; pLegR.rotation.x = -s;
-      pArmL.rotation.x = -s*.8;
-      armTarget = holding ? -1.2 + Math.sin(walkPhase*2)*.15 : s*.8;
-      pBody.position.y = Math.abs(Math.cos(walkPhase)) * .07;
+      walkPeso = Math.min(1, walkPeso + dt*10);
+      walkAmp += (Math.min(.75, .3 + speedNow*.06) - walkAmp) * Math.min(1, dt*10);
+      const poseA = poseAndarEm(walkPhase, walkAmp, Math.min(1, speedNow/13.77), walkPeso);
+      pLegL.rotation.x = poseA.pernaE; pLegR.rotation.x = poseA.pernaD;
+      pArmL.rotation.x = poseA.bracoE;
+      armTarget = holding ? -1.2 + Math.sin(walkPhase*2)*.15 : poseA.pernaE*.8;
+      pBody.position.y = poseA.bob;
+      leanTarget = poseA.inclinacao;
     } else {
-      pLegL.rotation.x *= .8; pLegR.rotation.x *= .8;
-      pArmL.rotation.x *= .8;
+      // ciclo 106: ao parar, o peso do andar desce e as pernas voltam
+      // suaves ao repouso; a respiração entra aos poucos enquanto o
+      // balanço do andar sai (sem salto do |cos| para a respiração).
+      walkPeso = Math.max(0, walkPeso - dt*6);
+      const poseA = poseAndarEm(walkPhase, walkAmp, 0, walkPeso);
+      pLegL.rotation.x = poseA.pernaE; pLegR.rotation.x = poseA.pernaD;
+      pArmL.rotation.x = poseA.bracoE;
       armTarget = holding ? -1.2 : 0;
-      pBody.position.y = Math.sin(tempoJogo*.002)*.03;
+      pBody.position.y = poseA.bob + Math.sin(tempoJogo*.002)*.03*(1-walkPeso);
+      leanTarget = 0;
     }
     pArmR.rotation.x += (armTarget - pArmR.rotation.x) * blend;
-    pBody.rotation.x += (0 - pBody.rotation.x) * blend;
+    pBody.rotation.x += (leanTarget - pBody.rotation.x) * blend;
     pBody.rotation.y += (0 - pBody.rotation.y) * blend;
   }
 
