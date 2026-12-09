@@ -835,6 +835,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 120, data: '2026-12-09', titulo: 'O equipamento aparece no boneco: capacete, botas e luvas mudam com o nível', onde: 'No próprio boneco, o tempo todo — compre Capacete, Botas ou Luvas na Loja e veja mudar na hora: o capacete troca de cor e a lâmpada cresce a cada nível, as botas vão do couro ao gelo, e as luvas aparecem a partir do Nv. 2 (no Nv. 1 a mão é nua)' },
   { ciclo: 119, data: '2026-12-09', titulo: 'Mascote de cristal: o primeiro geodo que você abrir choca um companheiro que te segue pelo Vale', onde: 'Na Bancada de Lapidação, na praça — abra o primeiro geodo e o mascote nasce com a cor do mineral revelado: ele flutua atrás de você, junta os fragmentos parados a até 3 m dele e a luz do seu capacete alcança +4 m enquanto ele estiver com você' },
   { ciclo: 118, data: '2026-12-09', titulo: 'Geodos e a Galeria do Colecionador: quebre rochas, abra geodos na Bancada e acenda as vitrines da praça', onde: 'Em todo o Vale — as rochas às vezes deixam um geodo fechado no chão; colete, abra na Bancada de Lapidação e revele o mineral dentro; na praça, ao lado do Nico, doe 1 fragmento de cada mineral para a Galeria e acenda as 10 vitrines (marcos com prêmio aos 3, 6 e 10)' },
   { ciclo: 117, data: '2026-12-09', titulo: 'O Guardião Ancestral despertou na Mina Ancestral — o primeiro chefe do Vale', onde: 'Na Mina Ancestral, a sudeste — procure o feixe dourado no fundo da mina (58, 67): o guardião dorme até o primeiro golpe e se regenera enquanto você não bate; quebre-o para ganhar 1.500 🪙, 250 XP e fragmentos bônus, e ele volta em 10 minutos' },
@@ -1684,6 +1685,7 @@ const FOG_CLARA = new THREE.Color(0xe3d2ab);  // névoa do vale claro
 const FOG_ESCURA = new THREE.Color(0x232c3d); // índigo profundo das regiões escuras
 
 let player, pBody, pArmR, pArmL, pLegR, pLegL, pHead, lamp, lampBeam, pickMat, packPivot, packFlap;
+let helmetM, bootM, gloveM, lampBoxMesh, gloveL, gloveR; // equipamento visível no boneco (ciclo 120)
 let vendedor = null; // Bento, o NPC da barraca: { grupo, corpo, cabeca, bracoD, bracoE, decor, nivel }
 let lapidCristal = null, lapidCristalMat = null; // cristal da Bancada de Lapidação: a cor segue o mineral da próxima receita
 let lapidNucleoVivo = null, lapidEntradaViva = null; // núcleo vivo do cristal da bancada (ciclo 79): a cor e o pulso acompanham a receita, via atualizarCristalBancada
@@ -3400,7 +3402,10 @@ function openAncestralGate(announce){
 function buildPlayer(){
   player = new THREE.Group();
   const skin = mat(0xe8b08a, { roughness:.7 });
-  const shirt = mat(0x2e7d9b), pants = mat(0x4a4238), bootM = mat(0x33302b);
+  const shirt = mat(0x2e7d9b), pants = mat(0x4a4238);
+  bootM = mat(0x33302b); // material compartilhado das botas (ciclo 120): a cor muda por nível
+  helmetM = mat(0xf2b134, { roughness:.5 }); // material compartilhado do capacete e da aba (ciclo 120)
+  gloveM = mat(0x8a5a2a, { roughness:.6 }); // material compartilhado das luvas (ciclo 120)
   pBody = new THREE.Group(); player.add(pBody);
   const torso = new THREE.Mesh(new THREE.BoxGeometry(.86, 1.05, .5), shirt);
   torso.position.y = 1.55; torso.castShadow = true; pBody.add(torso);
@@ -3410,14 +3415,14 @@ function buildPlayer(){
   pHead = new THREE.Group(); pHead.position.y = 2.12; pBody.add(pHead);
   const head = new THREE.Mesh(new THREE.BoxGeometry(.56, .56, .56), skin);
   head.position.y = .3; head.castShadow = true; pHead.add(head);
-  const helmet = new THREE.Mesh(new THREE.SphereGeometry(.4, 12, 8, 0, Math.PI*2, 0, Math.PI/2), mat(0xf2b134,{roughness:.5}));
+  const helmet = new THREE.Mesh(new THREE.SphereGeometry(.4, 12, 8, 0, Math.PI*2, 0, Math.PI/2), helmetM);
   helmet.position.y = .48; helmet.scale.y = .8; pHead.add(helmet);
-  const brim = new THREE.Mesh(new THREE.CylinderGeometry(.46, .46, .07, 14), mat(0xf2b134,{roughness:.5}));
+  const brim = new THREE.Mesh(new THREE.CylinderGeometry(.46, .46, .07, 14), helmetM);
   brim.position.y = .5; pHead.add(brim);
   // lanterna do capacete
-  const lampBox = new THREE.Mesh(new THREE.BoxGeometry(.17, .13, .1),
+  lampBoxMesh = new THREE.Mesh(new THREE.BoxGeometry(.17, .13, .1),
     new THREE.MeshStandardMaterial({ color:0x665522, emissive:0xffdf8a, emissiveIntensity:.5, roughness:.4 }));
-  lampBox.position.set(0, .6, .4); pHead.add(lampBox);
+  lampBoxMesh.position.set(0, .6, .4); pHead.add(lampBoxMesh);
   lamp = new THREE.SpotLight(0xffe9b8, 0, 34, .62, .5, 1);
   lamp.position.set(0, .55, .5);
   const lampTarget = new THREE.Object3D(); lampTarget.position.set(0, .4, 9);
@@ -3466,6 +3471,13 @@ function buildPlayer(){
     const b = new THREE.Mesh(new THREE.BoxGeometry(.36, .18, .5), bootM);
     b.position.set(0, -1.02, .06); leg.add(b);
   });
+  // luvas (ciclo 120): uma caixa na ponta de cada braço, onde fica a mão
+  // (y -0,95) — no Nv. 0 ficam escondidas (mão nua); do Nv. 1 em diante
+  // aparecem na cor do nível, via gloveM compartilhado.
+  gloveL = new THREE.Mesh(new THREE.BoxGeometry(.28, .16, .28), gloveM);
+  gloveL.position.set(0, -.95, 0); gloveL.castShadow = true; pArmL.add(gloveL);
+  gloveR = new THREE.Mesh(new THREE.BoxGeometry(.28, .16, .28), gloveM);
+  gloveR.position.set(0, -.95, 0); gloveR.castShadow = true; pArmR.add(gloveR);
   // picareta na mão direita
   const pick = new THREE.Group();
   const handle = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 1.15, 7), mat(0x8a5a33));
@@ -3481,8 +3493,50 @@ function buildPlayer(){
   player.position.set(0, 0, 26);
   scene.add(player);
   aplicarVisualPicareta();
+  aplicarEquipamentoVisualEm();
 }
 function aplicarVisualPicareta(){ const p = PICARETAS[S.up.picareta]; if (!p) return; pickMat.color.setHex(p.cor); pickMat.emissive.setHex(p.brilho); pickMat.emissiveIntensity = intensidadeQualidadeEm(qualidadeAtualEm()); }
+/* ---------------- Equipamento visível no boneco (ciclo 120 — item 42, fatia 42b) ----------------
+   O equipamento comprado aparece no corpo do minerador, o tempo todo:
+   o capacete troca de cor por nível e a lâmpada dele cresce (escondida
+   no Nv. 0, sem lanterna), as botas vão do marrom escuro ao gelo e as
+   luvas aparecem a partir do Nv. 1 (no Nv. 0 a mão é nua, como a Loja
+   diz). Capacete e aba compartilham helmetM, as botas bootM e as luvas
+   gloveM — a cor muda nos dois lados juntos. Nenhuma luz nova: a
+   lâmpada é só o mesh lampBoxMesh (a luz continua a mesma de sempre). */
+const EQUIPAMENTO_EM = { capaceteCor:[0xf2b134,0xff8c1a,0xe84a4a,0x4a90d9,0xf2d06b], lampadaEsc:[0,1,1.15,1.3,1.45], botasCor:[0x33302b,0x7a5230,0x8a8f98,0x4a6fa5,0xd9a41c,0x9fdcf0], luvasCor:[null,0x8a5a2a,0x6b7a8a,0xd9a41c,0x9fdcf0,0x8b52d6] };
+/* Pura: lê S.up e devolve o visual do equipamento. Nível inválido ou
+   ausente vale o nível base (0), sem lançar. */
+function visualEquipamentoEm(){
+  const up = (S && S.up) || {};
+  const niv = (v, max) => (typeof v === 'number' && isFinite(v) && v > 0) ? Math.min(Math.floor(v), max) : 0;
+  const cap = niv(up.capacete, EQUIPAMENTO_EM.capaceteCor.length - 1);
+  const bot = niv(up.botas, EQUIPAMENTO_EM.botasCor.length - 1);
+  const luv = niv(up.luvas, EQUIPAMENTO_EM.luvasCor.length - 1);
+  return {
+    capaceteCor: EQUIPAMENTO_EM.capaceteCor[cap],
+    lampadaEscala: EQUIPAMENTO_EM.lampadaEsc[cap],
+    lampadaVisivel: cap >= 1,
+    botasCor: EQUIPAMENTO_EM.botasCor[bot],
+    luvasCor: EQUIPAMENTO_EM.luvasCor[luv],
+    luvasVisiveis: luv >= 1
+  };
+}
+/* Aplica a pura aos materiais e meshes do boneco. Chamada no fim de
+   buildPlayer, em buyUpgrade (depois de qualquer compra) e no fim de
+   applyLoadedState — o equipamento certo aparece na hora. */
+function aplicarEquipamentoVisualEm(){
+  const v = visualEquipamentoEm();
+  if (helmetM) helmetM.color.setHex(v.capaceteCor);
+  if (lampBoxMesh){
+    lampBoxMesh.visible = v.lampadaVisivel;
+    lampBoxMesh.scale.setScalar(v.lampadaEscala > 0 ? v.lampadaEscala : 1);
+  }
+  if (bootM) bootM.color.setHex(v.botasCor);
+  if (gloveM && v.luvasCor !== null && v.luvasCor !== undefined) gloveM.color.setHex(v.luvasCor);
+  if (gloveL) gloveL.visible = v.luvasVisiveis;
+  if (gloveR) gloveR.visible = v.luvasVisiveis;
+}
 /* O cristal da Bancada de Lapidação brilha na cor do mineral da primeira
    receita pendente — sem pendente, segue a picareta equipada.
    Devolve o mineral da receita (null sem material). O núcleo vivo do
@@ -5963,6 +6017,7 @@ function buyUpgrade(key){
   if (S.moedas < cost){ sndDeny(); return; }
   S.moedas -= cost; S.up[key]++;
   atualizarMochilaCostasEm(); // comprar Mochila muda a capacidade — a fração (e o enchimento) muda junto (ciclo 110)
+  aplicarEquipamentoVisualEm(); // comprar Capacete, Botas ou Luvas muda o boneco na hora (ciclo 120)
   if (key === 'broca' && S.nivel >= 6) openVolcanicGate(true); // Broca comprada já no Nv. 6+: a Mina Vulcânica se abre
   if (key === 'broca' && S.up.broca >= 2 && S.nivel >= 10) openAncestralGate(true); // Broca Nv. 2 comprada já no Nv. 10+: a Mina Ancestral se abre
   if (key === 'capacete'){ lamp.intensity = LANTERNA[S.up.capacete] * .09; aplicarFeixeCapacete(); } // o feixe cresce junto com a luz
@@ -7025,6 +7080,7 @@ function renderMenu(b){
     '<p>🗿 O Guardião Ancestral dorme na Mina Ancestral: mine para despertar — ele se regenera enquanto você não bate, então não pare; quebrá-lo paga 1.500 🪙 e 250 XP, e ele volta em 10 minutos.</p>' +
     '<p>🪨 <b>Geodos</b>: algumas rochas escondem um geodo fechado — colete o fragmento cinza (ele não ocupa espaço na mochila) e abra na <b>Bancada de Lapidação</b> 💎 para revelar o mineral dentro: pode ser qualquer um que a sua picareta já quebra.</p>' +
     '<p>🐣 <b>Mascote de cristal</b>: o primeiro geodo que você abrir na Bancada choca um mascote com a cor e o brilho do mineral revelado — ele fica para sempre, flutuando atrás de você pelo Vale. Ele junta os fragmentos parados a até 3 m dele (a coleta continua sendo ao passar por cima) e, enquanto estiver com você, a luz do seu capacete alcança +4 m.</p>' +
+    '<p>⛑️ <b>Equipamento no boneco</b>: o seu equipamento aparece no boneco — compre Capacete, Botas e Luvas na Loja e veja mudar na hora: o capacete troca de cor e a lâmpada cresce a cada nível, as botas vão do couro ao gelo, e as luvas aparecem a partir do Nv. 2.</p>' +
     '<p>🏛️ <b>Galeria do Colecionador</b>: na praça, ao lado do Nico, doe 1 fragmento de cada mineral para acender as 10 vitrines da Galeria — aos 3, 6 e 10 doações, os marcos pagam moedas e XP!</p>' +
     '<p>💰 <b>Vender</b>: só com o Bento 🧑‍🌾 na barraca 💰 do centro do Vale (ganha +10%) · compre melhorias só na <b>Loja</b> 🛒 da praça.</p>' +
     '<p>Na barraca, escolha o que vender: marque os minerais e as quantidades — o resto fica na mochila.</p>' +
@@ -7191,6 +7247,7 @@ function applyLoadedState(e){
   if ((S.stats.escuros||0) >= 1) S.conquistas.a33 = true; // conquista tipo 'escuro' (a33) de quem já quebrou rocha no escuro; a missão m32 lê stats.escuros direto em missionProgress, então o progresso dela já nasce certo no save antigo
   atualizarCadeiaVeio(); // save com progresso parcial num veio já nasce com o elo certo brilhando
   atualizarMochilaCostasEm(); // o save carregado já nasce com a mochila certa (ciclo 110)
+  aplicarEquipamentoVisualEm(); // e com o equipamento do nível salvo no corpo (ciclo 120)
 }
 function loadAutoSave(){
   if (!autosaveOk) return false;
