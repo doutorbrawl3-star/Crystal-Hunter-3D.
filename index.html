@@ -809,6 +809,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 108, data: '2026-12-09', titulo: 'A rocha se despedaça: estilhaços de pedra e cristal voam ao quebrar', onde: 'Em todo o Vale — quebre qualquer rocha e veja os pedaços voando para fora, girando e encolhendo até sumir; o depósito gigante solta mais estilhaços' },
   { ciclo: 107, data: '2026-12-09', titulo: 'A coleta tem gesto: o braço alcança o cristal e o corpo abaixa um pouco', onde: 'Coletando um fragmento — ande por cima dele depois de quebrar uma rocha: o braço esquerdo estende para frente e o corpo abaixa no instante da coleta; numa pilha de fragmentos é um só alcance, sem travar o andar nem o golpe' },
   { ciclo: 106, data: '2026-12-09', titulo: 'O andar não teleporta mais: as pernas entram suaves e o corpo balança no passo certo', onde: 'Andando pelo Vale — ao começar a andar as pernas entram aos poucos em vez de saltar para o balanço cheio, ao parar voltam suaves ao repouso, o corpo sobe quando as pernas se cruzam e inclina para frente ao correr' },
   { ciclo: 105, data: '2026-12-09', titulo: 'O golpe da picareta não teleporta mais: o braço volta ao repouso e segura no alto antes de cravar', onde: 'Minerando qualquer rocha — a cada golpe o braço volta do seguimento ao repouso sem salto, sobe, segura um instante no alto (antecipação) e desce cravando; o impacto continua caindo no mesmo instante do dano' },
@@ -3898,7 +3899,17 @@ function initParticles(){
   pGeo.setAttribute('color', new THREE.BufferAttribute(col, 3));
   pPts = new THREE.Points(pGeo, new THREE.PointsMaterial({ size:.22, vertexColors:true }));
   pPts.frustumCulled = false; scene.add(pPts);
+  /* Pool fixo de estilhaços da quebra (ciclo 108): 12 tetraedros
+     reutilizados — nenhuma mesh é criada por quebra. */
+  const shardGeoEm = new THREE.TetrahedronGeometry(ESTILHACOS_EM.tamanho, 0);
+  shardsEm = [];
+  for (let i = 0; i < 12; i++){
+    const mesh = new THREE.Mesh(shardGeoEm, new THREE.MeshBasicMaterial({ color: 0xcccccc }));
+    mesh.visible = false; scene.add(mesh);
+    shardsEm.push({ mesh, vx:0, vy:0, vz:0, vida:0, vidaMax:1, spinX:0, spinY:0 });
+  }
 }
+let shardsEm = [];
 let pCursor = 0;
 function burst(origin, colorHex, n, spread, velMult, lifeMult){
   const colAttr = pGeo.attributes.color, c = new THREE.Color(colorHex);
@@ -3912,6 +3923,9 @@ function burst(origin, colorHex, n, spread, velMult, lifeMult){
   }
   colAttr.needsUpdate = true;
 }
+// ciclo 108: lança estilhaços do pool — metade pedra (lançamento par),
+// metade cristal (ímpar); reusa apenas estilhaços livres (vida <= 0).
+function burstShardsEm(origin, corMineral, corPedra, n){ const qtd = n || ESTILHACOS_EM.quantidade; let lancados = 0; for (let i = 0; i < shardsEm.length && lancados < qtd; i++){ const s = shardsEm[i]; if (s.vida > 0) continue; const a = rand(0, Math.PI * 2), vel = rand(2, 4.5); s.mesh.visible = true; s.mesh.position.set(origin.x, origin.y, origin.z); s.mesh.scale.set(1, 1, 1); s.mesh.material.color.setHex(lancados % 2 === 0 ? corPedra : corMineral); s.vx = Math.cos(a) * vel; s.vy = rand(3, 6); s.vz = Math.sin(a) * vel; s.spinX = rand(-8, 8); s.spinY = rand(-8, 8); s.vidaMax = s.vida = rand(ESTILHACOS_EM.vidaMin, ESTILHACOS_EM.vidaMax); lancados++; } }
 function updateParticles(dt){
   const pos = pGeo.attributes.position;
   for (let i = 0; i < PMAX; i++){
@@ -3923,6 +3937,9 @@ function updateParticles(dt){
   }
   pos.needsUpdate = true;
 }
+// ciclo 108: física dos estilhaços — gravidade 9, pouso no chão, giro
+// constante e encolhimento nos últimos 25% da vida (fatorEstilhacoEm).
+function updateShardsEm(dt){ for (const s of shardsEm){ if (s.vida <= 0) continue; s.vida -= dt; if (s.vida <= 0){ s.vida = 0; s.mesh.visible = false; continue; } s.vy -= 9 * dt; s.mesh.position.x += s.vx * dt; s.mesh.position.y += s.vy * dt; s.mesh.position.z += s.vz * dt; if (s.mesh.position.y < ESTILHACOS_EM.chao){ s.mesh.position.y = ESTILHACOS_EM.chao; s.vy = 0; } s.mesh.rotation.x += s.spinX * dt; s.mesh.rotation.y += s.spinY * dt; const f = fatorEstilhacoEm(s.vida, s.vidaMax, ESTILHACOS_EM.encolher); s.mesh.scale.set(f, f, f); } }
 
 /* ---------------- Fragmentos coletáveis ---------------- */
 const fragGeo = new THREE.OctahedronGeometry(.3);
@@ -4563,6 +4580,9 @@ function breakRock(dep){
   // explosão do mineral: 18 partículas na cor dele, 1,6x mais rápidas e com vida ~40% maior
   burst(new THREE.Vector3(dep.x, 1, dep.z), MINERALS[dep.mineral].cor, 18, 2.4, 1.6, 1.4);
   burst(new THREE.Vector3(dep.x, 1, dep.z), 0x8a8378, 18, 3);
+  // ciclo 108: a pedra se despedaça — estilhaços voam da rocha (a casca em
+  // camadas também; o gigante solta 12, a rocha normal 8)
+  burstShardsEm(new THREE.Vector3(dep.x, 1, dep.z), MINERALS[dep.mineral].cor, dep.corBaseDura || dep.corBase, dep.giant ? ESTILHACOS_EM.gigante : ESTILHACOS_EM.quantidade);
   // flash: reposiciona a luz reutilizável na rocha, na cor do mineral
   if (flashLight){
     flashLight.position.set(dep.x, 1.5, dep.z);
@@ -5485,6 +5505,7 @@ function intensidadeQualidadeEm(q){ return (typeof QUALIDADE_VISUAL_EM[q] === 'n
    1 ± 0,12 no mesmo ritmo da flutuação. */
 const VOO_MOCHILA_EM = { duracao: 0.35, escalaFinal: 0.2, alturaArco: 0.5, burst: 6, respiracao: 0.12 };
 const COLETA_DUR_EM = 0.4;
+const ESTILHACOS_EM = { quantidade: 8, gigante: 12, tamanho: 0.3, vidaMin: 0.55, vidaMax: 0.85, encolher: 0.25, chao: 0.16 };
 /* Progresso linear do voo (0..1); entradas inválidas valem 0, nunca lança. */
 function progressoVooMochilaEm(tempo, duracao){ if (typeof tempo !== 'number' || typeof duracao !== 'number' || !isFinite(tempo) || !isFinite(duracao) || duracao <= 0) return 0; if (tempo <= 0) return 0; if (tempo >= duracao) return 1; return tempo / duracao; }
 /* Curva do voo: g(u)=u² — começo lento, fim forte (25% do caminho na metade do tempo). */
@@ -7044,6 +7065,9 @@ function poseGolpeEm(ph, arco, seg, inc){
 // (0,35–0,5) e volta ao repouso (0,5–1: entrada quadrática). Em t=0 e t=1
 // tudo é 0 (repouso), sem salto nas bordas. O braço direito não participa:
 // ele segura a picareta.
+// ciclo 108 (item 41, fatia 41d) — fator de escala do estilhaço: nasce em
+// tamanho cheio e só encolhe nos últimos 25% da vida, até sumir em 0.
+function fatorEstilhacoEm(vida, vidaMax, encolher){ if (typeof vida !== 'number' || !isFinite(vida) || typeof vidaMax !== 'number' || !isFinite(vidaMax) || !(vidaMax > 0)) return 1; const lim = (typeof encolher === 'number' && encolher > 0 && encolher < 1) ? encolher : 0.25; if (vida <= 0) return 0; const corte = lim * vidaMax; return vida >= corte ? 1 : vida / corte; }
 function poseColetaEm(t){
   if (typeof t !== 'number' || !isFinite(t)) return { bracoE: 0, corpoX: 0, bob: 0 };
   t = Math.max(0, Math.min(1, t));
@@ -7329,6 +7353,7 @@ function animate(t){
   }
 
   updateParticles(dt);
+  updateShardsEm(dt);
   animarCeu(dt);
   animarLagoa(dt);
   updateTargetPanel();
