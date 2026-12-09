@@ -540,15 +540,15 @@
    O núcleo escondido NÃO é travado (o fragmento é bônus de uma rocha já quebrável). */
 const MINERALS = {
   quartzo:  { nome:'Quartzo',        raridade:'Comum',    cor:0xe9e6da, css:'#e9e6da', valor:8,   hp:30,  xp:6,  picaretaMin:0, brilho:0x7fb2d9, regiao:'Campo aberto do Vale', desc:'Branco e leitoso, o cristal mais comum do Vale. Todo minerador começa por ele — brilha discreto ao sol da tarde.' },
-  ametista: { nome:'Ametista',       raridade:'Incomum',  cor:0xa06cd5, css:'#a06cd5', valor:20,  hp:50,  xp:12, picaretaMin:0, brilho:0x6a2fb0, regiao:'Campo e colinas do Vale', desc:'Roxa e calma, a favorita do Nico, o colecionador da praça. Aparece nas colinas e vale mais que o Quartzo.' },
-  safira:   { nome:'Safira',         raridade:'Raro',     cor:0x2f6fd0, css:'#2f6fd0', valor:45,  hp:80,  xp:22, picaretaMin:1, brilho:0x1a4fc0, regiao:'Colinas e entrada da mina', desc:'Azul profunda como o céu do fim da tarde. Só quebra com a Picareta de Quartzo — o detector a encontra nas colinas.' },
-  rubi:     { nome:'Rubi',           raridade:'Épico',    cor:0xd0344a, css:'#d0344a', valor:90,  hp:120, xp:38, picaretaMin:2, brilho:0xa01028, regiao:'Interior da mina', desc:'Vermelha como brasa, escondida no interior da mina. O primeiro mineral que pede ferramenta e coragem.' },
-  gelo:     { nome:'Cristal de Gelo', raridade:'Gélido',  cor:0x9fdcf0, css:'#7fe3ff', valor:130, hp:150, xp:80, picaretaMin:1, fragmentos:4, brilho:0x4fc3f7, regiao:'Caverna Congelada — abre no Nv. 4', desc:'Frio que não derrete: só existe na Caverna Congelada, a oeste. A luz azul dele ilumina a caverna inteira.' },
-  magma:    { nome:'Cristal de Magma', raridade:'Ígneo',  cor:0xff5a1c, css:'#ff8a3d', valor:180, hp:180, xp:100, picaretaMin:2, fragmentos:4, brilho:0xff7b00, regiao:'Mina Vulcânica — abre no Nv. 6 com a Broca', desc:'Quente por dentro, pulsa como o coração da Mina Vulcânica. Só a Broca abre o caminho até ele.' },
-  abismo:   { nome:'Cristal do Abismo', raridade:'Abissal', cor:0x2fd6c8, css:'#2ee6d6', valor:230, hp:220, xp:130, picaretaMin:3, fragmentos:4, brilho:0x0fa8a0, regiao:'Abismo Cristalino — abre no Nv. 8', desc:'Verde-água e misterioso, cresce nas profundezas ao sul, onde a luz quase não chega.' },
-  solar:    { nome:'Cristal Solar',  raridade:'Lendário', cor:0xf5b921, css:'#f5b921', valor:250, hp:200, xp:80, picaretaMin:3, brilho:0xff7b00, regiao:'Fundo da mina (raro)', desc:'Raro como um dia sem nuvens: aparece no fundo da mina, dourado e quente como o sol do meio-dia.' },
-  ancestral:{ nome:'Cristal Ancestral', raridade:'Ancestral', cor:0xf2d06b, css:'#f0d060', valor:300, hp:260, xp:150, picaretaMin:4, fragmentos:5, brilho:0xd9a520, probabilidade:0, regiao:'Mina Ancestral — abre no Nv. 10 com a Broca Nv. 2', desc:'Dourado antigo, guardado na Mina Ancestral. Dizem que os primeiros mineradores do Vale o deixaram lá.' },
-  vazio:    { nome:'Cristal do Vazio', raridade:'Secreto', cor:0x6a35a8, css:'#8b52d6', valor:600, hp:320, xp:160, picaretaMin:4, brilho:0x8b52d6, regiao:'Câmara secreta da mina — precisa da Broca', desc:'Roxo escuro, quase preto, com um brilho que parece engolir a luz. O mineral mais raro — e o mais valioso do Vale.' }
+  ametista: { nome:'Ametista',       raridade:'Incomum',  cor:0xa06cd5, css:'#a06cd5', valor:20,  hp:108,  xp:12, picaretaMin:0, brilho:0x6a2fb0, regiao:'Campo e colinas do Vale', desc:'Roxa e calma, a favorita do Nico, o colecionador da praça. Aparece nas colinas e vale mais que o Quartzo.' },
+  safira:   { nome:'Safira',         raridade:'Raro',     cor:0x2f6fd0, css:'#2f6fd0', valor:45,  hp:180,  xp:22, picaretaMin:1, brilho:0x1a4fc0, regiao:'Colinas e entrada da mina', desc:'Azul profunda como o céu do fim da tarde. Só quebra com a Picareta de Quartzo — o detector a encontra nas colinas.' },
+  rubi:     { nome:'Rubi',           raridade:'Épico',    cor:0xd0344a, css:'#d0344a', valor:90,  hp:288, xp:38, picaretaMin:2, brilho:0xa01028, regiao:'Interior da mina', desc:'Vermelha como brasa, escondida no interior da mina. O primeiro mineral que pede ferramenta e coragem.' },
+  gelo:     { nome:'Cristal de Gelo', raridade:'Gélido',  cor:0x9fdcf0, css:'#7fe3ff', valor:130, hp:450, xp:80, picaretaMin:1, fragmentos:4, brilho:0x4fc3f7, regiao:'Caverna Congelada — abre no Nv. 4', desc:'Frio que não derrete: só existe na Caverna Congelada, a oeste. A luz azul dele ilumina a caverna inteira.' },
+  magma:    { nome:'Cristal de Magma', raridade:'Ígneo',  cor:0xff5a1c, css:'#ff8a3d', valor:180, hp:936, xp:100, picaretaMin:2, fragmentos:4, brilho:0xff7b00, regiao:'Mina Vulcânica — abre no Nv. 6 com a Broca', desc:'Quente por dentro, pulsa como o coração da Mina Vulcânica. Só a Broca abre o caminho até ele.' },
+  abismo:   { nome:'Cristal do Abismo', raridade:'Abissal', cor:0x2fd6c8, css:'#2ee6d6', valor:230, hp:1284, xp:130, picaretaMin:3, fragmentos:4, brilho:0x0fa8a0, regiao:'Abismo Cristalino — abre no Nv. 8', desc:'Verde-água e misterioso, cresce nas profundezas ao sul, onde a luz quase não chega.' },
+  solar:    { nome:'Cristal Solar',  raridade:'Lendário', cor:0xf5b921, css:'#f5b921', valor:250, hp:450, xp:80, picaretaMin:3, brilho:0xff7b00, regiao:'Fundo da mina (raro)', desc:'Raro como um dia sem nuvens: aparece no fundo da mina, dourado e quente como o sol do meio-dia.' },
+  ancestral:{ nome:'Cristal Ancestral', raridade:'Ancestral', cor:0xf2d06b, css:'#f0d060', valor:300, hp:1698, xp:150, picaretaMin:4, fragmentos:5, brilho:0xd9a520, probabilidade:0, regiao:'Mina Ancestral — abre no Nv. 10 com a Broca Nv. 2', desc:'Dourado antigo, guardado na Mina Ancestral. Dizem que os primeiros mineradores do Vale o deixaram lá.' },
+  vazio:    { nome:'Cristal do Vazio', raridade:'Secreto', cor:0x6a35a8, css:'#8b52d6', valor:600, hp:2154, xp:160, picaretaMin:4, brilho:0x8b52d6, regiao:'Câmara secreta da mina — precisa da Broca', desc:'Roxo escuro, quase preto, com um brilho que parece engolir a luz. O mineral mais raro — e o mais valioso do Vale.' }
 };
 /* Timbre do golpe da picareta por mineral: freq = tom base, tipo = onda,
    corte = passa-baixa do ruído de impacto. Cada material "soa" diferente. */
@@ -774,6 +774,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 96, data: '2026-12-09', titulo: 'O jogo ficou mais difícil: rochas com mais resistência e Rochas Endurecidas', onde: 'Em todo o Vale — cada rocha leva ~6 golpes com a picareta certa; as endurecidas (pedra escura + fragmento de aço) têm 2,5× a resistência' },
   { ciclo: 95, data: '2026-12-09', titulo: 'Cada mineral tem a sua rocha: Quartzo redondo, Ametista em ponta, Safira em placas, Rubi em lascas', onde: 'Em todo o Vale — cada rocha tem a forma do mineral dela: dá para reconhecer de longe, sem chegar perto' },
   { ciclo: 94, data: '2026-12-09', titulo: '5 picaretas novas: Gelo, Magma, Abismo, Ancestral e Vazio — lapide na Bancada', onde: 'Bancada de Lapidação, na praça — as 5 receitas novas estão na lista, com o dano e o preço de cada uma' },
   { ciclo: 93, data: '2026-12-09', titulo: 'Escolha qual picareta lapidar — e troque entre as que você já tem', onde: 'Bancada de Lapidação, na praça — as receitas agora são uma lista: lapide a que quiser e equipe qualquer uma das suas' },
@@ -3136,7 +3137,7 @@ function applyRockDamage(dep, frac){
   const st = frac < .34 ? 0 : frac < .67 ? 1 : 2;
   dep.cracks.forEach((c, i) => { c.visible = st === 1 ? i === 0 : st === 2; });
   const dark = st === 0 ? 1 : st === 1 ? .82 : .62;
-  dep.rock.material.color.setHex(dep.corBase).multiplyScalar(dark);
+  dep.rock.material.color.setHex(dep.corBaseDura || dep.corBase).multiplyScalar(dark);
 }
 /* Pulso dos cristais (ciclo 46): o cristal de cada depósito "respira" —
    a emissiva sobe e desce num ciclo de 2,4 s, com fase própria por
@@ -3242,6 +3243,30 @@ function fasePulso(x, z){
   const pz = (typeof z === 'number' && isFinite(z)) ? z : 0;
   return ((px * 0.37 + pz * 0.73) % 1 + 1) % 1; // determinística, sempre em [0, 1)
 }
+/* Rochas endurecidas (ciclo 96): uma fração determinística das rochas
+   comuns nasce com a pedra escurecida, um fragmento de aço flutuando
+   sobre ela e 2,5× o HP. A chance cresce com a raridade do mineral;
+   gigantes, mestres, veios, rochas em camadas e rochas temporárias de
+   evento NUNCA endurecem. O sorteio usa fasePulso(x, z): a mesma rocha
+   é sempre a mesma, inclusive depois do respawn. */
+const CHANCE_ENDURECIDA_EM = { quartzo: 0, ametista: 0.15, safira: 0.20, rubi: 0.25, gelo: 0.25, magma: 0.30, abismo: 0.30, ancestral: 0.35, solar: 0.35, vazio: 0.40 };
+function ehEndurecidaEm(mineralKey, x, z, zone, giant, veio, mestre, camada, temporario){
+  if (giant || mestre || veio || camada || temporario) return false;
+  const chance = CHANCE_ENDURECIDA_EM[mineralKey];
+  if (!chance) return false; // chance 0, inexistente ou mineral desconhecido
+  return fasePulso(x, z) < chance;
+}
+/* Escurece um hex canal a canal (piso por canal), com o fator preso em
+   0..1; hex inválido vira 0 e a função nunca lança. */
+function escurecerCorEm(hex, fator){
+  const h = (typeof hex === 'number' && isFinite(hex)) ? hex : 0;
+  let f = (typeof fator === 'number' && isFinite(fator)) ? fator : 0;
+  f = Math.max(0, Math.min(1, f));
+  const r = Math.floor(((h >> 16) & 0xff) * f);
+  const g = Math.floor(((h >> 8) & 0xff) * f);
+  const b = Math.floor((h & 0xff) * f);
+  return (r << 16) | (g << 8) | b;
+}
 let tempoPulso = 0; // segundos do jogo: anda com o dt do jogo — congela no hit-stop e na pausa, junto com o mundo
 function atualizarPulsoCristais(dt){
   const passo = (typeof dt === 'number' && isFinite(dt) && dt > 0) ? dt : 0;
@@ -3266,9 +3291,13 @@ function atualizarPulsoCristais(dt){
     if (cv.nucleo) cv.nucleo.material.opacity = intensidadePulso(CRISTAL_VIVO.opacidadeBase, tempoPulso, cv.fase, cv.amp * CRISTAL_VIVO.ampNucleo, cv.periodo);
   }
 }
-function makeDeposit(mineralKey, x, z, zone, giant, veio, mestre, camada){
+function makeDeposit(mineralKey, x, z, zone, giant, veio, mestre, camada, temporario){
   const M = MINERALS[mineralKey];
   const ID = ROCK_ID[mineralKey];
+  // rocha endurecida: pedra escurecida (45% da cor), fragmento de aço
+  // flutuando e 2,5× o HP — ver ehEndurecidaEm
+  const endurecida = ehEndurecidaEm(mineralKey, x, z, zone, giant, veio, mestre, camada, temporario);
+  const corBaseDura = endurecida ? escurecerCorEm(ID.corBase, 0.45) : ID.corBase;
   // rocha em camadas NUNCA sorteia núcleo escondido: a camada É o núcleo
   // dela (sem bônus duplo e sem o detector farejar o que já está à vista)
   const nucleo = camada ? null : rollNucleo(mineralKey, giant || !!mestre); // o mestre nunca tem núcleo escondido
@@ -3278,9 +3307,18 @@ function makeDeposit(mineralKey, x, z, zone, giant, veio, mestre, camada){
   // (variação/gigante) continua aplicado por fora, sem tocar na colisão.
   const inner = new THREE.Group(); inner.scale.setScalar(scale); g.add(inner);
   const rock = new THREE.Mesh(rockGeometry(ID),
-    new THREE.MeshStandardMaterial({ color:ID.corBase, roughness:.95 }));
+    new THREE.MeshStandardMaterial({ color:corBaseDura, roughness:.95 }));
   rock.position.y = .75; rock.scale.y = ID.escalaY;
   rock.castShadow = true; rock.receiveShadow = true; inner.add(rock);
+  // marcador da rocha endurecida: fragmento de aço flutuando sobre a
+  // rocha — filho do grupo externo (g), fora da escala do inner
+  if (endurecida){
+    const marcadorAco = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0),
+      new THREE.MeshStandardMaterial({ color: 0x8a94a6, emissive: 0x2a2f38, emissiveIntensity: 0.5 }));
+    marcadorAco.position.set(0, 2.45, 0);
+    marcadorAco.rotation.z = 0.3;
+    g.add(marcadorAco);
+  }
   // cristais: o principal nasce no topo da base; o menor acompanha o tamanho dele
   const cristalY = .75 + ID.tamanho*(ID.topo || 1)*ID.escalaY - .28;
   const crysMat = new THREE.MeshStandardMaterial({ color:M.cor, roughness:.18, metalness:.15,
@@ -3378,8 +3416,8 @@ function makeDeposit(mineralKey, x, z, zone, giant, veio, mestre, camada){
     scene.add(toco);
   }
   const hpMult = mestre ? 4 : (giant ? 3 : 1);
-  const dep = { group:g, rock, cracks, corBase:ID.corBase, mineral:mineralKey, zone,
-    maxHp: M.hp * hpMult, hp: M.hp * hpMult, giant:!!giant, beacon,
+  const dep = { group:g, rock, cracks, corBase:ID.corBase, corBaseDura, endurecida, mineral:mineralKey, zone,
+    maxHp: M.hp * hpMult * (endurecida ? 2.5 : 1), hp: M.hp * hpMult * (endurecida ? 2.5 : 1), giant:!!giant, beacon,
     mestre: mestre || null, toco, segredoAplicado:false, dicaSegredo:false,
     nucleo, nucleoRevelado:false, nucleoMesh, veio: veio || null,
     // rocha em camadas: camadas = mineral do núcleo, fase começa na casca;
@@ -4013,7 +4051,7 @@ function dispararAbalo(){
   for (let i = 0; i < 3; i++){
     const s = acharLugarEvento();
     if (!s){ criadas.forEach(removerRochaEvento); return false; } // sem 3 lugares livres: rodada pulada
-    const dep = makeDeposit(rollRainMineral(), s[0], s[1], 'campo');
+    const dep = makeDeposit(rollRainMineral(), s[0], s[1], 'campo', false, false, false, false, true); // temporario: rocha de evento nunca endurece
     dep.evento = 'abalo';
     dep.nascendo = .6; dep.group.scale.setScalar(.01); // nasce miúda e cresce em 0,6 s (loop de animação)
     criadas.push(dep);
@@ -4042,7 +4080,7 @@ function dispararVeioRaro(){
     }
     if (!ok) continue;
     const rocks = pos.map(p => {
-      const d = makeDeposit(mineral, p[0], p[1], 'campo');
+      const d = makeDeposit(mineral, p[0], p[1], 'campo', false, false, false, false, true); // temporario: rocha de evento nunca endurece
       d.evento = 'veio';
       return d;
     });
@@ -4073,7 +4111,7 @@ function dispararExpedicao(){
     const a = rand(0, Math.PI * 2), d = rand(30, 60);
     const x = player.position.x + Math.cos(a) * d, z = player.position.z + Math.sin(a) * d;
     if (!lugarLivreEvento(x, z)) continue;
-    const dep = makeDeposit(mineral, x, z, 'campo');
+    const dep = makeDeposit(mineral, x, z, 'campo', false, false, false, false, true); // temporario: rocha de evento nunca endurece
     dep.evento = 'expedicao';
     dep.nucleo = null; // NUNCA tem núcleo: nem o detector Nv. 4 entrega o mineral
     const grp = new THREE.Group();
@@ -4519,8 +4557,8 @@ function updateTargetPanel(){
   el.style.display = 'block';
   const M = MINERALS[dep.mineral];
   $('tdot').style.background = M.css; $('tdot').style.color = M.css;
-  $('tname').textContent = M.nome + (dep.giant ? ' (gigante)' : '') + (dep.camadas && dep.fase === 'nucleo' ? ' (núcleo)' : '');
-  $('trar').textContent = M.raridade + ' · vale 🪙' + M.valor + (dep.mineral==='vazio' && S.up.broca<1 ? ' · precisa da Broca' : '') + (M.picaretaMin > S.up.picareta ? ' · 🔒 precisa da ' + PICARETAS[M.picaretaMin].nome : '') + (temAfinidade(S.up.picareta, dep.mineral) ? ' · ⚡ Afinidade +25%' : '');
+  $('tname').textContent = M.nome + (dep.giant ? ' (gigante)' : '') + (dep.camadas && dep.fase === 'nucleo' ? ' (núcleo)' : '') + (dep.endurecida ? ' 🛡 Endurecida' : '');
+  $('trar').textContent = M.raridade + ' · vale 🪙' + M.valor + (dep.mineral==='vazio' && S.up.broca<1 ? ' · precisa da Broca' : '') + (M.picaretaMin > S.up.picareta ? ' · 🔒 precisa da ' + PICARETAS[M.picaretaMin].nome : '') + (temAfinidade(S.up.picareta, dep.mineral) ? ' · ⚡ Afinidade +25%' : '') + (dep.endurecida ? ' · 🛡 2,5× mais resistente' : '');
   $('tfill').style.width = Math.max(0, dep.hp/dep.maxHp*100) + '%';
   $('thp').textContent = Math.max(0, Math.ceil(dep.hp)) + '/' + dep.maxHp;
 }
@@ -4580,7 +4618,7 @@ function updateDetector(dt){
   const distTxt = detNv >= 1 ? bd.toFixed(1).replace('.', ',') : bd.toFixed(0);
   let txt = M.nome;
   if (detNv >= 2) txt += ' · <span style="color:' + (COR_RARIDADE[M.raridade] || '#fff') + '">' + M.raridade + '</span>';
-  txt += ' a ' + distTxt + ' m' + (bd < 6 ? ' — quase lá!' : '') + (best.giant ? ' 💎 gigante!' : '') + (best.mestre ? ' 🔮 cristal-mestre!' : '') + (best.veio ? ' ⛏️ veio!' : '') + (M.picaretaMin > S.up.picareta ? ' 🔒 precisa da ' + PICARETAS[M.picaretaMin].nome : '');
+  txt += ' a ' + distTxt + ' m' + (bd < 6 ? ' — quase lá!' : '') + (best.giant ? ' 💎 gigante!' : '') + (best.endurecida ? ' 🛡 endurecida!' : '') + (best.mestre ? ' 🔮 cristal-mestre!' : '') + (best.veio ? ' ⛏️ veio!' : '') + (M.picaretaMin > S.up.picareta ? ' 🔒 precisa da ' + PICARETAS[M.picaretaMin].nome : '');
   if (best.nucleo && !best.nucleoRevelado && detNv >= 3){
     if (detNv >= 4) txt += ' 💠 núcleo de ' + MINERALS[best.nucleo].nome;
     else txt += ' 💠 núcleo oculto';
@@ -5847,7 +5885,7 @@ function renderCatalog(b){
          '<div class="crar">' + (found ? M.raridade : 'Não descoberto') + '</div>' + extra + '</div>';
   }
   h += '</div>' +
-       '<p style="color:var(--muted);font-size:13px;line-height:1.5;margin:12px 2px 0">❄️ O <b style="color:var(--txt)">Cristal de Gelo</b> só aparece na Caverna Congelada, que se abre no <b style="color:var(--txt)">Nv. 4</b>. 🌋 O <b style="color:var(--txt)">Cristal de Magma</b> só aparece na Mina Vulcânica, que se abre no <b style="color:var(--txt)">Nv. 6</b> com a Broca. 💠 O <b style="color:var(--txt)">Cristal do Abismo</b> só aparece no Abismo Cristalino, que se abre no <b style="color:var(--txt)">Nv. 8</b>. 🏺 O Cristal Ancestral (Ancestral) espera na Mina Ancestral, a sudeste — o portão abre no Nv. 10 com a Broca Nv. 2. 🌑 O Cristal do Vazio fica na câmara secreta da mina e precisa da Broca. ⛏️ Alguns minerais só quebram com a picareta certa — o detector e o painel da rocha avisam qual. 💎 Depósitos gigantes têm 3× a resistência e soltam o dobro de fragmentos — procure o feixe dourado no Vale.</p>' +
+       '<p style="color:var(--muted);font-size:13px;line-height:1.5;margin:12px 2px 0">❄️ O <b style="color:var(--txt)">Cristal de Gelo</b> só aparece na Caverna Congelada, que se abre no <b style="color:var(--txt)">Nv. 4</b>. 🌋 O <b style="color:var(--txt)">Cristal de Magma</b> só aparece na Mina Vulcânica, que se abre no <b style="color:var(--txt)">Nv. 6</b> com a Broca. 💠 O <b style="color:var(--txt)">Cristal do Abismo</b> só aparece no Abismo Cristalino, que se abre no <b style="color:var(--txt)">Nv. 8</b>. 🏺 O Cristal Ancestral (Ancestral) espera na Mina Ancestral, a sudeste — o portão abre no Nv. 10 com a Broca Nv. 2. 🌑 O Cristal do Vazio fica na câmara secreta da mina e precisa da Broca. ⛏️ Alguns minerais só quebram com a picareta certa — o detector e o painel da rocha avisam qual. 💎 Depósitos gigantes têm 3× a resistência e soltam o dobro de fragmentos — procure o feixe dourado no Vale. 🛡 Rochas endurecidas têm 2,5× a resistência: a pedra é mais escura e um fragmento de aço flutua sobre ela — quebram devagar, então às vezes vale mais procurar outra rocha do mesmo mineral.</p>' +
        '<div class="secttl">🏆 Coleções</div>';
   for (const c of COLECOES){
     const feitos = c.minerais.filter(k => S.descoberto[k]).length;
