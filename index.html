@@ -764,8 +764,9 @@ const MISSIONS = [
   { id:'m33', nome:'Em ritmo de picareta', desc:'Acerte 20 golpes seguidos sem parar 6 s — o combo some se você ficar sem golpear.', meta:20, tipo:'combo', recompensa:{moedas:350, xp:60} },
   { id:'m34', nome:'Ferramenta do vazio', desc:'Lapide a Picareta do Vazio (Nv. 10) na Bancada de Lapidação — a última picareta do Vale.', meta:10, tipo:'picareta', recompensa:{moedas:800, xp:150} },
   { id:'m35', nome:'Rocha revelada', desc:'Quebre 3 rochas reveladas pela chuva', meta:3, tipo:'revelado', recompensa:{moedas:350, xp:60} },
-  { id:'m36', nome:'Lenda do Vale', desc:'Complete as 36 missões do Quadro de Missões — o feito final do Vale.', meta:36, tipo:'missoes', recompensa:{moedas:1500, xp:300} },
-  { id:'m37', nome:'No ponto fraco', desc:'Acerte 25 golpes no ponto fraco da rocha — o brilho dourado na lateral dela marca o lado fraco; contorne a rocha e mine por ali.', meta:25, tipo:'pontofraco', recompensa:{moedas:400, xp:80} }
+  { id:'m36', nome:'Lenda do Vale', desc:'Complete as 37 missões do Quadro de Missões — o feito final do Vale.', meta:37, tipo:'missoes', recompensa:{moedas:1500, xp:300} },
+  { id:'m37', nome:'No ponto fraco', desc:'Acerte 25 golpes no ponto fraco da rocha — o brilho dourado na lateral dela marca o lado fraco; contorne a rocha e mine por ali.', meta:25, tipo:'pontofraco', recompensa:{moedas:400, xp:80} },
+  { id:'m38', nome:'Despertar o Guardião', desc:'Derrote o Guardião Ancestral na Mina Ancestral — ele dorme até o primeiro golpe e se regenera enquanto você não bate; o ponto fraco dourado é o que mantém o seu dano acima da regeneração dele.', meta:1, tipo:'guardiao', recompensa:{moedas:500, xp:100} }
 ];
 /* Metas diárias: todo dia o jogo sorteia 3 desafios desta tabela (sorteio
    determinístico pela data — ver sortearMetasDiarias) e eles aparecem no
@@ -822,13 +823,15 @@ const ACHIEVEMENTS = [
   { id:'a33', icone:'💡', nome:'Luz nas profundezas', desc:'Quebre uma rocha no escuro de uma região.', tipo:'escuro', alvo:1 },
   { id:'a34', icone:'🔥', nome:'Em ritmo!', desc:'Acerte 10 golpes seguidos sem parar — o combo está no ar.', tipo:'combo', alvo:10 },
   { id:'a35', icone:'💧', nome:'Tesouro da chuva', desc:'Quebre uma rocha revelada pela chuva.', tipo:'revelado', alvo:1 },
-  { id:'a36', icone:'👑', nome:'Lenda do Vale', desc:'Complete as 36 missões do Quadro de Missões.', tipo:'missoes', alvo:36 }
+  { id:'a36', icone:'👑', nome:'Lenda do Vale', desc:'Complete as 37 missões do Quadro de Missões.', tipo:'missoes', alvo:37 },
+  { id:'a37', icone:'🗿', nome:'Caçador de guardiões', desc:'Derrote o Guardião Ancestral na Mina Ancestral.', tipo:'guardiao', alvo:1 }
 ];
 
 /* Novidades: o que mudou em cada atualização, a mais nova primeiro.
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 117, data: '2026-12-09', titulo: 'O Guardião Ancestral despertou na Mina Ancestral — o primeiro chefe do Vale', onde: 'Na Mina Ancestral, a sudeste — procure o feixe dourado no fundo da mina (58, 67): o guardião dorme até o primeiro golpe e se regenera enquanto você não bate; quebre-o para ganhar 1.500 🪙, 250 XP e fragmentos bônus, e ele volta em 10 minutos' },
   { ciclo: 116, data: '2026-12-09', titulo: 'Ponto fraco da rocha: mine do lado dourado e o golpe dá o dobro do dano', onde: 'Em qualquer rocha do Vale — o brilho dourado na lateral marca o lado fraco; contorne a rocha e mine por ali; a cada acerto o ponto fraco muda de lado. A missão No ponto fraco (Quadro) pede 25 acertos' },
   { ciclo: 115, data: '2026-12-09', titulo: 'Escolha o que vender: a barraca do Bento agora vende só o que você marcar', onde: 'Na barraca do Bento, na praça — abra a venda e marque por mineral (e por quantidade) o que vai: o resto fica na mochila; a alta do dia (2×) e os +10% da barraca valem por mineral vendido' },
   { ciclo: 114, data: '2026-12-09', titulo: 'Canteiro de Cristais: plante um fragmento e colha 3 depois', onde: 'Na praça, ao lado da Bancada de Lapidação — 3 vagas: plante 1 fragmento, ele cresce em 30 minutos de verdade (mesmo com o jogo fechado) e rende 3 fragmentos; volte para colher' },
@@ -923,9 +926,10 @@ function freshState(){
     veios:{},
     baus:{},
     segredos:{},
+    guardiao:{ derrotas:0, quebradoEm:null }, // Guardião Ancestral (ciclo 117): derrotas no save e o instante da última quebra — o respawn é por relógio real (10 min), como o canteiro
     npcs:{},
     canteiro:[null, null, null], // Canteiro de Cristais (ciclo 114): 3 vagas da praça — null = vazia; plantada = { mineral, plantadoEm }
-    stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, travadas:0, afinidades:0, bausAbertos:0, abaloQuebradas:0, veiosRarosCompletos:0, expedicoesCompletas:0, rochasReveladas:0, segredosQuebrados:0, criticos:0, escuros:0, maiorCombo:0, maiorVenda:0, dropsSorte:0, porMineral:{} },
+    stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, travadas:0, afinidades:0, bausAbertos:0, abaloQuebradas:0, veiosRarosCompletos:0, expedicoesCompletas:0, rochasReveladas:0, segredosQuebrados:0, guardioes:0, criticos:0, escuros:0, maiorCombo:0, maiorVenda:0, dropsSorte:0, porMineral:{} },
     tutorialConcluido:false,
     som:true,
     config:{ qualidadeAuto:true, mostrarFps:false, ordemMochila:'raridade' }
@@ -1359,7 +1363,7 @@ function refreshHUD(){
   $('bagcount').textContent = invTotal()+'/'+capacidade();
   const anyMission = MISSIONS.some(m => !S.missoesResgatadas[m.id] && missionProgress(m) >= m.meta) ||
     (S.diarias && S.diarias.metas.some(m => m.concluida && !m.resgatada));
-  if (missoesConcluidasEm() >= 36) unlockAch('a36'); // a conquista Lenda do Vale destrava quando a 36ª missão completa; refreshHUD roda após cada ação e unlockAch é idempotente, sem spam nem custo extra
+  if (missoesConcluidasEm() >= 37) unlockAch('a36'); // a conquista Lenda do Vale destrava quando a 37ª missão completa; refreshHUD roda após cada ação e unlockAch é idempotente, sem spam nem custo extra
   $('misbdg').style.display = anyMission ? 'flex' : 'none';
   const sesEm = sessaoAtualEm();
   const chaveSessaoEm = sesEm.moedas + '|' + (sesEm.moedas > 0 ? '1' : '0');
@@ -1404,6 +1408,7 @@ function missionProgress(m){
   if (m.tipo==='afinidade') return S.stats.afinidades||0;
   if (m.tipo==='bau') return S.stats.bausAbertos||0;
   if (m.tipo==='segredo') return S.stats.segredosQuebrados||0;
+  if (m.tipo==='guardiao') return S.stats.guardioes||0;
   if (m.tipo==='coletar') return S.stats.porMineral[m.mineral]||0;
   if (m.tipo==='colecao') return Object.keys(S.colecoes||{}).length;
   if (m.tipo==='abalo') return S.stats.abaloQuebradas||0;
@@ -1610,9 +1615,9 @@ function proximoPassoEm(){
     detalhe:'Coleção ' + colecao + ' — o Solar vale ' + formatarNumero(MINERALS.solar.valor) + ' 🪙.' };
   if (!S.descoberto.vazio) return { texto:'Explore a câmara secreta da mina em busca do Cristal do Vazio 🌑 — o mineral mais valioso do Vale.',
     detalhe:'Coleção ' + colecao + ' — o Vazio vale ' + formatarNumero(MINERALS.vazio.valor) + ' 🪙.' };
-  if (missoesConcluidasEm() < 36) return { texto:'Complete as missões do Quadro de Missões — a Lenda do Vale espera quem fizer as 36. 👑',
-    detalhe:'Missões ' + missoesConcluidasEm() + '/36 — resgate as concluídas no Quadro.' };
-  return { texto:'Lenda do Vale! Você completou as 36 missões do Quadro. 👑',
+  if (missoesConcluidasEm() < 37) return { texto:'Complete as missões do Quadro de Missões — a Lenda do Vale espera quem fizer as 37. 👑',
+    detalhe:'Missões ' + missoesConcluidasEm() + '/37 — resgate as concluídas no Quadro.' };
+  return { texto:'Lenda do Vale! Você completou as 37 missões do Quadro. 👑',
     detalhe:'Coleção 10/10 — todas as missões feitas. O Vale é seu, caçador. ⛏️' };
 }
 /* O HTML do cartão do próximo passo — uma só função para o Quadro e o
@@ -3628,6 +3633,39 @@ function escurecerCorEm(hex, fator){
   const b = Math.floor((h & 0xff) * f);
   return (r << 16) | (g << 8) | b;
 }
+/* ============================================================
+   GUARDIÃO ANCESTRAL (ciclo 117 — item 44, fatia 44c)
+   O primeiro chefe do Vale: um depósito de Cristal Ancestral enorme
+   no fundo da Mina Ancestral (58, 67), com farol dourado como o do
+   gigante e 3× o HP do mineral (1698 × 3 = 5094). Dorme até o
+   primeiro golpe (o despertar é só da sessão); acordado, regenera
+   5% do HP máximo por segundo — o ponto fraco (×2, ×4 com crítico)
+   é o que mantém o dano acima da cura. Quebrar paga 1.500 🪙 +
+   250 XP + 20 fragmentos (3× a base 5 + 5 de bônus), e ele volta a
+   dormir 10 min depois da quebra, em TEMPO REAL (relógio do save,
+   como o canteiro: fechar o jogo não adianta nem atrasa).
+   ============================================================ */
+const GUARDIAO_EM = { id:'ancestral', nome:'Guardião Ancestral', mineral:'ancestral', x:58, z:67, multHp:3, regen:0.05, respawnMin:10, recompensaMoedas:1500, recompensaXp:250, fragmentosBonus:5 };
+/* O guardião está pronto (dormindo na mina) quando não há quebra
+   registrada (null/inválido) ou quando já passaram respawnMin
+   minutos desde a quebra; agoraMs inválido também vale pronto —
+   a função nunca lança. */
+function guardiaoProntoEm(quebradoEm, agoraMs){
+  if (typeof quebradoEm !== 'number' || !isFinite(quebradoEm)) return true;
+  if (typeof agoraMs !== 'number' || !isFinite(agoraMs)) return true;
+  return agoraMs - quebradoEm >= GUARDIAO_EM.respawnMin * 60000;
+}
+/* Regeneração do guardião acordado: cura regen (5%) do HP máximo
+   por segundo, com teto no HP máximo; entrada inválida devolve o
+   HP como veio, sem lançar. */
+function regenGuardiaoEm(hp, hpMax, dt){
+  if (typeof hp !== 'number' || !isFinite(hp)) return hp;
+  if (typeof hpMax !== 'number' || !isFinite(hpMax) || hpMax <= 0) return hp;
+  if (typeof dt !== 'number' || !isFinite(dt) || dt < 0) return hp;
+  return Math.min(hpMax, hp + hpMax * GUARDIAO_EM.regen * dt);
+}
+let guardiaoDep = null; // o depósito do Guardião Ancestral (criado em spawnDeposits)
+let guardiaoAplicado = false; // o estado do save (resfriamento por relógio) já foi aplicado ao depósito nesta sessão
 let tempoPulso = 0; // segundos do jogo: anda com o dt do jogo — congela no hit-stop e na pausa, junto com o mundo
 function atualizarPulsoCristais(dt){
   const passo = (typeof dt === 'number' && isFinite(dt) && dt > 0) ? dt : 0;
@@ -3652,18 +3690,18 @@ function atualizarPulsoCristais(dt){
     if (cv.nucleo) cv.nucleo.material.opacity = intensidadePulso(CRISTAL_VIVO.opacidadeBase, tempoPulso, cv.fase, cv.amp * CRISTAL_VIVO.ampNucleo, cv.periodo);
   }
 }
-function makeDeposit(mineralKey, x, z, zone, giant, veio, mestre, camada, temporario){
+function makeDeposit(mineralKey, x, z, zone, giant, veio, mestre, camada, temporario, guardiao){
   const M = MINERALS[mineralKey];
   const ID = ROCK_ID[mineralKey];
   // rocha endurecida: pedra escurecida (45% da cor), fragmento de aço
-  // flutuando e 2,5× o HP — ver ehEndurecidaEm
-  const endurecida = ehEndurecidaEm(mineralKey, x, z, zone, giant, veio, mestre, camada, temporario);
+  // flutuando e 2,5× o HP — ver ehEndurecidaEm. O guardião nunca endurece.
+  const endurecida = guardiao ? false : ehEndurecidaEm(mineralKey, x, z, zone, giant, veio, mestre, camada, temporario);
   const corBaseDura = endurecida ? escurecerCorEm(ID.corBase, 0.45) : ID.corBase;
   // rocha em camadas NUNCA sorteia núcleo escondido: a camada É o núcleo
   // dela (sem bônus duplo e sem o detector farejar o que já está à vista)
-  const nucleo = camada ? null : rollNucleo(mineralKey, giant || !!mestre); // o mestre nunca tem núcleo escondido
+  const nucleo = (camada || guardiao) ? null : rollNucleo(mineralKey, giant || !!mestre); // o mestre e o guardião nunca têm núcleo escondido
   const g = new THREE.Group();
-  const scale = (giant || mestre) ? 1.9 : rand(.85, 1.2);
+  const scale = (giant || mestre || guardiao) ? 1.9 : rand(.85, 1.2);
   // inner carrega a identidade na escala da tabela; o scale do depósito
   // (variação/gigante) continua aplicado por fora, sem tocar na colisão.
   const inner = new THREE.Group(); inner.scale.setScalar(scale); g.add(inner);
@@ -3714,7 +3752,7 @@ function makeDeposit(mineralKey, x, z, zone, giant, veio, mestre, camada, tempor
   // porque o respawn pode sortear um núcleo novo para ela; a cor segue o
   // núcleo sorteado — ou o alvo da tabela, quando nenhum foi sorteado.
   let nucleoMesh = null;
-  if (NUCLEO_DE[mineralKey] && !giant && !mestre){
+  if (NUCLEO_DE[mineralKey] && !giant && !mestre && !guardiao){
     // rocha em camadas: a mesh nasce com a cor/brilho do mineral da CAMADA
     // e VISÍVEL desde o início — é ela que anuncia a rocha em camadas.
     // Nas rochas comuns, segue o núcleo escondido: invisível até a
@@ -3746,8 +3784,8 @@ function makeDeposit(mineralKey, x, z, zone, giant, veio, mestre, camada, tempor
   // o teto de PointLights continua em 5). O pulso do loop de animação
   // cobre os dois, porque itera todo depósito com beacon.
   let beacon = null;
-  if (giant || mestre){
-    const corFarol = giant ? 0xffd700 : M.cor;
+  if (giant || mestre || guardiao){
+    const corFarol = (giant || guardiao) ? 0xffd700 : M.cor; // o farol do guardião é dourado, como o do gigante
     const bGroup = new THREE.Group();
     const beam = new THREE.Mesh(
       new THREE.CylinderGeometry(.35, .35, 12, 12, 1, true),
@@ -3776,10 +3814,11 @@ function makeDeposit(mineralKey, x, z, zone, giant, veio, mestre, camada, tempor
     toco.visible = false;
     scene.add(toco);
   }
-  const hpMult = mestre ? 4 : (giant ? 3 : 1);
+  const hpMult = guardiao ? GUARDIAO_EM.multHp : (mestre ? 4 : (giant ? 3 : 1)); // o guardião: HP do mineral × multHp da tabela (1698 × 3 = 5094)
   const dep = { group:g, rock, cracks, corBase:ID.corBase, corBaseDura, endurecida, mineral:mineralKey, zone,
     maxHp: M.hp * hpMult * (endurecida ? 2.5 : 1), hp: M.hp * hpMult * (endurecida ? 2.5 : 1), giant:!!giant, beacon,
     mestre: mestre || null, toco, segredoAplicado:false, dicaSegredo:false,
+    guardiao: guardiao || null, acordado:false, dicaGuardiao:false, // o guardião dorme até o primeiro golpe; acordado e dicaGuardiao são estado só da sessão (não vão para o save)
     nucleo, nucleoRevelado:false, nucleoMesh, veio: veio || null,
     // rocha em camadas: camadas = mineral do núcleo, fase começa na casca;
     // cristal1/cristal2/nucleoPos0 guardam o visual para a troca de fase
@@ -4096,6 +4135,52 @@ function updateSegredos(){
     }
   }
 }
+/* ----- Guardião Ancestral -----
+   Por frame, logo depois da mineração, no mesmo espírito de
+   updateSegredos: o mundo é construído ANTES do save carregar, então o
+   estado de resfriamento (S.guardiao.quebradoEm) é aplicado aqui, na
+   primeira vez — em resfriamento o guardião nasce quebrado, sem grupo
+   e sem farol. O respawn é por relógio real (Date.now()): quando os
+   10 min passam, ele volta dormindo, com o farol reacesso e o toast
+   de retorno. Acordado e ferido, regenera 5%/s pela pura
+   regenGuardiaoEm — e a rachadura acompanha o HP (se a cura cruzar
+   um estágio para cima, as marcas somem). A dica de proximidade
+   (8u, guardião ainda inteiro) aparece 1× por sessão, na flag do
+   próprio depósito — como a dicaSegredo dos mestres. */
+function atualizarGuardiao(dt){
+  const dep = guardiaoDep;
+  if (!dep) return;
+  if (!guardiaoAplicado){
+    guardiaoAplicado = true;
+    if (!guardiaoProntoEm(S.guardiao ? S.guardiao.quebradoEm : null, Date.now())){
+      dep.alive = false;
+      dep.group.visible = false;
+      if (dep.beacon) dep.beacon.group.visible = false;
+    }
+  }
+  if (!dep.alive){
+    if (guardiaoProntoEm(S.guardiao ? S.guardiao.quebradoEm : null, Date.now())){
+      dep.alive = true;
+      dep.hp = dep.maxHp;
+      dep.acordado = false; // volta dormindo: só o próximo primeiro golpe o desperta de novo
+      dep.group.visible = true;
+      dep.group.position.y = 0;
+      applyRockDamage(dep, 0); // renasce intacto: sem rachaduras
+      if (dep.beacon) dep.beacon.group.visible = true; // o farol dourado reacende com ele
+      toast('🗿 O Guardião Ancestral voltou a dormir na Mina Ancestral — procure o feixe dourado!');
+    }
+    return;
+  }
+  if (!dep.dicaGuardiao && player &&
+      Math.hypot(player.position.x - dep.x, player.position.z - dep.z) < 8){
+    dep.dicaGuardiao = true;
+    toast('🗿 Algo enorme dorme por aqui…');
+  }
+  if (dep.acordado && dep.hp < dep.maxHp){
+    dep.hp = regenGuardiaoEm(dep.hp, dep.maxHp, dt);
+    applyRockDamage(dep, 1 - dep.hp/dep.maxHp);
+  }
+}
 function spawnDeposits(){
   const used = [];
   function spot(minD, maxD, avoidMine){
@@ -4183,6 +4268,8 @@ function spawnDeposits(){
   makeDeposit('ancestral', 57, 60, 'ancestral');
   makeDeposit('ancestral', 60, 63, 'ancestral');
   makeDeposit('ancestral', 54, 63, 'ancestral');
+  // o Guardião Ancestral: o chefe da Mina Ancestral, no fundo do oco (58, 67) — escala de gigante (1,9), farol dourado e HP ×3 da tabela GUARDIAO_EM
+  guardiaoDep = makeDeposit(GUARDIAO_EM.mineral, GUARDIAO_EM.x, GUARDIAO_EM.z, 'ancestral', false, null, null, null, false, GUARDIAO_EM.id);
   // cristais-mestres: um depósito-mestre por região, depois dos depósitos
   // fixos — posições fixas da tabela SEGREDOS, verificadas livres
   for (const sg of SEGREDOS) makeDeposit(sg.mineral, sg.x, sg.z, sg.regiao, false, null, sg);
@@ -4278,7 +4365,7 @@ function updateShardsEm(dt){ for (const s of shardsEm){ if (s.vida <= 0) continu
 const fragGeo = new THREE.OctahedronGeometry(.3);
 function spawnFragments(dep){
   const M = MINERALS[dep.mineral];
-  const n = dep.mestre ? (M.fragmentos || (3 + (Math.random()*2|0))) * 3 : dep.giant ? rand(6, 8)|0 : (M.fragmentos || (3 + (Math.random()*2|0))); // o mestre solta 3× os fragmentos do mineral
+  const n = dep.guardiao ? (M.fragmentos || (3 + (Math.random()*2|0))) * 3 + GUARDIAO_EM.fragmentosBonus : dep.mestre ? (M.fragmentos || (3 + (Math.random()*2|0))) * 3 : dep.giant ? rand(6, 8)|0 : (M.fragmentos || (3 + (Math.random()*2|0))); // o mestre solta 3× os fragmentos do mineral; o guardião, 3× a base + o bônus da tabela (5 × 3 + 5 = 20)
   for (let i = 0; i < n; i++){
     const m = new THREE.Mesh(fragGeo, new THREE.MeshStandardMaterial({ color:M.cor, roughness:.2,
       emissive:(M.brilho !== undefined ? M.brilho : M.cor), emissiveIntensity:.55 }));
@@ -4865,6 +4952,12 @@ function strikeRock(dep){
     }
     return;
   }
+  // Guardião Ancestral: o primeiro golpe que passa das travas o desperta
+  // (só nesta sessão) — acordado, ele se regenera 5%/s (ver atualizarGuardiao)
+  if (dep.guardiao && !dep.acordado){
+    dep.acordado = true;
+    toast('🗿 O Guardião Ancestral despertou! Ele se regenera — não pare de minerar!');
+  }
   const crit = rollCrit();
   // ponto fraco: o ângulo do lado fraco vem da posição da rocha e de quantos
   // golpes já acertaram o ponto fraco dela; estar dentro do setor dobra o dano
@@ -4913,7 +5006,7 @@ function breakRock(dep){
   const quebrandoCasca = !!(dep.camadas && dep.fase === 'casca');
   const nomeCasca = quebrandoCasca ? MINERALS[dep.mineral].nome : null;
   if (!quebrandoCasca){
-    dep.alive = false; dep.respawnAt = dep.mestre ? Infinity : performance.now() + 45000; // o mestre nunca renasce
+    dep.alive = false; dep.respawnAt = (dep.mestre || dep.guardiao) ? Infinity : performance.now() + 45000; // o mestre nunca renasce; o guardião volta pelo relógio real (atualizarGuardiao), não por este temporizador
     dep.group.visible = false;
     if (dep.beacon) dep.beacon.group.visible = false; // o farol apaga junto com o gigante
   }
@@ -4973,8 +5066,22 @@ function breakRock(dep){
     toast('💎 Depósito gigante quebrado! +' + nFrags + ' fragmentos de ' + MINERALS[dep.mineral].nome + '!' + sufixoDiaria(nomesDiaria) + comboSufixo);
     nomesDiaria = []; // idem: aviso já dado no toast do gigante
   }
-  // ciclo 109: comemorar o gigante ou o mestre — só quando o gesto anterior terminou; a casca em camadas não comemora (a rocha continua viva)
-  if (!quebrandoCasca && (dep.giant || dep.mestre)){ if (comemoracaoT >= COMEMORACAO_EM.duracao) comemoracaoT = 0; }
+  if (dep.guardiao){
+    // Guardião Ancestral derrotado: o prêmio do chefe (moedas e XP da
+    // tabela; o XP do mineral entra no gainXP comum mais abaixo), a
+    // derrota e o instante da quebra ficam no save — o respawn é por
+    // relógio real (10 min), então fechar o jogo não adianta nem atrasa
+    S.guardiao.derrotas = (S.guardiao.derrotas||0) + 1;
+    S.guardiao.quebradoEm = Date.now();
+    S.stats.guardioes = (S.stats.guardioes||0) + 1;
+    S.moedas += GUARDIAO_EM.recompensaMoedas;
+    unlockAch('a37'); // a conquista destrava ANTES do toast do prêmio, como no gigante e no mestre
+    gainXP(GUARDIAO_EM.recompensaXp); // pelo caminho central: subir de nível abre os portões na hora
+    toast('🗿 Guardião Ancestral derrotado! +20 fragmentos, +1.500 🪙 e +250 XP! Ele volta em 10 minutos.' + sufixoDiaria(nomesDiaria) + comboSufixo);
+    nomesDiaria = []; // idem: aviso já dado no toast do guardião
+  }
+  // ciclo 109: comemorar o gigante, o mestre ou o guardião — só quando o gesto anterior terminou; a casca em camadas não comemora (a rocha continua viva)
+  if (!quebrandoCasca && (dep.giant || dep.mestre || dep.guardiao)){ if (comemoracaoT >= COMEMORACAO_EM.duracao) comemoracaoT = 0; }
   if (dep.mestre){
     // cristal-mestre: bônus UMA vez por save (S.segredos marca para sempre),
     // o farol já apagou acima junto do grupo e o toco apagado fica no lugar.
@@ -5145,8 +5252,8 @@ function updateTargetPanel(){
     marcadorPontoFraco.visible = true;
   }
   $('tdot').style.background = M.css; $('tdot').style.color = M.css;
-  $('tname').textContent = M.nome + (dep.giant ? ' (gigante)' : '') + (dep.camadas && dep.fase === 'nucleo' ? ' (núcleo)' : '') + (dep.endurecida ? ' 🛡 Endurecida' : '');
-  $('trar').textContent = M.raridade + ' · vale 🪙' + M.valor + (dep.mineral==='vazio' && S.up.broca<1 ? ' · precisa da Broca' : '') + (M.picaretaMin > S.up.picareta ? ' · 🔒 precisa da ' + PICARETAS[M.picaretaMin].nome : '') + (temAfinidade(S.up.picareta, dep.mineral) ? ' · ⚡ Afinidade +25%' : '') + (dep.endurecida ? ' · 🛡 2,5× mais resistente' : '') + (noPF ? ' · 🎯 Ponto fraco!' : '');
+  $('tname').textContent = dep.guardiao ? GUARDIAO_EM.nome : M.nome + (dep.giant ? ' (gigante)' : '') + (dep.camadas && dep.fase === 'nucleo' ? ' (núcleo)' : '') + (dep.endurecida ? ' 🛡 Endurecida' : '');
+  $('trar').textContent = M.raridade + ' · vale 🪙' + M.valor + (dep.mineral==='vazio' && S.up.broca<1 ? ' · precisa da Broca' : '') + (M.picaretaMin > S.up.picareta ? ' · 🔒 precisa da ' + PICARETAS[M.picaretaMin].nome : '') + (temAfinidade(S.up.picareta, dep.mineral) ? ' · ⚡ Afinidade +25%' : '') + (dep.endurecida ? ' · 🛡 2,5× mais resistente' : '') + (dep.guardiao ? (dep.acordado ? ' · 🛡 Regenera 5%/s' : ' · 💤 Adormecido — mine para despertar') : '') + (noPF ? ' · 🎯 Ponto fraco!' : '');
   $('tfill').style.width = Math.max(0, dep.hp/dep.maxHp*100) + '%';
   $('thp').textContent = Math.max(0, Math.ceil(dep.hp)) + '/' + dep.maxHp;
 }
@@ -5227,7 +5334,7 @@ function updateDetector(dt){
   const distTxt = detNv >= 5 ? bd.toFixed(2).replace('.', ',') : detNv >= 1 ? bd.toFixed(1).replace('.', ',') : bd.toFixed(0);
   let txt = M.nome;
   if (detNv >= 2) txt += ' · <span style="color:' + (COR_RARIDADE[M.raridade] || '#fff') + '">' + M.raridade + '</span>';
-  txt += ' a ' + distTxt + ' m' + (bd < 6 ? ' — quase lá!' : '') + (best.giant ? ' 💎 gigante!' : '') + (best.endurecida ? ' 🛡 endurecida!' : '') + (best.mestre ? ' 🔮 cristal-mestre!' : '') + (best.veio ? ' ⛏️ veio!' : '') + (M.picaretaMin > S.up.picareta ? ' 🔒 precisa da ' + PICARETAS[M.picaretaMin].nome : '');
+  txt += ' a ' + distTxt + ' m' + (bd < 6 ? ' — quase lá!' : '') + (best.giant ? ' 💎 gigante!' : '') + (best.endurecida ? ' 🛡 endurecida!' : '') + (best.mestre ? ' 🔮 cristal-mestre!' : '') + (best.guardiao ? ' 🗿 guardião!' : '') + (best.veio ? ' ⛏️ veio!' : '') + (M.picaretaMin > S.up.picareta ? ' 🔒 precisa da ' + PICARETAS[M.picaretaMin].nome : '');
   if (best.nucleo && !best.nucleoRevelado && detNv >= 3){
     if (detNv >= 4) txt += ' 💠 núcleo de ' + MINERALS[best.nucleo].nome;
     else txt += ' 💠 núcleo oculto';
@@ -6452,6 +6559,7 @@ const ESTATISTICAS_DETALHES = [
   { campo:'veiosCompletos', icone:'⛏️', rotulo:'Veios esgotados' },
   { campo:'bausAbertos', icone:'🎁', rotulo:'Baús abertos' },
   { campo:'segredosQuebrados', icone:'🔮', rotulo:'Cristais-mestres' },
+  { campo:'guardioes', icone:'🛡️', rotulo:'Guardiões derrotados' },
   { campo:'chuvasVistas', icone:'🌧️', rotulo:'Chuvas de cristais' },
   { campo:'cristaisChuva', icone:'💧', rotulo:'Cristais da chuva' },
   { campo:'escuros', icone:'💡', rotulo:'Rochas no escuro' },
@@ -6646,6 +6754,7 @@ function renderMenu(b){
     '<p>🕹️ <b>Joystick</b> anda (empurre até o fim para correr) · arraste a tela para girar a câmera. (No PC: WASD + mouse, Espaço minera.)</p>' +
     '<p>⛏️ <b>Segure MINERAR</b> perto de uma rocha: cada golpe tira resistência, a rocha quebra soltando fragmentos. Ande sobre eles para coletar.</p>' +
     '<p>🎯 Cada rocha tem um ponto fraco — o brilho dourado na lateral dela marca o lado fraco: mine daquele lado e o golpe dá o dobro do dano! A cada acerto no ponto fraco, ele muda de lado.</p>' +
+    '<p>🗿 O Guardião Ancestral dorme na Mina Ancestral: mine para despertar — ele se regenera enquanto você não bate, então não pare; quebrá-lo paga 1.500 🪙 e 250 XP, e ele volta em 10 minutos.</p>' +
     '<p>💰 <b>Vender</b>: só com o Bento 🧑‍🌾 na barraca 💰 do centro do Vale (ganha +10%) · compre melhorias só na <b>Loja</b> 🛒 da praça.</p>' +
     '<p>Na barraca, escolha o que vender: marque os minerais e as quantidades — o resto fica na mochila.</p>' +
     '<p>🎓 <b>Novo por aqui?</b> O tutorial guia os primeiros passos. 🎁 Baús escondidos guardam tesouros — procure entre as pedras. 🗣️ Os moradores do Vale têm missões — fale com eles! 💎 Complete coleções no catálogo para ganhar prêmios. 🌋 Eventos agitam o vale — chuva, abalos, veios raros e sinais misteriosos!</p>' +
@@ -6735,6 +6844,12 @@ function applyLoadedState(e){
   S.stats = Object.assign(freshState().stats, e.stats||{});
   S.baus = e.baus || {}; // save antigo sem baús: todos nascem fechados
   S.segredos = (e.segredos && typeof e.segredos === 'object' && !Array.isArray(e.segredos)) ? e.segredos : {}; // save antigo (ou valor inválido) sem segredos: nenhum mestre nasce quebrado
+  // Guardião Ancestral (ciclo 117): save antigo sem o campo nasce com { derrotas:0, quebradoEm:null } (o chefe dormindo na mina); save com o chefe mantém derrotas e quebradoEm — valores inválidos voltam ao padrão, sem lançar
+  const guardSalvo = (e.guardiao && typeof e.guardiao === 'object' && !Array.isArray(e.guardiao)) ? e.guardiao : {};
+  S.guardiao = {
+    derrotas: (typeof guardSalvo.derrotas === 'number' && isFinite(guardSalvo.derrotas) && guardSalvo.derrotas > 0) ? Math.floor(guardSalvo.derrotas) : 0,
+    quebradoEm: (typeof guardSalvo.quebradoEm === 'number' && isFinite(guardSalvo.quebradoEm)) ? guardSalvo.quebradoEm : null
+  };
   S.veios = migrarIdsVeiosBaus(S.veios, MAPA_IDS_VEIOS); // ids com prefixo dos arquivos viram os ids curtos das tabelas
   S.baus = migrarIdsVeiosBaus(S.baus, MAPA_IDS_BAUS);
   S.npcs = e.npcs || {}; // save antigo sem moradores
@@ -7713,6 +7828,7 @@ function animate(t){
     pBody.rotation.x += (leanTarget - pBody.rotation.x) * blend;
     pBody.rotation.y += (0 - pBody.rotation.y) * blend;
   }
+  atualizarGuardiao(dt); // o guardião regenera logo depois da mineração do quadro (e o respawn por relógio é conferido aqui)
 
   /* --- fragmentos --- */
   const now = performance.now();
@@ -7791,7 +7907,7 @@ function animate(t){
   }
   /* --- respawn de depósitos --- */
   for (const d of deposits){
-    if (!d.alive && !d.mestre && now > d.respawnAt){ // o cristal-mestre nunca renasce: quebrou, fica o toco (o respawnAt dele também é infinito)
+    if (!d.alive && !d.mestre && !d.guardiao && now > d.respawnAt){ // o cristal-mestre nunca renasce: quebrou, fica o toco (o respawnAt dele também é infinito); o guardião fica fora daqui — ele volta pelo relógio real em atualizarGuardiao
       d.alive = true; d.hp = d.maxHp; d.group.visible = true;
       d.group.position.y = 0;
       applyRockDamage(d, 0); // renasce intacta: sem rachaduras e na cor própria da rocha
