@@ -626,10 +626,10 @@ const SEGREDOS = [
 /* Lojas: cada trilha tem níveis reais de efeito */
 /* Rebalance de preços (ciclo 31, Super Missão 2 §14): só os custos mudaram — a renda cresceu (missões, coleções, metas, eventos, veios, baús, +10% na barraca) e cada melhoria custava menos de 2 min de mineração. Agora o 1º degrau custa ~1 min de renda do estágio e o último vira objetivo (~4 min). */
 const UPGRADES = {
-  picareta: { nome:'Picareta', icone:'⛏️', max:5,
-    efeito:['Dano 10 por golpe · 0,46 s por golpe','Dano 18 por golpe · 0,46 s por golpe · quebra Safira e Cristal de Gelo','Dano 30 por golpe · 0,43 s por golpe · quebra Rubi e Cristal de Magma','Dano 48 por golpe · 0,40 s por golpe · quebra Cristal Solar e Cristal do Abismo','Dano 75 por golpe · 0,37 s por golpe · quebra Cristal do Vazio e Cristal Ancestral','Dano 110 por golpe · 0,34 s por golpe'],
+  picareta: { nome:'Picareta', icone:'⛏️', max:10,
+    efeito:['Dano 10 por golpe · 0,46 s por golpe','Dano 18 por golpe · 0,46 s por golpe · quebra Safira e Cristal de Gelo','Dano 30 por golpe · 0,43 s por golpe · quebra Rubi e Cristal de Magma','Dano 48 por golpe · 0,40 s por golpe · quebra Cristal Solar e Cristal do Abismo','Dano 75 por golpe · 0,37 s por golpe · quebra Cristal do Vazio e Cristal Ancestral','Dano 110 por golpe · 0,34 s por golpe','Dano 156 por golpe · 0,33 s por golpe','Dano 214 por golpe · 0,32 s por golpe','Dano 283 por golpe · 0,31 s por golpe','Dano 359 por golpe · 0,30 s por golpe','Dano 438 por golpe · 0,29 s por golpe'],
     desc:'Fabricada na Bancada de Lapidação com fragmentos do mineral — a Loja não vende picaretas.',
-    custos:[50,150,300,600,1200] },
+    custos:[50,150,300,600,1200,900,1400,2000,2800,4000] },
   mochila: { nome:'Mochila', icone:'🎒', max:5,
     efeito:['10 espaços','16 espaços','24 espaços','36 espaços','50 espaços','70 espaços'],
     desc:l=>'Mais espaço para carregar minerais antes de precisar vender.',
@@ -651,14 +651,19 @@ const UPGRADES = {
     desc:l=>'Nível 1 libera os Cristais do Vazio da câmara secreta. Nível 2 dobra seu dano em rochas com 200+ de resistência.',
     custos:[800,2000] }
 };
-const PIC_DANO   = [10,18,30,48,75,110];
+const PIC_DANO   = [10,18,30,48,75,110,156,214,283,359,438];
 const PICARETAS = [
   { nome:'Picareta de Madeira', tempo:.46, cor:0x9aa2ab, brilho:0x000000 },
   { nome:'Picareta de Quartzo', tempo:.46, cor:0xe9e6da, brilho:0x7fb2d9, fabrica:{ mineral:'quartzo', qtd:5 } },
   { nome:'Picareta de Ametista', tempo:.43, cor:0xa06cd5, brilho:0x6a2fb0, fabrica:{ mineral:'ametista', qtd:5 } },
   { nome:'Picareta de Safira', tempo:.40, cor:0x2f6fd0, brilho:0x1a4fc0, fabrica:{ mineral:'safira', qtd:5 } },
   { nome:'Picareta de Rubi', tempo:.37, cor:0xd0344a, brilho:0xa01028, fabrica:{ mineral:'rubi', qtd:5 } },
-  { nome:'Picareta Solar', tempo:.34, cor:0xf5b921, brilho:0x7a4d00, fabrica:{ mineral:'solar', qtd:5 } }
+  { nome:'Picareta Solar', tempo:.34, cor:0xf5b921, brilho:0x7a4d00, fabrica:{ mineral:'solar', qtd:5 } },
+  { nome:'Picareta de Gelo', tempo:.33, cor:0x9fdcf0, brilho:0x4fc3f7, fabrica:{ mineral:'gelo', qtd:5 } },
+  { nome:'Picareta de Magma', tempo:.32, cor:0xff5a1c, brilho:0xff7b00, fabrica:{ mineral:'magma', qtd:5 } },
+  { nome:'Picareta do Abismo', tempo:.31, cor:0x2fd6c8, brilho:0x0fa8a0, fabrica:{ mineral:'abismo', qtd:5 } },
+  { nome:'Picareta Ancestral', tempo:.30, cor:0xf2d06b, brilho:0xd9a520, fabrica:{ mineral:'ancestral', qtd:5 } },
+  { nome:'Picareta do Vazio', tempo:.29, cor:0x6a35a8, brilho:0x8b52d6, fabrica:{ mineral:'vazio', qtd:5 } }
 ];
 const TEMPO_GOLPE = () => PICARETAS[S.up.picareta].tempo;
 const MOCH_CAP   = [10,16,24,36,50,70];
@@ -769,6 +774,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 94, data: '2026-12-09', titulo: '5 picaretas novas: Gelo, Magma, Abismo, Ancestral e Vazio — lapide na Bancada', onde: 'Bancada de Lapidação, na praça — as 5 receitas novas estão na lista, com o dano e o preço de cada uma' },
   { ciclo: 93, data: '2026-12-09', titulo: 'Escolha qual picareta lapidar — e troque entre as que você já tem', onde: 'Bancada de Lapidação, na praça — as receitas agora são uma lista: lapide a que quiser e equipe qualquer uma das suas' },
   { ciclo: 92, data: '2026-12-09', titulo: 'Você não atravessa mais a barraca e a bancada: a colisão da praça foi corrigida', onde: 'Na praça — ande contra a barraca do Bento e a Bancada de Lapidação: você para na borda, sem entrar' },
   { ciclo: 91, data: '2026-12-08', titulo: 'Painel de novidades: o que mudou em cada atualização', onde: 'Aqui mesmo — no menu inicial, seção 📰 Novidades — e no topo do Quadro de Missões' },
@@ -855,7 +861,7 @@ const capacidade = () => MOCH_CAP[S.up.mochila];
    de dano (aplicado depois do bônus de nível e da dobra da broca). Os
    índices 4 e 5 dividem os nativos do topo (Ancestral e Vazio) — a
    Picareta Solar no topo repete a afinidade do degrau anterior. */
-const AFINIDADE = {0:['quartzo','ametista'], 1:['safira','gelo'], 2:['rubi','magma'], 3:['abismo','solar'], 4:['ancestral','vazio'], 5:['ancestral','vazio']};
+const AFINIDADE = {0:['quartzo','ametista'], 1:['safira','gelo'], 2:['rubi','magma'], 3:['abismo','solar'], 4:['ancestral','vazio'], 5:['ancestral','vazio'], 6:['ancestral','vazio'], 7:['ancestral','vazio'], 8:['ancestral','vazio'], 9:['ancestral','vazio'], 10:['ancestral','vazio']};
 const AFINIDADE_MULT = 1.25;
 function temAfinidade(idx, mineral){
   const lista = AFINIDADE[idx];
@@ -4907,10 +4913,10 @@ function buyUpgrade(key){
    vivem em S.picaretas (nível → registro); S.lapidacao segue como
    espelho do registro da picareta NA MÃO (null na Madeira). */
 /* A picareta de Madeira (nível 0) sempre conta como possuída; os tiers
-   1..5 contam quando há registro deles em S.picaretas. */
+   1..10 contam quando há registro deles em S.picaretas. */
 function temPicaretaEm(nivel){
   if (nivel === 0) return true;
-  if (typeof nivel !== 'number' || !isFinite(nivel) || nivel < 1 || nivel > 5) return false;
+  if (typeof nivel !== 'number' || !isFinite(nivel) || nivel < 1 || nivel > 10) return false;
   return !!(S && S.picaretas && typeof S.picaretas === 'object' && S.picaretas[nivel]);
 }
 /* O maior nível fabricado (0 = nenhuma além da Madeira). É ele que as
@@ -4918,13 +4924,13 @@ function temPicaretaEm(nivel){
    um tier menor. */
 function maiorPicaretaEm(){
   let maior = 0;
-  for (let n = 1; n <= 5; n++) if (temPicaretaEm(n)) maior = n;
+  for (let n = 1; n <= 10; n++) if (temPicaretaEm(n)) maior = n;
   return maior;
 }
 /* Os níveis fabricados, em ordem crescente (sem a Madeira). */
 function picaretasPossuidasEm(){
   const lista = [];
-  for (let n = 1; n <= 5; n++) if (temPicaretaEm(n)) lista.push(n);
+  for (let n = 1; n <= 10; n++) if (temPicaretaEm(n)) lista.push(n);
   return lista;
 }
 /* O registro da lapidação de um nível (null sem ele — Madeira inclusa). */
@@ -4953,11 +4959,11 @@ function equiparPicaretaEm(nivel){
 }
 /* A receita de lapidar um nível: sem argumento é a próxima da escada
    (S.up.picareta + 1, o comportamento de sempre); com argumento é a
-   receita daquele nível. Fora de 1..5 vale null. Picareta já fabricada
+   receita daquele nível. Fora de 1..10 vale null. Picareta já fabricada
    (jaTem) nunca pode: o motivo manda equipar na Bancada. */
 function receitaLapidarEm(nivelAlvo){
   const prox = (nivelAlvo === undefined || nivelAlvo === null) ? S.up.picareta + 1 : nivelAlvo;
-  if (typeof prox !== 'number' || !isFinite(prox) || prox < 1 || prox > 5) return null;
+  if (typeof prox !== 'number' || !isFinite(prox) || prox < 1 || prox > 10) return null;
   const p = PICARETAS[prox], f = p.fabrica;
   if (!f) return null;
   const moedas = UPGRADES.picareta.custos[prox - 1];
@@ -4969,10 +4975,10 @@ function receitaLapidarEm(nivelAlvo){
   else if (S.moedas < moedas) motivo = 'Faltam moedas: você tem 🪙 ' + S.moedas + ' de 🪙 ' + moedas + '.';
   return { nivel:prox, nome:p.nome, mineral:f.mineral, qtd:f.qtd, moedas:moedas, pode:!motivo, motivo:motivo, jaTem:false };
 }
-/* As receitas dos 5 tiers (1..5), na ordem da escada. */
+/* As receitas dos 10 tiers (1..10), na ordem da escada. */
 function receitasLapidarEm(){
   const lista = [];
-  for (let n = 1; n <= 5; n++) lista.push(receitaLapidarEm(n));
+  for (let n = 1; n <= 10; n++) lista.push(receitaLapidarEm(n));
   return lista;
 }
 /* Concluir a lapidação: SÓ aqui a receita é cobrada (revalidada na hora)
@@ -5052,7 +5058,7 @@ function renderLapidar(b){
   // faltam para o próximo nível da Bancada
   let h = '<div style="font-size:14px;color:var(--muted)">' + textoEstacaoEm() + '</div><div style="height:8px"></div>';
   h += '<div style="font-size:14px;color:var(--muted)">Você tem <b style="color:var(--amber)">🪙 ' + S.moedas + '</b>. ' + u.desc + '</div><div style="height:12px"></div>';
-  // ciclo 93: a Bancada lista os 5 TIERS — lapide o que quiser e equipe
+  // ciclo 93: a Bancada lista os 10 TIERS — lapide o que quiser e equipe
   // qualquer picareta já fabricada; cada tier mostra o registro DELA
   // (brilho, qualidade, sorte e odds de eventos da sua lapidação).
   receitasLapidarEm().forEach(r => {
@@ -5962,13 +5968,13 @@ function applyLoadedState(e){
   // picaretas fabricadas (ciclo 93): save sem o mapa reconstrói a partir
   // de e.lapidacao — o registro dela vira o do nível dela e os tiers
   // abaixo nascem com o registro padrão Comum; save com o mapa só é
-  // higienizado (nível fora de 1..5 some, qualidade inválida vira
+  // higienizado (nível fora de 1..10 some, qualidade inválida vira
   // 'comum', temperos que não são array viram []). S.lapidacao continua
   // o espelho da picareta na mão.
   const registroPadraoPicareta = n => ({ nivel:n, perfeitos:0, acertos:0, total:0, estrelas:'', carga:'fraca', qualidade:'comum', temperos:[] });
   if (e.picaretas && typeof e.picaretas === 'object' && !Array.isArray(e.picaretas)){
     const mapaLimpo = {};
-    for (let n = 1; n <= 5; n++){
+    for (let n = 1; n <= 10; n++){
       const reg = e.picaretas[n];
       if (!reg || typeof reg !== 'object' || Array.isArray(reg)) continue;
       const limpo = Object.assign({}, reg);
@@ -5980,7 +5986,7 @@ function applyLoadedState(e){
     S.picaretas = mapaLimpo;
   } else {
     S.picaretas = {};
-    if (S.lapidacao && typeof S.lapidacao.nivel === 'number' && S.lapidacao.nivel >= 1 && S.lapidacao.nivel <= 5){
+    if (S.lapidacao && typeof S.lapidacao.nivel === 'number' && S.lapidacao.nivel >= 1 && S.lapidacao.nivel <= 10){
       const nivelLap = Math.floor(S.lapidacao.nivel);
       for (let n = 1; n < nivelLap; n++) S.picaretas[n] = registroPadraoPicareta(n);
       S.picaretas[nivelLap] = S.lapidacao;
@@ -5988,7 +5994,7 @@ function applyLoadedState(e){
       // save antigo sem lapidação válida, mas com picareta na mão: os
       // tiers até a mão nascem com o registro padrão para não perder o
       // maior nível fabricado das missões m15/m19
-      for (let n = 1; n <= Math.min(5, Math.floor(S.up.picareta)); n++) S.picaretas[n] = registroPadraoPicareta(n);
+      for (let n = 1; n <= Math.min(10, Math.floor(S.up.picareta)); n++) S.picaretas[n] = registroPadraoPicareta(n);
     }
   }
   // estação da Bancada (21d): save antigo sem estacao nasce no Nv. 1 com 0 lapidadas; valor que não é número volta ao padrão e o nível é recalculado pelos degraus — nunca lança e nunca perde o resto do save
