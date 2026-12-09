@@ -769,6 +769,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 92, data: '2026-12-09', titulo: 'Você não atravessa mais a barraca e a bancada: a colisão da praça foi corrigida', onde: 'Na praça — ande contra a barraca do Bento e a Bancada de Lapidação: você para na borda, sem entrar' },
   { ciclo: 91, data: '2026-12-08', titulo: 'Painel de novidades: o que mudou em cada atualização', onde: 'Aqui mesmo — no menu inicial, seção 📰 Novidades — e no topo do Quadro de Missões' },
   { ciclo: 90, data: '2026-12-08', titulo: 'Veio Grande de Quartzo a leste, com feixe de luz: 5 rochas e bônus de 450 🪙 + 95 XP', onde: 'A leste do Vale, em (46, 10) — precisa da Picareta de Quartzo (Nv. 2)' },
   { ciclo: 89, data: '2026-12-08', titulo: 'Rochas em camadas: 3 rochas escondem um núcleo mais raro — quebre a casca e o núcleo aparece', onde: 'No Vale: Quartzo→Ametista em (-52, 4), Ametista→Safira em (-16, -48), Safira→Rubi em (10, -78)' },
@@ -3667,8 +3668,10 @@ function spawnDeposits(){
       if (Math.hypot(x+70, z+46) < 14) continue; // o oco de gelo só tem os depósitos fixos
       if (Math.hypot(x-74, z-30) < 14) continue; // o oco vulcânico só tem os depósitos fixos
       if (Math.hypot(x+30, z-66) < 9) continue; // o oco do abismo só tem os depósitos fixos
-      if (Math.hypot(x-STALL_POS.x, z-STALL_POS.z) < 6) continue;
-      if (Math.hypot(x-SHOP_POS.x, z-SHOP_POS.z) < 7) continue;
+      if (Math.hypot(x-STALL_POS.x, z-STALL_POS.z) < 6.5) continue;
+      if (Math.hypot(x-SHOP_POS.x, z-SHOP_POS.z) < 8) continue;
+      if (Math.hypot(x-LAPID_POS.x, z-LAPID_POS.z) < 6) continue;
+      if (Math.hypot(x-BOARD_POS.x, z-BOARD_POS.z) < 6) continue;
       if (Math.hypot(x, z-26) < 6) continue;
       if (used.some(u => Math.hypot(u[0]-x, u[1]-z) < 6)) continue;
       used.push([x,z]); return [x,z];
@@ -3699,7 +3702,9 @@ function spawnDeposits(){
     if (Math.hypot(x+70, z+46) < 14) continue; // nem no oco de gelo
     if (VEIOS.some(v => v.posicoes.some(p => Math.hypot(p[0]-x, p[1]-z) < 7))) continue; // nem colado nas rochas de veio
     if (CAMADAS_FIXAS.some(cf => Math.hypot(cf.x-x, cf.z-z) < 7)) continue; // nem colado nas rochas em camadas
+    if (used.some(u => Math.hypot(u[0]-x, u[1]-z) < 6)) continue;
     makeDeposit(rollMineral('colina'), x, z, 'colina');
+    used.push([x, z]);
   }
   const VAZIO_X = MINE_CENTER.x, VAZIO_Z = MINE_CENTER.z - (MINE_R - 5); // (38, -68) fundo norte da câmara
   for (let i = 0; i < 9; i++){
@@ -3936,8 +3941,9 @@ function lugarLivreEvento(x, z){
   if (x < -58 || x > 58 || z < -40 || z > 56) return false;
   if (Math.hypot(x - MINE_CENTER.x, z - MINE_CENTER.z) < MINE_R + 2) return false;
   if (Math.hypot(x - STALL_POS.x, z - STALL_POS.z) < 6) return false;
-  if (Math.hypot(x - SHOP_POS.x, z - SHOP_POS.z) < 6) return false;
+  if (Math.hypot(x - SHOP_POS.x, z - SHOP_POS.z) < 7) return false;
   if (Math.hypot(x - BOARD_POS.x, z - BOARD_POS.z) < 6) return false;
+  if (Math.hypot(x - LAPID_POS.x, z - LAPID_POS.z) < 6) return false;
   if (Math.hypot(x - SPAWN_POS.x, z - SPAWN_POS.z) < 6) return false;
   for (const g of lockedGates) if (Math.hypot(x - g.pos.x, z - g.pos.z) < 7) return false;
   for (const v of VEIOS) if (Math.hypot(x - v.centro[0], z - v.centro[1]) < 8) return false;
@@ -6552,6 +6558,19 @@ function atualizarEscuridao(dt){
   }
 }
 
+function resolverColisaoEm(){
+  for (const d of deposits){
+    if (!d.alive) continue;
+    const dx = player.position.x - d.x, dz = player.position.z - d.z;
+    const dist = Math.hypot(dx, dz), min = d.radius + .5;
+    if (dist > .001 && dist < min){ player.position.x = d.x + dx/dist*min; player.position.z = d.z + dz/dist*min; }
+  }
+  for (const o of obstacles){
+    const dx = player.position.x - o.x, dz = player.position.z - o.z;
+    const d = Math.hypot(dx, dz), min = o.r + .55;
+    if (d > .001 && d < min){ player.position.x = o.x + dx/d*min; player.position.z = o.z + dz/d*min; }
+  }
+}
 function animate(t){
   requestAnimationFrame(animate);
   const dtReal = Math.min(.05, (t - lastT)/1000 || .016); lastT = t;
@@ -6594,17 +6613,7 @@ function animate(t){
   // limites do mundo + colisões
   const dc = Math.hypot(player.position.x, player.position.z);
   if (dc > WORLD_R){ player.position.x *= WORLD_R/dc; player.position.z *= WORLD_R/dc; }
-  for (const o of obstacles){
-    const dx = player.position.x - o.x, dz = player.position.z - o.z;
-    const d = Math.hypot(dx, dz), min = o.r + .55;
-    if (d > .001 && d < min){ player.position.x = o.x + dx/d*min; player.position.z = o.z + dz/d*min; }
-  }
-  for (const d of deposits){
-    if (!d.alive) continue;
-    const dx = player.position.x - d.x, dz = player.position.z - d.z;
-    const dist = Math.hypot(dx, dz), min = d.radius + .5;
-    if (dist > .001 && dist < min){ player.position.x = d.x + dx/dist*min; player.position.z = d.z + dz/dist*min; }
-  }
+  resolverColisaoEm();
   atualizarEscuridao(dt); // a escuridão da zona acompanha a posição já resolvida do quadro
   atualizarPoeira(dt); // a poeira das zonas escuras brilha no feixe do capacete: lê a escuridão já fresca deste quadro
   atualizarPulsoCristais(dt); // os cristais dos depósitos respiram com o dt do jogo: congelam no hit-stop e na pausa
