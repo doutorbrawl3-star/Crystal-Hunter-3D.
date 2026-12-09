@@ -211,6 +211,11 @@
       #panelwrap.faixa-lapidar #panel{ box-shadow:inset 0 4px 0 #3fd2f2; }
       .buybtn{ width:100%; background:var(--teal); color:#03211c; border:none; border-radius:11px; padding:11px; font-weight:800; font-size:15px; }
       .buybtn:disabled{ background:rgba(255,255,255,.13); color:var(--muted); }
+      .venda-off { opacity: .55; }
+      .venda-ctrl { display: flex; align-items: center; gap: 6px; }
+      .venda-toggle { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--amber); background: transparent; color: var(--txt); font-size: 15px; font-weight: 800; cursor: pointer; }
+      .venda-qtd-btn { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--muted); background: transparent; color: var(--txt); font-size: 16px; font-weight: 800; cursor: pointer; }
+      .venda-qtd { min-width: 22px; text-align: center; font-weight: 800; }
       .mission{ border:1px solid var(--line); border-radius:16px; padding:13px 14px; margin-bottom:11px; background:rgba(255,255,255,.03); }
       .mission .mnm{ font-weight:700; font-size:15.5px; }
       .mission .mdesc{ color:var(--muted); font-size:13.5px; margin:4px 0 8px; }
@@ -822,6 +827,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 115, data: '2026-12-09', titulo: 'Escolha o que vender: a barraca do Bento agora vende só o que você marcar', onde: 'Na barraca do Bento, na praça — abra a venda e marque por mineral (e por quantidade) o que vai: o resto fica na mochila; a alta do dia (2×) e os +10% da barraca valem por mineral vendido' },
   { ciclo: 114, data: '2026-12-09', titulo: 'Canteiro de Cristais: plante um fragmento e colha 3 depois', onde: 'Na praça, ao lado da Bancada de Lapidação — 3 vagas: plante 1 fragmento, ele cresce em 30 minutos de verdade (mesmo com o jogo fechado) e rende 3 fragmentos; volte para colher' },
   { ciclo: 113, data: '2026-12-09', titulo: 'O Ferrão trabalha na praça: o ferramenteiro martela um cristal na mão', onde: 'Na praça, ao lado da Loja — o Ferrão agora martela um cristal na mão esquerda em loop; chegue perto e ele para o trabalho para acenar para você' },
   { ciclo: 112, data: '2026-12-09', titulo: 'Ímã de Coleta na Loja: os fragmentos voam até você de até 15 m', onde: 'Na Loja, na praça — a trilha nova tem 5 níveis: o ímã puxa os fragmentos de até 7 m no Nv. 2 e 15 m no máximo; quebre uma rocha e veja os cristais deslizarem até você sem andar' },
@@ -5152,20 +5158,51 @@ function updateDetector(dt){
 
 /* ---------------- Venda ---------------- */
 let nearStall = false, nearShop = false, nearLapidar = false, nearCanteiro = false;
+/* Valor (já com a alta do dia) e total de fragmentos de uma seleção de
+   venda { mineral: quantidade }: linha inválida (mineral desconhecido ou
+   quantidade que não é número positivo finito) vale 0, sem lançar. */
+function valorSelecaoEm(sel){ let t = 0; if (!sel) return 0; for (const k in sel){ if (!MINERALS[k]) continue; const q = sel[k]; if (typeof q !== 'number' || !isFinite(q) || q <= 0) continue; t += q * valorFragmentoEm(k); } return t; }
+function totalSelecaoEm(sel){ let t = 0; if (!sel) return 0; for (const k in sel){ const q = sel[k]; if (typeof q === 'number' && isFinite(q) && q > 0) t += q; } return t; }
+/* A seleção da venda na barraca: o que o jogador marcou para vender.
+   Abrir o painel marca tudo; depois de vender, a seleção volta a ser
+   tudo o que restou na mochila. */
+let selecaoVendaEm = null;
+function iniciarSelecaoVendaEm(){ selecaoVendaEm = {}; for (const k in S.inv){ if (S.inv[k] > 0) selecaoVendaEm[k] = S.inv[k]; } }
+function sincronizarSelecaoVendaEm(){ if (!selecaoVendaEm){ iniciarSelecaoVendaEm(); return; } for (const k in selecaoVendaEm){ if (!(S.inv[k] > 0)) delete selecaoVendaEm[k]; } for (const k in S.inv){ if (S.inv[k] > 0 && !(k in selecaoVendaEm)) selecaoVendaEm[k] = S.inv[k]; } }
 function sellAll(bonus){
-  const total = invTotal();
+  // Seleção normalizada com clamp defensivo: a quantidade nunca passa
+  // do que a mochila tem e mineral desconhecido é ignorado. Seleção
+  // vazia ou ausente = vender tudo, como sempre. A variável é lida com
+  // typeof para o sellAll rodar sozinho (sem a seleção existir) sem lançar.
+  let selVenda = null;
+  if (typeof selecaoVendaEm !== 'undefined' && selecaoVendaEm && typeof selecaoVendaEm === 'object'){
+    const norm = {};
+    for (const k in selecaoVendaEm){
+      if (!MINERALS[k]) continue;
+      const disp = S.inv[k] || 0;
+      if (!(disp > 0)) continue;
+      const qBruta = selecaoVendaEm[k];
+      if (typeof qBruta !== 'number' || !isFinite(qBruta) || qBruta <= 0) continue;
+      const q = Math.floor(Math.min(qBruta, disp));
+      if (q > 0) norm[k] = q;
+    }
+    if (totalSelecaoEm(norm) > 0) selVenda = norm;
+  }
+  const temSelecao = !!selVenda;
+  const total = temSelecao ? totalSelecaoEm(selVenda) : invTotal();
   if (total === 0){ toast('🎒 Sua mochila está vazia.'); sndDeny(); return; }
   const nivelAntes = nivelVendedor();
-  let val = invValor();
+  let val = temSelecao ? valorSelecaoEm(selVenda) : invValor();
   if (bonus) val = Math.round(val * 1.1);
   // parcela da alta do dia nesta leva: o mesmo total com os valores base
   // (e o mesmo +10% da barraca) — a diferença é o extra pago pela alta
   let baseSemAlta = 0;
-  for (const k in S.inv){ if (MINERALS[k]) baseSemAlta += (S.inv[k] || 0) * MINERALS[k].valor; }
+  if (temSelecao){ for (const k in selVenda){ if (MINERALS[k]) baseSemAlta += (selVenda[k] || 0) * MINERALS[k].valor; } }
+  else { for (const k in S.inv){ if (MINERALS[k]) baseSemAlta += (S.inv[k] || 0) * MINERALS[k].valor; } }
   const valSemAlta = bonus ? Math.round(baseSemAlta * 1.1) : baseSemAlta;
   const extra = val - valSemAlta;
   const altaId = mineralEmAltaEm();
-  const qtdAlta = altaId ? (S.inv[altaId] || 0) : 0;
+  const qtdAlta = altaId ? (temSelecao ? (selVenda[altaId] || 0) : (S.inv[altaId] || 0)) : 0;
   S.moedas += val;
   S.stats.vendidoMoedas += val; S.stats.vendidoItens += total;
   const recAntigo = (typeof S.stats.maiorVenda === 'number' && isFinite(S.stats.maiorVenda)) ? S.stats.maiorVenda : 0;
@@ -5174,8 +5211,13 @@ function sellAll(bonus){
   somarSessaoEm('moedas', val); somarSessaoEm('vendidos', total);
   registrarDestaqueVendaEm(val);
   const nomesDiaria = avancarDiaria('vendido', null, val); // metas diárias de venda concluídas nesta leva
-  S.inv = {};
+  if (temSelecao){
+    for (const k in selVenda){ const resto = (S.inv[k] || 0) - selVenda[k]; if (resto > 0) S.inv[k] = resto; else delete S.inv[k]; }
+  }
+  if (!temSelecao) S.inv = {};
   atualizarMochilaCostasEm(); // vendeu tudo: a mochila nas costas volta murcha (ciclo 110)
+  const restamMochila = invTotal();
+  if (temSelecao && typeof iniciarSelecaoVendaEm === 'function') iniciarSelecaoVendaEm(); // a seleção volta a ser tudo o que restou
   sndCoin(); gainXP(Math.round(val * .15));
   // conquistas checadas ANTES do toast da venda: o toast da venda é sempre o último
   if (S.stats.vendidoMoedas >= 500) unlockAch('a6');
@@ -5183,6 +5225,7 @@ function sellAll(bonus){
   if (nivelDepois >= 3) unlockAch('a17');
   // a notícia da subida de nível vai NO MESMO toast, sem apagar o valor recebido
   let msg = '🧑 Bento: "Boa leva! ' + total + ' minerais por ' + val + ' 🪙"';
+  if (temSelecao && restamMochila > 0) msg += ' — ' + restamMochila + ' ficam na mochila';
   if (nivelDepois > nivelAntes) msg += ' 🎉 A banca cresceu — agora é ' + VENDEDOR.niveis[nivelDepois].titulo + '!';
   if (bateuRecorde) msg += ' 🏆 Novo recorde de venda!';
   if (bateuRecorde) sndFanfarra(0);
@@ -5347,6 +5390,7 @@ function openPanel(tab){
   if (tab === 'lapidar' && !nearLapidar) { toast('💎 A Bancada de Lapidação fica na praça do Vale — vá até a bancada do Ferrão.'); sndDeny(); return; }
   if (tab === 'canteiro' && !nearCanteiro) { toast('🌱 O Canteiro de Cristais fica na praça, ao lado da Bancada de Lapidação.'); sndDeny(); return; }
   panelTab = tab || 'bag'; panelOpen = true;
+  if (panelTab === 'sell') iniciarSelecaoVendaEm(); // a venda abre sempre com tudo marcado
   $('panelwrap').classList.add('open'); renderPanel();
 }
 function closePanel(){ fecharFacetar(); panelOpen = false; $('panelwrap').classList.remove('open'); }
@@ -5411,6 +5455,7 @@ function renderBag(b){
 function renderSell(b){
   // O Bento apresenta a banca: nome, título do nível atual e a fala dele.
   // O cabeçalho aparece mesmo com a mochila vazia ("Nada para vender" vai abaixo).
+  sincronizarSelecaoVendaEm();
   const info = VENDEDOR.niveis[nivelVendedor()];
   let h = '<div class="invrow"><span style="font-size:28px;line-height:1">🧑‍🌾</span>' +
     '<span class="nm">Bento — ' + info.titulo + '<small>"' + info.fala + '"</small></span></div>';
@@ -5420,20 +5465,63 @@ function renderSell(b){
   if (invTotal() === 0){
     h += '<div class="empty">Nada para vender. Volte depois de minerar!</div>';
   } else {
+    // clamp da seleção ao que a mochila tem de verdade (0..quantidade)
+    for (const k in selecaoVendaEm){
+      const disp = S.inv[k] || 0;
+      let qSel = selecaoVendaEm[k];
+      if (typeof qSel !== 'number' || !isFinite(qSel) || qSel < 0) qSel = 0;
+      selecaoVendaEm[k] = Math.min(Math.floor(qSel), disp);
+    }
+    h += '<p style="color:var(--muted);font-size:13px;text-align:center;margin:9px 0">Marque o que vai vender — o resto fica na mochila.</p>';
+    h += '<div style="display:flex;gap:6px;justify-content:center;margin:0 0 4px">' +
+         '<button class="tab" data-venda-tudo="1" style="padding:5px 14px;font-size:13px">Tudo</button>' +
+         '<button class="tab" data-venda-nada="1" style="padding:5px 14px;font-size:13px">Nada</button></div>';
     for (const k of MIN_KEYS){
       const q = S.inv[k]||0; if (!q) continue;
       const M = MINERALS[k];
-      h += '<div class="invrow"><span class="dot" style="background:' + M.css + ';color:' + M.css + '"></span>' +
+      const sel = selecaoVendaEm[k] || 0;
+      h += '<div class="invrow' + (sel > 0 ? '' : ' venda-off') + '"><span class="dot" style="background:' + M.css + ';color:' + M.css + '"></span>' +
            '<span class="nm">' + M.nome + '<small>' + q + ' × 🪙' + valorFragmentoEm(k) + ' cada' + (k === mineralEmAltaEm() ? ' 🔥 em alta (2×)' : '') + '</small></span>' +
-           '<span class="vl">🪙' + (q*valorFragmentoEm(k)) + '</span></div>';
+           '<span class="venda-ctrl"><button class="venda-toggle" data-venda-toggle="' + k + '">' + (sel > 0 ? '✓' : '○') + '</button>' +
+           '<button class="venda-qtd-btn" data-venda-menos="' + k + '">−</button>' +
+           '<span class="venda-qtd">' + sel + '</span>' +
+           '<button class="venda-qtd-btn" data-venda-mais="' + k + '">+</button></span>' +
+           '<span class="vl">🪙' + (sel*valorFragmentoEm(k)) + '</span></div>';
     }
-    const val = Math.round(invValor()*1.1);
+    const val = Math.round(valorSelecaoEm(selecaoVendaEm) * 1.1);
     h += '<p style="color:var(--muted);font-size:13px;text-align:center;margin:9px 0">Na barraca do Bento você ganha <b style="color:var(--amber)">+10%</b> — total: <b style="color:var(--txt)">🪙 ' + val + '</b></p>';
-    h += '<button class="buybtn" id="sellbtn">💰 Vender tudo por 🪙 ' + val + '</button>';
+    const selTotal = totalSelecaoEm(selecaoVendaEm);
+    if (selTotal === 0) h += '<button class="buybtn" id="sellbtn" disabled>Nada selecionado</button>';
+    else if (selTotal >= invTotal()) h += '<button class="buybtn" id="sellbtn">💰 Vender tudo por 🪙 ' + val + '</button>';
+    else h += '<button class="buybtn" id="sellbtn">💰 Vender selecionados por 🪙 ' + val + '</button>';
   }
   b.innerHTML = h;
   const sb = document.getElementById('sellbtn');
   if (sb) sb.onclick = () => sellAll(true);
+  b.querySelectorAll('[data-venda-toggle]').forEach(btn => btn.onclick = () => {
+    const k = btn.dataset.vendaToggle;
+    if (!selecaoVendaEm) iniciarSelecaoVendaEm();
+    selecaoVendaEm[k] = (selecaoVendaEm[k] > 0) ? 0 : (S.inv[k] || 0);
+    renderPanel();
+  });
+  b.querySelectorAll('[data-venda-menos]').forEach(btn => btn.onclick = () => {
+    const k = btn.dataset.vendaMenos;
+    if (!selecaoVendaEm) iniciarSelecaoVendaEm();
+    selecaoVendaEm[k] = Math.max(0, (selecaoVendaEm[k] || 0) - 1);
+    renderPanel();
+  });
+  b.querySelectorAll('[data-venda-mais]').forEach(btn => btn.onclick = () => {
+    const k = btn.dataset.vendaMais;
+    if (!selecaoVendaEm) iniciarSelecaoVendaEm();
+    selecaoVendaEm[k] = Math.min(S.inv[k] || 0, (selecaoVendaEm[k] || 0) + 1);
+    renderPanel();
+  });
+  b.querySelectorAll('[data-venda-tudo]').forEach(btn => btn.onclick = () => { iniciarSelecaoVendaEm(); renderPanel(); });
+  b.querySelectorAll('[data-venda-nada]').forEach(btn => btn.onclick = () => {
+    iniciarSelecaoVendaEm();
+    for (const k in selecaoVendaEm) selecaoVendaEm[k] = 0;
+    renderPanel();
+  });
 }
 function renderShop(b){
   let h = '<div style="font-size:14px;color:var(--muted)">Você tem <b style="color:var(--amber)">🪙 ' + S.moedas + '</b>. Cada melhoria muda o jogo de verdade.</div><div style="height:12px"></div>';
@@ -6471,6 +6559,7 @@ function renderMenu(b){
     '<p>🕹️ <b>Joystick</b> anda (empurre até o fim para correr) · arraste a tela para girar a câmera. (No PC: WASD + mouse, Espaço minera.)</p>' +
     '<p>⛏️ <b>Segure MINERAR</b> perto de uma rocha: cada golpe tira resistência, a rocha quebra soltando fragmentos. Ande sobre eles para coletar.</p>' +
     '<p>💰 <b>Vender</b>: só com o Bento 🧑‍🌾 na barraca 💰 do centro do Vale (ganha +10%) · compre melhorias só na <b>Loja</b> 🛒 da praça.</p>' +
+    '<p>Na barraca, escolha o que vender: marque os minerais e as quantidades — o resto fica na mochila.</p>' +
     '<p>🎓 <b>Novo por aqui?</b> O tutorial guia os primeiros passos. 🎁 Baús escondidos guardam tesouros — procure entre as pedras. 🗣️ Os moradores do Vale têm missões — fale com eles! 💎 Complete coleções no catálogo para ganhar prêmios. 🌋 Eventos agitam o vale — chuva, abalos, veios raros e sinais misteriosos!</p>' +
     '<p>💧 Quando a chuva passa, ela revela uma rocha rara — o detector aponta o caminho!</p>' +
     '<div class="secttl">📊 Estatísticas</div>' +
