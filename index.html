@@ -764,10 +764,11 @@ const MISSIONS = [
   { id:'m33', nome:'Em ritmo de picareta', desc:'Acerte 20 golpes seguidos sem parar 6 s — o combo some se você ficar sem golpear.', meta:20, tipo:'combo', recompensa:{moedas:350, xp:60} },
   { id:'m34', nome:'Ferramenta do vazio', desc:'Lapide a Picareta do Vazio (Nv. 10) na Bancada de Lapidação — a última picareta do Vale.', meta:10, tipo:'picareta', recompensa:{moedas:800, xp:150} },
   { id:'m35', nome:'Rocha revelada', desc:'Quebre 3 rochas reveladas pela chuva', meta:3, tipo:'revelado', recompensa:{moedas:350, xp:60} },
-  { id:'m36', nome:'Lenda do Vale', desc:'Complete as 38 missões do Quadro de Missões — o feito final do Vale.', meta:38, tipo:'missoes', recompensa:{moedas:1500, xp:300} },
+  { id:'m36', nome:'Lenda do Vale', desc:'Complete as 39 missões do Quadro de Missões — o feito final do Vale.', meta:39, tipo:'missoes', recompensa:{moedas:1500, xp:300} },
   { id:'m37', nome:'No ponto fraco', desc:'Acerte 25 golpes no ponto fraco da rocha — o brilho dourado na lateral dela marca o lado fraco; contorne a rocha e mine por ali.', meta:25, tipo:'pontofraco', recompensa:{moedas:400, xp:80} },
   { id:'m38', nome:'Despertar o Guardião', desc:'Derrote o Guardião Ancestral na Mina Ancestral — ele dorme até o primeiro golpe e se regenera enquanto você não bate; o ponto fraco dourado é o que mantém o seu dano acima da regeneração dele.', meta:1, tipo:'guardiao', recompensa:{moedas:500, xp:100} },
-  { id:'m39', nome:'Colecionador do Vale', desc:'Doe 5 minerais diferentes para a Galeria do Nico, na praça — cada doação acende uma vitrine para sempre.', meta:5, tipo:'galeria', recompensa:{moedas:500, xp:100} }
+  { id:'m39', nome:'Colecionador do Vale', desc:'Doe 5 minerais diferentes para a Galeria do Nico, na praça — cada doação acende uma vitrine para sempre.', meta:5, tipo:'galeria', recompensa:{moedas:500, xp:100} },
+  { id:'m40', nome:'Um amigo de cristal', desc:'Abra o primeiro geodo na Bancada de Lapidação — dele nasce o seu mascote de cristal, que te segue pelo Vale para sempre.', meta:1, tipo:'mascote', recompensa:{moedas:400, xp:80} }
 ];
 /* Metas diárias: todo dia o jogo sorteia 3 desafios desta tabela (sorteio
    determinístico pela data — ver sortearMetasDiarias) e eles aparecem no
@@ -824,15 +825,17 @@ const ACHIEVEMENTS = [
   { id:'a33', icone:'💡', nome:'Luz nas profundezas', desc:'Quebre uma rocha no escuro de uma região.', tipo:'escuro', alvo:1 },
   { id:'a34', icone:'🔥', nome:'Em ritmo!', desc:'Acerte 10 golpes seguidos sem parar — o combo está no ar.', tipo:'combo', alvo:10 },
   { id:'a35', icone:'💧', nome:'Tesouro da chuva', desc:'Quebre uma rocha revelada pela chuva.', tipo:'revelado', alvo:1 },
-  { id:'a36', icone:'👑', nome:'Lenda do Vale', desc:'Complete as 38 missões do Quadro de Missões.', tipo:'missoes', alvo:38 },
+  { id:'a36', icone:'👑', nome:'Lenda do Vale', desc:'Complete as 39 missões do Quadro de Missões.', tipo:'missoes', alvo:39 },
   { id:'a37', icone:'🗿', nome:'Caçador de guardiões', desc:'Derrote o Guardião Ancestral na Mina Ancestral.', tipo:'guardiao', alvo:1 },
-  { id:'a38', icone:'🏛️', nome:'Galeria completa', desc:'Doe os 10 minerais para a Galeria do Nico e acenda todas as vitrines.', tipo:'galeria', alvo:10 }
+  { id:'a38', icone:'🏛️', nome:'Galeria completa', desc:'Doe os 10 minerais para a Galeria do Nico e acenda todas as vitrines.', tipo:'galeria', alvo:10 },
+  { id:'a39', icone:'🐣', nome:'Primeiro mascote', desc:'Choque o seu mascote de cristal abrindo o primeiro geodo na Bancada de Lapidação.', tipo:'mascote', alvo:1 }
 ];
 
 /* Novidades: o que mudou em cada atualização, a mais nova primeiro.
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 119, data: '2026-12-09', titulo: 'Mascote de cristal: o primeiro geodo que você abrir choca um companheiro que te segue pelo Vale', onde: 'Na Bancada de Lapidação, na praça — abra o primeiro geodo e o mascote nasce com a cor do mineral revelado: ele flutua atrás de você, junta os fragmentos parados a até 3 m dele e a luz do seu capacete alcança +4 m enquanto ele estiver com você' },
   { ciclo: 118, data: '2026-12-09', titulo: 'Geodos e a Galeria do Colecionador: quebre rochas, abra geodos na Bancada e acenda as vitrines da praça', onde: 'Em todo o Vale — as rochas às vezes deixam um geodo fechado no chão; colete, abra na Bancada de Lapidação e revele o mineral dentro; na praça, ao lado do Nico, doe 1 fragmento de cada mineral para a Galeria e acenda as 10 vitrines (marcos com prêmio aos 3, 6 e 10)' },
   { ciclo: 117, data: '2026-12-09', titulo: 'O Guardião Ancestral despertou na Mina Ancestral — o primeiro chefe do Vale', onde: 'Na Mina Ancestral, a sudeste — procure o feixe dourado no fundo da mina (58, 67): o guardião dorme até o primeiro golpe e se regenera enquanto você não bate; quebre-o para ganhar 1.500 🪙, 250 XP e fragmentos bônus, e ele volta em 10 minutos' },
   { ciclo: 116, data: '2026-12-09', titulo: 'Ponto fraco da rocha: mine do lado dourado e o golpe dá o dobro do dano', onde: 'Em qualquer rocha do Vale — o brilho dourado na lateral marca o lado fraco; contorne a rocha e mine por ali; a cada acerto o ponto fraco muda de lado. A missão No ponto fraco (Quadro) pede 25 acertos' },
@@ -924,6 +927,7 @@ function freshState(){
     up:{ picareta:0, mochila:0, detector:0, capacete:0, botas:0, luvas:0, ima:0, broca:0 },
     missoesResgatadas:{}, conquistas:{},
     geodos:0, // geodos fechados esperando abertura na Bancada (ciclo 118) — não ocupam espaço na mochila
+    mascote:null, // mascote de cristal (ciclo 119): null = ainda não chocou; { mineral } = nasceu do 1º geodo aberto e fica para sempre
     galeria:{}, marcosGaleria:{}, // Galeria do Colecionador (ciclo 118): mineral→true doado; marcos de 3/6/10 já pagos
     lapidacao:null,
     picaretas:{}, // mapa nível → registro da lapidação de cada picareta fabricada (ciclo 93); S.lapidacao segue como espelho da picareta na mão
@@ -1369,7 +1373,7 @@ function refreshHUD(){
   $('bagcount').textContent = invTotal()+'/'+capacidade();
   const anyMission = MISSIONS.some(m => !S.missoesResgatadas[m.id] && missionProgress(m) >= m.meta) ||
     (S.diarias && S.diarias.metas.some(m => m.concluida && !m.resgatada));
-  if (missoesConcluidasEm() >= 38) unlockAch('a36'); // a conquista Lenda do Vale destrava quando a 38ª missão completa; refreshHUD roda após cada ação e unlockAch é idempotente, sem spam nem custo extra
+  if (missoesConcluidasEm() >= 39) unlockAch('a36'); // a conquista Lenda do Vale destrava quando a 39ª missão completa; refreshHUD roda após cada ação e unlockAch é idempotente, sem spam nem custo extra
   $('misbdg').style.display = anyMission ? 'flex' : 'none';
   const sesEm = sessaoAtualEm();
   const chaveSessaoEm = sesEm.moedas + '|' + (sesEm.moedas > 0 ? '1' : '0');
@@ -1425,6 +1429,7 @@ function missionProgress(m){
   if (m.tipo==='pontofraco') return S.stats.pontoFraco||0;
   if (m.tipo==='catalogo') return Object.keys(S.descoberto).length;
   if (m.tipo==='galeria') return Object.keys(S.galeria||{}).length; // nº atual de minerais doados à Galeria do Nico (ciclo 118)
+  if (m.tipo==='mascote') return S.mascote ? 1 : 0; // mascote de cristal (ciclo 119): quem já tem o mascote nasce com a missão m40 concluída
   if (m.tipo==='escuro') return S.stats.escuros||0;
   if (m.tipo==='combo') return S.stats.maiorCombo||0;
   return 0;
@@ -1624,9 +1629,9 @@ function proximoPassoEm(){
     detalhe:'Coleção ' + colecao + ' — o Vazio vale ' + formatarNumero(MINERALS.vazio.valor) + ' 🪙.' };
   if (Object.keys(S.galeria||{}).length < 10) return { texto:'Doe um fragmento de cada mineral para a Galeria do Nico 🏛️ — as vitrines da praça acendem e pagam marcos.',
     detalhe:'Galeria ' + Object.keys(S.galeria||{}).length + '/10 — doe na praça, perto do Nico.' };
-  if (missoesConcluidasEm() < 38) return { texto:'Complete as missões do Quadro de Missões — a Lenda do Vale espera quem fizer as 38. 👑',
-    detalhe:'Missões ' + missoesConcluidasEm() + '/38 — resgate as concluídas no Quadro.' };
-  return { texto:'Lenda do Vale! Você completou as 38 missões do Quadro. 👑',
+  if (missoesConcluidasEm() < 39) return { texto:'Complete as missões do Quadro de Missões — a Lenda do Vale espera quem fizer as 39. 👑',
+    detalhe:'Missões ' + missoesConcluidasEm() + '/39 — resgate as concluídas no Quadro.' };
+  return { texto:'Lenda do Vale! Você completou as 39 missões do Quadro. 👑',
     detalhe:'Coleção 10/10 — todas as missões feitas. O Vale é seu, caçador. ⛏️' };
 }
 /* O HTML do cartão do próximo passo — uma só função para o Quadro e o
@@ -3515,6 +3520,61 @@ function aplicarFeixeCapacete(){
   const base = .3 + c * .05;
   lampBeam.visible = S.up.capacete >= 1;
   lampBeam.scale.set(base, base, Math.max(c, .001));
+}
+
+/* ---------------- Mascote de cristal (ciclo 119) ----------------
+   O PRIMEIRO geodo aberto na Bancada choca o mascote: um octaedro
+   pequeno com a cor e o brilho do mineral revelado, salvo em
+   S.mascote para sempre. Ele flutua ~1,3 m atrás do jogador, a 1 m de
+   altura, balançando e girando devagar; a perseguição é suave (voa
+   atrás, nunca teleporta — nem correndo, nem girando). Fragmentos
+   PARADOS a até 3 m dele deslizam até ele a 10 m/s, como o ímã de
+   coleta (a coleta em si continua sendo ao passar por cima — ver o
+   laço de fragmentos). E ele ilumina o caminho SEM luz nova: só
+   estica em +4 m o alcance (distance) da lanterna do capacete que já
+   existe. Estado transitório (mesh e relógio) não entra no save. */
+const MASCOTE_EM = { distancia:1.3, altura:1, raioColeta:3, velocidadeColeta:10, bonusLuz:4, alcanceLampBase:34 };
+let mascoteMesh = null, mascoteT = 0;
+function mascoteAtivoEm(){ return !!(S.mascote && MINERALS[S.mascote.mineral]); }
+function criarMascoteEm(){
+  if (mascoteMesh || !mascoteAtivoEm() || !scene || !player) return;
+  const M = MINERALS[S.mascote.mineral];
+  mascoteMesh = new THREE.Mesh(new THREE.OctahedronGeometry(.22), new THREE.MeshStandardMaterial({ color:M.cor, roughness:.2,
+    emissive:(M.brilho !== undefined ? M.brilho : M.cor), emissiveIntensity:.7 }));
+  mascoteMesh.castShadow = true;
+  // nasce já atrás do jogador, na posição de voo — sem salto na tela
+  mascoteMesh.position.set(player.position.x - Math.sin(player.rotation.y)*MASCOTE_EM.distancia, MASCOTE_EM.altura,
+    player.position.z - Math.cos(player.rotation.y)*MASCOTE_EM.distancia);
+  scene.add(mascoteMesh);
+}
+/* O +4 m do mascote mora no alcance da lanterna existente: chamada no
+   nascimento, no carregamento do save e na criação ela só reaplica o
+   distance certo — nenhuma luz nova é criada em lugar nenhum. */
+function aplicarAlcanceLampEm(){
+  if (!lamp) return;
+  lamp.distance = MASCOTE_EM.alcanceLampBase + (mascoteAtivoEm() ? MASCOTE_EM.bonusLuz : 0);
+}
+function atualizarMascote(dt){
+  if (!mascoteAtivoEm()){
+    if (mascoteMesh){ scene.remove(mascoteMesh); mascoteMesh = null; } // save importado sem mascote: o companheiro some junto
+    return;
+  }
+  criarMascoteEm();
+  if (!mascoteMesh) return;
+  mascoteT += dt;
+  // alvo: 1,3 m atrás do jogador (a frente dele é sin/cos da rotação),
+  // a 1 m de altura, com o balanço suave de quem flutua
+  const tx = player.position.x - Math.sin(player.rotation.y)*MASCOTE_EM.distancia;
+  const tz = player.position.z - Math.cos(player.rotation.y)*MASCOTE_EM.distancia;
+  const ty = MASCOTE_EM.altura + Math.sin(mascoteT*2)*.12;
+  // perseguição suave por quadro: ele voa atrás do jogador e alcança —
+  // correr ou girar de repente só aumenta a distância por um instante
+  const kp = Math.min(1, dt*5), ky = Math.min(1, dt*6);
+  mascoteMesh.position.x += (tx - mascoteMesh.position.x)*kp;
+  mascoteMesh.position.z += (tz - mascoteMesh.position.z)*kp;
+  mascoteMesh.position.y += (ty - mascoteMesh.position.y)*ky;
+  mascoteMesh.rotation.y += dt*.9; // gira devagar, sem parar
+  mascoteMesh.rotation.x = Math.sin(mascoteT*.7)*.25;
 }
 
 /* ---------------- Depósitos minerais ---------------- */
@@ -6082,7 +6142,19 @@ function abrirGeodo(){
   const xpGanho = Math.round(M.xp/3); // o XP da coleta daquele mineral (Quartzo: +2 XP)
   sndPick();
   gainXP(xpGanho);
-  toast('🪨 O geodo revelou: ' + M.nome + '! +' + xpGanho + ' XP' + (first ? ' — novo mineral no catálogo!' : ''), true);
+  // mascote de cristal (ciclo 119): o PRIMEIRO geodo aberto choca o
+  // mascote — ele nasce com a cor e o brilho DESTE mineral revelado e
+  // fica para sempre; o fragmento revelado continua vindo, como sempre.
+  // O aviso do nascimento entra no MESMO texto da revelação do geodo.
+  let mascoteSufixo = '';
+  if (!S.mascote){
+    S.mascote = { mineral:k };
+    criarMascoteEm();
+    aplicarAlcanceLampEm(); // a lanterna ganha os +4 m na hora do nascimento
+    mascoteSufixo = ' 🐣 E um mascote de cristal nasceu do geodo! Ele tem a cor do ' + M.nome + ' e vai te seguir pelo Vale: junta os fragmentos por perto e a luz do seu capacete alcança +4 m com ele.';
+    unlockAch('a39');
+  }
+  toast('🪨 O geodo revelou: ' + M.nome + '! +' + xpGanho + ' XP' + (first ? ' — novo mineral no catálogo!' : '') + mascoteSufixo, true);
   if (first){ celebrarDescoberta(k, player.position); verificarColecoes(); }
   if (Object.keys(S.descoberto).length === 10) unlockAch('a24');
   if (Object.keys(S.descoberto).length >= 5) unlockAch('a32');
@@ -6096,8 +6168,14 @@ function renderLapidar(b){
   let h = '<div style="font-size:14px;color:var(--muted)">' + textoEstacaoEm() + '</div><div style="height:8px"></div>';
   h += '<div style="font-size:14px;color:var(--muted)">Você tem <b style="color:var(--amber)">🪙 ' + S.moedas + '</b>. ' + u.desc + '</div><div style="height:12px"></div>';
   // geodos (ciclo 118): a seção abre o painel — contador e o botão de abrir
+  // mascote de cristal (ciclo 119): antes de chocar, a seção AVISA que o
+  // primeiro geodo choca o mascote; depois de chocado, a linha mostra o
+  // mineral dele e o que ele faz
+  const mascoteLinha = mascoteAtivoEm()
+    ? '<br/>🐣 <b style="color:var(--txt)">Seu mascote de cristal (' + MINERALS[S.mascote.mineral].nome + ')</b> te segue pelo Vale: ele junta os fragmentos parados a até 3 m dele e, enquanto estiver com você, a luz do seu capacete alcança +4 m.'
+    : '<br/>✨ O <b style="color:var(--txt)">primeiro geodo</b> que você abrir aqui choca um <b style="color:var(--txt)">mascote de cristal</b> — ele nasce com a cor do mineral revelado e te segue pelo Vale para sempre!';
   h += '<div class="shopitem bancada"><div class="shead"><span class="sic">🪨</span><span class="snm">Geodos fechados — ' + (S.geodos||0) + '</span></div>' +
-       '<div class="sdesc">Rochas às vezes escondem um geodo fechado: colete o fragmento cinza e abra aqui para revelar o mineral dentro — sempre um que a sua picareta já quebra.</div>' +
+       '<div class="sdesc">Rochas às vezes escondem um geodo fechado: colete o fragmento cinza e abra aqui para revelar o mineral dentro — sempre um que a sua picareta já quebra.' + mascoteLinha + '</div>' +
        '<button class="buybtn" data-abrir-geodo ' + ((S.geodos||0) > 0 ? '' : 'disabled') + '>🔨 ABRIR GEODO</button></div>';
   // ciclo 93: a Bancada lista os 10 TIERS — lapide o que quiser e equipe
   // qualquer picareta já fabricada; cada tier mostra o registro DELA
@@ -6946,6 +7024,7 @@ function renderMenu(b){
     '<p>🎯 Cada rocha tem um ponto fraco — o brilho dourado na lateral dela marca o lado fraco: mine daquele lado e o golpe dá o dobro do dano! A cada acerto no ponto fraco, ele muda de lado.</p>' +
     '<p>🗿 O Guardião Ancestral dorme na Mina Ancestral: mine para despertar — ele se regenera enquanto você não bate, então não pare; quebrá-lo paga 1.500 🪙 e 250 XP, e ele volta em 10 minutos.</p>' +
     '<p>🪨 <b>Geodos</b>: algumas rochas escondem um geodo fechado — colete o fragmento cinza (ele não ocupa espaço na mochila) e abra na <b>Bancada de Lapidação</b> 💎 para revelar o mineral dentro: pode ser qualquer um que a sua picareta já quebra.</p>' +
+    '<p>🐣 <b>Mascote de cristal</b>: o primeiro geodo que você abrir na Bancada choca um mascote com a cor e o brilho do mineral revelado — ele fica para sempre, flutuando atrás de você pelo Vale. Ele junta os fragmentos parados a até 3 m dele (a coleta continua sendo ao passar por cima) e, enquanto estiver com você, a luz do seu capacete alcança +4 m.</p>' +
     '<p>🏛️ <b>Galeria do Colecionador</b>: na praça, ao lado do Nico, doe 1 fragmento de cada mineral para acender as 10 vitrines da Galeria — aos 3, 6 e 10 doações, os marcos pagam moedas e XP!</p>' +
     '<p>💰 <b>Vender</b>: só com o Bento 🧑‍🌾 na barraca 💰 do centro do Vale (ganha +10%) · compre melhorias só na <b>Loja</b> 🛒 da praça.</p>' +
     '<p>Na barraca, escolha o que vender: marque os minerais e as quantidades — o resto fica na mochila.</p>' +
@@ -7047,6 +7126,11 @@ function applyLoadedState(e){
   S.npcs = e.npcs || {}; // save antigo sem moradores
   // geodos e Galeria (ciclo 118): save antigo sem os campos nasce com 0 geodos e as vitrines apagadas, sem perder o resto; S.stats.geodosAbertos já nasce 0 pela fusão com o estado fresco acima
   S.geodos = (typeof e.geodos === 'number' && isFinite(e.geodos) && e.geodos > 0) ? Math.floor(e.geodos) : 0;
+  // mascote de cristal (ciclo 119): save antigo sem o campo continua válido, SEM mascote; save com mascote restaura o mineral dele (mineral desconhecido de save editado volta a null, sem lançar). Quem já tem o mascote já chocou: a conquista a39 nasce marcada, sem toast no carregamento — e a missão m40 já nasce concluída porque missionProgress lê S.mascote direto
+  S.mascote = (e.mascote && typeof e.mascote === 'object' && !Array.isArray(e.mascote) && MINERALS[e.mascote.mineral]) ? { mineral: e.mascote.mineral } : null;
+  if (S.mascote) S.conquistas.a39 = true;
+  aplicarAlcanceLampEm(); // a lanterna já nasce com os +4 m do mascote, se ele existir
+  criarMascoteEm(); // e o mascote já nasce flutuando atrás do jogador (mundo e jogador já existem neste ponto do boot)
   S.galeria = (e.galeria && typeof e.galeria === 'object' && !Array.isArray(e.galeria)) ? e.galeria : {};
   S.marcosGaleria = (e.marcosGaleria && typeof e.marcosGaleria === 'object' && !Array.isArray(e.marcosGaleria)) ? e.marcosGaleria : {};
   atualizarGaleriaVisual(); // as vitrines já nascem acesas/apagadas conforme o save carregado
@@ -8031,6 +8115,7 @@ function animate(t){
     pBody.rotation.y += (0 - pBody.rotation.y) * blend;
   }
   atualizarGuardiao(dt); // o guardião regenera logo depois da mineração do quadro (e o respawn por relógio é conferido aqui)
+  atualizarMascote(dt); // o mascote de cristal voa atrás do jogador (ciclo 119): posição fresca ANTES do laço de fragmentos, que lê onde ele está para puxar os parados
 
   /* --- fragmentos --- */
   const now = performance.now();
@@ -8099,6 +8184,18 @@ function animate(t){
     if (!panelOpen && !f.flying && !f.rainFall && fd < raioImaColetaEm(S.up.ima) && fd > .01){
       f.mesh.position.x += fdx/fd * Math.min(fd, dt*10);
       f.mesh.position.z += fdz/fd * Math.min(fd, dt*10);
+    }
+    // mascote de cristal (ciclo 119): fragmentos PARADOS a até 3 m DELE
+    // deslizam até ele a 10 m/s, no mesmo espírito do ímã — a coleta em
+    // si NÃO muda: continua sendo ao passar por cima (o teste de
+    // distância do jogador logo abaixo), o mascote só junta os fragmentos
+    if (!panelOpen && !f.flying && !f.rainFall && mascoteMesh){
+      const mdx = mascoteMesh.position.x - f.mesh.position.x, mdz = mascoteMesh.position.z - f.mesh.position.z;
+      const md = Math.hypot(mdx, mdz);
+      if (md < MASCOTE_EM.raioColeta && md > .01){
+        f.mesh.position.x += mdx/md * Math.min(md, dt*MASCOTE_EM.velocidadeColeta);
+        f.mesh.position.z += mdz/md * Math.min(md, dt*MASCOTE_EM.velocidadeColeta);
+      }
     }
     if (!panelOpen && !f.rainFall && Math.hypot(player.position.x - f.mesh.position.x, player.position.z - f.mesh.position.z) < 2.2){
       const coletou = collectFragment(f);
