@@ -698,6 +698,9 @@ const METAS_DIARIAS = [
   { id:'d-chuva-3', nome:'Caça-chuva', desc:'Recolha 3 cristais durante uma Chuva de Cristais.', tipo:'chuva', meta:3, recompensa:{moedas:250, xp:50} },
   { id:'d-gigante-1', nome:'Gigante do dia', desc:'Quebre 1 depósito gigante.', tipo:'gigante', meta:1, recompensa:{moedas:350, xp:60} }
 ];
+/* Mineral em alta do dia: a cada dia um mineral do pool vale o DOBRO na
+   venda (sorteio determinístico pela data — ver mineralEmAltaEm). */
+const ALTA_DO_DIA = { mult: 2, pool: ['quartzo', 'ametista', 'safira', 'rubi', 'gelo', 'magma', 'abismo', 'ancestral'] };
 const ACHIEVEMENTS = [
   { id:'a1', icone:'🪨', nome:'Primeira rocha', desc:'Quebre sua primeira rocha.' },
   { id:'a2', icone:'🔷', nome:'Caçador de raros', desc:'Recolha uma Safira ou algo mais raro.' },
@@ -834,7 +837,7 @@ const danoPicareta = (rock, crit) => {
   return d;
 };
 function invTotal(){ let t=0; for (const k in S.inv) t += S.inv[k]; return t; }
-function invValor(){ let t=0; for (const k in S.inv) t += S.inv[k]*MINERALS[k].valor; return t; }
+function invValor(){ let t=0; for (const k in S.inv) t += S.inv[k]*valorFragmentoEm(k); return t; }
 
 /* ---------------- Áudio sintetizado ---------------- */
 let AC = null;
@@ -1337,18 +1340,55 @@ function xpAteNivelEm(alvo){
   return Math.max(0, total - S.xp);
 }
 function valorNaMochilaEm(){
-  // Valor base do que a mochila carrega (sem o +10% da barraca): soma
-  // fragmento a fragmento, como valorNaMochila() dos arquivos.
+  // Valor do que a mochila carrega (sem o +10% da barraca), já com o
+  // mineral em alta do dia valendo o dobro: soma fragmento a fragmento,
+  // como valorNaMochila() dos arquivos.
   let total = 0;
-  for (const k in S.inv){ if (MINERALS[k]) total += (S.inv[k] || 0) * MINERALS[k].valor; }
+  for (const k in S.inv){ if (MINERALS[k]) total += (S.inv[k] || 0) * valorFragmentoEm(k); }
   return total;
+}
+/* Mineral em alta do dia: sorteio determinístico pela data (mesma semente
+   e mesmo mulberry32 de sortearMetasDiarias, com o sal '|alta'), então o
+   mineral em alta é o mesmo o dia inteiro, feche e reabra o jogo. */
+function mineralEmAltaEm(dataISO){
+  const data = dataISO || hojeISO();
+  if (typeof data !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(data)) return null;
+  let semente = 0;
+  const sal = data + '|alta';
+  for (let i = 0; i < sal.length; i++) semente = (semente * 31 + sal.charCodeAt(i)) >>> 0;
+  let s = semente;
+  function rng(){
+    s = (s + 0x6D2B79F5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  return ALTA_DO_DIA.pool[Math.floor(rng() * ALTA_DO_DIA.pool.length)];
+}
+function valorFragmentoEm(idMineral, dataISO){
+  const m = MINERALS[idMineral];
+  if (!m) return 0;
+  const alta = mineralEmAltaEm(dataISO || hojeISO());
+  return (alta === idMineral) ? m.valor * ALTA_DO_DIA.mult : m.valor;
+}
+function textoMineralEmAltaEm(dataISO){
+  const id = mineralEmAltaEm(dataISO || hojeISO());
+  if (!id) return '';
+  const m = MINERALS[id];
+  if (!m) return '';
+  return '🔥 Em alta hoje: ' + m.nome + ' — o Bento paga o DOBRO por ele! (2×)';
 }
 function proximoPassoEm(){
   const colecao = Object.keys(S.descoberto).length + '/10';
   if (S.stats.rochas === 0) return { texto:'Encontre uma rocha com cristais brilhando e segure o botão ⛏ MINERAR para quebrá-la.',
     detalhe:'Coleção 0/10 — a primeira rocha brilha a poucos passos do nascimento.' };
-  if (invTotal() > 0 && S.stats.vendidoItens === 0) return { texto:'Mineral na mochila! Volte à barraca no centro do Vale (ou abra a mochila) para vender. Na barraca você ganha +10%.',
-    detalhe:'Você carrega ' + invTotal() + ' fragmentos — valem ' + formatarNumero(Math.round(valorNaMochilaEm() * 1.1)) + ' 🪙 na barraca (+10%).' };
+  if (invTotal() > 0 && S.stats.vendidoItens === 0){
+    const alta = mineralEmAltaEm();
+    const temAlta = alta && (S.inv[alta] || 0) > 0;
+    return { texto:'Mineral na mochila! Volte à barraca no centro do Vale (ou abra a mochila) para vender. Na barraca você ganha +10%.',
+      detalhe:'Você carrega ' + invTotal() + ' fragmentos — valem ' + formatarNumero(Math.round(valorNaMochilaEm() * 1.1)) + ' 🪙 na barraca (+10%).' + (temAlta ? ' 🔥 ' + MINERALS[alta].nome + ' em alta hoje (2×)!' : '') };
+  }
   if (S.moedas >= UPGRADES.picareta.custos[0] && (S.inv.quartzo||0) >= 5 && S.up.picareta === 0) return { texto:'Você já pode lapidar a Picareta de Quartzo na Bancada de Lapidação 💎 — 5 Quartzos + 50 🪙!',
     detalhe:'Você tem ' + (S.inv.quartzo||0) + ' Quartzos e ' + formatarNumero(S.moedas) + ' 🪙 — a receita pede 5 Quartzos + 50 🪙.' };
   if (!S.descoberto.safira) return { texto:'Procure Safiras nas colinas ao norte e na entrada da mina. Use o detector 📡 para achar depósitos.' + (S.up.picareta === 0 ? ' A Safira só quebra com a Picareta de Quartzo — lapide na Bancada de Lapidação 💎.' : ''),
@@ -4392,6 +4432,14 @@ function sellAll(bonus){
   const nivelAntes = nivelVendedor();
   let val = invValor();
   if (bonus) val = Math.round(val * 1.1);
+  // parcela da alta do dia nesta leva: o mesmo total com os valores base
+  // (e o mesmo +10% da barraca) — a diferença é o extra pago pela alta
+  let baseSemAlta = 0;
+  for (const k in S.inv){ if (MINERALS[k]) baseSemAlta += (S.inv[k] || 0) * MINERALS[k].valor; }
+  const valSemAlta = bonus ? Math.round(baseSemAlta * 1.1) : baseSemAlta;
+  const extra = val - valSemAlta;
+  const altaId = mineralEmAltaEm();
+  const qtdAlta = altaId ? (S.inv[altaId] || 0) : 0;
   S.moedas += val;
   S.stats.vendidoMoedas += val; S.stats.vendidoItens += total;
   const recAntigo = (typeof S.stats.maiorVenda === 'number' && isFinite(S.stats.maiorVenda)) ? S.stats.maiorVenda : 0;
@@ -4411,6 +4459,8 @@ function sellAll(bonus){
   if (nivelDepois > nivelAntes) msg += ' 🎉 A banca cresceu — agora é ' + VENDEDOR.niveis[nivelDepois].titulo + '!';
   if (bateuRecorde) msg += ' 🏆 Novo recorde de venda!';
   if (bateuRecorde) sndFanfarra(0);
+  if (extra > 0) msg += ' 🔥 ' + qtdAlta + '× ' + MINERALS[altaId].nome + ' em alta: +' + formatarNumero(extra) + ' 🪙!';
+  if (extra > 0 && !bateuRecorde) sndFanfarra(0); // sem recorde, a fanfarra celebra a alta (o recorde já tocou a dele)
   msg += sufixoDiaria(nomesDiaria); // o aviso da meta diária vai no fim do MESMO toast da venda
   toast(msg);
   if (tutStep === 3 && tutPhase === 'vender') tutEnd(true);
@@ -4610,10 +4660,12 @@ function renderBag(b){
       const q = S.inv[k]||0;
       const M = MINERALS[k];
       h += '<div class="invrow"><span class="dot" style="background:' + M.css + ';color:' + M.css + '"></span>' +
-           '<span class="nm">' + M.nome + '<small>' + M.raridade + ' · 🪙' + M.valor + ' cada</small></span>' +
-           '<span class="qt">×' + q + '</span><span class="vl">🪙' + (q*M.valor) + '</span></div>';
+           '<span class="nm">' + M.nome + '<small>' + M.raridade + ' · 🪙' + valorFragmentoEm(k) + ' cada' + (k === mineralEmAltaEm() ? ' 🔥 em alta (2×)' : '') + '</small></span>' +
+           '<span class="qt">×' + q + '</span><span class="vl">🪙' + (q*valorFragmentoEm(k)) + '</span></div>';
     }
-    h += '<p style="color:var(--txt);font-size:14px;text-align:center;margin:10px 0 0">💰 Total na mochila: <b style="color:var(--amber)">🪙 ' + invValor() + '</b> — na barraca vale <b style="color:var(--amber)">🪙 ' + Math.round(invValor()*1.1) + '</b> (+10%)</p>';
+    const altaBag = mineralEmAltaEm();
+    const temAltaBag = altaBag && (S.inv[altaBag] || 0) > 0;
+    h += '<p style="color:var(--txt);font-size:14px;text-align:center;margin:10px 0 0">💰 Total na mochila: <b style="color:var(--amber)">🪙 ' + invValor() + '</b> — na barraca vale <b style="color:var(--amber)">🪙 ' + Math.round(invValor()*1.1) + '</b> (+10%)' + (temAltaBag ? ' 🔥 ' + MINERALS[altaBag].nome + ' em alta hoje (2×)!' : '') + '</p>';
     h += '<p style="color:var(--muted);font-size:13px;text-align:center;margin:9px 0 0">💰 Para vender, vá até a barraca de vendas do centro do Vale — lá você ganha <b style="color:var(--amber)">+10%</b>.</p>';
   }
   b.innerHTML = h;
@@ -4631,6 +4683,8 @@ function renderSell(b){
   let h = '<div class="invrow"><span style="font-size:28px;line-height:1">🧑‍🌾</span>' +
     '<span class="nm">Bento — ' + info.titulo + '<small>"' + info.fala + '"</small></span></div>';
   const rec = textoRecordeVendaEm(); if (rec) h += '<p style="color:var(--muted);font-size:13px;text-align:center;margin:9px 0">' + rec + '</p>';
+  const textoAltaV = textoMineralEmAltaEm();
+  if (textoAltaV) h += '<p style="color:var(--muted);font-size:13px;text-align:center;margin:9px 0">' + textoAltaV + '</p>';
   if (invTotal() === 0){
     h += '<div class="empty">Nada para vender. Volte depois de minerar!</div>';
   } else {
@@ -4638,8 +4692,8 @@ function renderSell(b){
       const q = S.inv[k]||0; if (!q) continue;
       const M = MINERALS[k];
       h += '<div class="invrow"><span class="dot" style="background:' + M.css + ';color:' + M.css + '"></span>' +
-           '<span class="nm">' + M.nome + '<small>' + q + ' × 🪙' + M.valor + ' cada</small></span>' +
-           '<span class="vl">🪙' + (q*M.valor) + '</span></div>';
+           '<span class="nm">' + M.nome + '<small>' + q + ' × 🪙' + valorFragmentoEm(k) + ' cada' + (k === mineralEmAltaEm() ? ' 🔥 em alta (2×)' : '') + '</small></span>' +
+           '<span class="vl">🪙' + (q*valorFragmentoEm(k)) + '</span></div>';
     }
     const val = Math.round(invValor()*1.1);
     h += '<p style="color:var(--muted);font-size:13px;text-align:center;margin:9px 0">Na barraca do Bento você ganha <b style="color:var(--amber)">+10%</b> — total: <b style="color:var(--txt)">🪙 ' + val + '</b></p>';
@@ -5433,6 +5487,8 @@ function renderMissions(b){
   // Metas diárias no TOPO do Quadro: 3 desafios novos todo dia
   const dp = S.diarias.data.split('-');
   h += '<div class="secttl" style="margin-top:2px">☀️ Metas de hoje — ' + dp[2] + '/' + dp[1] + '</div>';
+  const textoAlta = textoMineralEmAltaEm(S.diarias.data);
+  if (textoAlta) h += '<p style="color:var(--amber);font-weight:700;font-size:13px;margin:6px 2px">' + textoAlta + '</p>';
   S.diarias.metas.forEach((dm, i) => {
     const modelo = METAS_DIARIAS.find(x => x.id === dm.id);
     if (!modelo) return;
