@@ -196,6 +196,12 @@
       .pips i{ width:17px; height:8px; border-radius:99px; background:rgba(255,255,255,.15); }
       .pips i.on{ background:var(--teal); }
       .shopitem .sdesc{ color:var(--muted); font-size:13.5px; margin:7px 0 10px; line-height:1.45; }
+      .shopitem.loja{ border-left:4px solid var(--amber); }
+      .shopitem.loja.maximo{ border-left-color:#3ecf6e; }
+      .shopitem.bancada{ border-left:4px solid #3fd2f2; }
+      .ponto-mineral{ display:inline-block; width:12px; height:12px; border-radius:4px; margin-right:8px; vertical-align:-1px; box-shadow:0 0 8px currentColor; }
+      #panelwrap.faixa-shop #panel{ box-shadow:inset 0 4px 0 var(--amber); }
+      #panelwrap.faixa-lapidar #panel{ box-shadow:inset 0 4px 0 #3fd2f2; }
       .buybtn{ width:100%; background:var(--teal); color:#03211c; border:none; border-radius:11px; padding:11px; font-weight:800; font-size:15px; }
       .buybtn:disabled{ background:rgba(255,255,255,.13); color:var(--muted); }
       .mission{ border:1px solid var(--line); border-radius:16px; padding:13px 14px; margin-bottom:11px; background:rgba(255,255,255,.03); }
@@ -293,13 +299,17 @@
       /* ---------- Start / toast ---------- */
       #start{ position:fixed; inset:0; z-index:30; background:linear-gradient(180deg, rgba(6,14,20,.55), rgba(6,14,20,.88)); display:flex; align-items:center; justify-content:center; padding:18px; }
       #startcard{ max-width:520px; width:100%; text-align:center; }
-      #startcard .gem{ font-size:52px; }
-      #startcard h1{ font-family:'Chakra Petch',sans-serif; font-size:clamp(32px,8vw,46px); margin:6px 0 4px; letter-spacing:.5px; }
-      #startcard h1 span{ color:var(--teal); }
-      #startcard .sub{ color:#cfe0e2; font-size:15.5px; line-height:1.55; margin:0 auto 8px; max-width:440px; }
+      #startcard .gemcluster{ display:flex; justify-content:center; align-items:flex-end; gap:9px; height:60px; }
+      #startcard .gemcluster i{ display:block; clip-path:polygon(50% 0, 80% 16%, 92% 52%, 66% 100%, 34% 100%, 8% 52%, 20% 16%); animation:splashfloat 3.2s ease-in-out infinite; }
+      #startcard .gemcluster .gc-c{ width:34px; height:56px; background:linear-gradient(160deg, #a9f4ff 0%, #4fd8f7 30%, #17a8dd 62%, #0a6ca6 100%); filter:drop-shadow(0 0 12px rgba(64,200,255,.6)); }
+      #startcard .gemcluster .gc-b{ width:22px; height:36px; background:linear-gradient(160deg, #ffffff 0%, #dff6ff 35%, #9fd8ea 70%, #5ea9c4 100%); animation-delay:-1.05s; filter:drop-shadow(0 0 8px rgba(255,255,255,.5)); }
+      #startcard .gemcluster .gc-v{ width:22px; height:36px; background:linear-gradient(160deg, #ecd9ff 0%, #b388f5 35%, #7d3ff2 70%, #4c1d95 100%); animation-delay:-2.1s; filter:drop-shadow(0 0 8px rgba(150,90,255,.55)); }
+      #startcard h1{ font-family:'Chakra Petch',sans-serif; font-size:clamp(32px,8vw,46px); margin:6px 0 4px; letter-spacing:.5px; background:linear-gradient(92deg, #4da3ff 0%, #3fd2f2 48%, #a06be8 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+      #startcard h1 span{ color:transparent; }
+      #startcard .sub{ color:#cfe0e2; font-size:15.5px; line-height:1.55; margin:0 auto 8px; max-width:440px; background:rgba(16,30,40,.55); border:1px solid var(--line); border-radius:14px; padding:10px 16px; -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
       #startcard .howto{ text-align:left; background:rgba(10,20,27,.8); border:1px solid var(--line); border-radius:16px; padding:13px 17px; margin:14px 0; font-size:14px; line-height:1.65; color:#d7e4e6; }
-      #btnplay{ background:var(--amber); color:#241a02; border:none; border-radius:99px; padding:15px 38px; font-size:18px; font-weight:800; font-family:'Chakra Petch',sans-serif; box-shadow:0 10px 26px rgba(0,0,0,.5); width:100%; }
-      #btnload{ background:transparent; color:var(--txt); border:1px solid var(--line); border-radius:99px; padding:12px 26px; font-size:15px; font-weight:600; width:100%; margin-top:10px; }
+      #btnplay{ background:linear-gradient(180deg, #ffd76a 0%, #f2b134 55%, #dd9410 100%); color:#241a02; border:none; border-radius:99px; padding:15px 38px; font-size:18px; font-weight:800; font-family:'Chakra Petch',sans-serif; box-shadow:0 10px 26px rgba(0,0,0,.5), 0 0 24px rgba(242,177,52,.5); width:100%; }
+      #btnload{ background:rgba(16,30,40,.55); color:var(--txt); border:1px solid var(--line); border-radius:99px; padding:12px 26px; font-size:15px; font-weight:600; width:100%; margin-top:10px; -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
       #toasts{ position:fixed; top:calc(70px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); z-index:40; display:flex; flex-direction:column; gap:7px; align-items:center; pointer-events:none; width:max-content; max-width:92vw; }
       .toast{ background:rgba(24,40,50,.82); border:1px solid var(--amber); color:var(--txt); border-radius:99px; padding:9px 18px; font-size:14.5px; font-weight:600; box-shadow:0 8px 22px rgba(0,0,0,.45); animation:feedin .25s; text-align:center; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); text-shadow: 0 1px 2px rgba(0,0,0,.55); }
       .toast.teal{ border-color:var(--teal); }
@@ -336,7 +346,9 @@
         /* menu inicial: rola e alinha no topo, cartão compacto */
         #start{ overflow-y:auto; align-items:flex-start; }
         #startcard{ padding:4px 0 16px; }
-        #startcard .gem{ font-size:32px; }
+        #startcard .gemcluster{ height:40px; }
+        #startcard .gemcluster .gc-c{ width:24px; height:38px; }
+        #startcard .gemcluster .gc-b, #startcard .gemcluster .gc-v{ width:15px; height:25px; }
         #startcard h1{ font-size:26px; margin:2px 0 2px; }
         #startcard .sub{ font-size:13.5px; line-height:1.45; margin-bottom:4px; }
         #startcard .howto{ padding:9px 13px; margin:9px 0; font-size:13px; line-height:1.5; }
@@ -378,19 +390,28 @@
       .splash-gem{ position:relative; width:104px; height:168px; background:linear-gradient(160deg, #a9f4ff 0%, #4fd8f7 30%, #17a8dd 62%, #0a6ca6 100%); clip-path:polygon(50% 0, 80% 16%, 92% 52%, 66% 100%, 34% 100%, 8% 52%, 20% 16%); }
       .splash-gem::before{ content:''; position:absolute; inset:0; background:linear-gradient(115deg, rgba(255,255,255,.6), rgba(255,255,255,0) 58%); clip-path:polygon(50% 0, 80% 16%, 50% 42%, 20% 16%); }
       .splash-gem::after{ content:''; position:absolute; inset:0; background:linear-gradient(90deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,0) 34%, rgba(2,40,66,.28) 78%, rgba(2,40,66,.45) 100%); }
+      .splash-gems{ display:flex; align-items:flex-end; gap:16px; }
+      .splash-gemwrap.d1{ animation-delay:-1.05s; }
+      .splash-gemwrap.d2{ animation-delay:-2.1s; }
+      .splash-gem.violeta{ width:56px; height:92px; background:linear-gradient(160deg, #ecd9ff 0%, #b388f5 30%, #7d3ff2 62%, #4c1d95 100%); }
+      .splash-gem.ambar{ width:56px; height:92px; background:linear-gradient(160deg, #fff3c4 0%, #ffd23f 30%, #f2a81c 62%, #b06e0a 100%); }
       @keyframes splashfloat{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-12px); } }
       #splash h1{ font-family:'Chakra Petch',sans-serif; font-size:clamp(29px,8vw,44px); letter-spacing:2px; margin:0; color:#eaf7ff; text-shadow:0 2px 20px rgba(64,200,255,.35); }
       #splash h1 span{ color:#3fd2f2; }
       #splash .load{ color:#9fc6dd; font-size:15.5px; margin:0; animation:splashpulse 1.6s ease-in-out infinite; }
       @keyframes splashpulse{ 0%,100%{ opacity:.55; } 50%{ opacity:1; } }
       .splash-bar{ width:150px; height:4px; border-radius:99px; background:rgba(255,255,255,.12); overflow:hidden; }
-      .splash-bar i{ display:block; height:100%; width:40%; border-radius:99px; background:#3fd2f2; animation:splashbar 1.15s ease-in-out infinite; }
+      .splash-bar i{ display:block; height:100%; width:40%; border-radius:99px; background:#3fd2f2; animation:splashbar 1.15s ease-in-out infinite; transition:width .35s ease; }
       @keyframes splashbar{ 0%{ transform:translateX(-110%); } 100%{ transform:translateX(280%); } }
     </style>
   </head>
   <body>
     <div id="splash" aria-hidden="true">
-      <div class="splash-gemwrap"><div class="splash-gem"></div></div>
+      <div class="splash-gems" aria-hidden="true">
+        <div class="splash-gemwrap d1"><div class="splash-gem violeta"></div></div>
+        <div class="splash-gemwrap"><div class="splash-gem"></div></div>
+        <div class="splash-gemwrap d2"><div class="splash-gem ambar"></div></div>
+      </div>
       <h1>CRYSTAL <span>HUNTER</span> 3D</h1>
       <p class="load">Carregando o Vale dos Cristais…</p>
       <div class="splash-bar"><i></i></div>
@@ -499,7 +520,7 @@
 
     <div id="start">
       <div id="startcard">
-        <div class="gem">💎</div>
+        <div class="gemcluster" aria-hidden="true"><i class="gc-b"></i><i class="gc-c"></i><i class="gc-v"></i></div>
         <h1>CRYSTAL <span>HUNTER</span> 3D</h1>
         <p class="sub">Explore o <b>Vale dos Cristais</b>, quebre rochas com sua picareta, recolha minerais raros, venda tudo na barraca e compre equipamentos para descer cada vez mais fundo na mina.</p>
         <div class="howto">
@@ -774,6 +795,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 100, data: '2026-12-09', titulo: 'Primeira impressão nova: menu, carregamento, Loja e Bancada mais bonitos', onde: 'Ao abrir o jogo — o menu ganhou cristais e título em gradiente, a abertura mostra a barra de progresso, e a Loja e a Bancada ganharam faixa colorida, pips de nível e o ponto na cor do mineral' },
   { ciclo: 99, data: '2026-12-09', titulo: 'Rochas da mina não nascem mais grudadas — e nenhuma rocha cai na lagoa', onde: 'Na mina (câmara do Cristal Solar e do Vazio): as 9 rochas nascem com 6u entre elas, longe dos pilares da câmara; no Vale, nenhuma rocha — do campo, de gigante ou de evento — nasce dentro da água' },
   { ciclo: 98, data: '2026-12-09', titulo: 'Mais coisa na Loja: 5 níveis novos — e a Broca Nv. 3 fura rochas endurecidas', onde: 'Na Loja, na praça — Mochila Nv. 6, Detector Nv. 5 (115u de alcance), Capacete Nv. 5 (luz de 24u), Botas Nv. 5 (×1,70) e Broca Nv. 3 (dano ×2,5 em rochas endurecidas)' },
   { ciclo: 97, data: '2026-12-09', titulo: 'Tempero com bônus por mineral: um Vazio vale 5× um Quartzo', onde: 'Bancada de Lapidação, na praça — ao temperar, cada slot mostra o bônus do mineral (+1% a +5%); a sorte da picareta agora soma o mineral usado' },
@@ -4856,6 +4878,9 @@ function renderPanel(){
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('sel', t.dataset.tab === panelTab));
   const titles = { bag:'🎒 Mochila', sell:'💰 Ponto de Venda', shop:'🛒 Loja de Equipamentos', lapidar:'💎 Lapidação', missions:'📜 Missões', catalog:'💎 Catálogo de Descobertas', menu:'⚙️ Menu', npc:'🗣️ Conversa' };
   $('paneltitle').textContent = titles[panelTab];
+  const pw = $('panelwrap');
+  pw.classList.toggle('faixa-shop', panelTab === 'shop');
+  pw.classList.toggle('faixa-lapidar', panelTab === 'lapidar');
   const b = $('panelbody');
   if (panelTab === 'bag') renderBag(b);
   else if (panelTab === 'npc') renderNpcDialog(b);
@@ -4939,7 +4964,7 @@ function renderShop(b){
     if (key === 'picareta') continue; // picaretas não se compram: se lapidam na Bancada de Lapidação
     const u = UPGRADES[key], lvl = S.up[key], maxed = lvl >= u.max;
     let pips = ''; for (let i = 0; i < u.max; i++) pips += '<i class="' + (i < lvl ? 'on' : '') + '"></i>';
-    h += '<div class="shopitem"><div class="shead"><span class="sic">' + u.icone + '</span>' +
+    h += '<div class="shopitem loja' + (maxed ? ' maximo' : '') + '"><div class="shead"><span class="sic">' + u.icone + '</span>' +
          '<span class="snm">' + (key === 'picareta' ? PICARETAS[lvl].nome : u.nome) + '</span><span class="pips">' + pips + '</span></div>' +
          '<div class="sdesc">Agora: <b style="color:var(--txt)">' + u.efeito[lvl] + '</b>' +
          (key === 'picareta' ? '<br/>⚡ +25% de dano em ' + nomesAfinidade(lvl) : '') +
@@ -5149,8 +5174,8 @@ function renderLapidar(b){
     } else if (!r.pode){
       desc += '<br/><span style="color:var(--amber)">' + r.motivo + '</span>';
     }
-    h += '<div class="shopitem"><div class="shead"><span class="sic">' + (fabricada ? '⛏️' : '💎') + '</span>' +
-         '<span class="snm">' + r.nome + ' · Nv. ' + nivel + '</span><span class="pips">' + pips + '</span></div>' +
+    h += '<div class="shopitem bancada"><div class="shead"><span class="sic">' + (fabricada ? '⛏️' : '💎') + '</span>' +
+         '<span class="snm"><span class="ponto-mineral" style="background:' + M.css + ';color:' + M.css + '"></span>' + r.nome + ' · Nv. ' + nivel + '</span><span class="pips">' + pips + '</span></div>' +
          '<div class="sdesc">' + desc + '</div>';
     if (emUso) h += '<button class="buybtn" disabled>✓ EM USO</button>';
     else if (fabricada) h += '<button class="buybtn" data-equipar="' + nivel + '">⛏️ EQUIPAR</button>';
@@ -7128,20 +7153,40 @@ $('btnplay').addEventListener('click', () => { audio(); hideStart(); started = t
 $('btnload').addEventListener('click', () => $('savefile').click());
 $('tutskip').addEventListener('click', () => tutEnd(false));
 
+/* Progresso real da abertura: preenche a barra do splash até pct% (preso
+   em 0..100), desliga a animação indeterminada e troca o rótulo — texto
+   vazio não apaga o rótulo atual. */
+function progressoAberturaEm(pct, texto){
+  const barra = document.querySelector('.splash-bar i');
+  if (barra){
+    const p = Math.max(0, Math.min(100, Number(pct) || 0));
+    barra.style.animation = 'none';
+    barra.style.transform = 'none';
+    barra.style.width = p + '%';
+  }
+  const rotulo = document.querySelector('#splash .load');
+  if (rotulo && texto) rotulo.textContent = texto;
+}
+
 buildWorld();
+progressoAberturaEm(15, 'Acendendo o motor 3D…');
 buildPlayer();
+progressoAberturaEm(35, 'Construindo o Vale dos Cristais…');
 criarPoeira();
 camera.position.set(player.position.x, 6, player.position.z + 13);
 camera.lookAt(player.position.x, 2, player.position.z);
 spawnDeposits();
+progressoAberturaEm(55, 'Plantando os cristais…');
 buildVeioVisuals();
 buildBaus();
 buildMoradores();
+progressoAberturaEm(70, 'Acendendo a poeira luminosa…');
 initParticles();
 initDmgNums();
 buildTutMarker();
 lamp.intensity = 0;
 const restored = loadAutoSave();
+progressoAberturaEm(85, 'Preparando os controles…');
 atualizarCristalBancada(); // o save pode já ter picareta lapidada: a cor do cristal da bancada acompanha
 verificarColecoes(true); // acerto do boot: save antigo com conjunto já fechado recebe o prêmio atrasado sem toast (o jogador está na tela de abertura; o catálogo mostra ✅ Completo!)
 reiniciarSessaoEm(Date.now()); // a sessão começa agora — depois do acerto de boot (coleções pagam XP no boot e não são "desta sessão")
@@ -7156,6 +7201,7 @@ reiniciarMedicao();   // a medição (e o aquecimento de 3 s) começa no boot
 sincronizarChipFps(); // o chip nasce conforme a preferência salva
 if (restored && temProgresso(S)) toast('✅ Progresso restaurado! Nv. ' + S.nivel + ' · 🪙 ' + S.moedas, true);
 requestAnimationFrame(animate);
+progressoAberturaEm(100, 'Pronto!');
 if (window.__hideSplash) window.__hideSplash(); /* boot concluído: a tela de abertura some com fade */
 </script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "http:" || location.protocol === "https:")) { navigator.serviceWorker.register("sw.js").catch(function(){}); }</script>
