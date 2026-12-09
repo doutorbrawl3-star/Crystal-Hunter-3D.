@@ -821,6 +821,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 113, data: '2026-12-09', titulo: 'O Ferrão trabalha na praça: o ferramenteiro martela um cristal na mão', onde: 'Na praça, ao lado da Loja — o Ferrão agora martela um cristal na mão esquerda em loop; chegue perto e ele para o trabalho para acenar para você' },
   { ciclo: 112, data: '2026-12-09', titulo: 'Ímã de Coleta na Loja: os fragmentos voam até você de até 15 m', onde: 'Na Loja, na praça — a trilha nova tem 5 níveis: o ímã puxa os fragmentos de até 7 m no Nv. 2 e 15 m no máximo; quebre uma rocha e veja os cristais deslizarem até você sem andar' },
   { ciclo: 111, data: '2026-12-09', titulo: 'Luvas de Mineração na Loja: golpes até 25% mais rápidos', onde: 'Na Loja, na praça — a trilha nova tem 5 níveis: cada um deixa o golpe 5% mais rápido; no máximo, a picareta golpeia 25% mais rápido' },
   { ciclo: 110, data: '2026-12-09', titulo: 'A mochila nas costas enche de verdade: o boneco mostra o que carrega', onde: 'Nas costas do minerador, o tempo todo — colete fragmentos e veja a mochila estufar e a aba levantar; venda tudo na barraca do Bento e ela volta murcha' },
@@ -871,7 +872,7 @@ const VENDEDOR = {
    encontro em S.npcs (uma vez por save); conhecer os 4 libera a a19.
    As falas giram a cada conversa. rot = para onde o morador olha. */
 const NPCS = [
-  { id:'ferrao', nome:'Ferrão', titulo:'o Ferramenteiro', icone:'🔨', x:20, z:8, rot:-1.37, cor:0x7a4a26, chapeu:false, acessorio:'martelo', missao:'m19',
+  { id:'ferrao', nome:'Ferrão', titulo:'o Ferramenteiro', icone:'🔨', x:20, z:8, rot:-1.37, cor:0x7a4a26, chapeu:false, acessorio:'martelo', trabalho:'lapidar', missao:'m19',
     falas:[
       'Ferramenta boa é metade do serviço! A Safira só quebra com a Picareta de Quartzo. ⛏️',
       'O Rubi pede a Picareta de Ametista, e o Solar, a de Safira. Não adianta forçar a Madeira! 🔨',
@@ -3690,11 +3691,19 @@ function buildMoradores(){
       const mo = caixa(.46, .58, .24, mat(0x8a5a33)); mo.position.set(0, 1.02, -.3); g.add(mo);
       const tampa = caixa(.4, .18, .2, mat(0x6e4525)); tampa.position.set(0, 1.36, -.3); g.add(tampa);
     }
+    // peça de trabalho na mão esquerda (só quem tem trabalho): o Ferrão segura
+    // um cristal pequeno que o martelo encontra a cada golpe (ver animarMoradores)
+    let cristalMao = null;
+    if (def.trabalho === 'lapidar'){
+      cristalMao = new THREE.Mesh(new THREE.OctahedronGeometry(.14),
+        new THREE.MeshStandardMaterial({ color:0x9fdcf0, roughness:.2, metalness:.1, emissive:0x9fdcf0, emissiveIntensity:.5 }));
+      cristalMao.position.set(0, -.58, .06); cristalMao.castShadow = true; bracoE.add(cristalMao);
+    }
     g.position.set(def.x, 0, def.z);
     g.rotation.y = def.rot;
     scene.add(g);
     addObstacle(def.x, def.z, .8);
-    moradoresVisuais.push({ def, grupo:g, cabeca, bracoD, bracoE, fase: moradoresVisuais.length * 1.7 });
+    moradoresVisuais.push({ def, grupo:g, cabeca, corpo, bracoD, bracoE, cristalMao, fase: moradoresVisuais.length * 1.7 });
   }
 }
 /* Vida dos moradores, igual à do Bento: olham ao redor devagar (balanço
@@ -3707,9 +3716,19 @@ function animarMoradores(t){
   for (const mv of moradoresVisuais){
     mv.grupo.rotation.y = mv.def.rot + Math.sin(s * .5 + mv.fase) * .12;
     mv.cabeca.position.y = 1.62 + Math.sin(s * 2 + mv.fase) * .015;
-    const perto = Math.hypot(player.position.x - mv.def.x, player.position.z - mv.def.z) < 6;
-    mv.bracoD.rotation.x = perto ? -2.3 + Math.sin(s * 5 + mv.fase) * .3 : -.15;
-    mv.bracoE.rotation.x = -.15;
+    const dist = Math.hypot(player.position.x - mv.def.x, player.position.z - mv.def.z);
+    if (mv.def.trabalho === 'lapidar'){
+      const w = Math.max(0, Math.min(1, 6 - dist));
+      const martelo = poseMarteloEm((s / MARTELO_EM.duracao) % 1);
+      const onda = -2.3 + Math.sin(s * 5 + mv.fase) * .3;
+      mv.bracoD.rotation.x = (-.15 + martelo.bracoD) * (1 - w) + onda * w;
+      mv.bracoE.rotation.x = (-.15 + martelo.bracoE) * (1 - w) + (-.15) * w;
+      mv.corpo.rotation.x = martelo.corpoX * (1 - w);
+    } else {
+      const perto = dist < 6;
+      mv.bracoD.rotation.x = perto ? -2.3 + Math.sin(s * 5 + mv.fase) * .3 : -.15;
+      mv.bracoE.rotation.x = -.15;
+    }
   }
 }
 /* Abre um baú: paga moedas + XP na hora e solta os fragmentos do mineral
@@ -5540,6 +5559,7 @@ function intensidadeQualidadeEm(q){ return (typeof QUALIDADE_VISUAL_EM[q] === 'n
 const VOO_MOCHILA_EM = { duracao: 0.35, escalaFinal: 0.2, alturaArco: 0.5, burst: 6, respiracao: 0.12 };
 const COLETA_DUR_EM = 0.4;
 const COMEMORACAO_EM = { duracao: 0.9, braco: -2.2, corpoX: -0.08, bob: 0.08 };
+const MARTELO_EM = { duracao: 1.4 };
 const ESTILHACOS_EM = { quantidade: 8, gigante: 12, tamanho: 0.3, vidaMin: 0.55, vidaMax: 0.85, encolher: 0.25, chao: 0.16 };
 /* Progresso linear do voo (0..1); entradas inválidas valem 0, nunca lança. */
 function progressoVooMochilaEm(tempo, duracao){ if (typeof tempo !== 'number' || typeof duracao !== 'number' || !isFinite(tempo) || !isFinite(duracao) || duracao <= 0) return 0; if (tempo <= 0) return 0; if (tempo >= duracao) return 1; return tempo / duracao; }
@@ -7122,6 +7142,17 @@ function poseComemoracaoEm(t){
   else if (t < .55){ k = 1; }
   else { const u = (t-.55)/.45; k = 1 - u*u; }
   return { bracoD: -2.2*k, bracoE: -2.2*k, corpoX: -.08*k, bob: .08*k, k: k };
+}
+function poseMarteloEm(t){
+  if (typeof t !== 'number' || !isFinite(t)) return { bracoD: 0, bracoE: 0, corpoX: 0 };
+  t = Math.max(0, Math.min(1, t));
+  if (t <= 0 || t >= 1) return { bracoD: 0, bracoE: 0, corpoX: 0 };
+  let d, e, c;
+  if (t < .45){ const u = t/.45, k = 1 - Math.pow(1-u, 3); d = -1.5*k; e = -.9*k; c = .05*k; }
+  else if (t < .55){ d = -1.5; e = -.9; c = .05; }
+  else if (t < .75){ const u = (t-.55)/.2; d = -1.5 + 1.85*u*u; e = -.9; c = .05 + .07*u*u; }
+  else { const u = (t-.75)/.25, r = Math.pow(1-u, 3); d = .35*r; e = -.9*r; c = .12*r; }
+  return { bracoD: d, bracoE: e, corpoX: c };
 }
 const MOCHILA_COSTAS_EM = { escalaYVazia: 0.75, escalaYCheia: 1, escalaZVazia: 0.8, escalaZCheia: 1, abaMax: 0.35 };
 function visualMochilaCostasEm(f){
