@@ -596,6 +596,7 @@ const COLECOES = [
 const VEIOS = [
   { id:'ametista', nome:'Veio de Ametista', mineral:'ametista', tier:'pequeno',  picaretaMin:1, recompensaMoedas:150, recompensaXp:40,  centro:[-38,16],  raioAnel:4.5, posicoes:[[-38,12],[-34,17],[-41,20]] },
   { id:'safira',   nome:'Veio de Safira',   mineral:'safira',   tier:'medio',    picaretaMin:1, recompensaMoedas:300, recompensaXp:70,  centro:[28,-27],  raioAnel:5.5, posicoes:[[24,-24],[30,-24],[27,-30],[32,-29]] },
+  { id:'quartzo',  nome:'Veio Grande de Quartzo', mineral:'quartzo', tier:'grande', picaretaMin:2, recompensaMoedas:450, recompensaXp:95, centro:[46,10], raioAnel:6, posicoes:[[46,15],[50,11],[42,11],[43,6],[49,6]] },
   { id:'rubi',     nome:'Veio de Rubi',     mineral:'rubi',     tier:'lendario', picaretaMin:3, recompensaMoedas:600, recompensaXp:120, centro:[-36,-32], raioAnel:6.5, posicoes:[[-36,-28],[-31,-31],[-39,-35],[-33,-37],[-40,-29]] }
 ];
 
@@ -3385,6 +3386,14 @@ function buildVeioVisuals(){
       beam.position.y = 5;
       grp.add(beam);
     }
+    if (v.tier === 'grande'){
+      beam = new THREE.Mesh(
+        new THREE.CylinderGeometry(.3, .3, 6, 12, 1, true),
+        new THREE.MeshBasicMaterial({ color:M.cor, transparent:true, opacity:.15, depthWrite:false, side:THREE.DoubleSide })
+      );
+      beam.position.y = 3;
+      grp.add(beam);
+    }
     // feixe fino da cadeia: nasce escondido e aparece sobre o próximo elo
     // quando a cadeia começa (ver atualizarCadeiaVeio)
     const feixeCadeia = new THREE.Mesh(
@@ -3642,7 +3651,7 @@ function spawnDeposits(){
     }
     return null;
   }
-  // veios minerais: os 12 depósitos fixos nascem PRIMEIRO e as posições
+  // veios minerais: os 17 depósitos fixos nascem PRIMEIRO e as posições
   // deles entram em `used`, para os depósitos aleatórios do campo manterem
   // 6u de distância das rochas de veio
   for (const v of VEIOS){
