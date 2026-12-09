@@ -484,7 +484,7 @@
         <div id="cargaprog">0%</div>
         <div id="cargaresult"></div>
         <!-- Tempero — os slots da Carga (Lapidação 21d): 1 fragmento de outro
-             mineral por slot; cada um dá +2% de crítico à picareta. Os botões
+             mineral por slot; cada um dá a sorte do mineral dele (Quartzo +1% … Vazio +5%). Os botões
              giram entre os minerais da mochila; só aparece depois do resultado
              da Carga (renderTemperoEm controla o display). -->
         <div id="temperosec" style="display:none">
@@ -774,6 +774,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 97, data: '2026-12-09', titulo: 'Tempero com bônus por mineral: um Vazio vale 5× um Quartzo', onde: 'Bancada de Lapidação, na praça — ao temperar, cada slot mostra o bônus do mineral (+1% a +5%); a sorte da picareta agora soma o mineral usado' },
   { ciclo: 96, data: '2026-12-09', titulo: 'O jogo ficou mais difícil: rochas com mais resistência e Rochas Endurecidas', onde: 'Em todo o Vale — cada rocha leva ~6 golpes com a picareta certa; as endurecidas (pedra escura + fragmento de aço) têm 2,5× a resistência' },
   { ciclo: 95, data: '2026-12-09', titulo: 'Cada mineral tem a sua rocha: Quartzo redondo, Ametista em ponta, Safira em placas, Rubi em lascas', onde: 'Em todo o Vale — cada rocha tem a forma do mineral dela: dá para reconhecer de longe, sem chegar perto' },
   { ciclo: 94, data: '2026-12-09', titulo: '5 picaretas novas: Gelo, Magma, Abismo, Ancestral e Vazio — lapide na Bancada', onde: 'Bancada de Lapidação, na praça — as 5 receitas novas estão na lista, com o dano e o preço de cada uma' },
@@ -4986,10 +4987,11 @@ function registroPicaretaEm(nivel){
   const reg = S.picaretas[nivel];
   return (reg && typeof reg === 'object') ? reg : null;
 }
-/* A sorte de um registro qualquer: temperos × 2 (0 sem registro válido). */
+/* A sorte de um registro qualquer: a soma do bônus de cada mineral de
+   tempero (0 sem registro válido). */
 function sorteDeRegistroEm(registro){
   if (!registro || typeof registro !== 'object' || !Array.isArray(registro.temperos)) return 0;
-  return registro.temperos.filter(m => typeof m === 'string').length * TEMPERO.sortePorFragmento;
+  return sorteDeTemperosEm(registro.temperos);
 }
 /* Troca a picareta da mão por uma já fabricada — SEM toast/UI (a UI fica
    no handler do painel). Ao trocar, S.up.picareta vira o nível e
@@ -5294,15 +5296,32 @@ function qualidadeAtualEm(){
    TEMPERO: na lapidação, além do cristal principal (5 fragmentos +
    moedas), a picareta pode levar fragmentos de OUTROS minerais — nunca
    o mineral da própria receita — 1 por slot da Bancada. Cada fragmento
-   dá +2% de crítico à picareta: é a sorte que o item 22 vai usar nos
-   drops de minério por sorte, mas que já faz diferença hoje — o crítico
-   base é 10% e o tempero soma pontos a essa chance (teto 16% com 3
-   slots). ESTACAO_NIVEIS: a Bancada sobe de nível por picaretas
+   dá a sorte DO MINERAL dele: Quartzo e Ametista +1, Safira e Rubi +2,
+   Gelo e Magma +3, Abismo, Ancestral e Solar +4, Vazio +5 — é a sorte
+   que o item 22 usa nos drops de minério por sorte, mas que já faz
+   diferença hoje: o crítico base é 10% e o tempero soma pontos a essa
+   chance (máximo +15 com 3 slots de Vazio — crítico 25%, drop de sorte
+   20%, eventos raros 85%). ESTACAO_NIVEIS: a Bancada sobe de nível por picaretas
    lapidadas, sem custo extra — Nv. 1 = 1 slot, Nv. 2 = 2 slots (a partir
    da 1ª lapidação), Nv. 3 = 3 slots (a partir da 3ª). O nível nunca
    desce e o save antigo nasce no Nv. 1 com 0 lapidadas. As funções
    abaixo são puras e testáveis, com guardas de tipo: nunca lançam. */
-const TEMPERO = { sortePorFragmento: 2 };
+const TEMPERO = { quartzo: 1, ametista: 1, safira: 2, rubi: 2, gelo: 3, magma: 3, abismo: 4, ancestral: 4, solar: 4, vazio: 5 };
+/* O bônus de sorte de UM fragmento de tempero deste mineral (0 para
+   mineral inválido, nulo ou não-string — nunca lança). */
+function sorteTemperoEm(mineralId){
+  if (typeof mineralId !== 'string') return 0;
+  const b = TEMPERO[mineralId];
+  return (typeof b === 'number' && isFinite(b)) ? b : 0;
+}
+/* A sorte total de uma lista de temperos: a soma do bônus de cada
+   mineral (0 para lista inválida; mineral inválido no meio vale 0). */
+function sorteDeTemperosEm(lista){
+  if (!Array.isArray(lista)) return 0;
+  let total = 0;
+  for (let i = 0; i < lista.length; i++) total += sorteTemperoEm(lista[i]);
+  return total;
+}
 const ESTACAO_NIVEIS = [
   { lapidadas:0, slots:1 },
   { lapidadas:1, slots:2 },
@@ -5336,9 +5355,10 @@ function temperosDaPicaretaEm(){
   if (!Array.isArray(l.temperos)) return [];
   return l.temperos.filter(m => typeof m === 'string');
 }
-/* A sorte da picareta em pontos percentuais (fragmentos × 2). */
+/* A sorte da picareta em pontos percentuais: a soma do bônus de cada
+   mineral de tempero (máximo +15 com 3 slots de Vazio). */
 function sortePicaretaEm(){
-  return temperosDaPicaretaEm().length * TEMPERO.sortePorFragmento;
+  return sorteDeTemperosEm(temperosDaPicaretaEm());
 }
 /* A chance total de crítico do golpe: base 10% + sorte, em pontos
    percentuais inteiros (10 + sorte)/100 — 0,10 + 0,02 em ponto flutuante
@@ -5347,14 +5367,15 @@ function chanceCriticoEm(){
   return (Math.round(CRITICO.chance * 100) + sortePicaretaEm()) / 100;
 }
 /* A chance de drop de sorte ao quebrar uma rocha do vale: base 5% +
-   sorte da picareta (2 pontos por tempero, teto natural de 6 com 3
-   slots — máximo 11%). Sem argumento, usa a sorte da picareta atual;
-   sorte inválida vale 0 e o total nunca passa de 11%. */
+   sorte da picareta (a soma do bônus dos minerais de tempero, teto
+   natural de 15 com 3 slots de Vazio — máximo 20%). Sem argumento, usa
+   a sorte da picareta atual; sorte inválida vale 0 e o total nunca
+   passa de 20%. */
 function chanceDropSorteEm(sorte){
   let s;
   if (sorte === undefined) s = sortePicaretaEm();
   else s = (typeof sorte === 'number' && isFinite(sorte) && sorte > 0) ? sorte : 0;
-  return Math.min(DROP_SORTE.chanceBase + s, 11) / 100;
+  return Math.min(DROP_SORTE.chanceBase + s, 20) / 100;
 }
 /* Sorteia o drop de sorte: usa a mesma escada do núcleo (NUCLEO_DE);
    retorna o mineral um degrau acima se rng() < chance, senão null.
@@ -5392,7 +5413,7 @@ function pesoTipoEventoEm(tipo, sorte){
 /* A fração estacionária de eventos raros (veio + expedição), em %:
    com pesos 1 (abalo) e 1 + 0,25×s (cada raro) e o sorteio sem repetir
    o tipo anterior, a cadeia de Markov estacionária dá (8 + s)/(12 + s).
-   Sorte inválida vale 0. Ex.: sorte 0 → 67, 2 → 71, 4 → 75, 6 → 78. */
+   Sorte inválida vale 0. Ex.: sorte 0 → 67, 2 → 71, 4 → 75, 6 → 78, 15 → 85. */
 function chanceEventoRaroEm(sorte){
   const s = (typeof sorte === 'number' && isFinite(sorte) && sorte > 0) ? sorte : 0;
   return Math.round(100 * (8 + s) / (12 + s));
@@ -5653,8 +5674,8 @@ function fecharCarga(){
 function cancelarCarga(){ fecharCarga(); fecharFacetar(); } // ✕ da Carga cancela a lapidação inteira, sem cobrar nada
 /* ---------------- Tempero — os slots da Carga (Lapidação 21d) ----------------
    O tempero é a escolha final da lapidação: 1 fragmento de outro mineral
-   por slot (nunca o mineral do cristal principal), cada um +2% de
-   crítico na picareta. O slot é um botão que gira entre os minerais que
+   por slot (nunca o mineral do cristal principal), cada um dá a sorte
+   do mineral dele (+1% a +5%). O slot é um botão que gira entre os minerais que
    o jogador tem na mochila — tocar de novo avança, e depois do último
    volta a vazio ("+ vazio"); um mineral só aparece se ainda houver
    fragmento livre para ele (a contagem desconta o que os outros slots
@@ -5671,7 +5692,7 @@ function renderTemperoEm(){
   let html = '';
   for (let i = 0; i < slots; i++){
     const m = carga.temperos[i];
-    const rotulo = m ? MINERALS[m].nome + ' ×1' : '+ vazio';
+    const rotulo = m ? MINERALS[m].nome + ' ×1 · +' + sorteTemperoEm(m) + '%' : '+ vazio';
     html += '<button class="temperoslot' + (m ? '' : ' vazio') + '" data-slot="' + i + '">' + rotulo + '</button>';
   }
   const el = $('temperoslots');
@@ -5679,7 +5700,7 @@ function renderTemperoEm(){
   el.querySelectorAll('.temperoslot').forEach(b => {
     b.onclick = () => ciclarTemperoEm(parseInt(b.getAttribute('data-slot'), 10));
   });
-  const sorte = (carga.temperos || []).filter(x => !!x).length * TEMPERO.sortePorFragmento;
+  const sorte = sorteDeTemperosEm(carga.temperos);
   $('temperoinfo').textContent = (sorte > 0 ? '🍀 Sorte +' + sorte + '% de crítico nesta picareta. ' : 'Toque num slot para temperar com um mineral da mochila. ') +
     'O tempero sai da mochila no CONCLUIR.' +
     (carga.resultado === 'racho' ? ' 💥 O cristal rachou — 1 fragmento de tempero vai se perder.' : '');
