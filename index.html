@@ -7,7 +7,14 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Crystal Hunter" /> <link rel="manifest" href="manifest.json"> <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <meta name="apple-mobile-web-app-title" content="Crystal Hunter" />
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <script>
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("sw.js");
+      }
+    </script>
     <script>
       /* Tela de abertura: some com fade quando o jogo inicia; se o boot falhar,
          some na hora para não cobrir a tela de erro. */
@@ -96,9 +103,9 @@
       @keyframes rainpulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(242,177,52,.45); } 50%{ box-shadow:0 0 0 9px rgba(242,177,52,0); } }
       @media (max-width:640px){ #rainchip{ top:calc(196px + env(safe-area-inset-top)); font-size:13.5px; padding:6px 13px; } }
       /* chip dos eventos do vale (veio raro / sinal misterioso): mesmo estilo visual do chip da chuva */
-      #chip-evento{ position:absolute; top:calc(10px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); display:none; background:linear-gradient(180deg,#ffd968,#f2b134); color:#3a2a02; border:1px solid #ffe9a8; border-radius:99px; padding:7px 16px; font-family:'Chakra Petch',sans-serif; font-weight:700; font-size:15px; white-space:nowrap; z-index:6; animation:rainpulse 1.6s ease-in-out infinite; }
+      #chip-evento, #chip-revelado{ position:absolute; top:calc(10px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); display:none; background:linear-gradient(180deg,#ffd968,#f2b134); color:#3a2a02; border:1px solid #ffe9a8; border-radius:99px; padding:7px 16px; font-family:'Chakra Petch',sans-serif; font-weight:700; font-size:15px; white-space:nowrap; z-index:6; animation:rainpulse 1.6s ease-in-out infinite; }
       #fpschip{ font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12px; font-weight:600; padding:4px 9px; }
-      @media (max-width:640px){ #chip-evento{ top:calc(196px + env(safe-area-inset-top)); font-size:13.5px; padding:6px 13px; } }
+      @media (max-width:640px){ #chip-evento, #chip-revelado{ top:calc(196px + env(safe-area-inset-top)); font-size:13.5px; padding:6px 13px; } }
       /* chip do combo de mineração: laranja/vermelho, abaixo da barra do topo, com a barrinha da janela de 6 s e pulso a cada golpe */
       #combochip{ position:absolute; top:calc(58px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); display:none; background:linear-gradient(180deg,#ff9a3d,#e5534b); color:#fff; border:1px solid #ffc98a; border-radius:99px; padding:6px 14px 8px; font-family:'Chakra Petch',sans-serif; font-weight:700; font-size:16px; white-space:nowrap; z-index:6; text-align:center; box-shadow:0 6px 18px rgba(0,0,0,.35); }
       #combochip.pulse{ animation:combopulse .22s ease-out; }
@@ -440,6 +447,7 @@
       </div>
       <div id="rainchip">💎 Chuva de Cristais <span id="rainsecs">45</span>s</div>
       <div id="chip-evento"><span id="eventlabel">🌟 Veio raro</span> <span id="eventsecs">90</span>s</div>
+      <div id="chip-revelado"><span id="texto-revelado">💧 Rocha revelada</span> <span id="tempo-revelado">120</span>s</div>
       <div id="combochip"><span id="combotext">🔥 2</span><div id="combobar"><div id="combofill"></div></div></div>
       <div id="objective"><b>Objetivo</b><span id="objtext">Encontre uma rocha com cristais brilhando e segure o botão ⛏ MINERAR para quebrá-la.</span></div>
       <div id="feed"></div>
@@ -735,7 +743,8 @@ const MISSIONS = [
   { id:'m31', nome:'Caçador de novidades', desc:'Descubra 5 minerais diferentes no catálogo — cada primeiro fragmento conta.', meta:5, tipo:'catalogo', recompensa:{moedas:300, xp:60} },
   { id:'m32', nome:'Luz nas profundezas', desc:'Quebre 5 rochas dentro das regiões escuras — a luz do seu capacete revela os depósitos.', meta:5, tipo:'escuro', recompensa:{moedas:400, xp:80} },
   { id:'m33', nome:'Em ritmo de picareta', desc:'Acerte 20 golpes seguidos sem parar 6 s — o combo some se você ficar sem golpear.', meta:20, tipo:'combo', recompensa:{moedas:350, xp:60} },
-  { id:'m34', nome:'Ferramenta do vazio', desc:'Lapide a Picareta do Vazio (Nv. 10) na Bancada de Lapidação — a última picareta do Vale.', meta:10, tipo:'picareta', recompensa:{moedas:800, xp:150} }
+  { id:'m34', nome:'Ferramenta do vazio', desc:'Lapide a Picareta do Vazio (Nv. 10) na Bancada de Lapidação — a última picareta do Vale.', meta:10, tipo:'picareta', recompensa:{moedas:800, xp:150} },
+  { id:'m35', nome:'Rocha revelada', desc:'Quebre 3 rochas reveladas pela chuva', meta:3, tipo:'revelado', recompensa:{moedas:350, xp:60} }
 ];
 /* Metas diárias: todo dia o jogo sorteia 3 desafios desta tabela (sorteio
    determinístico pela data — ver sortearMetasDiarias) e eles aparecem no
@@ -753,6 +762,7 @@ const METAS_DIARIAS = [
   { id:'d-vendido-500', nome:'Dia de lucro', desc:'Ganhe 500 moedas vendendo minerais.', tipo:'vendido', meta:500, recompensa:{moedas:300, xp:60} },
   { id:'d-nucleo-1', nome:'Segredo do dia', desc:'Descubra 1 núcleo escondido dentro de uma rocha.', tipo:'nucleo', meta:1, recompensa:{moedas:250, xp:50} },
   { id:'d-chuva-3', nome:'Caça-chuva', desc:'Recolha 3 cristais durante uma Chuva de Cristais.', tipo:'chuva', meta:3, recompensa:{moedas:250, xp:50} },
+  { id:'d-revelado-1', nome:'Tesouro da chuva', desc:'Quebre 1 rocha revelada pela chuva.', tipo:'revelado', meta:1, recompensa:{moedas:250, xp:50} },
   { id:'d-gigante-1', nome:'Gigante do dia', desc:'Quebre 1 depósito gigante.', tipo:'gigante', meta:1, recompensa:{moedas:350, xp:60} }
 ];
 /* Mineral em alta do dia: a cada dia um mineral do pool vale o DOBRO na
@@ -789,13 +799,15 @@ const ACHIEVEMENTS = [
   { id:'a31', icone:'💥', nome:'CRÍT!', desc:'Acerte o seu primeiro golpe crítico.', tipo:'critico', alvo:1 },
   { id:'a32', icone:'✨', nome:'Olho de caçador', desc:'Descubra 5 minerais diferentes no catálogo.', tipo:'catalogo', alvo:5 },
   { id:'a33', icone:'💡', nome:'Luz nas profundezas', desc:'Quebre uma rocha no escuro de uma região.', tipo:'escuro', alvo:1 },
-  { id:'a34', icone:'🔥', nome:'Em ritmo!', desc:'Acerte 10 golpes seguidos sem parar — o combo está no ar.', tipo:'combo', alvo:10 }
+  { id:'a34', icone:'🔥', nome:'Em ritmo!', desc:'Acerte 10 golpes seguidos sem parar — o combo está no ar.', tipo:'combo', alvo:10 },
+  { id:'a35', icone:'💧', nome:'Tesouro da chuva', desc:'Quebre uma rocha revelada pela chuva.', tipo:'revelado', alvo:1 }
 ];
 
 /* Novidades: o que mudou em cada atualização, a mais nova primeiro.
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 103, data: '2026-12-09', titulo: 'A chuva revela um tesouro: uma rocha rara surge quando ela passa', onde: 'No Vale, quando a Chuva de Cristais termina — a chuva lava o chão e expõe uma rocha rara (a mais rara que a sua picareta quebra) com anel dourado por 120 s; o detector aponta para ela, sem dizer o mineral' },
   { ciclo: 102, data: '2026-12-09', titulo: 'Estalagmites da mina não nascem mais em cima das rochas', onde: 'Na mina, no fundo da caverna onde ficam o Cristal Solar e o Vazio: as 12 estalagmites agora nascem longe das rochas, dos pilares e umas das outras — nenhuma rocha fica enterrada num cone' },
   { ciclo: 101, data: '2026-12-09', titulo: 'Nova missão de fim de jogo: lapide a Picareta do Vazio', onde: 'No Quadro de Missões — a missão "Ferramenta do vazio" pede a Picareta do Vazio (Nv. 10) e paga 800 🪙 + 150 XP; quem já tem a picareta a encontra concluída' },
   { ciclo: 100, data: '2026-12-09', titulo: 'Primeira impressão nova: menu, carregamento, Loja e Bancada mais bonitos', onde: 'Ao abrir o jogo — o menu ganhou cristais e título em gradiente, a abertura mostra a barra de progresso, e a Loja e a Bancada ganharam faixa colorida, pips de nível e o ponto na cor do mineral' },
@@ -877,7 +889,7 @@ function freshState(){
     baus:{},
     segredos:{},
     npcs:{},
-    stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, travadas:0, afinidades:0, bausAbertos:0, abaloQuebradas:0, veiosRarosCompletos:0, expedicoesCompletas:0, segredosQuebrados:0, criticos:0, escuros:0, maiorCombo:0, maiorVenda:0, dropsSorte:0, porMineral:{} },
+    stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, travadas:0, afinidades:0, bausAbertos:0, abaloQuebradas:0, veiosRarosCompletos:0, expedicoesCompletas:0, rochasReveladas:0, segredosQuebrados:0, criticos:0, escuros:0, maiorCombo:0, maiorVenda:0, dropsSorte:0, porMineral:{} },
     tutorialConcluido:false,
     som:true,
     config:{ qualidadeAuto:true, mostrarFps:false, ordemMochila:'raridade' }
@@ -1309,6 +1321,7 @@ function missionProgress(m){
   if (m.tipo==='abalo') return S.stats.abaloQuebradas||0;
   if (m.tipo==='veioraro') return S.stats.veiosRarosCompletos||0;
   if (m.tipo==='expedicao') return S.stats.expedicoesCompletas||0;
+  if (m.tipo==='revelado') return S.stats.rochasReveladas||0;
   if (m.tipo==='critico') return S.stats.criticos||0;
   if (m.tipo==='catalogo') return Object.keys(S.descoberto).length;
   if (m.tipo==='escuro') return S.stats.escuros||0;
@@ -4022,11 +4035,13 @@ function startRain(){
   spawnRainCrystal(); // o primeiro cristal cai na hora
   saveAuto();
 }
-function endRain(){
+function endRain(revelou){
   rain.active = false;
   rain.tNext = rand(180, 300); // a próxima vem 180–300 s depois do fim desta
   $('rainchip').style.display = 'none';
-  toast('🌤️ A Chuva de Cristais passou! Você coletou ' + rain.collected + ' cristal(is).');
+  // a revelação é citada NESTE toast (nunca num toast próprio, que apagaria
+  // a contagem de cristais coletados) e NÃO diz qual é o mineral
+  toast('🌤️ A Chuva de Cristais passou! Você coletou ' + rain.collected + ' cristal(is).' + (revelou ? ' 💧 A chuva revelou uma rocha rara — siga o detector!' : ''));
   // cristais ainda no ar NÃO congelam: seguem com rainFall=true no loop de
   // fragmentos, caem até o chão e viram fragmentos coletáveis normais
 }
@@ -4036,7 +4051,12 @@ function updateRain(dt){
     rain.spawnT += dt;
     while (rain.spawnT >= 1.1){ rain.spawnT -= 1.1; spawnRainCrystal(); }
     updateRainChip();
-    if (rain.tLeft <= 0) endRain();
+    if (rain.tLeft <= 0){
+      // fim NATURAL da chuva (o único caminho que encerra a chuva): a água
+      // lava o chão e pode revelar uma rocha rara — ver iniciarRevelado
+      const revelou = iniciarRevelado();
+      endRain(revelou);
+    }
   } else {
     rain.tNext -= dt;
     if (rain.tNext <= 0 && !eventoAtivo) startRain(); // nunca junto de um evento do vale: a chuva espera ele acabar
@@ -4057,7 +4077,7 @@ let eventoAtivo = null; // { tipo:'veio'|'expedicao', tLeft, rocks:[], mineral, 
    (Nv. 1 Madeira → Ametista · Nv. 2 Pedra → Safira · Nv. 3 Ferro → Rubi ·
    Nv. 4+ → Cristal Solar) — nunca um mineral inalcançável. */
 const RARO_POR_PICARETA = ['ametista', 'safira', 'rubi', 'solar', 'solar', 'solar'];
-const mineralRaroAcessivel = () => RARO_POR_PICARETA[S.up.picareta] || 'ametista';
+const mineralRaroAcessivel = () => RARO_POR_PICARETA[Math.min(S.up.picareta, 5)] || 'solar';
 /* Lugar livre para eventos: vale aberto (x -58..58, z -40..56), longe da
    barraca/loja/quadro (6u), do nascimento (6u), dos portões (7u), dos
    centros de veio (8u), dos baús e moradores (4u) e de qualquer outro
@@ -4226,6 +4246,90 @@ function updateEventos(dt){
     eventos.tNext = rand(300, 480); // a rodada é consumida mesmo se for pulada
     if (!rain.active) dispararEvento(); // nunca junto com a Chuva de Cristais
   }
+}
+
+/* ---------------- Rocha Revelada pela Chuva ----------------
+   Quando a Chuva de Cristais termina sozinha (fim natural em updateRain —
+   nunca num encerrar manual), a chuva lava o chão e expõe UMA rocha rara
+   com anel dourado por 120 s. Sistema transitório como os eventos: NÃO
+   entra no save e NÃO entra em eventosAtivos (não bloqueia o agendador de
+   eventos). O mineral é o mais raro que a picareta ATUAL quebra
+   (mineralRaroAcessivel — nunca inalcançável), a posição sai da mesma
+   função dos eventos (acharLugarEvento) e a rocha NUNCA guarda núcleo,
+   como a da expedição. Quebrar paga só os fragmentos da rocha rara — o
+   prêmio É a rocha, sem bônus extra em moedas e sem XP extra. */
+const REVELADO_DURACAO = 120;
+let reveladoAtivo = null; // { tLeft, rock, visuals }
+function iniciarRevelado(){
+  if (reveladoAtivo) return false; // guarda: já há uma revelada ativa — nunca duas
+  const s = acharLugarEvento();
+  if (!s) return false; // sem lugar livre: a chuva passa sem revelar nada
+  const mineral = mineralRaroAcessivel();
+  const dep = makeDeposit(mineral, s[0], s[1], 'campo', false, false, false, false, true); // temporario: rocha revelada nunca endurece
+  dep.evento = 'revelado';
+  dep.nucleo = null; // NUNCA tem núcleo, como a expedição
+  const grp = new THREE.Group();
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(1.7, 2.15, 40),
+    new THREE.MeshBasicMaterial({ color:0xf2d06b, transparent:true, opacity:.35, depthWrite:false, side:THREE.DoubleSide })
+  );
+  ring.rotation.x = -Math.PI / 2; ring.position.y = .06; grp.add(ring);
+  grp.position.set(s[0], 0, s[1]); scene.add(grp);
+  reveladoAtivo = { tLeft: REVELADO_DURACAO, rock: dep, visuals: grp };
+  mostrarChipRevelado();
+  return true;
+}
+function mostrarChipRevelado(){
+  $('texto-revelado').textContent = '💧 Rocha revelada';
+  $('chip-revelado').style.display = 'block';
+  atualizarChipRevelado();
+}
+function atualizarChipRevelado(){
+  if (reveladoAtivo) $('tempo-revelado').textContent = Math.max(0, Math.ceil(reveladoAtivo.tLeft));
+}
+function esconderChipRevelado(){
+  $('chip-revelado').style.display = 'none';
+}
+/* Limpa a revelada: tira o anel e o chip e zera o estado. A rocha em si é
+   removida por quem chama — na quebra, o fim do breakRock (rocha de evento
+   sai do mundo); no fim do tempo, o encerrarRevelado; no reset, o
+   resetarRevelado. */
+function limparRevelado(){
+  if (!reveladoAtivo) return;
+  if (reveladoAtivo.visuals) scene.remove(reveladoAtivo.visuals);
+  reveladoAtivo = null;
+  esconderChipRevelado();
+}
+/* A rocha revelada foi quebrada: conta a estatística (missão m35), a
+   conquista a35 e a meta diária d-revelado-1. Devolve os nomes das metas
+   diárias concluídas nesta quebra — o toast da quebra (no breakRock) é
+   quem revela qual era o mineral. */
+function completarRevelado(){
+  S.stats.rochasReveladas = (S.stats.rochasReveladas||0) + 1;
+  const nomes = avancarDiaria('revelado', null, 1);
+  unlockAch('a35');
+  limparRevelado();
+  return nomes;
+}
+/* Os 120 s acabaram sem quebrar: a rocha afunda de volta na terra. */
+function encerrarRevelado(){
+  if (!reveladoAtivo) return;
+  const rock = reveladoAtivo.rock;
+  limparRevelado();
+  if (rock && rock.alive) removerRochaEvento(rock);
+  toast('💧 A rocha revelada afundou de volta na terra…');
+}
+function atualizarRevelado(dt){
+  if (!reveladoAtivo) return;
+  reveladoAtivo.tLeft -= dt;
+  atualizarChipRevelado();
+  if (reveladoAtivo.tLeft <= 0) encerrarRevelado();
+}
+/* Zera a revelada ao começar o jogo (chamada no início da partida, junto
+   do estado transitório da chuva e dos eventos). */
+function resetarRevelado(){
+  if (reveladoAtivo && reveladoAtivo.rock && reveladoAtivo.rock.alive) removerRochaEvento(reveladoAtivo.rock);
+  limparRevelado();
 }
 
 /* ---------------- Mineração ---------------- */
@@ -4585,6 +4689,13 @@ function breakRock(dep){
     nomesDiaria = []; // idem: aviso já dado no toast da expedição
     limparEventoAtivo();
   }
+  if (dep.evento === 'revelado' && reveladoAtivo){
+    // rocha revelada pela chuva: o prêmio É a rocha rara — sem bônus em
+    // moedas e sem XP extra; o toast da quebra é quem diz qual era o mineral
+    nomesDiaria = nomesDiaria.concat(completarRevelado());
+    toast('💧 Rocha revelada quebrada! Era ' + MINERALS[dep.mineral].nome + '!' + sufixoDiaria(nomesDiaria) + comboSufixo, true);
+    nomesDiaria = []; // idem: aviso já dado no toast da revelada
+  }
   if (dropSorte){
     // drop de sorte: +1 fragmento do mineral um degrau mais raro, pelo
     // mesmo pipeline do núcleo (mesma geometria, mesmo voo balístico)
@@ -4660,6 +4771,26 @@ function updateDetector(dt){
       if (beepT <= 0){ sndBeep(proxE > .55); beepT = .28 + (1 - proxE) * 1.3; }
       return;
     }
+  }
+  /* Rocha revelada ativa: o detector aponta para ela, ignorando o alcance
+     normal e SEM dizer o mineral. Prioridade: expedição > revelada >
+     depósito mais próximo. As barras são calculadas contra 85u, como na
+     expedição. */
+  if (reveladoAtivo && reveladoAtivo.rock && reveladoAtivo.rock.alive){
+    const rockR = reveladoAtivo.rock;
+    const distR = Math.hypot(player.position.x - rockR.x, player.position.z - rockR.z);
+    const proxR = Math.max(0, 1 - distR / 85);
+    const barsR = $('detbars').children;
+    let litR = Math.max(1, Math.ceil(proxR * 5));
+    if (S.up.detector === 0) litR = Math.min(litR, 3);
+    for (let i = 0; i < barsR.length; i++) barsR[i].className = i < litR ? 'on' : '';
+    const glR = Math.max(0, Math.min(3, Math.ceil(proxR * 3)));
+    $('detdist').textContent = '📡 💧 Rocha revelada a ' + Math.round(distR) + 'm ' + '▮'.repeat(glR) + '▯'.repeat(3 - glR);
+    const angR = Math.atan2(rockR.x - player.position.x, rockR.z - player.position.z);
+    $('detarrow').style.transform = 'rotate(' + ((camYaw - angR) * 180/Math.PI - 90 + 360) % 360 + 'deg)';
+    beepT -= dt;
+    if (beepT <= 0){ sndBeep(proxR > .55); beepT = .28 + (1 - proxR) * 1.3; }
+    return;
   }
   let best = null, bd = 1e9;
   for (const d of deposits){
@@ -5828,6 +5959,7 @@ const ESTATISTICAS_DETALHES = [
   { campo:'abaloQuebradas', icone:'🌋', rotulo:'Rochas do abalo' },
   { campo:'veiosRarosCompletos', icone:'⭐', rotulo:'Veios raros' },
   { campo:'expedicoesCompletas', icone:'❓', rotulo:'Expedições' },
+  { campo:'rochasReveladas', icone:'💧', rotulo:'Rochas reveladas' },
   { campo:'vendidoItens', icone:'🛒', rotulo:'Minerais vendidos' },
   { campo:'maiorVenda', icone:'🏆', rotulo:'Maior venda' },
   { campo:'travadas', icone:'🔒', rotulo:'Rochas travadas' },
@@ -6016,6 +6148,7 @@ function renderMenu(b){
     '<p>⛏️ <b>Segure MINERAR</b> perto de uma rocha: cada golpe tira resistência, a rocha quebra soltando fragmentos. Ande sobre eles para coletar.</p>' +
     '<p>💰 <b>Vender</b>: só com o Bento 🧑‍🌾 na barraca 💰 do centro do Vale (ganha +10%) · compre melhorias só na <b>Loja</b> 🛒 da praça.</p>' +
     '<p>🎓 <b>Novo por aqui?</b> O tutorial guia os primeiros passos. 🎁 Baús escondidos guardam tesouros — procure entre as pedras. 🗣️ Os moradores do Vale têm missões — fale com eles! 💎 Complete coleções no catálogo para ganhar prêmios. 🌋 Eventos agitam o vale — chuva, abalos, veios raros e sinais misteriosos!</p>' +
+    '<p>💧 Quando a chuva passa, ela revela uma rocha rara — o detector aponta o caminho!</p>' +
     '<div class="secttl">📊 Estatísticas</div>' +
     '<p>🪨 Rochas quebradas: <b>' + S.stats.rochas + '</b> · 💎 Fragmentos coletados: <b>' + S.stats.coletados + '</b> · 🪙 Moedas ganhas vendendo: <b>' + S.stats.vendidoMoedas + '</b></p>' +
     '<p>🌋 Rochas de abalo quebradas: <b>' + (S.stats.abaloQuebradas||0) + '</b> · 🌟 Veios raros completos: <b>' + (S.stats.veiosRarosCompletos||0) + '</b> · 🗺️ Expedições completas: <b>' + (S.stats.expedicoesCompletas||0) + '</b></p>' +
@@ -7122,6 +7255,7 @@ function animate(t){
   updateTutorial(tempoJogo);
   if (!panelOpen) updateRain(dt); // o relógio da chuva só anda com o jogo rodando (sem pausa/menu)
   if (!panelOpen) updateEventos(dt); // idem o agendador de eventos do vale
+  if (!panelOpen) atualizarRevelado(dt); // idem o relógio da rocha revelada pela chuva
 
   /* --- câmera em terceira pessoa --- */
   const dist = 10.5, h = 3.4 + camPitch*5;
@@ -7177,7 +7311,7 @@ function hideStart(){
   $('hud').style.display = 'block';
   $('touch').style.display = 'block';
 }
-$('btnplay').addEventListener('click', () => { audio(); hideStart(); started = true; maybeStartTutorial(); toast('⛏ Bem-vindo ao Vale dos Cristais! Quebre sua primeira rocha.', true); if (S.tutorialConcluido) toast('💎 Depósitos gigantes brilham com um feixe dourado no Vale!', true); });
+$('btnplay').addEventListener('click', () => { audio(); hideStart(); started = true; resetarRevelado(); maybeStartTutorial(); toast('⛏ Bem-vindo ao Vale dos Cristais! Quebre sua primeira rocha.', true); if (S.tutorialConcluido) toast('💎 Depósitos gigantes brilham com um feixe dourado no Vale!', true); });
 $('btnload').addEventListener('click', () => $('savefile').click());
 $('tutskip').addEventListener('click', () => tutEnd(false));
 
@@ -7233,6 +7367,5 @@ requestAnimationFrame(animate);
 progressoAberturaEm(100, 'Pronto!');
 if (window.__hideSplash) window.__hideSplash(); /* boot concluído: a tela de abertura some com fade */
 </script>
-<script>if ("serviceWorker" in navigator && (location.protocol === "http:" || location.protocol === "https:")) { navigator.serviceWorker.register("sw.js").catch(function(){}); }</script>
 </body>
 </html>
