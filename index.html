@@ -1415,7 +1415,7 @@ function proximoPassoEm(){
   if (invTotal() > 0 && S.stats.vendidoItens === 0){
     const alta = mineralEmAltaEm();
     const temAlta = alta && (S.inv[alta] || 0) > 0;
-    return { texto:'Mineral na mochila! Volte à barraca no centro do Vale (ou abra a mochila) para vender. Na barraca você ganha +10%.',
+    return { texto:'Mineral na mochila! Venda na barraca do Bento, no centro do Vale — lá você ganha +10%.',
       detalhe:'Você carrega ' + invTotal() + ' fragmentos — valem ' + formatarNumero(Math.round(valorNaMochilaEm() * 1.1)) + ' 🪙 na barraca (+10%).' + (temAlta ? ' 🔥 ' + MINERALS[alta].nome + ' em alta hoje (2×)!' : '') };
   }
   if (S.moedas >= UPGRADES.picareta.custos[0] && (S.inv.quartzo||0) >= 5 && S.up.picareta === 0) return { texto:'Você já pode lapidar a Picareta de Quartzo na Bancada de Lapidação 💎 — 5 Quartzos + 50 🪙!',
