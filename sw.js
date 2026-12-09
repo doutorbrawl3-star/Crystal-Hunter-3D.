@@ -9,7 +9,7 @@
 // vendor/) e o layout de arquivo único do GitHub Pages (só index.html +
 // manifest + ícones) — o que não existir é ignorado, sem quebrar a
 // instalação do worker.
-const VERSAO = 21;
+const VERSAO = 22;
 const CACHE = "crystal-hunter-v" + VERSAO;
 
 // Arquivos do jogo, sempre relativos à raiz do app (o escopo do worker é
