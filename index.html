@@ -809,6 +809,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 107, data: '2026-12-09', titulo: 'A coleta tem gesto: o braço alcança o cristal e o corpo abaixa um pouco', onde: 'Coletando um fragmento — ande por cima dele depois de quebrar uma rocha: o braço esquerdo estende para frente e o corpo abaixa no instante da coleta; numa pilha de fragmentos é um só alcance, sem travar o andar nem o golpe' },
   { ciclo: 106, data: '2026-12-09', titulo: 'O andar não teleporta mais: as pernas entram suaves e o corpo balança no passo certo', onde: 'Andando pelo Vale — ao começar a andar as pernas entram aos poucos em vez de saltar para o balanço cheio, ao parar voltam suaves ao repouso, o corpo sobe quando as pernas se cruzam e inclina para frente ao correr' },
   { ciclo: 105, data: '2026-12-09', titulo: 'O golpe da picareta não teleporta mais: o braço volta ao repouso e segura no alto antes de cravar', onde: 'Minerando qualquer rocha — a cada golpe o braço volta do seguimento ao repouso sem salto, sobe, segura um instante no alto (antecipação) e desce cravando; o impacto continua caindo no mesmo instante do dano' },
   { ciclo: 104, data: '2026-12-09', titulo: 'Lenda do Vale: o feito final — complete as 35 missões', onde: 'No Quadro de Missões — a missão Lenda do Vale (1.500 🪙 + 300 XP) e a conquista 👑 esperam quem completar as 35 missões; o próximo passo agora aponta para ela' },
@@ -3967,6 +3968,9 @@ function collectFragment(f){
   S.descoberto[k] = true;
   if (first) S.descobertoEm[k] = hojeISO(); // data da 1ª descoberta (catálogo)
   f.vooMochila = 0; f.inicioVoo = { x: f.mesh.position.x, y: f.mesh.position.y, z: f.mesh.position.z }; f.flying = false; f.rainFall = false;
+  // ciclo 107: dispara o gesto de coleta — só se o gesto anterior já terminou,
+  // para uma pilha de fragmentos virar um só alcance e não um tremor de braço
+  if (coletaT >= COLETA_DUR_EM) coletaT = 0;
   sndPick(); gainXP(Math.round(MINERALS[k].xp/3));
   agregadoColetaEm = agregarColetaEm(agregadoColetaEm, k, Date.now());
   feed(textoToastColetaEm(agregadoColetaEm, MINERALS[k].nome) + sufixoDiaria(nomesDiaria), MINERALS[k].css, 'coleta:' + k);
@@ -4384,7 +4388,7 @@ function atualizarCombo(dt){
   atualizarChipCombo(false);
 }
 let miningHeld = false, swingT = 0, struckThisSwing = false;
-let swingPeso = 1, armIni = 0, corpoXIni = 0, corpoYIni = 0, wasMining = false, walkPeso = 0, walkAmp = 0; // ciclo 105: mistura de entrada na mineração
+let swingPeso = 1, armIni = 0, corpoXIni = 0, corpoYIni = 0, wasMining = false, walkPeso = 0, walkAmp = 0, coletaT = 1e9; // ciclo 105: mistura de entrada na mineração
 let lockHintAt = 0; // trava anti-spam da dica de mineração bloqueada (Gelo)
 let lockHintMagmaAt = 0; // trava anti-spam da dica de mineração bloqueada (Magma)
 let lockHintAbismoAt = 0; // trava anti-spam da dica de mineração bloqueada (Abismo)
@@ -5480,6 +5484,7 @@ function intensidadeQualidadeEm(q){ return (typeof QUALIDADE_VISUAL_EM[q] === 'n
    só o visual viaja. Em repouso o cristal "respira": a escala pulsa
    1 ± 0,12 no mesmo ritmo da flutuação. */
 const VOO_MOCHILA_EM = { duracao: 0.35, escalaFinal: 0.2, alturaArco: 0.5, burst: 6, respiracao: 0.12 };
+const COLETA_DUR_EM = 0.4;
 /* Progresso linear do voo (0..1); entradas inválidas valem 0, nunca lança. */
 function progressoVooMochilaEm(tempo, duracao){ if (typeof tempo !== 'number' || typeof duracao !== 'number' || !isFinite(tempo) || !isFinite(duracao) || duracao <= 0) return 0; if (tempo <= 0) return 0; if (tempo >= duracao) return 1; return tempo / duracao; }
 /* Curva do voo: g(u)=u² — começo lento, fim forte (25% do caminho na metade do tempo). */
@@ -7034,6 +7039,20 @@ function poseGolpeEm(ph, arco, seg, inc){
   const u = (ph-.75)/.25, e = u*u;
   return { braco: -arco + (arco+seg)*e, corpoX: (.05+.13*e)*inc, corpoY: .1*inc*(1-e) };
 }
+// ciclo 107 (item 41, fatia 41c) — pose pura da coleta: o braço esquerdo
+// alcança o fragmento (0–0,35: saída cúbica até o pico), segura um instante
+// (0,35–0,5) e volta ao repouso (0,5–1: entrada quadrática). Em t=0 e t=1
+// tudo é 0 (repouso), sem salto nas bordas. O braço direito não participa:
+// ele segura a picareta.
+function poseColetaEm(t){
+  if (typeof t !== 'number' || !isFinite(t)) return { bracoE: 0, corpoX: 0, bob: 0 };
+  t = Math.max(0, Math.min(1, t));
+  let k;
+  if (t < .35){ const u = t/.35; k = 1 - Math.pow(1-u, 3); }
+  else if (t < .5){ k = 1; }
+  else { const u = (t-.5)/.5; k = 1 - u*u; }
+  return { bracoE: -.9*k, corpoX: .1*k, bob: -.03*k };
+}
 function animate(t){
   requestAnimationFrame(animate);
   const dtReal = Math.min(.05, (t - lastT)/1000 || .016); lastT = t;
@@ -7084,6 +7103,8 @@ function animate(t){
   atualizarMusica(dt); // a melodia generativa da zona anda com o mesmo dt do jogo: congela no hit-stop e na pausa
 
   /* --- animação do personagem --- */
+  if (coletaT < COLETA_DUR_EM) coletaT += dt;
+  const poseC = poseColetaEm(coletaT / COLETA_DUR_EM);
   if (miningNow){
     // encarar a rocha
     const ang = Math.atan2(target.x - player.position.x, target.z - player.position.z);
@@ -7113,13 +7134,13 @@ function animate(t){
     swingPeso = Math.min(1, swingPeso + dt*12);
     const pose = poseGolpeEm(ph, arco, seg, inc);
     pArmR.rotation.x = armIni*(1-swingPeso) + pose.braco*swingPeso;
-    pBody.rotation.x = corpoXIni*(1-swingPeso) + pose.corpoX*swingPeso;
+    pBody.rotation.x = corpoXIni*(1-swingPeso) + pose.corpoX*swingPeso + poseC.corpoX;
     pBody.rotation.y = corpoYIni*(1-swingPeso) + pose.corpoY*swingPeso;
-    pArmL.rotation.x = .25;
+    pArmL.rotation.x = .25 + poseC.bracoE;
     walkPeso = Math.max(0, walkPeso - dt*6);
     const poseParado = poseAndarEm(walkPhase, walkAmp, 0, walkPeso);
     pLegL.rotation.x = poseParado.pernaE; pLegR.rotation.x = poseParado.pernaD;
-    pBody.position.y = poseParado.bob;
+    pBody.position.y = poseParado.bob + poseC.bob;
     target.group.position.y = Math.max(0, target.group.position.y - dt*1.4);
   } else {
     swingT = 0; struckThisSwing = false; wasMining = false;
@@ -7136,10 +7157,10 @@ function animate(t){
       walkAmp += (Math.min(.75, .3 + speedNow*.06) - walkAmp) * Math.min(1, dt*10);
       const poseA = poseAndarEm(walkPhase, walkAmp, Math.min(1, speedNow/13.77), walkPeso);
       pLegL.rotation.x = poseA.pernaE; pLegR.rotation.x = poseA.pernaD;
-      pArmL.rotation.x = poseA.bracoE;
+      pArmL.rotation.x = poseA.bracoE + poseC.bracoE;
       armTarget = holding ? -1.2 + Math.sin(walkPhase*2)*.15 : poseA.pernaE*.8;
-      pBody.position.y = poseA.bob;
-      leanTarget = poseA.inclinacao;
+      pBody.position.y = poseA.bob + poseC.bob;
+      leanTarget = poseA.inclinacao + poseC.corpoX;
     } else {
       // ciclo 106: ao parar, o peso do andar desce e as pernas voltam
       // suaves ao repouso; a respiração entra aos poucos enquanto o
@@ -7147,10 +7168,10 @@ function animate(t){
       walkPeso = Math.max(0, walkPeso - dt*6);
       const poseA = poseAndarEm(walkPhase, walkAmp, 0, walkPeso);
       pLegL.rotation.x = poseA.pernaE; pLegR.rotation.x = poseA.pernaD;
-      pArmL.rotation.x = poseA.bracoE;
+      pArmL.rotation.x = poseA.bracoE + poseC.bracoE;
       armTarget = holding ? -1.2 : 0;
-      pBody.position.y = poseA.bob + Math.sin(tempoJogo*.002)*.03*(1-walkPeso);
-      leanTarget = 0;
+      pBody.position.y = poseA.bob + Math.sin(tempoJogo*.002)*.03*(1-walkPeso) + poseC.bob;
+      leanTarget = poseC.corpoX;
     }
     pArmR.rotation.x += (armTarget - pArmR.rotation.x) * blend;
     pBody.rotation.x += (leanTarget - pBody.rotation.x) * blend;
