@@ -1291,7 +1291,7 @@ function verificarColecoes(silencioso){
 /* Data de hoje no formato AAAA-MM-DD (mesma convenção da data de 1ª
    descoberta do catálogo). O reset acontece à meia-noite UTC — 21h em
    Brasília. */
-function hojeISO(){ return new Date().toISOString().slice(0,10); }
+function hojeISO(d){ d = d || new Date(); var m = d.getMonth()+1, dia = d.getDate(); return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(dia<10?'0':'')+dia; }
 /* Sorteio determinístico das 3 metas do dia: a MESMA data sempre sorteia
    as MESMAS metas (hash da data + mulberry32 + Fisher-Yates), então o
    jogador pode fechar e reabrir o jogo sem trocar os desafios. */
@@ -3728,7 +3728,7 @@ function collectFragment(f){
   }
   const first = !S.descoberto[k];
   S.descoberto[k] = true;
-  if (first) S.descobertoEm[k] = new Date().toISOString().slice(0,10); // data da 1ª descoberta (catálogo)
+  if (first) S.descobertoEm[k] = hojeISO(); // data da 1ª descoberta (catálogo)
   f.vooMochila = 0; f.inicioVoo = { x: f.mesh.position.x, y: f.mesh.position.y, z: f.mesh.position.z }; f.flying = false; f.rainFall = false;
   sndPick(); gainXP(Math.round(MINERALS[k].xp/3));
   agregadoColetaEm = agregarColetaEm(agregadoColetaEm, k, Date.now());
