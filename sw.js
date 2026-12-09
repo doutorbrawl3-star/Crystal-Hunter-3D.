@@ -9,7 +9,7 @@
 // vendor/) e o layout de arquivo único do GitHub Pages (só index.html +
 // manifest + ícones) — o que não existir é ignorado, sem quebrar a
 // instalação do worker.
-const VERSAO = 18;
+const VERSAO = 20;
 const CACHE = "crystal-hunter-v" + VERSAO;
 
 // Arquivos do jogo, sempre relativos à raiz do app (o escopo do worker é
@@ -20,6 +20,10 @@ const NUCLEO = [
   "./style.css",
   "./manifest.json",
   "./vendor/three-r128.min.js",
+  "./fonts/chakra-petch-500.woff2",
+  "./fonts/chakra-petch-600.woff2",
+  "./fonts/chakra-petch-700.woff2",
+  "./fonts/rubik-400-700.woff2",
   "./js/dados.js",
   "./js/logica.js",
   "./js/save.js",
