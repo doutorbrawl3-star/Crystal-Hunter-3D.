@@ -764,9 +764,10 @@ const MISSIONS = [
   { id:'m33', nome:'Em ritmo de picareta', desc:'Acerte 20 golpes seguidos sem parar 6 s — o combo some se você ficar sem golpear.', meta:20, tipo:'combo', recompensa:{moedas:350, xp:60} },
   { id:'m34', nome:'Ferramenta do vazio', desc:'Lapide a Picareta do Vazio (Nv. 10) na Bancada de Lapidação — a última picareta do Vale.', meta:10, tipo:'picareta', recompensa:{moedas:800, xp:150} },
   { id:'m35', nome:'Rocha revelada', desc:'Quebre 3 rochas reveladas pela chuva', meta:3, tipo:'revelado', recompensa:{moedas:350, xp:60} },
-  { id:'m36', nome:'Lenda do Vale', desc:'Complete as 37 missões do Quadro de Missões — o feito final do Vale.', meta:37, tipo:'missoes', recompensa:{moedas:1500, xp:300} },
+  { id:'m36', nome:'Lenda do Vale', desc:'Complete as 38 missões do Quadro de Missões — o feito final do Vale.', meta:38, tipo:'missoes', recompensa:{moedas:1500, xp:300} },
   { id:'m37', nome:'No ponto fraco', desc:'Acerte 25 golpes no ponto fraco da rocha — o brilho dourado na lateral dela marca o lado fraco; contorne a rocha e mine por ali.', meta:25, tipo:'pontofraco', recompensa:{moedas:400, xp:80} },
-  { id:'m38', nome:'Despertar o Guardião', desc:'Derrote o Guardião Ancestral na Mina Ancestral — ele dorme até o primeiro golpe e se regenera enquanto você não bate; o ponto fraco dourado é o que mantém o seu dano acima da regeneração dele.', meta:1, tipo:'guardiao', recompensa:{moedas:500, xp:100} }
+  { id:'m38', nome:'Despertar o Guardião', desc:'Derrote o Guardião Ancestral na Mina Ancestral — ele dorme até o primeiro golpe e se regenera enquanto você não bate; o ponto fraco dourado é o que mantém o seu dano acima da regeneração dele.', meta:1, tipo:'guardiao', recompensa:{moedas:500, xp:100} },
+  { id:'m39', nome:'Colecionador do Vale', desc:'Doe 5 minerais diferentes para a Galeria do Nico, na praça — cada doação acende uma vitrine para sempre.', meta:5, tipo:'galeria', recompensa:{moedas:500, xp:100} }
 ];
 /* Metas diárias: todo dia o jogo sorteia 3 desafios desta tabela (sorteio
    determinístico pela data — ver sortearMetasDiarias) e eles aparecem no
@@ -823,14 +824,16 @@ const ACHIEVEMENTS = [
   { id:'a33', icone:'💡', nome:'Luz nas profundezas', desc:'Quebre uma rocha no escuro de uma região.', tipo:'escuro', alvo:1 },
   { id:'a34', icone:'🔥', nome:'Em ritmo!', desc:'Acerte 10 golpes seguidos sem parar — o combo está no ar.', tipo:'combo', alvo:10 },
   { id:'a35', icone:'💧', nome:'Tesouro da chuva', desc:'Quebre uma rocha revelada pela chuva.', tipo:'revelado', alvo:1 },
-  { id:'a36', icone:'👑', nome:'Lenda do Vale', desc:'Complete as 37 missões do Quadro de Missões.', tipo:'missoes', alvo:37 },
-  { id:'a37', icone:'🗿', nome:'Caçador de guardiões', desc:'Derrote o Guardião Ancestral na Mina Ancestral.', tipo:'guardiao', alvo:1 }
+  { id:'a36', icone:'👑', nome:'Lenda do Vale', desc:'Complete as 38 missões do Quadro de Missões.', tipo:'missoes', alvo:38 },
+  { id:'a37', icone:'🗿', nome:'Caçador de guardiões', desc:'Derrote o Guardião Ancestral na Mina Ancestral.', tipo:'guardiao', alvo:1 },
+  { id:'a38', icone:'🏛️', nome:'Galeria completa', desc:'Doe os 10 minerais para a Galeria do Nico e acenda todas as vitrines.', tipo:'galeria', alvo:10 }
 ];
 
 /* Novidades: o que mudou em cada atualização, a mais nova primeiro.
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 118, data: '2026-12-09', titulo: 'Geodos e a Galeria do Colecionador: quebre rochas, abra geodos na Bancada e acenda as vitrines da praça', onde: 'Em todo o Vale — as rochas às vezes deixam um geodo fechado no chão; colete, abra na Bancada de Lapidação e revele o mineral dentro; na praça, ao lado do Nico, doe 1 fragmento de cada mineral para a Galeria e acenda as 10 vitrines (marcos com prêmio aos 3, 6 e 10)' },
   { ciclo: 117, data: '2026-12-09', titulo: 'O Guardião Ancestral despertou na Mina Ancestral — o primeiro chefe do Vale', onde: 'Na Mina Ancestral, a sudeste — procure o feixe dourado no fundo da mina (58, 67): o guardião dorme até o primeiro golpe e se regenera enquanto você não bate; quebre-o para ganhar 1.500 🪙, 250 XP e fragmentos bônus, e ele volta em 10 minutos' },
   { ciclo: 116, data: '2026-12-09', titulo: 'Ponto fraco da rocha: mine do lado dourado e o golpe dá o dobro do dano', onde: 'Em qualquer rocha do Vale — o brilho dourado na lateral marca o lado fraco; contorne a rocha e mine por ali; a cada acerto o ponto fraco muda de lado. A missão No ponto fraco (Quadro) pede 25 acertos' },
   { ciclo: 115, data: '2026-12-09', titulo: 'Escolha o que vender: a barraca do Bento agora vende só o que você marcar', onde: 'Na barraca do Bento, na praça — abra a venda e marque por mineral (e por quantidade) o que vai: o resto fica na mochila; a alta do dia (2×) e os +10% da barraca valem por mineral vendido' },
@@ -908,7 +911,8 @@ const NPCS = [
     falas:[
       'Eu coleciono minerais! Traga Ametistas que eu pago bem — e olha o catálogo na mochila. 🔷',
       'Cada mineral tem sua história. O Solar só nasce no fundo da mina… ☀️',
-      'Um dia completo minha coleção. Falta tão pouco — e você pode ajudar! ✨'
+      'Um dia completo minha coleção. Falta tão pouco — e você pode ajudar! ✨',
+      'A Galeria é minha! Doe um fragmento de cada mineral e as vitrines acendem — e tem marco com prêmio a cada 3, 6 e 10 doações! 🏛️'
     ] }
 ];
 
@@ -919,6 +923,8 @@ function freshState(){
     inv:{}, descoberto:{}, descobertoEm:{}, colecoes:{},
     up:{ picareta:0, mochila:0, detector:0, capacete:0, botas:0, luvas:0, ima:0, broca:0 },
     missoesResgatadas:{}, conquistas:{},
+    geodos:0, // geodos fechados esperando abertura na Bancada (ciclo 118) — não ocupam espaço na mochila
+    galeria:{}, marcosGaleria:{}, // Galeria do Colecionador (ciclo 118): mineral→true doado; marcos de 3/6/10 já pagos
     lapidacao:null,
     picaretas:{}, // mapa nível → registro da lapidação de cada picareta fabricada (ciclo 93); S.lapidacao segue como espelho da picareta na mão
     estacao:{ lapidadas:0, nivel:1 }, // nível da Bancada de Lapidação (21d): sobe por picaretas lapidadas e libera slots de tempero
@@ -929,7 +935,7 @@ function freshState(){
     guardiao:{ derrotas:0, quebradoEm:null }, // Guardião Ancestral (ciclo 117): derrotas no save e o instante da última quebra — o respawn é por relógio real (10 min), como o canteiro
     npcs:{},
     canteiro:[null, null, null], // Canteiro de Cristais (ciclo 114): 3 vagas da praça — null = vazia; plantada = { mineral, plantadoEm }
-    stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, travadas:0, afinidades:0, bausAbertos:0, abaloQuebradas:0, veiosRarosCompletos:0, expedicoesCompletas:0, rochasReveladas:0, segredosQuebrados:0, guardioes:0, criticos:0, escuros:0, maiorCombo:0, maiorVenda:0, dropsSorte:0, porMineral:{} },
+    stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, travadas:0, afinidades:0, bausAbertos:0, abaloQuebradas:0, veiosRarosCompletos:0, expedicoesCompletas:0, rochasReveladas:0, segredosQuebrados:0, guardioes:0, criticos:0, escuros:0, maiorCombo:0, maiorVenda:0, dropsSorte:0, geodosAbertos:0, porMineral:{} },
     tutorialConcluido:false,
     som:true,
     config:{ qualidadeAuto:true, mostrarFps:false, ordemMochila:'raridade' }
@@ -1363,7 +1369,7 @@ function refreshHUD(){
   $('bagcount').textContent = invTotal()+'/'+capacidade();
   const anyMission = MISSIONS.some(m => !S.missoesResgatadas[m.id] && missionProgress(m) >= m.meta) ||
     (S.diarias && S.diarias.metas.some(m => m.concluida && !m.resgatada));
-  if (missoesConcluidasEm() >= 37) unlockAch('a36'); // a conquista Lenda do Vale destrava quando a 37ª missão completa; refreshHUD roda após cada ação e unlockAch é idempotente, sem spam nem custo extra
+  if (missoesConcluidasEm() >= 38) unlockAch('a36'); // a conquista Lenda do Vale destrava quando a 38ª missão completa; refreshHUD roda após cada ação e unlockAch é idempotente, sem spam nem custo extra
   $('misbdg').style.display = anyMission ? 'flex' : 'none';
   const sesEm = sessaoAtualEm();
   const chaveSessaoEm = sesEm.moedas + '|' + (sesEm.moedas > 0 ? '1' : '0');
@@ -1418,6 +1424,7 @@ function missionProgress(m){
   if (m.tipo==='critico') return S.stats.criticos||0;
   if (m.tipo==='pontofraco') return S.stats.pontoFraco||0;
   if (m.tipo==='catalogo') return Object.keys(S.descoberto).length;
+  if (m.tipo==='galeria') return Object.keys(S.galeria||{}).length; // nº atual de minerais doados à Galeria do Nico (ciclo 118)
   if (m.tipo==='escuro') return S.stats.escuros||0;
   if (m.tipo==='combo') return S.stats.maiorCombo||0;
   return 0;
@@ -1615,9 +1622,11 @@ function proximoPassoEm(){
     detalhe:'Coleção ' + colecao + ' — o Solar vale ' + formatarNumero(MINERALS.solar.valor) + ' 🪙.' };
   if (!S.descoberto.vazio) return { texto:'Explore a câmara secreta da mina em busca do Cristal do Vazio 🌑 — o mineral mais valioso do Vale.',
     detalhe:'Coleção ' + colecao + ' — o Vazio vale ' + formatarNumero(MINERALS.vazio.valor) + ' 🪙.' };
-  if (missoesConcluidasEm() < 37) return { texto:'Complete as missões do Quadro de Missões — a Lenda do Vale espera quem fizer as 37. 👑',
-    detalhe:'Missões ' + missoesConcluidasEm() + '/37 — resgate as concluídas no Quadro.' };
-  return { texto:'Lenda do Vale! Você completou as 37 missões do Quadro. 👑',
+  if (Object.keys(S.galeria||{}).length < 10) return { texto:'Doe um fragmento de cada mineral para a Galeria do Nico 🏛️ — as vitrines da praça acendem e pagam marcos.',
+    detalhe:'Galeria ' + Object.keys(S.galeria||{}).length + '/10 — doe na praça, perto do Nico.' };
+  if (missoesConcluidasEm() < 38) return { texto:'Complete as missões do Quadro de Missões — a Lenda do Vale espera quem fizer as 38. 👑',
+    detalhe:'Missões ' + missoesConcluidasEm() + '/38 — resgate as concluídas no Quadro.' };
+  return { texto:'Lenda do Vale! Você completou as 38 missões do Quadro. 👑',
     detalhe:'Coleção 10/10 — todas as missões feitas. O Vale é seu, caçador. ⛏️' };
 }
 /* O HTML do cartão do próximo passo — uma só função para o Quadro e o
@@ -1738,6 +1747,41 @@ const CANTEIRO_EM = {
   pulsoPeriodoMs: 2400,
   pulsoAmp: 0.08
 };
+
+/* ============================================================
+   GALERIA DO COLECIONADOR (ciclo 118)
+   Na praça, ao lado do Nico (o Colecionador, em -8, 16): 10
+   vitrines em duas fileiras de 5 pedestais, na ordem do
+   catálogo (ORDEM_MIN — Quartzo na 1ª, Vazio na última).
+   Doar 1 fragmento de um mineral acende a vitrine dele para
+   sempre (S.galeria) e os marcos de 3/6/10 doações pagam
+   moedas + XP uma única vez por save (S.marcosGaleria).
+   Sem luz nova: a vitrine acende só pelo material emissivo.
+   ============================================================ */
+const GALERIA_EM = {
+  posicoes: [[-20,13],[-18,13],[-16,13],[-14,13],[-12,13],[-20,19],[-18,19],[-16,19],[-14,19],[-12,19]], // (x, z) das 10 vitrines — duas fileiras de 5 a oeste do Nico
+  raio: 3.2,           // proximidade do botão de contexto, como os pontos da praça
+  marcos: [[3, 200, 40], [6, 500, 100], [10, 1200, 250]] // [doações, moedas, xp] — pagos uma vez por save
+};
+let galeriaVisuals = []; // { x, z, cristal, cmat } por vitrine, na ordem de ORDEM_MIN
+function totalGaleriaEm(){ return Object.keys(S.galeria || {}).length; }
+/* A cor de cada vitrine segue S.galeria: apagada é o cristal cinza;
+   doada, o cristal ganha a cor do mineral e acende (emissivo dele). */
+function atualizarGaleriaVisual(){
+  for (let i = 0; i < galeriaVisuals.length; i++){
+    const vis = galeriaVisuals[i], k = ORDEM_MIN[i], M = MINERALS[k];
+    if (!vis || !M) continue;
+    if (S.galeria && S.galeria[k]){
+      vis.cmat.color.setHex(M.cor);
+      vis.cmat.emissive.setHex(M.brilho !== undefined ? M.brilho : M.cor);
+      vis.cmat.emissiveIntensity = .55;
+    } else {
+      vis.cmat.color.setHex(0x5a5f66);
+      vis.cmat.emissive.setHex(0x111111);
+      vis.cmat.emissiveIntensity = .2;
+    }
+  }
+}
 function vagaCanteiroValidaEm(vaga){
   return !!(vaga && typeof vaga === 'object' && !Array.isArray(vaga) &&
     typeof vaga.mineral === 'string' && !!MINERALS[vaga.mineral] &&
@@ -1925,6 +1969,54 @@ function renderCanteiroEm(b){
 }
 
 const rand = (a,b) => a + Math.random()*(b-a);
+/* ---------------- Galeria do Colecionador (ciclo 118) ----------------
+   Doar consome 1 fragmento do mineral, acende a vitrine na hora e paga
+   os marcos de 3/6/10 doações uma única vez por save. Completar as 10
+   vitrines desbloqueia a conquista a38. */
+function doarGaleria(k){
+  const M = MINERALS[k];
+  if (!M || S.galeria[k] || (S.inv[k]||0) < 1) return;
+  S.inv[k] -= 1;
+  S.galeria[k] = true;
+  atualizarGaleriaVisual(); // a vitrine acende na hora, sem fechar o painel
+  atualizarMochilaCostasEm();
+  const total = totalGaleriaEm();
+  let marcoPago = null;
+  for (const mc of GALERIA_EM.marcos){
+    if (total >= mc[0] && !S.marcosGaleria[String(mc[0])]){
+      S.marcosGaleria[String(mc[0])] = true;
+      S.moedas += mc[1];
+      marcoPago = mc;
+      gainXP(mc[2]); // pelo caminho central: subir de nível abre os portões na hora
+    }
+  }
+  if (total >= 10) unlockAch('a38'); // a conquista destrava na doação que completa as 10 vitrines
+  if (marcoPago) toast('🏛️ Marco da Galeria: ' + marcoPago[0] + ' doações! +' + marcoPago[1] + ' 🪙 +' + marcoPago[2] + ' XP', true);
+  else toast('🏛️ Vitrine de ' + M.nome + ' acesa na Galeria! (' + total + '/10)');
+  sndCoin();
+  refreshHUD(); renderPanel(); saveAuto();
+}
+function renderGaleria(b){
+  const total = totalGaleriaEm();
+  let h = '<p style="font-size:14px;color:var(--muted);margin:2px 2px 8px">Galeria do Nico — ' + total + '/10 vitrines acesas.</p>';
+  if (total >= 10) h += '<p style="font-size:14px;margin:2px 2px 12px">Galeria completa! Todas as vitrines acesas.</p>';
+  else {
+    for (const mc of GALERIA_EM.marcos){
+      if (total < mc[0]){ h += '<p style="font-size:14px;margin:2px 2px 12px">Próximo marco: ' + mc[0] + ' doações (+' + mc[1] + ' 🪙 +' + mc[2] + ' XP).</p>'; break; }
+    }
+  }
+  for (const k of ORDEM_MIN){
+    const M = MINERALS[k], doado = !!S.galeria[k], qtd = S.inv[k]||0;
+    h += '<div class="invrow"><span class="dot" style="background:' + (doado ? M.css : '#5a5f66') + ';color:' + (doado ? M.css : '#5a5f66') + '"></span>' +
+         '<span class="nm">' + M.nome + '<small>' + (doado ? 'Vitrine acesa 🏛️' : 'Você tem ' + qtd + ' fragmento' + (qtd === 1 ? '' : 's')) + '</small></span>';
+    if (doado) h += '<span class="qt">✓</span>';
+    else h += '<button class="buybtn" data-doar="' + k + '" ' + (qtd > 0 ? '' : 'disabled') + ' style="width:auto;padding:8px 14px">🏛️ DOAR</button>';
+    h += '</div>';
+  }
+  b.innerHTML = h;
+  b.querySelectorAll('[data-doar]').forEach(btn => btn.onclick = () => doarGaleria(btn.dataset.doar));
+}
+
 function mat(cor, opts){ return new THREE.MeshStandardMaterial(Object.assign({ color:cor, roughness:.85, metalness:.05 }, opts||{})); }
 
 function textSign(texto, corFundo, corTexto, w){
@@ -2966,6 +3058,33 @@ function buildWorld(){
     g.position.copy(BOARD_POS); g.rotation.y = .15; scene.add(g);
     addObstacle(BOARD_POS.x, BOARD_POS.z, 1.6);
   })();
+
+  /* ----- galeria do colecionador (ciclo 118): 10 vitrines em duas
+     fileiras de 5 pedestais a oeste do Nico, um cristal em cima de
+     cada uma e a placa 🏛️ GALERIA atrás — apagada nasce cinza e a
+     doação acende na cor do mineral (atualizarGaleriaVisual).
+     Nenhuma luz nova: só material emissivo ----- */
+  galeriaVisuals = GALERIA_EM.posicoes.map(v => {
+    const g = new THREE.Group();
+    const pedestal = new THREE.Mesh(new THREE.BoxGeometry(.9, 1, .9), mat(0x6e6257));
+    pedestal.position.y = .5; pedestal.castShadow = true; g.add(pedestal);
+    const cmat = new THREE.MeshStandardMaterial({ color:0x5a5f66, roughness:.2, metalness:.1, emissive:0x111111, emissiveIntensity:.2 });
+    const cristal = new THREE.Mesh(new THREE.OctahedronGeometry(.32), cmat);
+    cristal.scale.y = 1.6; cristal.position.y = 1.35; cristal.castShadow = true; g.add(cristal);
+    g.position.set(v[0], 0, v[1]); scene.add(g);
+    addObstacle(v[0], v[1], .6);
+    return { x: v[0], z: v[1], cristal: cristal, cmat: cmat };
+  });
+  (function galeriaSign(){
+    const sign = textSign('🏛️ GALERIA', '#3a2b52', '#ffe9b0', 5.2);
+    sign.position.set(-16, 2.6, 10.6); scene.add(sign);
+    const postM = mat(0x5d3d20);
+    [[-18.4],[-13.6]].forEach(p => {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(.18, 2.6, .18), postM);
+      post.position.set(p[0], 1.3, 10.6); scene.add(post);
+    });
+  })();
+  atualizarGaleriaVisual();
 
   /* ----- portões das regiões futuras (bloqueadas) ----- */
   const gates = [
@@ -4195,6 +4314,7 @@ function spawnDeposits(){
       if (Math.hypot(x-SHOP_POS.x, z-SHOP_POS.z) < 8) continue;
       if (Math.hypot(x-LAPID_POS.x, z-LAPID_POS.z) < 6) continue;
       if (CANTEIRO_EM.vagas.some(v => Math.hypot(x-v[0], z-v[1]) < CANTEIRO_EM.excluir)) continue; // nem em cima do canteiro (ciclo 114)
+      if (GALERIA_EM.posicoes.some(v => Math.hypot(x-v[0], z-v[1]) < 2)) continue; // nem em cima das vitrines da Galeria (ciclo 118)
       if (Math.hypot(x-BOARD_POS.x, z-BOARD_POS.z) < 6) continue;
       if (Math.hypot(x-LAGOA.x, z-LAGOA.z) < 8) continue; // nada nasce dentro da lagoa (ciclo 99)
       if (Math.hypot(x, z-26) < 6) continue;
@@ -4363,6 +4483,12 @@ function updateShardsEm(dt){ for (const s of shardsEm){ if (s.vida <= 0) continu
 
 /* ---------------- Fragmentos coletáveis ---------------- */
 const fragGeo = new THREE.OctahedronGeometry(.3);
+/* Geodos (ciclo 118): a chance de um geodo fechado cair ao quebrar uma
+   rocha, por mineral DELA — sorteio independente do drop de sorte (os
+   dois podem cair na mesma quebra). O geodo é um octaedro cinza maior
+   que o fragmento comum e usa o mesmo pipeline de fragmentos. */
+const GEODO_CHANCE = { quartzo:.06, ametista:.08, safira:.10, rubi:.12, gelo:.12, magma:.14, abismo:.14, solar:.16, ancestral:.16, vazio:.20 };
+const geodoGeo = new THREE.OctahedronGeometry(.4);
 function spawnFragments(dep){
   const M = MINERALS[dep.mineral];
   const n = dep.guardiao ? (M.fragmentos || (3 + (Math.random()*2|0))) * 3 + GUARDIAO_EM.fragmentosBonus : dep.mestre ? (M.fragmentos || (3 + (Math.random()*2|0))) * 3 : dep.giant ? rand(6, 8)|0 : (M.fragmentos || (3 + (Math.random()*2|0))); // o mestre solta 3× os fragmentos do mineral; o guardião, 3× a base + o bônus da tabela (5 × 3 + 5 = 20)
@@ -4378,12 +4504,36 @@ function spawnFragments(dep){
   }
   return n;
 }
+/* O geodo fechado cai no chão como um fragmento cinza: mesmo voo
+   balístico, mesmo repouso e mesmo voo até a mochila dos fragmentos —
+   a flag `geodo` é quem muda a coleta (ver collectFragment). */
+function spawnGeodo(dep){
+  const m = new THREE.Mesh(geodoGeo, new THREE.MeshStandardMaterial({ color:0x8a8f98, roughness:.35,
+    emissive:0x2a2d33, emissiveIntensity:.55 }));
+  m.scale.y = 1.6;
+  const a = rand(0, Math.PI*2), hs = rand(1.5, 3.2);
+  m.position.set(dep.x + Math.cos(a)*rand(.15, .45), .7, dep.z + Math.sin(a)*rand(.15, .45));
+  m.castShadow = true; scene.add(m);
+  fragments.push({ mesh:m, geodo:true, mineral:null, t: rand(0, 6), dieAt: performance.now() + 150000,
+    flying:true, vx: Math.cos(a)*hs, vy: rand(2.2, 4.2), vz: Math.sin(a)*hs, spin: rand(6, 11) });
+}
 const ORDEM_MIN = ['quartzo','ametista','safira','rubi','gelo','magma','abismo','solar','ancestral','vazio'];
 function tierDescoberta(k){ const i = ORDEM_MIN.indexOf(k); return i < 0 ? 0 : i < 3 ? 0 : i < 6 ? 1 : i < 9 ? 2 : 3; }
 const CEL_DESC = [ {notas:3, part:12, dur:2400}, {notas:4, part:16, dur:2800}, {notas:5, part:22, dur:3200}, {notas:6, part:30, dur:3800} ];
 let timerBannerDesc = null;
 function celebrarDescoberta(k, pos){ const M = MINERALS[k]; if (!M) return; const tier = tierDescoberta(k), cel = CEL_DESC[tier]; const b = $('banner-descoberta'); if (b){ b.innerHTML = '<div class="titulo-banner">✨ NOVO MINERAL DESCOBERTO ✨</div><div class="nome-banner" style="color:'+M.css+'">'+M.nome+'</div><div class="detalhe-banner">'+M.raridade+' · vale '+M.valor+' 🪙 por fragmento</div>'; b.className = 'visivel tier-'+tier; if (timerBannerDesc) clearTimeout(timerBannerDesc); timerBannerDesc = setTimeout(()=>{ b.className=''; }, cel.dur); } burst(pos, M.cor, cel.part, 1.6); sndFanfarra(tier); }
 function collectFragment(f){
+  if (f.geodo){
+    // geodo fechado (ciclo 118): NÃO ocupa espaço na mochila — coleta
+    // mesmo com ela cheia — e não paga XP na coleta; só soma em
+    // S.geodos. O mineral dentro só aparece ao abrir na Bancada.
+    S.geodos = (S.geodos||0) + 1;
+    f.vooMochila = 0; f.inicioVoo = { x: f.mesh.position.x, y: f.mesh.position.y, z: f.mesh.position.z }; f.flying = false; f.rainFall = false;
+    sndPick();
+    toast('🪨 Geodo fechado! Abra na Bancada de Lapidação para revelar o mineral dentro.');
+    refreshHUD(); saveAuto();
+    return true;
+  }
   if (invTotal() >= capacidade()){
     toast('🎒 Mochila cheia! Venda minerais para liberar espaço.');
     return false;
@@ -4545,6 +4695,7 @@ function lugarLivreEvento(x, z){
   if (Math.hypot(x - BOARD_POS.x, z - BOARD_POS.z) < 6) return false;
   if (Math.hypot(x - LAPID_POS.x, z - LAPID_POS.z) < 6) return false;
   for (const v of CANTEIRO_EM.vagas) if (Math.hypot(x - v[0], z - v[1]) < CANTEIRO_EM.excluir) return false; // nem em cima do canteiro (ciclo 114)
+  for (const v of GALERIA_EM.posicoes) if (Math.hypot(x - v[0], z - v[1]) < 2) return false; // nem em cima das vitrines da Galeria (ciclo 118)
   if (Math.hypot(x - SPAWN_POS.x, z - SPAWN_POS.z) < 6) return false;
   for (const g of lockedGates) if (Math.hypot(x - g.pos.x, z - g.pos.z) < 7) return false;
   for (const v of VEIOS) if (Math.hypot(x - v.centro[0], z - v.centro[1]) < 8) return false;
@@ -4997,6 +5148,8 @@ function strikeRock(dep){
 }
 function breakRock(dep){
   const dropSorte = sortearDropSorteEm(dep.mineral, sortePicaretaEm());
+  const dropGeodo = Math.random() < (GEODO_CHANCE[dep.mineral] || 0); // geodo (ciclo 118): sorteio independente do drop de sorte — os dois podem cair na mesma quebra
+  const geodoSufixo = dropGeodo ? ' 🪨 Um geodo fechado caiu — colete e abra na Bancada!' : ''; // entra por último em TODOS os ramos do toast da quebra, depois do sufixo da sorte
   let descobertaTocou = false;
   /* Rocha em camadas quebrando a CASCA: a quebra paga exatamente como uma
      quebra normal, mas o depósito NÃO morre — não esconde o grupo, não
@@ -5033,6 +5186,7 @@ function breakRock(dep){
   }
   shakeT = .3; // tremor curto de câmera (amplitude 0,14, decai a zero)
   const nFrags = spawnFragments(dep);
+  if (dropGeodo) spawnGeodo(dep); // o geodo cai junto dos fragmentos, em cinza (ciclo 118)
   /* Bônus do combo pago na hora: piso(valor do mineral × fragmentos soltos
      × min(combo,20) × 0,01) — só os fragmentos desta rocha contam (sem
      bônus de veio, baú ou mestre) e abaixo de 5 golpes o bônus é zero.
@@ -5056,14 +5210,14 @@ function breakRock(dep){
     fm.castShadow = true; scene.add(fm);
     fragments.push({ mesh:fm, mineral:dep.nucleo, t: rand(0, 6), dieAt: performance.now() + 150000,
       flying:true, vx: Math.cos(fa)*fhs, vy: rand(2.2, 4.2), vz: Math.sin(fa)*fhs, spin: rand(6, 11) });
-    toast('💥 Rocha de ' + MINERALS[dep.mineral].nome + ' quebrada! ✨ +1 ' + NM.nome + ' do núcleo!' + sufixoDiaria(nomesDiaria) + comboSufixo);
+    toast('💥 Rocha de ' + MINERALS[dep.mineral].nome + ' quebrada! ✨ +1 ' + NM.nome + ' do núcleo!' + sufixoDiaria(nomesDiaria) + comboSufixo + geodoSufixo);
     nomesDiaria = []; // o aviso da meta já entrou neste toast — não repete nos próximos
   }
   if (dep.giant){
     S.stats.gigantes = (S.stats.gigantes||0) + 1;
     nomesDiaria = nomesDiaria.concat(avancarDiaria('gigante', null, 1));
     unlockAch('a8');
-    toast('💎 Depósito gigante quebrado! +' + nFrags + ' fragmentos de ' + MINERALS[dep.mineral].nome + '!' + sufixoDiaria(nomesDiaria) + comboSufixo);
+    toast('💎 Depósito gigante quebrado! +' + nFrags + ' fragmentos de ' + MINERALS[dep.mineral].nome + '!' + sufixoDiaria(nomesDiaria) + comboSufixo + geodoSufixo);
     nomesDiaria = []; // idem: aviso já dado no toast do gigante
   }
   if (dep.guardiao){
@@ -5077,7 +5231,7 @@ function breakRock(dep){
     S.moedas += GUARDIAO_EM.recompensaMoedas;
     unlockAch('a37'); // a conquista destrava ANTES do toast do prêmio, como no gigante e no mestre
     gainXP(GUARDIAO_EM.recompensaXp); // pelo caminho central: subir de nível abre os portões na hora
-    toast('🗿 Guardião Ancestral derrotado! +20 fragmentos, +1.500 🪙 e +250 XP! Ele volta em 10 minutos.' + sufixoDiaria(nomesDiaria) + comboSufixo);
+    toast('🗿 Guardião Ancestral derrotado! +20 fragmentos, +1.500 🪙 e +250 XP! Ele volta em 10 minutos.' + sufixoDiaria(nomesDiaria) + comboSufixo + geodoSufixo);
     nomesDiaria = []; // idem: aviso já dado no toast do guardião
   }
   // ciclo 109: comemorar o gigante, o mestre ou o guardião — só quando o gesto anterior terminou; a casca em camadas não comemora (a rocha continua viva)
@@ -5097,7 +5251,7 @@ function breakRock(dep){
       gainXP(sg.recompensaXp); // pelo caminho central: subir de nível abre os portões na hora
       descobertaTocou = true;
       sndNucleo(); // som de descoberta, o mesmo do veio esgotado
-      toast('🔮 ' + sg.nome + ' quebrado! +' + nFrags + ' fragmentos, +' + sg.recompensaMoedas + ' 🪙 e +' + sg.recompensaXp + ' XP!' + comboSufixo);
+      toast('🔮 ' + sg.nome + ' quebrado! +' + nFrags + ' fragmentos, +' + sg.recompensaMoedas + ' 🪙 e +' + sg.recompensaXp + ' XP!' + comboSufixo + geodoSufixo);
     }
   }
   if (tutStep === 1 || tutStep === 2){ tutSetMarker(dep.x, dep.z); tutAdvance(3); }
@@ -5121,7 +5275,7 @@ function breakRock(dep){
       }
       applyRockDamage(dep, 0); // rachaduras zeradas para a fase do núcleo
       const sorteSufixo = dropSorte && MINERALS[dropSorte] ? ' 🍀 Sorte: +1 ' + MINERALS[dropSorte].nome + '!' : '';
-      toast('💥 Casca de ' + nomeCasca + ' quebrada! 💠 O núcleo de ' + MINERALS[nucleoId].nome + ' apareceu — continue minerando!' + sufixoDiaria(nomesDiaria) + comboSufixo + sorteSufixo);
+      toast('💥 Casca de ' + nomeCasca + ' quebrada! 💠 O núcleo de ' + MINERALS[nucleoId].nome + ' apareceu — continue minerando!' + sufixoDiaria(nomesDiaria) + comboSufixo + sorteSufixo + geodoSufixo);
       nomesDiaria = []; // o aviso da meta já entrou neste toast — não repete nos próximos
     }
   }
@@ -5145,7 +5299,7 @@ function breakRock(dep){
           unlockAch('a14');
           descobertaTocou = true;
           sndNucleo();
-          toast('⛏️ ' + v.nome + ' esgotado! +' + nFrags + ' fragmentos, +' + v.recompensaMoedas + ' 🪙 e +' + v.recompensaXp + ' XP!' + sufixoDiaria(nomesDiaria) + comboSufixo, true);
+          toast('⛏️ ' + v.nome + ' esgotado! +' + nFrags + ' fragmentos, +' + v.recompensaMoedas + ' 🪙 e +' + v.recompensaXp + ' XP!' + sufixoDiaria(nomesDiaria) + comboSufixo + geodoSufixo, true);
           nomesDiaria = []; // idem: aviso já dado no toast do veio
         }
       }
@@ -5165,7 +5319,7 @@ function breakRock(dep){
       gainXP(50); // XP pelo caminho central: sobe de nível e abre portões na hora certa
       unlockAch('a27');
       sndCoin();
-      toast('🌟 Veio raro esgotado! +250 🪙 e +50 XP!' + sufixoDiaria(nomesDiaria) + comboSufixo, true);
+      toast('🌟 Veio raro esgotado! +250 🪙 e +50 XP!' + sufixoDiaria(nomesDiaria) + comboSufixo + geodoSufixo, true);
       nomesDiaria = []; // o aviso da meta diária já entrou neste toast — não repete
       limparEventoAtivo();
     }
@@ -5177,7 +5331,7 @@ function breakRock(dep){
     gainXP(60); // idem: XP pelo caminho central (gainXP)
     unlockAch('a28');
     sndCoin();
-    toast('🗺️ Expedição completa! O sinal era ' + MINERALS[dep.mineral].nome + '! +300 🪙 e +60 XP!' + sufixoDiaria(nomesDiaria) + comboSufixo, true);
+    toast('🗺️ Expedição completa! O sinal era ' + MINERALS[dep.mineral].nome + '! +300 🪙 e +60 XP!' + sufixoDiaria(nomesDiaria) + comboSufixo + geodoSufixo, true);
     nomesDiaria = []; // idem: aviso já dado no toast da expedição
     limparEventoAtivo();
   }
@@ -5185,7 +5339,7 @@ function breakRock(dep){
     // rocha revelada pela chuva: o prêmio É a rocha rara — sem bônus em
     // moedas e sem XP extra; o toast da quebra é quem diz qual era o mineral
     nomesDiaria = nomesDiaria.concat(completarRevelado());
-    toast('💧 Rocha revelada quebrada! Era ' + MINERALS[dep.mineral].nome + '!' + sufixoDiaria(nomesDiaria) + comboSufixo, true);
+    toast('💧 Rocha revelada quebrada! Era ' + MINERALS[dep.mineral].nome + '!' + sufixoDiaria(nomesDiaria) + comboSufixo + geodoSufixo, true);
     nomesDiaria = []; // idem: aviso já dado no toast da revelada
   }
   if (dropSorte){
@@ -5204,7 +5358,7 @@ function breakRock(dep){
       S.stats.dropsSorte = (S.stats.dropsSorte||0) + 1;
       burst(new THREE.Vector3(dep.x, 1, dep.z), DM.cor, 14, 2.4, 1.6, 1.4);
       if (!descobertaTocou) sndNucleo();
-      if (!quebrandoCasca) toast('🍀 Sorte! +1 ' + DM.nome + ' raro caiu junto!'); // na quebra da casca o drop já entrou como sufixo do toast da casca
+      if (!quebrandoCasca) toast('🍀 Sorte! +1 ' + DM.nome + ' raro caiu junto!' + geodoSufixo); // na quebra da casca o drop já entrou como sufixo do toast da casca
     }
   }
   // sufixo da cadeia: calculado DEPOIS do registro do veio acima — só na
@@ -5216,7 +5370,7 @@ function breakRock(dep){
     if (vCadeia && stCadeia && !stCadeia.completo && stCadeia.quebradas.length === 1)
       cadeiaSufixo = ' ⛏️ O próximo elo do ' + vCadeia.nome + ' brilha — siga o feixe!';
   }
-  feed('Rocha quebrada! Recolha os fragmentos 💎' + sufixoDiaria(nomesDiaria) + comboSufixo + cadeiaSufixo, '#ffd98a');
+  feed('Rocha quebrada! Recolha os fragmentos 💎' + sufixoDiaria(nomesDiaria) + comboSufixo + cadeiaSufixo + geodoSufixo, '#ffd98a');
   refreshHUD();
   saveAuto();
   if (dep.evento) removerRochaEvento(dep); // rocha de evento não renasce: sai do mundo ao quebrar
@@ -5590,7 +5744,7 @@ function openPanel(tab){
 function closePanel(){ fecharFacetar(); panelOpen = false; $('panelwrap').classList.remove('open'); }
 function renderPanel(){
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('sel', t.dataset.tab === panelTab));
-  const titles = { bag:'🎒 Mochila', sell:'💰 Ponto de Venda', shop:'🛒 Loja de Equipamentos', lapidar:'💎 Lapidação', canteiro:'🌱 Canteiro de Cristais', missions:'📜 Missões', catalog:'💎 Catálogo de Descobertas', menu:'⚙️ Menu', npc:'🗣️ Conversa' };
+  const titles = { bag:'🎒 Mochila', sell:'💰 Ponto de Venda', shop:'🛒 Loja de Equipamentos', lapidar:'💎 Lapidação', canteiro:'🌱 Canteiro de Cristais', galeria:'🏛️ Galeria do Colecionador', missions:'📜 Missões', catalog:'💎 Catálogo de Descobertas', menu:'⚙️ Menu', npc:'🗣️ Conversa' };
   $('paneltitle').textContent = titles[panelTab];
   const pw = $('panelwrap');
   pw.classList.toggle('faixa-shop', panelTab === 'shop');
@@ -5602,6 +5756,7 @@ function renderPanel(){
   else if (panelTab === 'shop') renderShop(b);
   else if (panelTab === 'lapidar') renderLapidar(b);
   else if (panelTab === 'canteiro') renderCanteiroEm(b);
+  else if (panelTab === 'galeria') renderGaleria(b);
   else if (panelTab === 'missions') renderMissions(b);
   else if (panelTab === 'catalog') renderCatalog(b);
   else renderMenu(b);
@@ -5610,6 +5765,7 @@ function renderBag(b){
   const total = invTotal(), cap = capacidade();
   let h = '<div style="font-size:14px;color:var(--muted)">Espaço usado: <b style="color:var(--txt)">' + total + '/' + cap + '</b></div>';
   h += '<div class="capbar"><i style="width:' + (cap? total/cap*100 : 0) + '%"></i></div>';
+  if ((S.geodos||0) > 0) h += '<div style="font-size:14px;color:var(--muted);margin-top:8px">🪨 Geodos fechados — <b style="color:var(--txt)">' + S.geodos + '</b></div>'; // geodos (ciclo 118): a linha só aparece com geodo na mão — eles não ocupam espaço
   // botões de ordenação da lista (só mudam a exibição; a ordem escolhida é preferência salva)
   // ficam sempre no topo da aba Mochila, mesmo com a mochila vazia
   const ordem = (S.config && S.config.ordemMochila) || 'raridade';
@@ -5905,6 +6061,33 @@ function lapidarPicaretaEm(resultados, carga, temperos, nivelAlvo){
   saveAuto();
   return { ok:true, temperos:temperosGuardados, perdeuTempero:perdeuTempero, subiuEstacao:subiuEstacao, nivelEstacao:S.estacao.nivel, slots:slots };
 }
+/* Abrir um geodo na Bancada (ciclo 118): consome 1 geodo e revela 1
+   fragmento de um mineral sorteado uniformemente entre os que a
+   picareta atual já quebra. Mochila cheia recusa SEM consumir o geodo;
+   a revelação paga o XP da coleta do mineral e conta como descoberta
+   no catálogo. */
+function abrirGeodo(){
+  if (!S.geodos || S.geodos <= 0){ toast('Você não tem geodos — quebre rochas para encontrar um.'); sndDeny(); return; }
+  if (invTotal() >= capacidade()){ toast('🎒 Mochila cheia! Abra espaço para revelar o geodo.'); sndDeny(); return; }
+  const pool = MIN_KEYS.filter(k => (MINERALS[k].picaretaMin||0) <= S.up.picareta);
+  const k = pool[Math.floor(Math.random() * pool.length)];
+  const M = MINERALS[k];
+  S.geodos -= 1;
+  S.stats.geodosAbertos = (S.stats.geodosAbertos||0) + 1;
+  S.inv[k] = (S.inv[k]||0) + 1;
+  atualizarMochilaCostasEm();
+  const first = !S.descoberto[k];
+  S.descoberto[k] = true;
+  if (first) S.descobertoEm[k] = hojeISO();
+  const xpGanho = Math.round(M.xp/3); // o XP da coleta daquele mineral (Quartzo: +2 XP)
+  sndPick();
+  gainXP(xpGanho);
+  toast('🪨 O geodo revelou: ' + M.nome + '! +' + xpGanho + ' XP' + (first ? ' — novo mineral no catálogo!' : ''), true);
+  if (first){ celebrarDescoberta(k, player.position); verificarColecoes(); }
+  if (Object.keys(S.descoberto).length === 10) unlockAch('a24');
+  if (Object.keys(S.descoberto).length >= 5) unlockAch('a32');
+  refreshHUD(); renderPanel(); saveAuto();
+}
 function renderLapidar(b){
   const u = UPGRADES.picareta;
   // o painel abre com a linha da estação (21d): é ela que diz quantos
@@ -5912,6 +6095,10 @@ function renderLapidar(b){
   // faltam para o próximo nível da Bancada
   let h = '<div style="font-size:14px;color:var(--muted)">' + textoEstacaoEm() + '</div><div style="height:8px"></div>';
   h += '<div style="font-size:14px;color:var(--muted)">Você tem <b style="color:var(--amber)">🪙 ' + S.moedas + '</b>. ' + u.desc + '</div><div style="height:12px"></div>';
+  // geodos (ciclo 118): a seção abre o painel — contador e o botão de abrir
+  h += '<div class="shopitem bancada"><div class="shead"><span class="sic">🪨</span><span class="snm">Geodos fechados — ' + (S.geodos||0) + '</span></div>' +
+       '<div class="sdesc">Rochas às vezes escondem um geodo fechado: colete o fragmento cinza e abra aqui para revelar o mineral dentro — sempre um que a sua picareta já quebra.</div>' +
+       '<button class="buybtn" data-abrir-geodo ' + ((S.geodos||0) > 0 ? '' : 'disabled') + '>🔨 ABRIR GEODO</button></div>';
   // ciclo 93: a Bancada lista os 10 TIERS — lapide o que quiser e equipe
   // qualquer picareta já fabricada; cada tier mostra o registro DELA
   // (brilho, qualidade, sorte e odds de eventos da sua lapidação).
@@ -5944,6 +6131,8 @@ function renderLapidar(b){
     h += '</div>';
   });
   b.innerHTML = h;
+  const geodoBtn = b.querySelector('[data-abrir-geodo]');
+  if (geodoBtn) geodoBtn.onclick = () => abrirGeodo();
   b.querySelectorAll('[data-lapidar]').forEach(lb => {
     lb.onclick = () => abrirFacetar(parseInt(lb.getAttribute('data-lapidar'), 10));
   });
@@ -6571,7 +6760,8 @@ const ESTATISTICAS_DETALHES = [
   { campo:'maiorVenda', icone:'🏆', rotulo:'Maior venda' },
   { campo:'travadas', icone:'🔒', rotulo:'Rochas travadas' },
   { campo:'afinidades', icone:'⚡', rotulo:'Rochas com afinidade' },
-  { campo:'dropsSorte', icone:'🍀', rotulo:'Drops de sorte' }
+  { campo:'dropsSorte', icone:'🍀', rotulo:'Drops de sorte' },
+  { campo:'geodosAbertos', icone:'🪨', rotulo:'Geodos abertos' }
 ];
 const SESSAO_LINHAS = [ { campo:'coletados', icone:'💎', rotulo:'Fragmentos coletados' }, { campo:'vendidos', icone:'🪙', rotulo:'Minerais vendidos' }, { campo:'rochas', icone:'⛏️', rotulo:'Rochas quebradas' }, { campo:'xp', icone:'⭐', rotulo:'XP ganho' } ];
 // Inteiro com separador de milhar pt-BR ("1.234.567"). Não-inteiro,
@@ -6755,6 +6945,8 @@ function renderMenu(b){
     '<p>⛏️ <b>Segure MINERAR</b> perto de uma rocha: cada golpe tira resistência, a rocha quebra soltando fragmentos. Ande sobre eles para coletar.</p>' +
     '<p>🎯 Cada rocha tem um ponto fraco — o brilho dourado na lateral dela marca o lado fraco: mine daquele lado e o golpe dá o dobro do dano! A cada acerto no ponto fraco, ele muda de lado.</p>' +
     '<p>🗿 O Guardião Ancestral dorme na Mina Ancestral: mine para despertar — ele se regenera enquanto você não bate, então não pare; quebrá-lo paga 1.500 🪙 e 250 XP, e ele volta em 10 minutos.</p>' +
+    '<p>🪨 <b>Geodos</b>: algumas rochas escondem um geodo fechado — colete o fragmento cinza (ele não ocupa espaço na mochila) e abra na <b>Bancada de Lapidação</b> 💎 para revelar o mineral dentro: pode ser qualquer um que a sua picareta já quebra.</p>' +
+    '<p>🏛️ <b>Galeria do Colecionador</b>: na praça, ao lado do Nico, doe 1 fragmento de cada mineral para acender as 10 vitrines da Galeria — aos 3, 6 e 10 doações, os marcos pagam moedas e XP!</p>' +
     '<p>💰 <b>Vender</b>: só com o Bento 🧑‍🌾 na barraca 💰 do centro do Vale (ganha +10%) · compre melhorias só na <b>Loja</b> 🛒 da praça.</p>' +
     '<p>Na barraca, escolha o que vender: marque os minerais e as quantidades — o resto fica na mochila.</p>' +
     '<p>🎓 <b>Novo por aqui?</b> O tutorial guia os primeiros passos. 🎁 Baús escondidos guardam tesouros — procure entre as pedras. 🗣️ Os moradores do Vale têm missões — fale com eles! 💎 Complete coleções no catálogo para ganhar prêmios. 🌋 Eventos agitam o vale — chuva, abalos, veios raros e sinais misteriosos!</p>' +
@@ -6853,6 +7045,11 @@ function applyLoadedState(e){
   S.veios = migrarIdsVeiosBaus(S.veios, MAPA_IDS_VEIOS); // ids com prefixo dos arquivos viram os ids curtos das tabelas
   S.baus = migrarIdsVeiosBaus(S.baus, MAPA_IDS_BAUS);
   S.npcs = e.npcs || {}; // save antigo sem moradores
+  // geodos e Galeria (ciclo 118): save antigo sem os campos nasce com 0 geodos e as vitrines apagadas, sem perder o resto; S.stats.geodosAbertos já nasce 0 pela fusão com o estado fresco acima
+  S.geodos = (typeof e.geodos === 'number' && isFinite(e.geodos) && e.geodos > 0) ? Math.floor(e.geodos) : 0;
+  S.galeria = (e.galeria && typeof e.galeria === 'object' && !Array.isArray(e.galeria)) ? e.galeria : {};
+  S.marcosGaleria = (e.marcosGaleria && typeof e.marcosGaleria === 'object' && !Array.isArray(e.marcosGaleria)) ? e.marcosGaleria : {};
+  atualizarGaleriaVisual(); // as vitrines já nascem acesas/apagadas conforme o save carregado
   S.canteiro = migrarCanteiroEm(e.canteiro); // save antigo sem canteiro nasce com as 3 vagas vazias; entrada inválida vira vaga vazia (ciclo 114)
   S.lapidacao = (e.lapidacao && typeof e.lapidacao === 'object' && typeof e.lapidacao.perfeitos === 'number') ? e.lapidacao : null; // save antigo (ou valor inválido) sem o brilho da lapidação: nenhum brilho registrado
   // picaretas fabricadas (ciclo 93): save sem o mapa reconstrói a partir
@@ -7054,6 +7251,9 @@ function updateContext(){
   nearShop = Math.hypot(p.x - SHOP_POS.x, p.z - SHOP_POS.z) < 7;
   nearLapidar = Math.hypot(p.x - LAPID_POS.x, p.z - LAPID_POS.z) < 7;
   const nearBoard = Math.hypot(p.x - BOARD_POS.x, p.z - BOARD_POS.z) < 4.6;
+  // galeria (ciclo 118): a vitrine mais próxima dentro do raio abre o painel
+  let galeriaDist = Infinity;
+  for (const v of GALERIA_EM.posicoes){ const d = Math.hypot(p.x - v[0], p.z - v[1]); if (d < galeriaDist) galeriaDist = d; }
   // canteiro (ciclo 114): a vaga mais próxima dentro do raio vence a bancada
   let canteiroDist = Infinity;
   for (const v of CANTEIRO_EM.vagas){ const d = Math.hypot(p.x - v[0], p.z - v[1]); if (d < canteiroDist) canteiroDist = d; }
@@ -7082,6 +7282,8 @@ function updateContext(){
     btn.textContent = '💎 Lapidar'; ctxAction = () => openPanel('lapidar');
   } else if (nearBoard){
     btn.textContent = '📜 Ver missões'; ctxAction = () => openPanel('missions');
+  } else if (galeriaDist < GALERIA_EM.raio){
+    btn.textContent = '🏛️ GALERIA'; ctxAction = () => openPanel('galeria');
   } else if (bauPerto){
     btn.textContent = '🎁 Abrir baú'; ctxAction = () => abrirBau(bauPerto);
   } else if (npcPerto){
@@ -7847,7 +8049,7 @@ function animate(t){
       f.mesh.scale.set(esc, 1.6*esc, esc);
       f.mesh.rotation.y += dt*14; f.mesh.rotation.x += dt*10;
       if (u >= 1){
-        burst({ x: player.position.x, y: 1, z: player.position.z }, MINERALS[f.mineral].cor, VOO_MOCHILA_EM.burst, 1.2);
+        burst({ x: player.position.x, y: 1, z: player.position.z }, f.geodo ? 0x8a8f98 : MINERALS[f.mineral].cor, VOO_MOCHILA_EM.burst, 1.2); // o geodo estoura em cinza na chegada (ciclo 118)
         scene.remove(f.mesh); fragments.splice(i, 1);
       }
       continue;
