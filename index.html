@@ -734,7 +734,8 @@ const MISSIONS = [
   { id:'m30', nome:'Golpe de sorte', desc:'Acerte 10 golpes críticos (1 em cada 10 golpes é um CRÍTICO — o dobro do dano, em dourado).', meta:10, tipo:'critico', recompensa:{moedas:350, xp:60} },
   { id:'m31', nome:'Caçador de novidades', desc:'Descubra 5 minerais diferentes no catálogo — cada primeiro fragmento conta.', meta:5, tipo:'catalogo', recompensa:{moedas:300, xp:60} },
   { id:'m32', nome:'Luz nas profundezas', desc:'Quebre 5 rochas dentro das regiões escuras — a luz do seu capacete revela os depósitos.', meta:5, tipo:'escuro', recompensa:{moedas:400, xp:80} },
-  { id:'m33', nome:'Em ritmo de picareta', desc:'Acerte 20 golpes seguidos sem parar 6 s — o combo some se você ficar sem golpear.', meta:20, tipo:'combo', recompensa:{moedas:350, xp:60} }
+  { id:'m33', nome:'Em ritmo de picareta', desc:'Acerte 20 golpes seguidos sem parar 6 s — o combo some se você ficar sem golpear.', meta:20, tipo:'combo', recompensa:{moedas:350, xp:60} },
+  { id:'m34', nome:'Ferramenta do vazio', desc:'Lapide a Picareta do Vazio (Nv. 10) na Bancada de Lapidação — a última picareta do Vale.', meta:10, tipo:'picareta', recompensa:{moedas:800, xp:150} }
 ];
 /* Metas diárias: todo dia o jogo sorteia 3 desafios desta tabela (sorteio
    determinístico pela data — ver sortearMetasDiarias) e eles aparecem no
@@ -795,6 +796,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 101, data: '2026-12-09', titulo: 'Nova missão de fim de jogo: lapide a Picareta do Vazio', onde: 'No Quadro de Missões — a missão "Ferramenta do vazio" pede a Picareta do Vazio (Nv. 10) e paga 800 🪙 + 150 XP; quem já tem a picareta a encontra concluída' },
   { ciclo: 100, data: '2026-12-09', titulo: 'Primeira impressão nova: menu, carregamento, Loja e Bancada mais bonitos', onde: 'Ao abrir o jogo — o menu ganhou cristais e título em gradiente, a abertura mostra a barra de progresso, e a Loja e a Bancada ganharam faixa colorida, pips de nível e o ponto na cor do mineral' },
   { ciclo: 99, data: '2026-12-09', titulo: 'Rochas da mina não nascem mais grudadas — e nenhuma rocha cai na lagoa', onde: 'Na mina (câmara do Cristal Solar e do Vazio): as 9 rochas nascem com 6u entre elas, longe dos pilares da câmara; no Vale, nenhuma rocha — do campo, de gigante ou de evento — nasce dentro da água' },
   { ciclo: 98, data: '2026-12-09', titulo: 'Mais coisa na Loja: 5 níveis novos — e a Broca Nv. 3 fura rochas endurecidas', onde: 'Na Loja, na praça — Mochila Nv. 6, Detector Nv. 5 (115u de alcance), Capacete Nv. 5 (luz de 24u), Botas Nv. 5 (×1,70) e Broca Nv. 3 (dano ×2,5 em rochas endurecidas)' },
