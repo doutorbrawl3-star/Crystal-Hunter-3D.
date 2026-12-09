@@ -744,7 +744,8 @@ const MISSIONS = [
   { id:'m32', nome:'Luz nas profundezas', desc:'Quebre 5 rochas dentro das regiões escuras — a luz do seu capacete revela os depósitos.', meta:5, tipo:'escuro', recompensa:{moedas:400, xp:80} },
   { id:'m33', nome:'Em ritmo de picareta', desc:'Acerte 20 golpes seguidos sem parar 6 s — o combo some se você ficar sem golpear.', meta:20, tipo:'combo', recompensa:{moedas:350, xp:60} },
   { id:'m34', nome:'Ferramenta do vazio', desc:'Lapide a Picareta do Vazio (Nv. 10) na Bancada de Lapidação — a última picareta do Vale.', meta:10, tipo:'picareta', recompensa:{moedas:800, xp:150} },
-  { id:'m35', nome:'Rocha revelada', desc:'Quebre 3 rochas reveladas pela chuva', meta:3, tipo:'revelado', recompensa:{moedas:350, xp:60} }
+  { id:'m35', nome:'Rocha revelada', desc:'Quebre 3 rochas reveladas pela chuva', meta:3, tipo:'revelado', recompensa:{moedas:350, xp:60} },
+  { id:'m36', nome:'Lenda do Vale', desc:'Complete as 35 missões do Quadro de Missões — o feito final do Vale.', meta:35, tipo:'missoes', recompensa:{moedas:1500, xp:300} }
 ];
 /* Metas diárias: todo dia o jogo sorteia 3 desafios desta tabela (sorteio
    determinístico pela data — ver sortearMetasDiarias) e eles aparecem no
@@ -800,13 +801,15 @@ const ACHIEVEMENTS = [
   { id:'a32', icone:'✨', nome:'Olho de caçador', desc:'Descubra 5 minerais diferentes no catálogo.', tipo:'catalogo', alvo:5 },
   { id:'a33', icone:'💡', nome:'Luz nas profundezas', desc:'Quebre uma rocha no escuro de uma região.', tipo:'escuro', alvo:1 },
   { id:'a34', icone:'🔥', nome:'Em ritmo!', desc:'Acerte 10 golpes seguidos sem parar — o combo está no ar.', tipo:'combo', alvo:10 },
-  { id:'a35', icone:'💧', nome:'Tesouro da chuva', desc:'Quebre uma rocha revelada pela chuva.', tipo:'revelado', alvo:1 }
+  { id:'a35', icone:'💧', nome:'Tesouro da chuva', desc:'Quebre uma rocha revelada pela chuva.', tipo:'revelado', alvo:1 },
+  { id:'a36', icone:'👑', nome:'Lenda do Vale', desc:'Complete as 35 missões do Quadro de Missões.', tipo:'missoes', alvo:35 }
 ];
 
 /* Novidades: o que mudou em cada atualização, a mais nova primeiro.
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 104, data: '2026-12-09', titulo: 'Lenda do Vale: o feito final — complete as 35 missões', onde: 'No Quadro de Missões — a missão Lenda do Vale (1.500 🪙 + 300 XP) e a conquista 👑 esperam quem completar as 35 missões; o próximo passo agora aponta para ela' },
   { ciclo: 103, data: '2026-12-09', titulo: 'A chuva revela um tesouro: uma rocha rara surge quando ela passa', onde: 'No Vale, quando a Chuva de Cristais termina — a chuva lava o chão e expõe uma rocha rara (a mais rara que a sua picareta quebra) com anel dourado por 120 s; o detector aponta para ela, sem dizer o mineral' },
   { ciclo: 102, data: '2026-12-09', titulo: 'Estalagmites da mina não nascem mais em cima das rochas', onde: 'Na mina, no fundo da caverna onde ficam o Cristal Solar e o Vazio: as 12 estalagmites agora nascem longe das rochas, dos pilares e umas das outras — nenhuma rocha fica enterrada num cone' },
   { ciclo: 101, data: '2026-12-09', titulo: 'Nova missão de fim de jogo: lapide a Picareta do Vazio', onde: 'No Quadro de Missões — a missão "Ferramenta do vazio" pede a Picareta do Vazio (Nv. 10) e paga 800 🪙 + 150 XP; quem já tem a picareta a encontra concluída' },
@@ -1274,6 +1277,7 @@ function refreshHUD(){
   $('bagcount').textContent = invTotal()+'/'+capacidade();
   const anyMission = MISSIONS.some(m => !S.missoesResgatadas[m.id] && missionProgress(m) >= m.meta) ||
     (S.diarias && S.diarias.metas.some(m => m.concluida && !m.resgatada));
+  if (missoesConcluidasEm() >= 35) unlockAch('a36'); // a conquista Lenda do Vale destrava quando a 35ª missão completa; refreshHUD roda após cada ação e unlockAch é idempotente, sem spam nem custo extra
   $('misbdg').style.display = anyMission ? 'flex' : 'none';
   const sesEm = sessaoAtualEm();
   const chaveSessaoEm = sesEm.moedas + '|' + (sesEm.moedas > 0 ? '1' : '0');
@@ -1301,7 +1305,9 @@ function unlockAch(id){
   if (a) toast('🏆 Conquista: '+a.nome, true);
   saveAuto();
 }
+function missoesConcluidasEm(){ return MISSIONS.filter(function(m){ return m.id !== 'm36' && missionProgress(m) >= m.meta; }).length; }
 function missionProgress(m){
+  if (m.tipo==='missoes') return missoesConcluidasEm();
   if (m.tipo==='picareta') return maiorPicaretaEm(); // o maior nível FABRICADO (ciclo 93): equipar um tier menor nunca desmarca m15/m19
   if (m.tipo==='detector') return S.up.detector;
   if (m.tipo==='rochas') return S.stats.rochas;
@@ -1521,8 +1527,10 @@ function proximoPassoEm(){
     detalhe:'Coleção ' + colecao + ' — o Solar vale ' + formatarNumero(MINERALS.solar.valor) + ' 🪙.' };
   if (!S.descoberto.vazio) return { texto:'Explore a câmara secreta da mina em busca do Cristal do Vazio 🌑 — o mineral mais valioso do Vale.',
     detalhe:'Coleção ' + colecao + ' — o Vazio vale ' + formatarNumero(MINERALS.vazio.valor) + ' 🪙.' };
-  return { texto:'Coleção completa! Você descobriu os 10 minerais do Vale. 🏆',
-    detalhe:'Coleção 10/10 — todas as regiões abertas. Explore à vontade, caçador. ⛏️' };
+  if (missoesConcluidasEm() < 35) return { texto:'Complete as missões do Quadro de Missões — a Lenda do Vale espera quem fizer as 35. 👑',
+    detalhe:'Missões ' + missoesConcluidasEm() + '/35 — resgate as concluídas no Quadro.' };
+  return { texto:'Lenda do Vale! Você completou as 35 missões do Quadro. 👑',
+    detalhe:'Coleção 10/10 — todas as missões feitas. O Vale é seu, caçador. ⛏️' };
 }
 /* O HTML do cartão do próximo passo — uma só função para o Quadro e o
    menu, para os dois nunca discordarem. Borda dourada e fundo levemente
