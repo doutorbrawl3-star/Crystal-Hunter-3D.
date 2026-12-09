@@ -679,6 +679,10 @@ const UPGRADES = {
     efeito:['Sem luvas · ritmo normal','Golpes 5% mais rápidos','Golpes 10% mais rápidos','Golpes 15% mais rápidos','Golpes 20% mais rápidos','Golpes 25% mais rápidos'],
     desc: l=>'Luvas reforçadas de minerador — cada nível deixa o golpe mais rápido. No Nv. 5, a picareta golpeia 25% mais rápido.',
     custos:[150,400,1000,2200,4500] },
+  ima: { nome:'Ímã de Coleta', icone:'🧲', max:5,
+    efeito:['Ímã de 5 m','Ímã de 7 m','Ímã de 9 m','Ímã de 11 m','Ímã de 13 m','Ímã de 15 m'],
+    desc: l=>'Um ímã de coleta — os fragmentos em repouso deslizam até você sem precisar andar por cima deles. No Nv. 5, o ímã alcança 15 m.',
+    custos:[150,400,1000,2200,4500] },
   broca: { nome:'Broca de Perfuração', icone:'🌀', max:3,
     efeito:['Sem broca','Perfura rochas secretas','Perfura + dano dobrado em rochas duras','Perfura + dano ×2,5 em rochas endurecidas'],
     desc:l=>'Nível 1 libera os Cristais do Vazio da câmara secreta. Nível 2 dobra seu dano em rochas com 200+ de resistência. Nível 3 fura as rochas endurecidas: dano ×2,5 nelas.',
@@ -700,6 +704,8 @@ const PICARETAS = [
 ];
 const LUVAS_RITMO = [1, 0.95, 0.9, 0.85, 0.8, 0.75];
 function multiplicadorLuvasEm(n){ if (typeof n !== 'number' || !isFinite(n)) return 1; var k = Math.floor(n); if (k < 0 || k > 5) return 1; return LUVAS_RITMO[k]; }
+const IMA_RAIO_EM = [5, 7, 9, 11, 13, 15];
+function raioImaColetaEm(n){ if (typeof n !== 'number' || !isFinite(n)) return 5; var k = Math.floor(n); if (k < 0 || k > 5) return 5; return IMA_RAIO_EM[k]; }
 const TEMPO_GOLPE = () => PICARETAS[S.up.picareta].tempo * multiplicadorLuvasEm(S.up.luvas);
 const MOCH_CAP   = [10,16,24,36,50,70,95];
 const DET_ALCANCE= [18,28,42,60,85,115];
@@ -815,6 +821,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 112, data: '2026-12-09', titulo: 'Ímã de Coleta na Loja: os fragmentos voam até você de até 15 m', onde: 'Na Loja, na praça — a trilha nova tem 5 níveis: o ímã puxa os fragmentos de até 7 m no Nv. 2 e 15 m no máximo; quebre uma rocha e veja os cristais deslizarem até você sem andar' },
   { ciclo: 111, data: '2026-12-09', titulo: 'Luvas de Mineração na Loja: golpes até 25% mais rápidos', onde: 'Na Loja, na praça — a trilha nova tem 5 níveis: cada um deixa o golpe 5% mais rápido; no máximo, a picareta golpeia 25% mais rápido' },
   { ciclo: 110, data: '2026-12-09', titulo: 'A mochila nas costas enche de verdade: o boneco mostra o que carrega', onde: 'Nas costas do minerador, o tempo todo — colete fragmentos e veja a mochila estufar e a aba levantar; venda tudo na barraca do Bento e ela volta murcha' },
   { ciclo: 109, data: '2026-12-09', titulo: 'O minerador comemora: ao quebrar um gigante ou um cristal-mestre, ele ergue os dois braços', onde: 'Quebrando um depósito gigante (o do feixe dourado) ou um cristal-mestre (o do feixe colorido) — o minerador ergue os dois braços e se estica de alegria; numa rocha comum o gesto não dispara' },
@@ -895,7 +902,7 @@ function freshState(){
   return {
     moedas:0, xp:0, nivel:1,
     inv:{}, descoberto:{}, descobertoEm:{}, colecoes:{},
-    up:{ picareta:0, mochila:0, detector:0, capacete:0, botas:0, luvas:0, broca:0 },
+    up:{ picareta:0, mochila:0, detector:0, capacete:0, botas:0, luvas:0, ima:0, broca:0 },
     missoesResgatadas:{}, conquistas:{},
     lapidacao:null,
     picaretas:{}, // mapa nível → registro da lapidação de cada picareta fabricada (ciclo 93); S.lapidacao segue como espelho da picareta na mão
@@ -7322,7 +7329,7 @@ function animate(t){
     // ímã de coleta: fragmentos próximos voam até o jogador (só depois de pousados)
     const fdx = player.position.x - f.mesh.position.x, fdz = player.position.z - f.mesh.position.z;
     const fd = Math.hypot(fdx, fdz);
-    if (!panelOpen && !f.flying && !f.rainFall && fd < 5 && fd > .01){
+    if (!panelOpen && !f.flying && !f.rainFall && fd < raioImaColetaEm(S.up.ima) && fd > .01){
       f.mesh.position.x += fdx/fd * Math.min(fd, dt*10);
       f.mesh.position.z += fdz/fd * Math.min(fd, dt*10);
     }
