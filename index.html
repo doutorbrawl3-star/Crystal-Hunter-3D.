@@ -668,41 +668,42 @@ const SEGREDOS = [
 /* 5ª onda da Loja (ciclo 132, item 43 fatia 43f): um nível novo no topo de cada uma das 8 trilhas — Mochila Nv. 9, Detector Nv. 8 (Divino, 210u, 4º depósito à vista), Capacete Nv. 7, Botas Nv. 8, Luvas Nv. 8, Ímã Nv. 8, Amuleto Nv. 7 e Broca Nv. 6 (dano ×5 nas endurecidas); topos dourados no boneco. */
 /* 6ª onda da Loja (ciclo 133, item 43 fatia 43g): um nível novo no topo de cada uma das 8 trilhas — Mochila Nv. 10, Detector Nv. 9 (Celestial, 240u, 5º depósito à vista), Capacete Nv. 8, Botas Nv. 9, Luvas Nv. 9, Ímã Nv. 9, Amuleto Nv. 8 e Broca Nv. 7 (dano ×6 nas endurecidas); topos dourados no boneco. */
 /* 7ª onda da Loja (ciclo 136, item 43 fatia 43h): um nível novo no topo de cada uma das 8 trilhas — Mochila Nv. 11, Detector Nv. 10 (Cósmico, 270u, 6º depósito à vista), Capacete Nv. 9, Botas Nv. 10, Luvas Nv. 10, Ímã Nv. 10, Amuleto Nv. 9 e Broca Nv. 8 (dano ×7 nas endurecidas); topos dourados no boneco. */
+/* 8ª onda da Loja (ciclo 137, item 43 fatia 43i): um nível novo no topo de cada uma das 8 trilhas — Mochila Nv. 12, Detector Nv. 11 (Transcendente, 300u, 7º depósito à vista), Capacete Nv. 10, Botas Nv. 11, Luvas Nv. 11, Ímã Nv. 11, Amuleto Nv. 10 e Broca Nv. 9 (dano ×8 nas endurecidas); topos dourados no boneco. */
 /* Rebalance de preços (ciclo 31, Super Missão 2 §14): só os custos mudaram — a renda cresceu (missões, coleções, metas, eventos, veios, baús, +10% na barraca) e cada melhoria custava menos de 2 min de mineração. Agora o 1º degrau custa ~1 min de renda do estágio e o último vira objetivo (~4 min). */
 const UPGRADES = {
   picareta: { nome:'Picareta', icone:'⛏️', max:10,
     efeito:['Dano 10 por golpe · 0,46 s por golpe','Dano 18 por golpe · 0,46 s por golpe · quebra Safira e Cristal de Gelo','Dano 30 por golpe · 0,43 s por golpe · quebra Rubi e Cristal de Magma','Dano 48 por golpe · 0,40 s por golpe · quebra Cristal Solar e Cristal do Abismo','Dano 75 por golpe · 0,37 s por golpe · quebra Cristal do Vazio e Cristal Ancestral','Dano 110 por golpe · 0,34 s por golpe','Dano 156 por golpe · 0,33 s por golpe','Dano 214 por golpe · 0,32 s por golpe','Dano 283 por golpe · 0,31 s por golpe','Dano 359 por golpe · 0,30 s por golpe','Dano 438 por golpe · 0,29 s por golpe'],
     desc:'Fabricada na Bancada de Lapidação com fragmentos do mineral — a Loja não vende picaretas.',
     custos:[50,150,300,600,1200,900,1400,2000,2800,4000] },
-  mochila: { nome:'Mochila', icone:'🎒', max:11,
-    efeito:['10 espaços','16 espaços','24 espaços','36 espaços','50 espaços','70 espaços','95 espaços','120 espaços','150 espaços','180 espaços','210 espaços','240 espaços'],
+  mochila: { nome:'Mochila', icone:'🎒', max:12,
+    efeito:['10 espaços','16 espaços','24 espaços','36 espaços','50 espaços','70 espaços','95 espaços','120 espaços','150 espaços','180 espaços','210 espaços','240 espaços','270 espaços'],
     desc:l=>'Mais espaço para carregar minerais antes de precisar vender.',
-    custos:[120,350,900,1500,2000,4000,8000,16000,32000,64000,128000] },
-  detector: { nome:'Detector', icone:'📡', max:10,
-    efeito:['Alcance 18 m · sinal grosso','Alcance 28 m · sinal fino','Alcance 42 m · identifica a raridade','Alcance 60 m · fareja núcleos ocultos','Alcance 85 m · identifica o mineral do núcleo','Alcance 115 m · sinal de mestre (2 casas decimais)','Alcance 150 m · sinal lendário (2º depósito à vista)','Alcance 180 m · sinal mítico (3º depósito à vista)','Alcance 210 m · sinal divino (4º depósito à vista)','Alcance 240 m · sinal celestial (5º depósito à vista)','Alcance 270 m · sinal cósmico (6º depósito à vista)'],
-    desc:l=>'Cada nível revela mais sobre o depósito mais próximo: o sinal fica fino, depois aparece a raridade do mineral e, no Nv. 4, o detector identifica o mineral do núcleo oculto. No Nv. 5, a distância ganha 2 casas decimais e o alcance cobre o Vale inteiro. No Nv. 6, o detector também mostra o 2º depósito mais próximo. No Nv. 7, o detector também mostra o 3º depósito mais próximo. No Nv. 8, o detector também mostra o 4º depósito mais próximo. No Nv. 9, o detector também mostra o 5º depósito mais próximo. No Nv. 10, o detector também mostra o 6º depósito mais próximo.',
-    custos:[200,500,900,1200,2500,5000,10000,20000,40000,80000] },
-  capacete: { nome:'Capacete c/ Lanterna', icone:'🔦', max:9,
-    efeito:['Sem lanterna','Lanterna fraca na mina','Lanterna média na mina','Lanterna forte na mina','Lanterna fortíssima na mina','Lanterna lendária na mina','Lanterna mítica na mina','Lanterna divina na mina','Lanterna celestial na mina','Lanterna cósmica na mina'],
+    custos:[120,350,900,1500,2000,4000,8000,16000,32000,64000,128000,256000] },
+  detector: { nome:'Detector', icone:'📡', max:11,
+    efeito:['Alcance 18 m · sinal grosso','Alcance 28 m · sinal fino','Alcance 42 m · identifica a raridade','Alcance 60 m · fareja núcleos ocultos','Alcance 85 m · identifica o mineral do núcleo','Alcance 115 m · sinal de mestre (2 casas decimais)','Alcance 150 m · sinal lendário (2º depósito à vista)','Alcance 180 m · sinal mítico (3º depósito à vista)','Alcance 210 m · sinal divino (4º depósito à vista)','Alcance 240 m · sinal celestial (5º depósito à vista)','Alcance 270 m · sinal cósmico (6º depósito à vista)','Alcance 300 m · sinal transcendente (7º depósito à vista)'],
+    desc:l=>'Cada nível revela mais sobre o depósito mais próximo: o sinal fica fino, depois aparece a raridade do mineral e, no Nv. 4, o detector identifica o mineral do núcleo oculto. No Nv. 5, a distância ganha 2 casas decimais e o alcance cobre o Vale inteiro. No Nv. 6, o detector também mostra o 2º depósito mais próximo. No Nv. 7, o detector também mostra o 3º depósito mais próximo. No Nv. 8, o detector também mostra o 4º depósito mais próximo. No Nv. 9, o detector também mostra o 5º depósito mais próximo. No Nv. 10, o detector também mostra o 6º depósito mais próximo. No Nv. 11, o detector também mostra o 7º depósito mais próximo.',
+    custos:[200,500,900,1200,2500,5000,10000,20000,40000,80000,160000] },
+  capacete: { nome:'Capacete c/ Lanterna', icone:'🔦', max:10,
+    efeito:['Sem lanterna','Lanterna fraca na mina','Lanterna média na mina','Lanterna forte na mina','Lanterna fortíssima na mina','Lanterna lendária na mina','Lanterna mítica na mina','Lanterna divina na mina','Lanterna celestial na mina','Lanterna cósmica na mina','Lanterna transcendente na mina'],
     desc:l=>'Nas regiões escuras — a caverna, a Caverna Congelada, a Mina Vulcânica, o Abismo Cristalino e a Mina Ancestral — o sol e o céu quase não entram: é a lanterna do seu capacete que revela os depósitos. Quanto maior o nível, mais forte e mais longe a luz alcança.',
-    custos:[150,400,1000,2200,4500,9000,18000,36000,72000] },
-  botas: { nome:'Botas de Trilha', icone:'🥾', max:10,
-    efeito:['Velocidade normal','+12% de velocidade','+25% de velocidade','+40% de velocidade','+55% de velocidade','+70% de velocidade','+90% de velocidade','+110% de velocidade','+130% de velocidade','+150% de velocidade','+170% de velocidade'],
+    custos:[150,400,1000,2200,4500,9000,18000,36000,72000,144000] },
+  botas: { nome:'Botas de Trilha', icone:'🥾', max:11,
+    efeito:['Velocidade normal','+12% de velocidade','+25% de velocidade','+40% de velocidade','+55% de velocidade','+70% de velocidade','+90% de velocidade','+110% de velocidade','+130% de velocidade','+150% de velocidade','+170% de velocidade','+190% de velocidade'],
     desc:l=>'Ande e corra mais rápido pelo Vale — ida e volta da mina em menos tempo.',
-    custos:[200,500,900,1200,2500,5000,10000,20000,40000,80000] },
-  luvas: { nome:'Luvas de Mineração', icone:'🧤', max:10,
-    efeito:['Sem luvas · ritmo normal','Golpes 5% mais rápidos','Golpes 10% mais rápidos','Golpes 15% mais rápidos','Golpes 20% mais rápidos','Golpes 25% mais rápidos','Golpes 30% mais rápidos','Golpes 35% mais rápidos','Golpes 40% mais rápidos','Golpes 45% mais rápidos','Golpes 50% mais rápidos'],
-    desc: l=>'Luvas reforçadas de minerador — cada nível deixa o golpe mais rápido. No Nv. 5, a picareta golpeia 25% mais rápido. No Nv. 6, golpeia 30% mais rápido. No Nv. 7, golpeia 35% mais rápido. No Nv. 8, golpeia 40% mais rápido. No Nv. 9, golpeia 45% mais rápido. No Nv. 10, golpeia 50% mais rápido.',
-    custos:[150,400,1000,2200,4500,9000,18000,36000,72000,144000] },
-  ima: { nome:'Ímã de Coleta', icone:'🧲', max:10,
-    efeito:['Ímã de 5 m','Ímã de 7 m','Ímã de 9 m','Ímã de 11 m','Ímã de 13 m','Ímã de 15 m','Ímã de 17 m','Ímã de 19 m','Ímã de 21 m','Ímã de 23 m','Ímã de 25 m'],
-    desc: l=>'Um ímã de coleta — os fragmentos em repouso deslizam até você sem precisar andar por cima deles. No Nv. 5, o ímã alcança 15 m. No Nv. 6, alcança 17 m. No Nv. 7, alcança 19 m. No Nv. 8, alcança 21 m. No Nv. 9, alcança 23 m. No Nv. 10, alcança 25 m.',
-    custos:[150,400,1000,2200,4500,9000,18000,36000,72000,144000] },
-  amuleto: { nome:'Amuleto da Sorte', icone:'🍀', max:9, efeito:['Sem amuleto','Sorte +2%','Sorte +4%','Sorte +6%','Sorte +8%','Sorte +10%','Sorte +12%','Sorte +14%','Sorte +16%','Sorte +18%'], desc:l=>'Um cristal da sorte no peito — cada nível soma +2% de sorte: mais golpes críticos, mais drops raros e eventos raros mais frequentes.', custos:[150,400,1000,2200,4500,9000,18000,36000,72000]},
-  broca: { nome:'Broca de Perfuração', icone:'🌀', max:8,
-    efeito:['Sem broca','Perfura rochas secretas','Perfura + dano dobrado em rochas duras','Perfura + dano ×2,5 em rochas endurecidas','Perfura + dano ×3 em rochas endurecidas','Perfura + dano ×4 em rochas endurecidas','Perfura + dano ×5 em rochas endurecidas','Perfura + dano ×6 em rochas endurecidas','Perfura + dano ×7 em rochas endurecidas'],
-    desc:l=>'Nível 1 libera os Cristais do Vazio da câmara secreta. Nível 2 dobra seu dano em rochas com 200+ de resistência. Nível 3 fura as rochas endurecidas: dano ×2,5 nelas. Nível 4 fura mais fundo: dano ×3 nas endurecidas. Nível 5 fura até o fundo: dano ×4 nas endurecidas. Nível 6 fura até o núcleo: dano ×5 nas endurecidas. Nível 7 fura até a alma: dano ×6 nas endurecidas. Nível 8 fura até o centro: dano ×7 nas endurecidas.',
-    custos:[800,2000,4000,8000,16000,32000,64000,128000] }
+    custos:[200,500,900,1200,2500,5000,10000,20000,40000,80000,160000] },
+  luvas: { nome:'Luvas de Mineração', icone:'🧤', max:11,
+    efeito:['Sem luvas · ritmo normal','Golpes 5% mais rápidos','Golpes 10% mais rápidos','Golpes 15% mais rápidos','Golpes 20% mais rápidos','Golpes 25% mais rápidos','Golpes 30% mais rápidos','Golpes 35% mais rápidos','Golpes 40% mais rápidos','Golpes 45% mais rápidos','Golpes 50% mais rápidos','Golpes 55% mais rápidos'],
+    desc: l=>'Luvas reforçadas de minerador — cada nível deixa o golpe mais rápido. No Nv. 5, a picareta golpeia 25% mais rápido. No Nv. 6, golpeia 30% mais rápido. No Nv. 7, golpeia 35% mais rápido. No Nv. 8, golpeia 40% mais rápido. No Nv. 9, golpeia 45% mais rápido. No Nv. 10, golpeia 50% mais rápido. No Nv. 11, golpeia 55% mais rápido.',
+    custos:[150,400,1000,2200,4500,9000,18000,36000,72000,144000,288000] },
+  ima: { nome:'Ímã de Coleta', icone:'🧲', max:11,
+    efeito:['Ímã de 5 m','Ímã de 7 m','Ímã de 9 m','Ímã de 11 m','Ímã de 13 m','Ímã de 15 m','Ímã de 17 m','Ímã de 19 m','Ímã de 21 m','Ímã de 23 m','Ímã de 25 m','Ímã de 27 m'],
+    desc: l=>'Um ímã de coleta — os fragmentos em repouso deslizam até você sem precisar andar por cima deles. No Nv. 5, o ímã alcança 15 m. No Nv. 6, alcança 17 m. No Nv. 7, alcança 19 m. No Nv. 8, alcança 21 m. No Nv. 9, alcança 23 m. No Nv. 10, alcança 25 m. No Nv. 11, alcança 27 m.',
+    custos:[150,400,1000,2200,4500,9000,18000,36000,72000,144000,288000] },
+  amuleto: { nome:'Amuleto da Sorte', icone:'🍀', max:10, efeito:['Sem amuleto','Sorte +2%','Sorte +4%','Sorte +6%','Sorte +8%','Sorte +10%','Sorte +12%','Sorte +14%','Sorte +16%','Sorte +18%','Sorte +20%'], desc:l=>'Um cristal da sorte no peito — cada nível soma +2% de sorte: mais golpes críticos, mais drops raros e eventos raros mais frequentes.', custos:[150,400,1000,2200,4500,9000,18000,36000,72000,144000]},
+  broca: { nome:'Broca de Perfuração', icone:'🌀', max:9,
+    efeito:['Sem broca','Perfura rochas secretas','Perfura + dano dobrado em rochas duras','Perfura + dano ×2,5 em rochas endurecidas','Perfura + dano ×3 em rochas endurecidas','Perfura + dano ×4 em rochas endurecidas','Perfura + dano ×5 em rochas endurecidas','Perfura + dano ×6 em rochas endurecidas','Perfura + dano ×7 em rochas endurecidas','Perfura + dano ×8 em rochas endurecidas'],
+    desc:l=>'Nível 1 libera os Cristais do Vazio da câmara secreta. Nível 2 dobra seu dano em rochas com 200+ de resistência. Nível 3 fura as rochas endurecidas: dano ×2,5 nelas. Nível 4 fura mais fundo: dano ×3 nas endurecidas. Nível 5 fura até o fundo: dano ×4 nas endurecidas. Nível 6 fura até o núcleo: dano ×5 nas endurecidas. Nível 7 fura até a alma: dano ×6 nas endurecidas. Nível 8 fura até o centro: dano ×7 nas endurecidas. Nível 9 fura até o núcleo do núcleo: dano ×8 nas endurecidas.',
+    custos:[800,2000,4000,8000,16000,32000,64000,128000,256000] }
 };
 const PIC_DANO   = [10,18,30,48,75,110,156,214,283,359,438];
 const PICARETAS = [
@@ -718,24 +719,24 @@ const PICARETAS = [
   { nome:'Picareta Ancestral', tempo:.30, cor:0xf2d06b, brilho:0xd9a520, fabrica:{ mineral:'ancestral', qtd:5 } },
   { nome:'Picareta do Vazio', tempo:.29, cor:0x6a35a8, brilho:0x8b52d6, fabrica:{ mineral:'vazio', qtd:5 } }
 ];
-const LUVAS_RITMO = [1, 0.95, 0.9, 0.85, 0.8, 0.75, 0.70, 0.65, 0.60, 0.55, 0.50];
-function multiplicadorLuvasEm(n){ if (typeof n !== 'number' || !isFinite(n)) return 1; var k = Math.floor(n); if (k < 0 || k > 10) return 1; return LUVAS_RITMO[k]; }
-const IMA_RAIO_EM = [5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25];
-function raioImaColetaEm(n){ if (typeof n !== 'number' || !isFinite(n)) return 5; var k = Math.floor(n); if (k < 0 || k > 10) return 5; return IMA_RAIO_EM[k]; }
+const LUVAS_RITMO = [1, 0.95, 0.9, 0.85, 0.8, 0.75, 0.70, 0.65, 0.60, 0.55, 0.50, 0.45];
+function multiplicadorLuvasEm(n){ if (typeof n !== 'number' || !isFinite(n)) return 1; var k = Math.floor(n); if (k < 0 || k > 11) return 1; return LUVAS_RITMO[k]; }
+const IMA_RAIO_EM = [5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27];
+function raioImaColetaEm(n){ if (typeof n !== 'number' || !isFinite(n)) return 5; var k = Math.floor(n); if (k < 0 || k > 11) return 5; return IMA_RAIO_EM[k]; }
 const TEMPO_GOLPE = () => PICARETAS[S.up.picareta].tempo * multiplicadorLuvasEm(S.up.luvas);
-const MOCH_CAP   = [10,16,24,36,50,70,95,120,150,180,210,240];
-const DET_ALCANCE= [18,28,42,60,85,115,150,180,210,240,270];
+const MOCH_CAP   = [10,16,24,36,50,70,95,120,150,180,210,240,270];
+const DET_ALCANCE= [18,28,42,60,85,115,150,180,210,240,270,300];
 /* Cor de cada raridade no painel do detector (Nv. 2+): a palavra da raridade
    aparece pintada com a cor dela. */
 const COR_RARIDADE = { Comum:'#cfd8dc', Incomum:'#69d67a', Raro:'#4fa8ff', 'Épico':'#c86bff', 'Lendário':'#ffc21c', 'Gélido':'#7fe3ff', 'Ígneo':'#ff8c42', Abissal:'#2ee6d6', Ancestral:'#f0d060', Secreto:'#ff5fa2' };
-const BOTAS_MULT = [1,1.12,1.25,1.40,1.55,1.70,1.90,2.10,2.30,2.50,2.70];
-const LANTERNA   = [0,14,26,42,56,70,84,98,112,126]; // intensidade do spotlight
+const BOTAS_MULT = [1,1.12,1.25,1.40,1.55,1.70,1.90,2.10,2.30,2.50,2.70,2.90];
+const LANTERNA   = [0,14,26,42,56,70,84,98,112,126,140]; // intensidade do spotlight
 /* Feixe visível do capacete: o comprimento por nível acompanha o alcance
    da luz (os três níveis desta versão custam 150/400/1000 — os mesmos
    degraus 9/13/18 da tabela de raios da luz). A base do cone cresce com o
    comprimento (0,3 + comprimento × 0,05) e a opacidade segue a escuridão
    da região: 0,03 no vale claro, 0,20 na região mais escura. */
-const FEIXE_COMP = [0,9,13,18,24,30,36,42,48,54]; // comprimento do feixe por nível do capacete
+const FEIXE_COMP = [0,9,13,18,24,30,36,42,48,54,60]; // comprimento do feixe por nível do capacete
 
 const MISSIONS = [
   { id:'m1', nome:'Primeiros golpes', desc:'Quebre 10 rochas minerais.', meta:10, tipo:'rochas', recompensa:{moedas:60} },
@@ -1154,6 +1155,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 137, data: '2026-12-10', titulo: 'Mais coisa na Loja, 8ª onda: 8 níveis novos no topo — o Detector Transcendente vê o 7º depósito', onde: 'Na Loja, na praça — Mochila Nv. 12 (270 espaços), Detector Nv. 11 Transcendente (300u de alcance, mostra o 7º depósito mais próximo), Capacete Nv. 10 (luz de 60u), Botas Nv. 11 (×2,90), Luvas Nv. 11 (golpes 55% mais rápidos), Ímã Nv. 11 (27u), Amuleto Nv. 10 (+20% de sorte, crítico até 45%) e Broca Nv. 9 (dano ×8 em rochas endurecidas); os topos novos são dourados no boneco!' },
     { ciclo: 136, data: '2026-12-10', titulo: 'Mais coisa na Loja, 7ª onda: 8 níveis novos no topo — o Detector Cósmico vê o 6º depósito', onde: 'Na Loja, na praça — Mochila Nv. 11 (240 espaços), Detector Nv. 10 Cósmico (270u de alcance, mostra o 6º depósito mais próximo), Capacete Nv. 9 (luz de 54u), Botas Nv. 10 (×2,70), Luvas Nv. 10 (golpes 50% mais rápidos), Ímã Nv. 10 (25u), Amuleto Nv. 9 (+18% de sorte, crítico até 43%) e Broca Nv. 8 (dano ×7 em rochas endurecidas); os topos novos são dourados no boneco!' },
     { ciclo: 135, data: '2026-12-10', titulo: 'A Sentinela de Magma despertou na Mina Vulcânica — o 3º chefe do Vale', onde: 'Na Mina Vulcânica, a leste — procure o feixe dourado no fundo do vulcão (80.5, 30): a Sentinela dorme até o primeiro golpe e se regenera enquanto você não bate; quebrá-la paga 1.200 🪙 e 200 XP, e ela volta em 10 minutos' },
   { ciclo: 134, data: '2026-12-10', titulo: 'O Golem de Gelo despertou na Caverna Congelada — o 2º chefe do Vale', onde: 'Na Caverna Congelada, a oeste — procure o feixe dourado no fundo da caverna (-68, -46): o Golem dorme até o primeiro golpe e se regenera enquanto você não bate; quebrá-lo paga 900 🪙 e 150 XP, e ele volta em 10 minutos' },
@@ -1326,7 +1328,7 @@ const PONTO_FRACO_EM = {mult:2, arco:0.7};
 const danoPicareta = (rock, crit, pontoFraco) => {
   let d = PIC_DANO[S.up.picareta];
   d = Math.ceil(d * qualidadeMultEm(qualidadeAtualEm())); // qualidade da lapidação (21c): Perfeita +5%, Boa +2%, Comum ×1 — ceil para o bônus nunca arredondar para zero
-  if (S.up.broca >= 8 && rock && rock.endurecida) d = Math.round(d * 7); else if (S.up.broca >= 7 && rock && rock.endurecida) d = Math.round(d * 6); else if (S.up.broca >= 6 && rock && rock.endurecida) d = Math.round(d * 5); else if (S.up.broca >= 5 && rock && rock.endurecida) d = Math.round(d * 4); else if (S.up.broca >= 4 && rock && rock.endurecida) d = Math.round(d * 3); else if (S.up.broca >= 3 && rock && rock.endurecida) d = Math.round(d * 2.5); else if (S.up.broca >= 2 && rock && rock.maxHp >= 200) d *= 2;
+  if (S.up.broca >= 9 && rock && rock.endurecida) d = Math.round(d * 8); else if (S.up.broca >= 8 && rock && rock.endurecida) d = Math.round(d * 7); else if (S.up.broca >= 7 && rock && rock.endurecida) d = Math.round(d * 6); else if (S.up.broca >= 6 && rock && rock.endurecida) d = Math.round(d * 5); else if (S.up.broca >= 5 && rock && rock.endurecida) d = Math.round(d * 4); else if (S.up.broca >= 4 && rock && rock.endurecida) d = Math.round(d * 3); else if (S.up.broca >= 3 && rock && rock.endurecida) d = Math.round(d * 2.5); else if (S.up.broca >= 2 && rock && rock.maxHp >= 200) d *= 2;
   if (temAfinidade(S.up.picareta, rock && rock.mineral)) d = Math.round(d * AFINIDADE_MULT);
   if (crit) d = Math.round(d * CRITICO.mult);
   if (pontoFraco) d = Math.round(d * PONTO_FRACO_EM.mult); // ponto fraco: último fator — crítico no ponto fraco dá ×4
@@ -4296,7 +4298,7 @@ function aplicarVisualPicareta(){ const p = PICARETAS[S.up.picareta]; if (!p) re
    diz). Capacete e aba compartilham helmetM, as botas bootM e as luvas
    gloveM — a cor muda nos dois lados juntos. Nenhuma luz nova: a
    lâmpada é só o mesh lampBoxMesh (a luz continua a mesma de sempre). */
-const EQUIPAMENTO_EM = { capaceteCor:[0xf2b134,0xff8c1a,0xe84a4a,0x4a90d9,0xf2d06b,0x8b52d6,0xffd34d,0xffd34d,0xffd34d,0xffd34d], lampadaEsc:[0,1,1.15,1.3,1.45,1.6,1.75,1.9,2.05,2.2], botasCor:[0x33302b,0x7a5230,0x8a8f98,0x4a6fa5,0xd9a41c,0x9fdcf0,0x8b52d6,0xffd34d,0xffd34d,0xffd34d,0xffd34d], luvasCor:[null,0x8a5a2a,0x6b7a8a,0xd9a41c,0x9fdcf0,0x8b52d6,0xf5b921,0xffd34d,0xffd34d,0xffd34d,0xffd34d], amuletoCor:[null,0xdde8f0,0x9b59d0,0x4a90d9,0xe84a4a,0x8b52d6,0xffd34d,0xffd34d,0xffd34d,0xffd34d] };
+const EQUIPAMENTO_EM = { capaceteCor:[0xf2b134,0xff8c1a,0xe84a4a,0x4a90d9,0xf2d06b,0x8b52d6,0xffd34d,0xffd34d,0xffd34d,0xffd34d,0xffd34d], lampadaEsc:[0,1,1.15,1.3,1.45,1.6,1.75,1.9,2.05,2.2,2.35], botasCor:[0x33302b,0x7a5230,0x8a8f98,0x4a6fa5,0xd9a41c,0x9fdcf0,0x8b52d6,0xffd34d,0xffd34d,0xffd34d,0xffd34d,0xffd34d], luvasCor:[null,0x8a5a2a,0x6b7a8a,0xd9a41c,0x9fdcf0,0x8b52d6,0xf5b921,0xffd34d,0xffd34d,0xffd34d,0xffd34d,0xffd34d], amuletoCor:[null,0xdde8f0,0x9b59d0,0x4a90d9,0xe84a4a,0x8b52d6,0xffd34d,0xffd34d,0xffd34d,0xffd34d,0xffd34d] };
 /* ----- Modelo remodelado do minerador (ciclo 126 — item 42, fatia 42c) -----
    Só o acabamento: o esqueleto, os pivôs e os nomes das partes não
    mudam. A tabela dá posição e tamanho de cada detalhe novo; os lados
@@ -6754,16 +6756,17 @@ function updateDetector(dt){
     if (beepT <= 0){ sndBeep(proxR > .55); beepT = .28 + (1 - proxR) * 1.3; }
     return;
   }
-  let best = null, bd = 1e9, best2 = null, bd2 = 1e9, best3 = null, bd3 = 1e9, best4 = null, bd4 = 1e9, best5 = null, bd5 = 1e9, best6 = null, bd6 = 1e9;
+  let best = null, bd = 1e9, best2 = null, bd2 = 1e9, best3 = null, bd3 = 1e9, best4 = null, bd4 = 1e9, best5 = null, bd5 = 1e9, best6 = null, bd6 = 1e9, best7 = null, bd7 = 1e9;
   for (const d of deposits){
     if (!d.alive) continue;
     const dist = Math.hypot(player.position.x - d.x, player.position.z - d.z);
-    if (dist < bd){ bd6 = bd5; best6 = best5; bd5 = bd4; best5 = best4; bd4 = bd3; best4 = best3; bd3 = bd2; best3 = best2; bd2 = bd; best2 = best; bd = dist; best = d; }
-    else if (dist < bd2){ bd6 = bd5; best6 = best5; bd5 = bd4; best5 = best4; bd4 = bd3; best4 = best3; bd3 = bd2; best3 = best2; bd2 = dist; best2 = d; }
-    else if (dist < bd3){ bd6 = bd5; best6 = best5; bd5 = bd4; best5 = best4; bd4 = bd3; best4 = best3; bd3 = dist; best3 = d; }
-    else if (dist < bd4){ bd6 = bd5; best6 = best5; bd5 = bd4; best5 = best4; bd4 = dist; best4 = d; }
-    else if (dist < bd5){ bd6 = bd5; best6 = best5; bd5 = dist; best5 = d; }
-    else if (dist < bd6){ bd6 = dist; best6 = d; }
+    if (dist < bd){ bd7 = bd6; best7 = best6; bd6 = bd5; best6 = best5; bd5 = bd4; best5 = best4; bd4 = bd3; best4 = best3; bd3 = bd2; best3 = best2; bd2 = bd; best2 = best; bd = dist; best = d; }
+    else if (dist < bd2){ bd7 = bd6; best7 = best6; bd6 = bd5; best6 = best5; bd5 = bd4; best5 = best4; bd4 = bd3; best4 = best3; bd3 = bd2; best3 = best2; bd2 = dist; best2 = d; }
+    else if (dist < bd3){ bd7 = bd6; best7 = best6; bd6 = bd5; best6 = best5; bd5 = bd4; best5 = best4; bd4 = bd3; best4 = best3; bd3 = dist; best3 = d; }
+    else if (dist < bd4){ bd7 = bd6; best7 = best6; bd6 = bd5; best6 = best5; bd5 = bd4; best5 = best4; bd4 = dist; best4 = d; }
+    else if (dist < bd5){ bd7 = bd6; best7 = best6; bd6 = bd5; best6 = best5; bd5 = dist; best5 = d; }
+    else if (dist < bd6){ bd7 = bd6; best7 = best6; bd6 = dist; best6 = d; }
+    else if (dist < bd7){ bd7 = dist; best7 = d; }
   }
   const range = DET_ALCANCE[S.up.detector];
   const bars = $('detbars').children;
@@ -6782,7 +6785,8 @@ function updateDetector(dt){
      Nv. 7 (Mítico) mostra também o 3º depósito mais próximo ·
      Nv. 8 (Divino) mostra também o 4º depósito mais próximo ·
      Nv. 9 (Celestial) mostra também o 5º depósito mais próximo ·
-     Nv. 10 (Cósmico) mostra também o 6º depósito mais próximo.
+     Nv. 10 (Cósmico) mostra também o 6º depósito mais próximo ·
+     Nv. 11 (Transcendente) mostra também o 7º depósito mais próximo.
      O nome do mineral aparece sempre. */
   let lit = Math.max(1, Math.ceil(prox*5));
   if (detNv === 0) lit = Math.min(lit, 3);
@@ -6807,6 +6811,7 @@ function updateDetector(dt){
   if (detNv >= 8 && best4 && bd4 <= range) txt += ' · 4º: ' + MINERALS[best4.mineral].nome + ' a ' + bd4.toFixed(2).replace('.', ',') + ' m';
   if (detNv >= 9 && best5 && bd5 <= range) txt += ' · 5º: ' + MINERALS[best5.mineral].nome + ' a ' + bd5.toFixed(2).replace('.', ',') + ' m';
   if (detNv >= 10 && best6 && bd6 <= range) txt += ' · 6º: ' + MINERALS[best6.mineral].nome + ' a ' + bd6.toFixed(2).replace('.', ',') + ' m';
+  if (detNv >= 11 && best7 && bd7 <= range) txt += ' · 7º: ' + MINERALS[best7.mineral].nome + ' a ' + bd7.toFixed(2).replace('.', ',') + ' m';
   $('detdist').innerHTML = txt;
   const ang = Math.atan2(best.x - player.position.x, best.z - player.position.z);
   $('detarrow').style.transform = 'rotate(' + ((camYaw - ang) * 180/Math.PI - 90 + 360) % 360 + 'deg)';
@@ -7716,8 +7721,8 @@ function temperosDaPicaretaEm(){
 function sortePicaretaEm(){
   return sorteDeTemperosEm(temperosDaPicaretaEm());
 }
-const AMULETO_SORTE_EM = [0,2,4,6,8,10,12,14,16,18];
-function sorteAmuletoEm(){ const up = (S && S.up) || {}; const n = up.amuleto; if (typeof n !== 'number' || !isFinite(n) || n < 0 || n > 9) return 0; return AMULETO_SORTE_EM[Math.floor(n)]; }
+const AMULETO_SORTE_EM = [0,2,4,6,8,10,12,14,16,18,20];
+function sorteAmuletoEm(){ const up = (S && S.up) || {}; const n = up.amuleto; if (typeof n !== 'number' || !isFinite(n) || n < 0 || n > 10) return 0; return AMULETO_SORTE_EM[Math.floor(n)]; }
 function sorteTotalEm(){ return sortePicaretaEm() + sorteAmuletoEm(); }
 /* A chance total de crítico do golpe: base 10% + sorte, em pontos
    percentuais inteiros (10 + sorte)/100 — 0,10 + 0,02 em ponto flutuante
@@ -8325,7 +8330,7 @@ function renderMenu(b){
     '<p>🎓 <b>Novo por aqui?</b> O tutorial guia os primeiros passos. 🎁 Baús escondidos guardam tesouros — procure entre as pedras. 🗣️ Os moradores do Vale têm missões — fale com eles! 💎 Complete coleções no catálogo para ganhar prêmios. 🌋 Eventos agitam o vale — chuva, abalos, veios raros e sinais misteriosos!</p>' +
     '<p>💧 Quando a chuva passa, ela revela uma rocha rara — o detector aponta o caminho!</p>' +
     '<p>✨ Cristal Brilhante: um em cada cem fragmentos nasce brilhando em dourado — colete e venda na barraca do Bento por 3× o valor do mineral (com o dobro da alta do dia por cima)! 💎 Cristalário: na praça, no canto sudoeste — insira 1 fragmento e ele se replica sozinho, mesmo com o jogo fechado (Quartzo 10 min, Vazio 90 min); colha a cópia e o ciclo recomeça com o mesmo mineral, ou retire a semente quando quiser trocar.</p>' +
-    '<p>🏷️ <b>Preço Perfeito</b>: na barraca do Bento, ponha fragmentos no balcão com o preço que você escolher (0,5× a 2× o valor base) — os clientes da praça passam e compram se acharem justo; 1,3× é o ponto doce: mais moedas por fragmento, sem pressa; preço alto demais espanta, baixo demais vende rápido e barato. A venda no balcão não paga XP nem os +10% da barraca.</p> 🧑 <b>Minerador remodelado</b>: o minerador agora tem rosto (olhos e boca), ombreiras de couro, peitoral, joelheiras, braçadeiras e a picareta com um cristal cravado na lâmina; as poses, o equipamento e a mochila continuam iguais!</p> 💥 <b>As rachaduras brilham</b> — quando a rocha racha, as marcas brilham na cor do mineral: 1 rachadura com brilho fraco, 3 com brilho forte quando falta pouco para quebrar; dá para ver de longe o quanto falta para a rocha cair! 🍀 <b>Amuleto da Sorte</b>: compre na <b>Loja</b> — um cristal da sorte no peito, +2% de sorte por nível (até +18%): mais golpes críticos, mais drops raros e eventos raros mais frequentes; o pingente muda de cor por nível e a sorte total aparece no chip 🍀 do HUD e no Quadro! 🛒 A <b>Loja</b> tem níveis novos no topo: Mochila Nv. 11 (240 espaços), Detector Nv. 10 — o Cósmico, que mostra o 6º depósito mais próximo no painel —, Capacete Nv. 9 (luz de 54u), Botas Nv. 10 (×2,70), Luvas Nv. 10 (golpes 50% mais rápidos), Ímã Nv. 10 (25u), Amuleto Nv. 9 (+18% de sorte) e Broca Nv. 8 (dano ×7 em rochas endurecidas); os topos novos são dourados no boneco!' +
+    '<p>🏷️ <b>Preço Perfeito</b>: na barraca do Bento, ponha fragmentos no balcão com o preço que você escolher (0,5× a 2× o valor base) — os clientes da praça passam e compram se acharem justo; 1,3× é o ponto doce: mais moedas por fragmento, sem pressa; preço alto demais espanta, baixo demais vende rápido e barato. A venda no balcão não paga XP nem os +10% da barraca.</p> 🧑 <b>Minerador remodelado</b>: o minerador agora tem rosto (olhos e boca), ombreiras de couro, peitoral, joelheiras, braçadeiras e a picareta com um cristal cravado na lâmina; as poses, o equipamento e a mochila continuam iguais!</p> 💥 <b>As rachaduras brilham</b> — quando a rocha racha, as marcas brilham na cor do mineral: 1 rachadura com brilho fraco, 3 com brilho forte quando falta pouco para quebrar; dá para ver de longe o quanto falta para a rocha cair! 🍀 <b>Amuleto da Sorte</b>: compre na <b>Loja</b> — um cristal da sorte no peito, +2% de sorte por nível (até +20%): mais golpes críticos, mais drops raros e eventos raros mais frequentes; o pingente muda de cor por nível e a sorte total aparece no chip 🍀 do HUD e no Quadro! 🛒 A <b>Loja</b> tem níveis novos no topo: Mochila Nv. 12 (270 espaços), Detector Nv. 11 — o Transcendente, que mostra o 7º depósito mais próximo no painel —, Capacete Nv. 10 (luz de 60u), Botas Nv. 11 (×2,90), Luvas Nv. 11 (golpes 55% mais rápidos), Ímã Nv. 11 (27u), Amuleto Nv. 10 (+20% de sorte) e Broca Nv. 9 (dano ×8 em rochas endurecidas); os topos novos são dourados no boneco!' +
     '<div class="secttl">📊 Estatísticas</div>' +
     '<p>🪨 Rochas quebradas: <b>' + S.stats.rochas + '</b> · 💎 Fragmentos coletados: <b>' + S.stats.coletados + '</b> · 🪙 Moedas ganhas vendendo: <b>' + S.stats.vendidoMoedas + '</b></p>' +
     '<p>🌋 Rochas de abalo quebradas: <b>' + (S.stats.abaloQuebradas||0) + '</b> · 🌟 Veios raros completos: <b>' + (S.stats.veiosRarosCompletos||0) + '</b> · 🗺️ Expedições completas: <b>' + (S.stats.expedicoesCompletas||0) + '</b></p>' +
