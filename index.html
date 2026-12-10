@@ -1142,6 +1142,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 128, data: '2026-12-10', titulo: 'As rachaduras brilham: a rocha acende na cor do mineral conforme o dano', onde: 'Em qualquer rocha do Vale — mine uma rocha e veja as rachaduras brilharem na cor do mineral dela: 1 rachadura com brilho fraco, 3 com brilho forte quando falta pouco para quebrar; no escuro das regiões o brilho mostra de longe o quanto falta' },
   { ciclo: 127, data: '2026-12-10', titulo: 'Mais coisa na Loja: 7 níveis novos no topo — o Detector Lendário vê o 2º depósito', onde: 'Na Loja, na praça — Mochila Nv. 7 (120 espaços), Detector Nv. 6 (150u de alcance e o 2º depósito mais próximo), Capacete Nv. 5 (luz de 30u), Botas Nv. 6 (×1,90), Luvas Nv. 6 (golpes 30% mais rápidos), Ímã Nv. 6 (17u) e Broca Nv. 4 (dano ×3 em rochas endurecidas)' },
   { ciclo: 126, data: '2026-12-10', titulo: 'O minerador foi remodelado: rosto, ombreiras, peitoral e picareta com cristal', onde: 'No próprio boneco, o tempo todo — olhe o minerador: ele agora tem rosto (olhos e boca), ombreiras de couro, peitoral, joelheiras, braçadeiras e a picareta com um cristal cravado na lâmina e o cabo enrolado em couro; as poses, o equipamento e a mochila continuam iguais' },
   { ciclo: 125, data: '2026-12-10', titulo: 'Preço Perfeito: ponha o seu preço no balcão do Bento e os clientes decidem se compram', onde: 'Na barraca do Bento, na praça — abra o painel de venda e ponha fragmentos no balcão com o preço que você escolher (0,5× a 2× o valor base): os clientes da praça passam e compram se acharem justo; 1,3× é o ponto doce — mais moedas por fragmento, sem pressa; preço alto demais espanta, baixo demais vende rápido e barato' },
@@ -4532,8 +4533,14 @@ function rockGeometry(id){
    1 = uma, 2 = três) e escurecimento sempre a partir da cor própria da
    rocha (corBase) — nunca do cinza genérico, senão o dano apagaria a
    identidade do mineral. */
+function opacidadeRachaduraEm(estagio){
+  if (estagio === 1) return 0.45;
+  if (estagio === 2) return 0.85;
+  return 0;
+}
 function applyRockDamage(dep, frac){
   const st = frac < .34 ? 0 : frac < .67 ? 1 : 2;
+  if (dep.crackMat) dep.crackMat.opacity = opacidadeRachaduraEm(st);
   dep.cracks.forEach((c, i) => { c.visible = st === 1 ? i === 0 : st === 2; });
   const dark = st === 0 ? 1 : st === 1 ? .82 : .62;
   dep.rock.material.color.setHex(dep.corBaseDura || dep.corBase).multiplyScalar(dark);
@@ -4802,7 +4809,7 @@ function makeDeposit(mineralKey, x, z, zone, giant, veio, mestre, camada, tempor
   }
   // rachaduras progressivas: 3 marcas escuras na face da frente da rocha
   const cracks = [];
-  const crackMat = new THREE.MeshBasicMaterial({ color:0x14100c });
+  const crackMat = new THREE.MeshBasicMaterial({ color:(M.brilho !== undefined ? M.brilho : M.cor), transparent:true, opacity:0 });
   for (let i = 0; i < 3; i++){
     const r = new THREE.Mesh(new THREE.BoxGeometry(.06, .9, .04), crackMat);
     r.position.set(-.4 + i*.4, .85, ID.tamanho*ID.rachZ);
@@ -4848,7 +4855,7 @@ function makeDeposit(mineralKey, x, z, zone, giant, veio, mestre, camada, tempor
     scene.add(toco);
   }
   const hpMult = guardiao ? GUARDIAO_EM.multHp : (mestre ? 4 : (giant ? 3 : 1)); // o guardião: HP do mineral × multHp da tabela (1698 × 3 = 5094)
-  const dep = { group:g, rock, cracks, corBase:ID.corBase, corBaseDura, endurecida, mineral:mineralKey, zone,
+  const dep = { group:g, rock, cracks, crackMat, corBase:ID.corBase, corBaseDura, endurecida, mineral:mineralKey, zone,
     maxHp: M.hp * hpMult * (endurecida ? 2.5 : 1), hp: M.hp * hpMult * (endurecida ? 2.5 : 1), giant:!!giant, beacon,
     mestre: mestre || null, toco, segredoAplicado:false, dicaSegredo:false,
     guardiao: guardiao || null, acordado:false, dicaGuardiao:false, // o guardião dorme até o primeiro golpe; acordado e dicaGuardiao são estado só da sessão (não vão para o save)
@@ -8248,7 +8255,7 @@ function renderMenu(b){
     '<p>🎓 <b>Novo por aqui?</b> O tutorial guia os primeiros passos. 🎁 Baús escondidos guardam tesouros — procure entre as pedras. 🗣️ Os moradores do Vale têm missões — fale com eles! 💎 Complete coleções no catálogo para ganhar prêmios. 🌋 Eventos agitam o vale — chuva, abalos, veios raros e sinais misteriosos!</p>' +
     '<p>💧 Quando a chuva passa, ela revela uma rocha rara — o detector aponta o caminho!</p>' +
     '<p>✨ Cristal Brilhante: um em cada cem fragmentos nasce brilhando em dourado — colete e venda na barraca do Bento por 3× o valor do mineral (com o dobro da alta do dia por cima)! 💎 Cristalário: na praça, no canto sudoeste — insira 1 fragmento e ele se replica sozinho, mesmo com o jogo fechado (Quartzo 10 min, Vazio 90 min); colha a cópia e o ciclo recomeça com o mesmo mineral, ou retire a semente quando quiser trocar.</p>' +
-    '<p>🏷️ <b>Preço Perfeito</b>: na barraca do Bento, ponha fragmentos no balcão com o preço que você escolher (0,5× a 2× o valor base) — os clientes da praça passam e compram se acharem justo; 1,3× é o ponto doce: mais moedas por fragmento, sem pressa; preço alto demais espanta, baixo demais vende rápido e barato. A venda no balcão não paga XP nem os +10% da barraca.</p> 🧑 <b>Minerador remodelado</b>: o minerador agora tem rosto (olhos e boca), ombreiras de couro, peitoral, joelheiras, braçadeiras e a picareta com um cristal cravado na lâmina; as poses, o equipamento e a mochila continuam iguais!' +
+    '<p>🏷️ <b>Preço Perfeito</b>: na barraca do Bento, ponha fragmentos no balcão com o preço que você escolher (0,5× a 2× o valor base) — os clientes da praça passam e compram se acharem justo; 1,3× é o ponto doce: mais moedas por fragmento, sem pressa; preço alto demais espanta, baixo demais vende rápido e barato. A venda no balcão não paga XP nem os +10% da barraca.</p> 🧑 <b>Minerador remodelado</b>: o minerador agora tem rosto (olhos e boca), ombreiras de couro, peitoral, joelheiras, braçadeiras e a picareta com um cristal cravado na lâmina; as poses, o equipamento e a mochila continuam iguais!</p> 💥 <b>As rachaduras brilham</b> — quando a rocha racha, as marcas brilham na cor do mineral: 1 rachadura com brilho fraco, 3 com brilho forte quando falta pouco para quebrar; dá para ver de longe o quanto falta para a rocha cair!' +
     '<div class="secttl">📊 Estatísticas</div>' +
     '<p>🪨 Rochas quebradas: <b>' + S.stats.rochas + '</b> · 💎 Fragmentos coletados: <b>' + S.stats.coletados + '</b> · 🪙 Moedas ganhas vendendo: <b>' + S.stats.vendidoMoedas + '</b></p>' +
     '<p>🌋 Rochas de abalo quebradas: <b>' + (S.stats.abaloQuebradas||0) + '</b> · 🌟 Veios raros completos: <b>' + (S.stats.veiosRarosCompletos||0) + '</b> · 🗺️ Expedições completas: <b>' + (S.stats.expedicoesCompletas||0) + '</b></p>' +
