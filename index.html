@@ -772,16 +772,17 @@ const MISSIONS = [
   { id:'m33', nome:'Em ritmo de picareta', desc:'Acerte 20 golpes seguidos sem parar 6 s — o combo some se você ficar sem golpear.', meta:20, tipo:'combo', recompensa:{moedas:350, xp:60} },
   { id:'m34', nome:'Ferramenta do vazio', desc:'Lapide a Picareta do Vazio (Nv. 10) na Bancada de Lapidação — a última picareta do Vale.', meta:10, tipo:'picareta', recompensa:{moedas:800, xp:150} },
   { id:'m35', nome:'Rocha revelada', desc:'Quebre 3 rochas reveladas pela chuva', meta:3, tipo:'revelado', recompensa:{moedas:350, xp:60} },
-  { id:'m36', nome:'Lenda do Vale', desc:'Complete as 44 missões do Quadro de Missões — o feito final do Vale.', meta:44, tipo:'missoes', recompensa:{moedas:1500, xp:300} },
+  { id:'m36', nome:'Lenda do Vale', desc:'Complete as 45 missões do Quadro de Missões — o feito final do Vale.', meta:45, tipo:'missoes', recompensa:{moedas:1500, xp:300} },
   { id:'m37', nome:'No ponto fraco', desc:'Acerte 25 golpes no ponto fraco da rocha — o brilho dourado na lateral dela marca o lado fraco; contorne a rocha e mine por ali.', meta:25, tipo:'pontofraco', recompensa:{moedas:400, xp:80} },
-  { id:'m38', nome:'Despertar o Guardião', desc:'Derrote o Guardião Ancestral na Mina Ancestral — ele dorme até o primeiro golpe e se regenera enquanto você não bate; o ponto fraco dourado é o que mantém o seu dano acima da regeneração dele.', meta:1, tipo:'guardiao', recompensa:{moedas:500, xp:100} },
+  { id:'m38', nome:'Despertar o Guardião', desc:'Derrote o Guardião Ancestral na Mina Ancestral — ele dorme até o primeiro golpe e se regenera enquanto você não bate; o ponto fraco dourado é o que mantém o seu dano acima da regeneração dele.', meta:1, tipo:'guardiao', mineral:'ancestral', recompensa:{moedas:500, xp:100} },
   { id:'m39', nome:'Colecionador do Vale', desc:'Doe 5 minerais diferentes para a Galeria do Nico, na praça — cada doação acende uma vitrine para sempre.', meta:5, tipo:'galeria', recompensa:{moedas:500, xp:100} },
   { id:'m40', nome:'Um amigo de cristal', desc:'Abra o primeiro geodo na Bancada de Lapidação — dele nasce o seu mascote de cristal, que te segue pelo Vale para sempre.', meta:1, tipo:'mascote', recompensa:{moedas:400, xp:80} },
   { id:'m41', nome:'Explosão controlada', desc:'Use 5 dinamites — compre na Loja, plante perto de uma rocha com o botão 🧨 e afaste-se: a explosão quebra (ou morde) tudo num raio de 4 m.', meta:5, tipo:'dinamite', recompensa:{moedas:400, xp:80} },
   { id:'m42', nome:'Expedição cumprida', desc:'Complete 3 expedições com cota — aceite a encomenda no painel do Bento, colete a cota dentro do tempo e volte à barraca para receber o prêmio.', meta:3, tipo:'expedicaoCota', recompensa:{moedas:500, xp:100} },
   { id:'m43', nome:'Um brilho raro', desc:'Colete 1 cristal brilhante — um em cada cem fragmentos nasce brilhando em dourado. Venda na barraca do Bento por 3× o valor.', meta:1, tipo:'brilhante', recompensa:{moedas:300, xp:60} },
   { id:'m44', nome:'Preço perfeito', desc:'Venda 5 fragmentos no balcão do Bento a 1,3× ou mais — precifique alto e espere o cliente certo; preço baixo vende rápido e barato, alto demais espanta.', meta:5, tipo:'balcaoAlto', recompensa:{moedas:500, xp:100} },
-  { id:'m45', nome:'Amuleto da sorte', desc:'Compre o Amuleto da Sorte na Loja — um cristal da sorte no peito que soma +2% de sorte por nível.', meta:1, tipo:'amuleto', recompensa:{moedas:300, xp:60} }
+  { id:'m45', nome:'Amuleto da sorte', desc:'Compre o Amuleto da Sorte na Loja — um cristal da sorte no peito que soma +2% de sorte por nível.', meta:1, tipo:'amuleto', recompensa:{moedas:300, xp:60} },
+  { id:'m46', nome:'Golem de Gelo', desc:'Derrote o Golem de Gelo na Caverna Congelada — ele dorme até o primeiro golpe e se regenera enquanto você não bate; o ponto fraco dourado é o que mantém o seu dano acima da regeneração dele.', meta:1, tipo:'guardiao', mineral:'gelo', recompensa:{moedas:600, xp:120} }
 ];
 /* Metas diárias: todo dia o jogo sorteia 3 desafios desta tabela (sorteio
    determinístico pela data — ver sortearMetasDiarias) e eles aparecem no
@@ -1134,21 +1135,23 @@ const ACHIEVEMENTS = [
   { id:'a33', icone:'💡', nome:'Luz nas profundezas', desc:'Quebre uma rocha no escuro de uma região.', tipo:'escuro', alvo:1 },
   { id:'a34', icone:'🔥', nome:'Em ritmo!', desc:'Acerte 10 golpes seguidos sem parar — o combo está no ar.', tipo:'combo', alvo:10 },
   { id:'a35', icone:'💧', nome:'Tesouro da chuva', desc:'Quebre uma rocha revelada pela chuva.', tipo:'revelado', alvo:1 },
-  { id:'a36', icone:'👑', nome:'Lenda do Vale', desc:'Complete as 44 missões do Quadro de Missões.', tipo:'missoes', alvo:44 },
-  { id:'a37', icone:'🗿', nome:'Caçador de guardiões', desc:'Derrote o Guardião Ancestral na Mina Ancestral.', tipo:'guardiao', alvo:1 },
+  { id:'a36', icone:'👑', nome:'Lenda do Vale', desc:'Complete as 45 missões do Quadro de Missões.', tipo:'missoes', alvo:45 },
+  { id:'a37', icone:'🗿', nome:'Caçador de guardiões', desc:'Derrote o Guardião Ancestral na Mina Ancestral.', tipo:'guardiao', mineral:'ancestral', alvo:1 },
   { id:'a38', icone:'🏛️', nome:'Galeria completa', desc:'Doe os 10 minerais para a Galeria do Nico e acenda todas as vitrines.', tipo:'galeria', alvo:10 },
   { id:'a39', icone:'🐣', nome:'Primeiro mascote', desc:'Choque o seu mascote de cristal abrindo o primeiro geodo na Bancada de Lapidação.', tipo:'mascote', alvo:1 },
   { id:'a40', icone:'💥', nome:'Primeira explosão', desc:'Use a sua primeira dinamite — compre na Loja e plante perto de uma rocha.', tipo:'dinamite', alvo:1 },
   { id:'a41', icone:'🧭', nome:'Primeira expedição', desc:'Complete a sua primeira expedição com cota — aceite no painel do Bento, colete a cota e volte à barraca.', tipo:'expedicaoCota', alvo:1 },
   { id:'a42', icone:'✨', nome:'Primeiro brilhante', desc:'Colete o seu primeiro cristal brilhante — um fragmento dourado, 1 em cada 100.', tipo:'brilhante', alvo:1 },
   { id:'a43', icone:'🏷️', nome:'Primeira venda no balcão', desc:'Venda o seu primeiro fragmento no balcão do Bento — ponha o preço que você escolher e espere o cliente.', tipo:'balcao', alvo:1 },
-  { id:'a44', icone:'🍀', nome:'Primeiro amuleto', desc:'Compre o seu primeiro Amuleto da Sorte na Loja — um cristal da sorte no peito.', tipo:'amuleto', alvo:1 }
+  { id:'a44', icone:'🍀', nome:'Primeiro amuleto', desc:'Compre o seu primeiro Amuleto da Sorte na Loja — um cristal da sorte no peito.', tipo:'amuleto', alvo:1 },
+  { id:'a45', icone:'❄️', nome:'Golem derrubado', desc:'Derrote o Golem de Gelo na Caverna Congelada.', tipo:'guardiao', mineral:'gelo', alvo:1 }
 ];
 
 /* Novidades: o que mudou em cada atualização, a mais nova primeiro.
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 134, data: '2026-12-10', titulo: 'O Golem de Gelo despertou na Caverna Congelada — o 2º chefe do Vale', onde: 'Na Caverna Congelada, a oeste — procure o feixe dourado no fundo da caverna (-68, -46): o Golem dorme até o primeiro golpe e se regenera enquanto você não bate; quebrá-lo paga 900 🪙 e 150 XP, e ele volta em 10 minutos' },
   { ciclo: 133, data: '2026-12-10', titulo: 'Mais coisa na Loja, 6ª onda: 8 níveis novos no topo — o Detector Celestial vê o 5º depósito', onde: 'Na Loja, na praça — Mochila Nv. 10 (210 espaços), Detector Nv. 9 Celestial (240u de alcance, mostra o 5º depósito mais próximo), Capacete Nv. 8 (luz de 48u), Botas Nv. 9 (×2,50), Luvas Nv. 9 (golpes 45% mais rápidos), Ímã Nv. 9 (23u), Amuleto Nv. 8 (+16% de sorte, crítico até 41%) e Broca Nv. 7 (dano ×6 em rochas endurecidas); os topos novos são dourados no boneco!' },
   { ciclo: 132, data: '2026-12-10', titulo: 'Mais coisa na Loja, 5ª onda: 8 níveis novos no topo — o Detector Divino vê o 4º depósito', onde: 'Na Loja, na praça — Mochila Nv. 9 (180 espaços), Detector Nv. 8 Divino (210u de alcance, mostra o 4º depósito mais próximo), Capacete Nv. 7 (luz de 42u), Botas Nv. 8 (×2,30), Luvas Nv. 8 (golpes 40% mais rápidos), Ímã Nv. 8 (21u), Amuleto Nv. 7 (+14% de sorte, crítico até 39%) e Broca Nv. 6 (dano ×5 em rochas endurecidas); os topos novos são dourados no boneco!' },
   { ciclo: 131, data: '2026-12-10', titulo: 'Mineração unificada: dano e resistência agora são os mesmos nas duas versões', onde: 'Em todo o Vale — o dano e a resistência das rochas foram unificados entre as versões (Rubi 75 de dano, 288 de resistência; Vazio 2154): aqui a mineração continua exatamente a mesma — a dinamite deixa o Rubi com 38 de vida e o Guardião tem 5094 de HP nas duas versões' },
@@ -1267,6 +1270,7 @@ function freshState(){
     baus:{},
     segredos:{},
     guardiao:{ derrotas:0, quebradoEm:null }, // Guardião Ancestral (ciclo 117): derrotas no save e o instante da última quebra — o respawn é por relógio real (10 min), como o canteiro
+    guardiaoGelo:{ derrotas:0, quebradoEm:null }, // Golem de Gelo (ciclo 134): o 2º chefe, na Caverna Congelada — mesmo registro do Guardião (derrotas e instante da última quebra; respawn de 10 min por relógio real)
     npcs:{},
     canteiro:[null, null, null], // Canteiro de Cristais (ciclo 114): 3 vagas da praça — null = vazia; plantada = { mineral, plantadoEm }
     brilhantes:{}, // cristais brilhantes guardados (ciclo 124): mineral → qtd — NÃO ocupam espaço na mochila; vendem na barraca do Bento por 3× o valor do dia
@@ -1707,7 +1711,7 @@ function refreshHUD(){
   $('bagcount').textContent = invTotal()+'/'+capacidade();
   const anyMission = MISSIONS.some(m => !S.missoesResgatadas[m.id] && missionProgress(m) >= m.meta) ||
     (S.diarias && S.diarias.metas.some(m => m.concluida && !m.resgatada));
-  if (missoesConcluidasEm() >= 44) unlockAch('a36'); // a conquista Lenda do Vale destrava quando a 44ª missão completa; refreshHUD roda após cada ação e unlockAch é idempotente, sem spam nem custo extra
+  if (missoesConcluidasEm() >= 45) unlockAch('a36'); // a conquista Lenda do Vale destrava quando a 44ª missão completa; refreshHUD roda após cada ação e unlockAch é idempotente, sem spam nem custo extra
   if ((S.stats.dinamitesUsadas||0) >= 1) unlockAch('a40'); // a conquista da 1ª explosão (ciclo 122), no mesmo desenho da a36
   if ((S.stats.expedicoesCotaCompletas||0) >= 1) unlockAch('a41'); // a conquista da 1ª expedição (ciclo 123), no mesmo desenho da a36/a40
   if ((S.stats.brilhantesColetados||0) >= 1) unlockAch('a42'); // a conquista do 1º cristal brilhante (ciclo 124), no mesmo desenho da a36/a40/a41
@@ -1759,7 +1763,7 @@ function missionProgress(m){
   if (m.tipo==='afinidade') return S.stats.afinidades||0;
   if (m.tipo==='bau') return S.stats.bausAbertos||0;
   if (m.tipo==='segredo') return S.stats.segredosQuebrados||0;
-  if (m.tipo==='guardiao') return S.stats.guardioes||0;
+  if (m.tipo==='guardiao') return m.mineral==='gelo' ? (S.guardiaoGelo?S.guardiaoGelo.derrotas||0:0) : m.mineral==='ancestral' ? (S.guardiao?S.guardiao.derrotas||0:0) : S.stats.guardioes||0;
   if (m.tipo==='coletar') return S.stats.porMineral[m.mineral]||0;
   if (m.tipo==='colecao') return Object.keys(S.colecoes||{}).length;
   if (m.tipo==='abalo') return S.stats.abaloQuebradas||0;
@@ -1975,9 +1979,9 @@ function proximoPassoEm(){
     detalhe:'Coleção ' + colecao + ' — o Vazio vale ' + formatarNumero(MINERALS.vazio.valor) + ' 🪙.' };
   if (Object.keys(S.galeria||{}).length < 10) return { texto:'Doe um fragmento de cada mineral para a Galeria do Nico 🏛️ — as vitrines da praça acendem e pagam marcos.',
     detalhe:'Galeria ' + Object.keys(S.galeria||{}).length + '/10 — doe na praça, perto do Nico.' };
-  if (missoesConcluidasEm() < 44) return { texto:'Complete as missões do Quadro de Missões — a Lenda do Vale espera quem fizer as 44. 👑',
-    detalhe:'Missões ' + missoesConcluidasEm() + '/44 — resgate as concluídas no Quadro.' };
-  return { texto:'Lenda do Vale! Você completou as 44 missões do Quadro. 👑',
+  if (missoesConcluidasEm() < 45) return { texto:'Complete as missões do Quadro de Missões — a Lenda do Vale espera quem fizer as 45. 👑',
+    detalhe:'Missões ' + missoesConcluidasEm() + '/45 — resgate as concluídas no Quadro.' };
+  return { texto:'Lenda do Vale! Você completou as 45 missões do Quadro. 👑',
     detalhe:'Coleção 10/10 — todas as missões feitas. O Vale é seu, caçador. ⛏️' };
 }
 /* O HTML do cartão do próximo passo — uma só função para o Quadro e o
@@ -4708,6 +4712,7 @@ function escurecerCorEm(hex, fator){
    como o canteiro: fechar o jogo não adianta nem atrasa).
    ============================================================ */
 const GUARDIAO_EM = { id:'ancestral', nome:'Guardião Ancestral', mineral:'ancestral', x:58, z:67, multHp:3, regen:0.05, respawnMin:10, recompensaMoedas:1500, recompensaXp:250, fragmentosBonus:5 };
+const GUARDIOES_EM = { ancestral: GUARDIAO_EM, gelo: { id:'gelo', nome:'Golem de Gelo', mineral:'gelo', x:-68, z:-46, multHp:3, regen:0.05, respawnMin:10, recompensaMoedas:900, recompensaXp:150, fragmentosBonus:5 } };
 /* O guardião está pronto (dormindo na mina) quando não há quebra
    registrada (null/inválido) ou quando já passaram respawnMin
    minutos desde a quebra; agoraMs inválido também vale pronto —
@@ -4727,7 +4732,7 @@ function regenGuardiaoEm(hp, hpMax, dt){
   return Math.min(hpMax, hp + hpMax * GUARDIAO_EM.regen * dt);
 }
 let guardiaoDep = null; // o depósito do Guardião Ancestral (criado em spawnDeposits)
-let guardiaoAplicado = false; // o estado do save (resfriamento por relógio) já foi aplicado ao depósito nesta sessão
+let golemDep = null; // o depósito do Golem de Gelo (ciclo 134, criado em spawnDeposits) — o estado do save (resfriamento por relógio) já foi aplicado a cada depósito nesta sessão na flag chefeAplicado do próprio depósito
 let tempoPulso = 0; // segundos do jogo: anda com o dt do jogo — congela no hit-stop e na pausa, junto com o mundo
 function atualizarPulsoCristais(dt){
   const passo = (typeof dt === 'number' && isFinite(dt) && dt > 0) ? dt : 0;
@@ -5215,18 +5220,23 @@ function updateSegredos(){
    (8u, guardião ainda inteiro) aparece 1× por sessão, na flag do
    próprio depósito — como a dicaSegredo dos mestres. */
 function atualizarGuardiao(dt){
-  const dep = guardiaoDep;
+  // os dois chefes do Vale (ciclo 134): o mesmo comportamento para cada
+  // depósito — o registro do save e o toast de retorno são os de cada um
+  atualizarUmGuardiao(guardiaoDep, S.guardiao, '🗿 O Guardião Ancestral voltou a dormir na Mina Ancestral — procure o feixe dourado!', dt);
+  atualizarUmGuardiao(golemDep, S.guardiaoGelo, '❄️ O Golem de Gelo voltou a dormir na Caverna Congelada — procure o feixe dourado!', dt);
+}
+function atualizarUmGuardiao(dep, registro, toastRetorno, dt){
   if (!dep) return;
-  if (!guardiaoAplicado){
-    guardiaoAplicado = true;
-    if (!guardiaoProntoEm(S.guardiao ? S.guardiao.quebradoEm : null, Date.now())){
+  if (!dep.chefeAplicado){
+    dep.chefeAplicado = true;
+    if (!guardiaoProntoEm(registro ? registro.quebradoEm : null, Date.now())){
       dep.alive = false;
       dep.group.visible = false;
       if (dep.beacon) dep.beacon.group.visible = false;
     }
   }
   if (!dep.alive){
-    if (guardiaoProntoEm(S.guardiao ? S.guardiao.quebradoEm : null, Date.now())){
+    if (guardiaoProntoEm(registro ? registro.quebradoEm : null, Date.now())){
       dep.alive = true;
       dep.hp = dep.maxHp;
       dep.acordado = false; // volta dormindo: só o próximo primeiro golpe o desperta de novo
@@ -5234,7 +5244,7 @@ function atualizarGuardiao(dt){
       dep.group.position.y = 0;
       applyRockDamage(dep, 0); // renasce intacto: sem rachaduras
       if (dep.beacon) dep.beacon.group.visible = true; // o farol dourado reacende com ele
-      toast('🗿 O Guardião Ancestral voltou a dormir na Mina Ancestral — procure o feixe dourado!');
+      toast(toastRetorno);
     }
     return;
   }
@@ -5339,6 +5349,8 @@ function spawnDeposits(){
   makeDeposit('ancestral', 54, 63, 'ancestral');
   // o Guardião Ancestral: o chefe da Mina Ancestral, no fundo do oco (58, 67) — escala de gigante (1,9), farol dourado e HP ×3 da tabela GUARDIAO_EM
   guardiaoDep = makeDeposit(GUARDIAO_EM.mineral, GUARDIAO_EM.x, GUARDIAO_EM.z, 'ancestral', false, null, null, null, false, GUARDIAO_EM.id);
+  // o Golem de Gelo (ciclo 134): o 2º chefe, no fundo da Caverna Congelada (-68, -46) — o mesmo desenho do Guardião (escala 1,9, farol dourado, HP ×3 da tabela GUARDIOES_EM)
+  golemDep = makeDeposit(GUARDIOES_EM.gelo.mineral, GUARDIOES_EM.gelo.x, GUARDIOES_EM.gelo.z, 'gelo', false, null, null, null, false, GUARDIOES_EM.gelo.id);
   // cristais-mestres: um depósito-mestre por região, depois dos depósitos
   // fixos — posições fixas da tabela SEGREDOS, verificadas livres
   for (const sg of SEGREDOS) makeDeposit(sg.mineral, sg.x, sg.z, sg.regiao, false, null, sg);
@@ -6079,7 +6091,8 @@ function strikeRock(dep){
   // (só nesta sessão) — acordado, ele se regenera 5%/s (ver atualizarGuardiao)
   if (dep.guardiao && !dep.acordado){
     dep.acordado = true;
-    toast('🗿 O Guardião Ancestral despertou! Ele se regenera — não pare de minerar!');
+    if (dep.guardiao === 'gelo') toast('❄️ O Golem de Gelo despertou! Ele se regenera — não pare de minerar!');
+    else toast('🗿 O Guardião Ancestral despertou! Ele se regenera — não pare de minerar!');
   }
   const crit = rollCrit();
   // ponto fraco: o ângulo do lado fraco vem da posição da rocha e de quantos
@@ -6484,17 +6497,21 @@ function breakRock(dep){
     nomesDiaria = []; // idem: aviso já dado no toast do gigante
   }
   if (dep.guardiao){
-    // Guardião Ancestral derrotado: o prêmio do chefe (moedas e XP da
-    // tabela; o XP do mineral entra no gainXP comum mais abaixo), a
-    // derrota e o instante da quebra ficam no save — o respawn é por
-    // relógio real (10 min), então fechar o jogo não adianta nem atrasa
-    S.guardiao.derrotas = (S.guardiao.derrotas||0) + 1;
-    S.guardiao.quebradoEm = Date.now();
+    // Chefe derrotado (Guardião Ancestral ou Golem de Gelo, ciclo 134):
+    // o prêmio do chefe quebrado (moedas e XP da tabela dele; o XP do
+    // mineral entra no gainXP comum mais abaixo), a derrota e o instante
+    // da quebra ficam no registro dele no save — o respawn é por relógio
+    // real (10 min), então fechar o jogo não adianta nem atrasa
+    const g = GUARDIOES_EM[dep.guardiao] || GUARDIAO_EM;
+    const reg = dep.guardiao === 'gelo' ? (S.guardiaoGelo = S.guardiaoGelo || { derrotas:0, quebradoEm:null }) : (S.guardiao = S.guardiao || { derrotas:0, quebradoEm:null });
+    reg.derrotas = (reg.derrotas||0) + 1;
+    reg.quebradoEm = Date.now();
     S.stats.guardioes = (S.stats.guardioes||0) + 1;
-    S.moedas += GUARDIAO_EM.recompensaMoedas;
-    unlockAch('a37'); // a conquista destrava ANTES do toast do prêmio, como no gigante e no mestre
-    gainXP(GUARDIAO_EM.recompensaXp); // pelo caminho central: subir de nível abre os portões na hora
-    toast('🗿 Guardião Ancestral derrotado! +20 fragmentos, +1.500 🪙 e +250 XP! Ele volta em 10 minutos.' + sufixoDiaria(nomesDiaria) + comboSufixo + geodoSufixo);
+    S.moedas += g.recompensaMoedas;
+    if (dep.guardiao === 'gelo') unlockAch('a45'); else unlockAch('a37'); // a conquista do chefe destrava ANTES do toast do prêmio, como no gigante e no mestre
+    gainXP(g.recompensaXp); // pelo caminho central: subir de nível abre os portões na hora
+    if (dep.guardiao === 'gelo') toast('❄️ Golem de Gelo derrotado! +17 fragmentos, +900 🪙 e +150 XP! Ele volta em 10 minutos.' + sufixoDiaria(nomesDiaria) + comboSufixo + geodoSufixo);
+    else toast('🗿 Guardião Ancestral derrotado! +20 fragmentos, +1.500 🪙 e +250 XP! Ele volta em 10 minutos.' + sufixoDiaria(nomesDiaria) + comboSufixo + geodoSufixo);
     nomesDiaria = []; // idem: aviso já dado no toast do guardião
   }
   // ciclo 109: comemorar o gigante, o mestre ou o guardião — só quando o gesto anterior terminou; a casca em camadas não comemora (a rocha continua viva)
@@ -6669,7 +6686,7 @@ function updateTargetPanel(){
     marcadorPontoFraco.visible = true;
   }
   $('tdot').style.background = M.css; $('tdot').style.color = M.css;
-  $('tname').textContent = dep.guardiao ? GUARDIAO_EM.nome : M.nome + (dep.giant ? ' (gigante)' : '') + (dep.camadas && dep.fase === 'nucleo' ? ' (núcleo)' : '') + (dep.endurecida ? ' 🛡 Endurecida' : '');
+  $('tname').textContent = dep.guardiao ? (GUARDIOES_EM[dep.guardiao] || GUARDIAO_EM).nome : M.nome + (dep.giant ? ' (gigante)' : '') + (dep.camadas && dep.fase === 'nucleo' ? ' (núcleo)' : '') + (dep.endurecida ? ' 🛡 Endurecida' : '');
   $('trar').textContent = M.raridade + ' · vale 🪙' + M.valor + (dep.mineral==='vazio' && S.up.broca<1 ? ' · precisa da Broca' : '') + (M.picaretaMin > S.up.picareta ? ' · 🔒 precisa da ' + PICARETAS[M.picaretaMin].nome : '') + (temAfinidade(S.up.picareta, dep.mineral) ? ' · ⚡ Afinidade +25%' : '') + (dep.endurecida ? ' · 🛡 2,5× mais resistente' : '') + (dep.guardiao ? (dep.acordado ? ' · 🛡 Regenera 5%/s' : ' · 💤 Adormecido — mine para despertar') : '') + (noPF ? ' · 🎯 Ponto fraco!' : '');
   $('tfill').style.width = Math.max(0, dep.hp/dep.maxHp*100) + '%';
   $('thp').textContent = Math.max(0, Math.ceil(dep.hp)) + '/' + dep.maxHp;
@@ -8280,7 +8297,7 @@ function renderMenu(b){
     '<p>🕹️ <b>Joystick</b> anda (empurre até o fim para correr) · arraste a tela para girar a câmera. (No PC: WASD + mouse, Espaço minera.)</p>' +
     '<p>⛏️ <b>Segure MINERAR</b> perto de uma rocha: cada golpe tira resistência, a rocha quebra soltando fragmentos. Ande sobre eles para coletar.</p>' +
     '<p>🎯 Cada rocha tem um ponto fraco — o brilho dourado na lateral dela marca o lado fraco: mine daquele lado e o golpe dá o dobro do dano! A cada acerto no ponto fraco, ele muda de lado.</p>' +
-    '<p>🗿 O Guardião Ancestral dorme na Mina Ancestral: mine para despertar — ele se regenera enquanto você não bate, então não pare; quebrá-lo paga 1.500 🪙 e 250 XP, e ele volta em 10 minutos.</p>' +
+    '<p>🗿 O Guardião Ancestral dorme na Mina Ancestral: mine para despertar — ele se regenera enquanto você não bate, então não pare; quebrá-lo paga 1.500 🪙 e 250 XP, e ele volta em 10 minutos. ❄️ O Golem de Gelo dorme na Caverna Congelada: a mesma luta, com o prêmio de 900 🪙 e 150 XP — ele também volta em 10 minutos.</p>' +
     '<p>🪨 <b>Geodos</b>: algumas rochas escondem um geodo fechado — colete o fragmento cinza (ele não ocupa espaço na mochila) e abra na <b>Bancada de Lapidação</b> 💎 para revelar o mineral dentro: pode ser qualquer um que a sua picareta já quebra.</p>' +
     '<p>🐣 <b>Mascote de cristal</b>: o primeiro geodo que você abrir na Bancada choca um mascote com a cor e o brilho do mineral revelado — ele fica para sempre, flutuando atrás de você pelo Vale. Ele junta os fragmentos parados a até 3 m dele (a coleta continua sendo ao passar por cima) e, enquanto estiver com você, a luz do seu capacete alcança +4 m.</p>' +
     '<p>⛑️ <b>Equipamento no boneco</b>: o seu equipamento aparece no boneco — compre Capacete, Botas e Luvas na Loja e veja mudar na hora: o capacete troca de cor e a lâmpada cresce a cada nível, as botas vão do couro ao gelo, e as luvas aparecem a partir do Nv. 2. 🔨 <b>O Ferrão observa o seu trabalho</b>: chegue na Bancada de Lapidação e ele vira para olhar, inclinado para frente.</p>' +
@@ -8383,6 +8400,12 @@ function applyLoadedState(e){
   S.guardiao = {
     derrotas: (typeof guardSalvo.derrotas === 'number' && isFinite(guardSalvo.derrotas) && guardSalvo.derrotas > 0) ? Math.floor(guardSalvo.derrotas) : 0,
     quebradoEm: (typeof guardSalvo.quebradoEm === 'number' && isFinite(guardSalvo.quebradoEm)) ? guardSalvo.quebradoEm : null
+  };
+  // Golem de Gelo (ciclo 134): o mesmo cuidado do Guardião — save antigo sem o campo nasce com { derrotas:0, quebradoEm:null } (o Golem dormindo na caverna); valores inválidos voltam ao padrão, sem lançar
+  const guardGeloSalvo = (e.guardiaoGelo && typeof e.guardiaoGelo === 'object' && !Array.isArray(e.guardiaoGelo)) ? e.guardiaoGelo : {};
+  S.guardiaoGelo = {
+    derrotas: (typeof guardGeloSalvo.derrotas === 'number' && isFinite(guardGeloSalvo.derrotas) && guardGeloSalvo.derrotas > 0) ? Math.floor(guardGeloSalvo.derrotas) : 0,
+    quebradoEm: (typeof guardGeloSalvo.quebradoEm === 'number' && isFinite(guardGeloSalvo.quebradoEm)) ? guardGeloSalvo.quebradoEm : null
   };
   S.veios = migrarIdsVeiosBaus(S.veios, MAPA_IDS_VEIOS); // ids com prefixo dos arquivos viram os ids curtos das tabelas
   S.baus = migrarIdsVeiosBaus(S.baus, MAPA_IDS_BAUS);
