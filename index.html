@@ -1142,6 +1142,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 126, data: '2026-12-10', titulo: 'O minerador foi remodelado: rosto, ombreiras, peitoral e picareta com cristal', onde: 'No próprio boneco, o tempo todo — olhe o minerador: ele agora tem rosto (olhos e boca), ombreiras de couro, peitoral, joelheiras, braçadeiras e a picareta com um cristal cravado na lâmina e o cabo enrolado em couro; as poses, o equipamento e a mochila continuam iguais' },
   { ciclo: 125, data: '2026-12-10', titulo: 'Preço Perfeito: ponha o seu preço no balcão do Bento e os clientes decidem se compram', onde: 'Na barraca do Bento, na praça — abra o painel de venda e ponha fragmentos no balcão com o preço que você escolher (0,5× a 2× o valor base): os clientes da praça passam e compram se acharem justo; 1,3× é o ponto doce — mais moedas por fragmento, sem pressa; preço alto demais espanta, baixo demais vende rápido e barato' },
   { ciclo: 124, data: '2026-12-10', titulo: 'Cristal Brilhante + Cristalário: um fragmento dourado em cada 100 e uma estrutura que replica cristais sozinha', onde: 'Em todo o Vale — um em cada cem fragmentos nasce brilhando em dourado: colete e venda na barraca do Bento por 3× o valor; na praça, no canto sudoeste, o Cristalário replica o fragmento que você inserir (Quartzo 10 min, Vazio 90 min), mesmo com o jogo fechado' },
   { ciclo: 123, data: '2026-12-09', titulo: 'Expedições com cota: o Bento encomenda fragmentos e paga prêmio por entregar no tempo', onde: 'Na barraca do Bento, na praça — abra o painel de venda e aceite a expedição: colete a cota do mineral dentro do tempo e volte à barraca para receber o prêmio em moedas e XP; uma por vez, e o tempo corre no tempo do jogo' },
@@ -2013,6 +2014,7 @@ const FOG_ESCURA = new THREE.Color(0x232c3d); // índigo profundo das regiões e
 
 let player, pBody, pArmR, pArmL, pLegR, pLegL, pHead, lamp, lampBeam, pickMat, packPivot, packFlap;
 let helmetM, bootM, gloveM, lampBoxMesh, gloveL, gloveR; // equipamento visível no boneco (ciclo 120)
+let detalhesBoneco = null; // os 12 detalhes do modelo remodelado (ciclo 126): rosto, ombreiras, peitoral, joelheiras, braçadeiras, cristal e punho da picareta
 let vendedor = null; // Bento, o NPC da barraca: { grupo, corpo, cabeca, bracoD, bracoE, decor, nivel }
 let lapidCristal = null, lapidCristalMat = null; // cristal da Bancada de Lapidação: a cor segue o mineral da próxima receita
 let lapidNucleoVivo = null, lapidEntradaViva = null; // núcleo vivo do cristal da bancada (ciclo 79): a cor e o pulso acompanham a receita, via atualizarCristalBancada
@@ -4214,6 +4216,42 @@ function buildPlayer(){
   const tip2 = tip1.clone(); tip2.rotation.z = -Math.PI/2-.5+Math.PI; tip2.position.set(.29, .58, 0); pick.add(tip2);
   pick.position.set(0, -.95, .12); pick.rotation.x = .3;
   pArmR.add(pick);
+  // modelo remodelado (ciclo 126 — item 42, fatia 42c): 12 detalhes de
+  // acabamento sobre o mesmo esqueleto — rosto na cabeça, couro nas
+  // ombreiras/peitoral/joelheiras/braçadeiras, cristal cravado na
+  // picareta (no material dela, pickMat: segue a picareta equipada) e
+  // punho de couro no cabo. Posições e tamanhos vêm da pura
+  // detalheBonecoEm; os detalhes do rosto ancoram no centro da cabeça
+  // (head.position.y), os demais no pivô de cada parte.
+  const rostoM = mat(0x201510, { roughness:.8 });
+  const couroM = mat(0x8a5a2a, { roughness:.6 });
+  function caixaDetalhe(parte, lado, material, pai, ancoraY){
+    const d = detalheBonecoEm(parte, lado);
+    if (!d) return null;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(d.w, d.h, d.d), material);
+    m.position.set(d.x, d.y + (ancoraY || 0), d.z);
+    m.castShadow = true; pai.add(m);
+    return m;
+  }
+  detalhesBoneco = {};
+  detalhesBoneco.olhoE = caixaDetalhe('olhos', 'E', rostoM, pHead, head.position.y);
+  detalhesBoneco.olhoD = caixaDetalhe('olhos', 'D', rostoM, pHead, head.position.y);
+  detalhesBoneco.boca = caixaDetalhe('boca', null, rostoM, pHead, head.position.y);
+  detalhesBoneco.ombreiraE = caixaDetalhe('ombreira', 'E', couroM, pArmL);
+  detalhesBoneco.ombreiraD = caixaDetalhe('ombreira', 'D', couroM, pArmR);
+  detalhesBoneco.peitoral = caixaDetalhe('peitoral', null, couroM, pBody);
+  detalhesBoneco.joelheiraE = caixaDetalhe('joelheira', 'E', couroM, pLegL);
+  detalhesBoneco.joelheiraD = caixaDetalhe('joelheira', 'D', couroM, pLegR);
+  detalhesBoneco.bracadeiraE = caixaDetalhe('bracadeira', 'E', couroM, pArmL);
+  detalhesBoneco.bracadeiraD = caixaDetalhe('bracadeira', 'D', couroM, pArmR);
+  const dCristal = detalheBonecoEm('cristalPicareta');
+  const cristalPick = new THREE.Mesh(new THREE.OctahedronGeometry(dCristal.tamanho), pickMat);
+  cristalPick.position.set(dCristal.x, dCristal.y, dCristal.z); cristalPick.castShadow = true; pick.add(cristalPick);
+  detalhesBoneco.cristalPicareta = cristalPick;
+  const dPunho = detalheBonecoEm('punho');
+  const punhoPick = new THREE.Mesh(new THREE.CylinderGeometry(dPunho.raio, dPunho.raio, dPunho.altura, 10), couroM);
+  punhoPick.position.set(dPunho.x, dPunho.y, dPunho.z); punhoPick.rotation.z = .5; punhoPick.castShadow = true; pick.add(punhoPick);
+  detalhesBoneco.punho = punhoPick;
   player.position.set(0, 0, 26);
   scene.add(player);
   aplicarVisualPicareta();
@@ -4229,6 +4267,21 @@ function aplicarVisualPicareta(){ const p = PICARETAS[S.up.picareta]; if (!p) re
    gloveM — a cor muda nos dois lados juntos. Nenhuma luz nova: a
    lâmpada é só o mesh lampBoxMesh (a luz continua a mesma de sempre). */
 const EQUIPAMENTO_EM = { capaceteCor:[0xf2b134,0xff8c1a,0xe84a4a,0x4a90d9,0xf2d06b], lampadaEsc:[0,1,1.15,1.3,1.45], botasCor:[0x33302b,0x7a5230,0x8a8f98,0x4a6fa5,0xd9a41c,0x9fdcf0], luvasCor:[null,0x8a5a2a,0x6b7a8a,0xd9a41c,0x9fdcf0,0x8b52d6] };
+/* ----- Modelo remodelado do minerador (ciclo 126 — item 42, fatia 42c) -----
+   Só o acabamento: o esqueleto, os pivôs e os nomes das partes não
+   mudam. A tabela dá posição e tamanho de cada detalhe novo; os lados
+   espelhados (olhos, ombreira, joelheira, braçadeira) usam x com sinal
+   pela pura detalheBonecoEm. */
+const MODELO_BONECO_EM = {
+  olhos: { x: 0.13, y: 0.05, z: 0.29, w: 0.07, h: 0.09, d: 0.03 },
+  boca: { x: 0, y: -0.12, z: 0.29, w: 0.14, h: 0.04, d: 0.03 },
+  ombreira: { y: 0.06, w: 0.34, h: 0.14, d: 0.34 },
+  peitoral: { y: 1.62, z: 0.24, w: 0.7, h: 0.55, d: 0.04 },
+  joelheira: { y: -0.5, z: 0.18, w: 0.34, h: 0.18, d: 0.08 },
+  bracadeira: { y: -0.55, w: 0.28, h: 0.16, d: 0.28 },
+  cristalPicareta: { y: 0.5, tamanho: 0.09 },
+  punho: { y: 0, raio: 0.07, altura: 0.3 }
+};
 /* Pura: lê S.up e devolve o visual do equipamento. Nível inválido ou
    ausente vale o nível base (0), sem lançar. */
 function visualEquipamentoEm(){
@@ -4246,6 +4299,28 @@ function visualEquipamentoEm(){
     luvasVisiveis: luv >= 1
   };
 }
+/* Puras do modelo remodelado (ciclo 126): posição/tamanho de cada
+   detalhe a partir da tabela. Parte desconhecida ou lado inválido num
+   detalhe espelhado devolve null, sem lançar. */
+function detalheBonecoEm(parte, lado){
+  const t = MODELO_BONECO_EM;
+  if (!t || typeof parte !== 'string') return null;
+  const base = t[parte];
+  if (!base) return null;
+  const espelha = (parte === 'olhos' || parte === 'ombreira' || parte === 'joelheira' || parte === 'bracadeira');
+  let sinal = 1;
+  if (espelha) {
+    if (lado === 'E') sinal = -1;
+    else if (lado === 'D') sinal = 1;
+    else return null;
+  }
+  const out = { x: (base.x || 0) * sinal, y: base.y, z: base.z || 0 };
+  if (base.w !== undefined) { out.w = base.w; out.h = base.h; out.d = base.d; }
+  if (base.tamanho !== undefined) out.tamanho = base.tamanho;
+  if (base.raio !== undefined) { out.raio = base.raio; out.altura = base.altura; }
+  return out;
+}
+function contagemDetalhesBonecoEm(){ return 12; }
 /* Aplica a pura aos materiais e meshes do boneco. Chamada no fim de
    buildPlayer, em buyUpgrade (depois de qualquer compra) e no fim de
    applyLoadedState — o equipamento certo aparece na hora. */
@@ -8167,7 +8242,7 @@ function renderMenu(b){
     '<p>🎓 <b>Novo por aqui?</b> O tutorial guia os primeiros passos. 🎁 Baús escondidos guardam tesouros — procure entre as pedras. 🗣️ Os moradores do Vale têm missões — fale com eles! 💎 Complete coleções no catálogo para ganhar prêmios. 🌋 Eventos agitam o vale — chuva, abalos, veios raros e sinais misteriosos!</p>' +
     '<p>💧 Quando a chuva passa, ela revela uma rocha rara — o detector aponta o caminho!</p>' +
     '<p>✨ Cristal Brilhante: um em cada cem fragmentos nasce brilhando em dourado — colete e venda na barraca do Bento por 3× o valor do mineral (com o dobro da alta do dia por cima)! 💎 Cristalário: na praça, no canto sudoeste — insira 1 fragmento e ele se replica sozinho, mesmo com o jogo fechado (Quartzo 10 min, Vazio 90 min); colha a cópia e o ciclo recomeça com o mesmo mineral, ou retire a semente quando quiser trocar.</p>' +
-    '<p>🏷️ <b>Preço Perfeito</b>: na barraca do Bento, ponha fragmentos no balcão com o preço que você escolher (0,5× a 2× o valor base) — os clientes da praça passam e compram se acharem justo; 1,3× é o ponto doce: mais moedas por fragmento, sem pressa; preço alto demais espanta, baixo demais vende rápido e barato. A venda no balcão não paga XP nem os +10% da barraca.</p>' +
+    '<p>🏷️ <b>Preço Perfeito</b>: na barraca do Bento, ponha fragmentos no balcão com o preço que você escolher (0,5× a 2× o valor base) — os clientes da praça passam e compram se acharem justo; 1,3× é o ponto doce: mais moedas por fragmento, sem pressa; preço alto demais espanta, baixo demais vende rápido e barato. A venda no balcão não paga XP nem os +10% da barraca.</p> 🧑 <b>Minerador remodelado</b>: o minerador agora tem rosto (olhos e boca), ombreiras de couro, peitoral, joelheiras, braçadeiras e a picareta com um cristal cravado na lâmina; as poses, o equipamento e a mochila continuam iguais!' +
     '<div class="secttl">📊 Estatísticas</div>' +
     '<p>🪨 Rochas quebradas: <b>' + S.stats.rochas + '</b> · 💎 Fragmentos coletados: <b>' + S.stats.coletados + '</b> · 🪙 Moedas ganhas vendendo: <b>' + S.stats.vendidoMoedas + '</b></p>' +
     '<p>🌋 Rochas de abalo quebradas: <b>' + (S.stats.abaloQuebradas||0) + '</b> · 🌟 Veios raros completos: <b>' + (S.stats.veiosRarosCompletos||0) + '</b> · 🗺️ Expedições completas: <b>' + (S.stats.expedicoesCompletas||0) + '</b></p>' +
