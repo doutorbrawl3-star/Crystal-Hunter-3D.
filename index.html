@@ -103,9 +103,9 @@
       @keyframes rainpulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(242,177,52,.45); } 50%{ box-shadow:0 0 0 9px rgba(242,177,52,0); } }
       @media (max-width:640px){ #rainchip{ top:calc(196px + env(safe-area-inset-top)); font-size:13.5px; padding:6px 13px; } }
       /* chip dos eventos do vale (veio raro / sinal misterioso): mesmo estilo visual do chip da chuva */
-      #chip-evento, #chip-revelado{ position:absolute; top:calc(10px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); display:none; background:linear-gradient(180deg,#ffd968,#f2b134); color:#3a2a02; border:1px solid #ffe9a8; border-radius:99px; padding:7px 16px; font-family:'Chakra Petch',sans-serif; font-weight:700; font-size:15px; white-space:nowrap; z-index:6; animation:rainpulse 1.6s ease-in-out infinite; }
+      #chip-evento, #chip-revelado, #chip-expedicao{ position:absolute; top:calc(10px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); display:none; background:linear-gradient(180deg,#ffd968,#f2b134); color:#3a2a02; border:1px solid #ffe9a8; border-radius:99px; padding:7px 16px; font-family:'Chakra Petch',sans-serif; font-weight:700; font-size:15px; white-space:nowrap; z-index:6; animation:rainpulse 1.6s ease-in-out infinite; }
       #fpschip{ font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12px; font-weight:600; padding:4px 9px; }
-      @media (max-width:640px){ #chip-evento, #chip-revelado{ top:calc(196px + env(safe-area-inset-top)); font-size:13.5px; padding:6px 13px; } }
+      @media (max-width:640px){ #chip-evento, #chip-revelado, #chip-expedicao{ top:calc(196px + env(safe-area-inset-top)); font-size:13.5px; padding:6px 13px; } }
       /* chip do combo de mineração: laranja/vermelho, abaixo da barra do topo, com a barrinha da janela de 6 s e pulso a cada golpe */
       #combochip{ position:absolute; top:calc(58px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); display:none; background:linear-gradient(180deg,#ff9a3d,#e5534b); color:#fff; border:1px solid #ffc98a; border-radius:99px; padding:6px 14px 8px; font-family:'Chakra Petch',sans-serif; font-weight:700; font-size:16px; white-space:nowrap; z-index:6; text-align:center; box-shadow:0 6px 18px rgba(0,0,0,.35); }
       #combochip.pulse{ animation:combopulse .22s ease-out; }
@@ -454,6 +454,7 @@
       <div id="rainchip">💎 Chuva de Cristais <span id="rainsecs">45</span>s</div>
       <div id="chip-evento"><span id="eventlabel">🌟 Veio raro</span> <span id="eventsecs">90</span>s</div>
       <div id="chip-revelado"><span id="texto-revelado">💧 Rocha revelada</span> <span id="tempo-revelado">120</span>s</div>
+      <div id="chip-expedicao"><span id="texto-expedicao"></span></div>
       <div id="combochip"><span id="combotext">🔥 2</span><div id="combobar"><div id="combofill"></div></div></div>
       <div id="objective"><b>Objetivo</b><span id="objtext">Encontre uma rocha com cristais brilhando e segure o botão ⛏ MINERAR para quebrá-la.</span></div>
       <div id="feed"></div>
@@ -765,12 +766,13 @@ const MISSIONS = [
   { id:'m33', nome:'Em ritmo de picareta', desc:'Acerte 20 golpes seguidos sem parar 6 s — o combo some se você ficar sem golpear.', meta:20, tipo:'combo', recompensa:{moedas:350, xp:60} },
   { id:'m34', nome:'Ferramenta do vazio', desc:'Lapide a Picareta do Vazio (Nv. 10) na Bancada de Lapidação — a última picareta do Vale.', meta:10, tipo:'picareta', recompensa:{moedas:800, xp:150} },
   { id:'m35', nome:'Rocha revelada', desc:'Quebre 3 rochas reveladas pela chuva', meta:3, tipo:'revelado', recompensa:{moedas:350, xp:60} },
-  { id:'m36', nome:'Lenda do Vale', desc:'Complete as 40 missões do Quadro de Missões — o feito final do Vale.', meta:40, tipo:'missoes', recompensa:{moedas:1500, xp:300} },
+  { id:'m36', nome:'Lenda do Vale', desc:'Complete as 41 missões do Quadro de Missões — o feito final do Vale.', meta:41, tipo:'missoes', recompensa:{moedas:1500, xp:300} },
   { id:'m37', nome:'No ponto fraco', desc:'Acerte 25 golpes no ponto fraco da rocha — o brilho dourado na lateral dela marca o lado fraco; contorne a rocha e mine por ali.', meta:25, tipo:'pontofraco', recompensa:{moedas:400, xp:80} },
   { id:'m38', nome:'Despertar o Guardião', desc:'Derrote o Guardião Ancestral na Mina Ancestral — ele dorme até o primeiro golpe e se regenera enquanto você não bate; o ponto fraco dourado é o que mantém o seu dano acima da regeneração dele.', meta:1, tipo:'guardiao', recompensa:{moedas:500, xp:100} },
   { id:'m39', nome:'Colecionador do Vale', desc:'Doe 5 minerais diferentes para a Galeria do Nico, na praça — cada doação acende uma vitrine para sempre.', meta:5, tipo:'galeria', recompensa:{moedas:500, xp:100} },
   { id:'m40', nome:'Um amigo de cristal', desc:'Abra o primeiro geodo na Bancada de Lapidação — dele nasce o seu mascote de cristal, que te segue pelo Vale para sempre.', meta:1, tipo:'mascote', recompensa:{moedas:400, xp:80} },
-  { id:'m41', nome:'Explosão controlada', desc:'Use 5 dinamites — compre na Loja, plante perto de uma rocha com o botão 🧨 e afaste-se: a explosão quebra (ou morde) tudo num raio de 4 m.', meta:5, tipo:'dinamite', recompensa:{moedas:400, xp:80} }
+  { id:'m41', nome:'Explosão controlada', desc:'Use 5 dinamites — compre na Loja, plante perto de uma rocha com o botão 🧨 e afaste-se: a explosão quebra (ou morde) tudo num raio de 4 m.', meta:5, tipo:'dinamite', recompensa:{moedas:400, xp:80} },
+  { id:'m42', nome:'Expedição cumprida', desc:'Complete 3 expedições com cota — aceite a encomenda no painel do Bento, colete a cota dentro do tempo e volte à barraca para receber o prêmio.', meta:3, tipo:'expedicaoCota', recompensa:{moedas:500, xp:100} }
 ];
 /* Metas diárias: todo dia o jogo sorteia 3 desafios desta tabela (sorteio
    determinístico pela data — ver sortearMetasDiarias) e eles aparecem no
@@ -800,6 +802,30 @@ const ALTA_DO_DIA = { mult: 2, pool: ['quartzo', 'ametista', 'safira', 'rubi', '
    nos alvos e a trava da picareta/região/veio continua valendo:
    podeMinerarEm é o espelho puro das travas do strikeRock, sem toast. */
 const DINAMITE_EM = { preco:200, dano:250, raio:4, pavio:1.5, maximo:9 };
+/* Expedições com cota (ciclo 123 — item 44, fatia 44g, P5/C): o Bento
+   encomenda N fragmentos de um mineral, o jogador coleta a cota dentro
+   do tempo e volta à barraca para receber o prêmio. A cota cai com o
+   valor do mineral (o comum pede mais, o raro pede menos) e o tempo
+   cresce com a distância da região; o prêmio é cota × valor × 1,5 em
+   moedas + cota × XP do mineral — derivado de MINERALS, sem número
+   mágico novo além do 1,5. Só os fragmentos coletados DEPOIS de aceitar
+   contam; a mochila cheia não conta (o fragmento nem entra). Uma
+   expedição por vez; o tempo corre no tempo do jogo. A alta do dia não
+   muda a cota nem o prêmio — a alta é da venda, não da encomenda. */
+const EXPEDICAO_COTA_EM = [
+  { mineral:'quartzo', cota:10, tempo:240 },
+  { mineral:'ametista', cota:8, tempo:300 },
+  { mineral:'safira', cota:8, tempo:300 },
+  { mineral:'rubi', cota:6, tempo:360 },
+  { mineral:'gelo', cota:6, tempo:360 },
+  { mineral:'magma', cota:6, tempo:360 },
+  { mineral:'abismo', cota:5, tempo:420 },
+  { mineral:'ancestral', cota:5, tempo:420 },
+  { mineral:'solar', cota:5, tempo:420 },
+  { mineral:'vazio', cota:4, tempo:480 }
+];
+const EXPEDICAO_PREMIO_MULT_EM = 1.5;
+const EXPEDICAO_RAIO_ENTREGA_EM = 6;
 function alvosDinamiteEm(deps, x, z){
   if (!Array.isArray(deps)) return [];
   if (typeof x !== 'number' || !isFinite(x) || typeof z !== 'number' || !isFinite(z)) return [];
@@ -847,6 +873,112 @@ function consumirDinamiteEm(S){
   S.stats.dinamitesUsadas = (S.stats.dinamitesUsadas || 0) + 1; // registra 1 ponto da missão m41 e alimenta a conquista a40 (lidos de S.stats.dinamitesUsadas)
   return { ok:true, motivo:'' };
 }
+/* Expedições com cota (ciclo 123): puras no mesmo desenho das da dinamite —
+   recebem S e só tocam nele, sem DOM, sem som, sem toast (a única exceção
+   é concluirExpedicaoEm, que paga o XP pelo funil central gainXP, como na
+   venda). planoExpedicaoEm: a linha da EXPEDICAO_COTA_EM para o mineral —
+   null para mineral desconhecido. premioExpedicaoEm: moedas cota × valor
+   × 1,5 e XP cota × XP do mineral — null sem plano. mineraisExpedicaoEm:
+   os minerais que podeMinerarEm libera (trava de mineral, de região e de
+   picareta) — a oferta nunca pede o que o jogador não pode minerar.
+   gerarExpedicaoEm: a expedição nova (coletados 0, restante cheio, ativa)
+   — null sem estado, sem plano ou sem poder minerar. aceitarExpedicaoEm:
+   uma por vez. desistirExpedicaoEm: apaga a ativa sem pagar nada.
+   coletarExpedicaoEm: conta 1 só com o mineral certo e a cota aberta — o
+   que já estava na mochila antes de aceitar não vale. expedicaoProntaEm:
+   a cota cheia. tickExpedicaoEm: o relógio corre no tempo do jogo; ao
+   zerar, a expedição some e { expirou:true } — sem pagar nada.
+   concluirExpedicaoEm: a entrega — paga o prêmio, soma a estatística
+   expedicoesCotaCompletas (que a m42 e a a41 leem). formatarTempoExpedicaoEm:
+   '4:12' — minutos sem zero à esquerda, segundos com dois dígitos;
+   inválido vale '0:00'. validarExpedicaoEm: higieniza a expedição salva —
+   null sem mineral na tabela, com coletados fora de 0..cota ou com o
+   tempo zerado. */
+function planoExpedicaoEm(mineralId){
+  if (!mineralId || !MINERALS[mineralId]) return null;
+  let p = null;
+  EXPEDICAO_COTA_EM.forEach(function(e){ if (e.mineral === mineralId) p = e; });
+  return p;
+}
+function premioExpedicaoEm(mineralId){
+  const p = planoExpedicaoEm(mineralId);
+  if (!p) return null;
+  const m = MINERALS[mineralId];
+  return { moedas: Math.round(p.cota * m.valor * EXPEDICAO_PREMIO_MULT_EM), xp: p.cota * m.xp };
+}
+function mineraisExpedicaoEm(S){
+  if (!S || typeof S !== 'object') return [];
+  return MIN_KEYS.filter(k => podeMinerarEm(S, { mineral: k }));
+}
+function gerarExpedicaoEm(S, mineralId){
+  const p = planoExpedicaoEm(mineralId);
+  if (!S || typeof S !== 'object' || !p) return null;
+  if (!podeMinerarEm(S, { mineral: mineralId })) return null;
+  return { mineral: mineralId, cota: p.cota, coletados: 0, restante: p.tempo, ativa: true };
+}
+function aceitarExpedicaoEm(S, mineralId){
+  if (!S || typeof S !== 'object') return { ok:false, motivo:'Sem estado.' };
+  if (S.expedicao && S.expedicao.ativa) return { ok:false, motivo:'Você já tem uma expedição em andamento.' };
+  const exp = gerarExpedicaoEm(S, mineralId);
+  if (!exp) return { ok:false, motivo:'Essa expedição não está disponível.' };
+  S.expedicao = exp;
+  return { ok:true, motivo:'' };
+}
+function desistirExpedicaoEm(S){
+  if (!S || typeof S !== 'object') return { ok:false, motivo:'Sem estado.' };
+  if (!S.expedicao || !S.expedicao.ativa) return { ok:false, motivo:'Nenhuma expedição em andamento.' };
+  S.expedicao = null;
+  return { ok:true, motivo:'' };
+}
+function coletarExpedicaoEm(S, mineralId){
+  if (!S || typeof S !== 'object' || !S.expedicao || !S.expedicao.ativa) return false;
+  const exp = S.expedicao;
+  if (exp.mineral !== mineralId) return false;
+  if (exp.coletados >= exp.cota) return false;
+  exp.coletados += 1;
+  return true;
+}
+function expedicaoProntaEm(S){
+  const exp = S && S.expedicao;
+  return !!(exp && exp.ativa && exp.coletados >= exp.cota);
+}
+function tickExpedicaoEm(S, dt){
+  if (!S || typeof S !== 'object' || !S.expedicao || !S.expedicao.ativa) return { expirou:false };
+  const d = (typeof dt === 'number' && isFinite(dt) && dt > 0) ? dt : 0;
+  S.expedicao.restante -= d;
+  if (S.expedicao.restante > 0) return { expirou:false };
+  S.expedicao = null;
+  return { expirou:true };
+}
+function concluirExpedicaoEm(S){
+  if (!S || typeof S !== 'object') return { ok:false, motivo:'Sem estado.' };
+  if (!expedicaoProntaEm(S)) return { ok:false, motivo:'A cota ainda não está completa.' };
+  const exp = S.expedicao;
+  const premio = premioExpedicaoEm(exp.mineral);
+  if (!premio) return { ok:false, motivo:'Expedição inválida.' };
+  S.expedicao = null;
+  if (!S.stats || typeof S.stats !== 'object') S.stats = {};
+  S.stats.expedicoesCotaCompletas = (S.stats.expedicoesCotaCompletas || 0) + 1;
+  S.moedas = (S.moedas || 0) + premio.moedas;
+  gainXP(premio.xp); // o prêmio passa pelo funil central de XP, como na venda
+  return { ok:true, motivo:'', premio: premio };
+}
+function formatarTempoExpedicaoEm(segundos){
+  const s = (typeof segundos === 'number' && isFinite(segundos)) ? Math.max(0, Math.ceil(segundos)) : 0;
+  const min = Math.floor(s / 60);
+  const resto = s % 60;
+  return min + ':' + (resto < 10 ? '0' : '') + resto;
+}
+function validarExpedicaoEm(exp){
+  if (!exp || typeof exp !== 'object' || Array.isArray(exp)) return null;
+  const p = planoExpedicaoEm(exp.mineral);
+  if (!p) return null;
+  const coletados = (typeof exp.coletados === 'number' && isFinite(exp.coletados)) ? Math.floor(exp.coletados) : 0;
+  if (coletados < 0 || coletados > p.cota) return null;
+  const restante = (typeof exp.restante === 'number' && isFinite(exp.restante)) ? exp.restante : 0;
+  if (restante <= 0) return null;
+  return { mineral: exp.mineral, cota: p.cota, coletados: coletados, restante: restante, ativa: true };
+}
 const ACHIEVEMENTS = [
   { id:'a1', icone:'🪨', nome:'Primeira rocha', desc:'Quebre sua primeira rocha.' },
   { id:'a2', icone:'🔷', nome:'Caçador de raros', desc:'Recolha uma Safira ou algo mais raro.' },
@@ -880,17 +1012,19 @@ const ACHIEVEMENTS = [
   { id:'a33', icone:'💡', nome:'Luz nas profundezas', desc:'Quebre uma rocha no escuro de uma região.', tipo:'escuro', alvo:1 },
   { id:'a34', icone:'🔥', nome:'Em ritmo!', desc:'Acerte 10 golpes seguidos sem parar — o combo está no ar.', tipo:'combo', alvo:10 },
   { id:'a35', icone:'💧', nome:'Tesouro da chuva', desc:'Quebre uma rocha revelada pela chuva.', tipo:'revelado', alvo:1 },
-  { id:'a36', icone:'👑', nome:'Lenda do Vale', desc:'Complete as 40 missões do Quadro de Missões.', tipo:'missoes', alvo:40 },
+  { id:'a36', icone:'👑', nome:'Lenda do Vale', desc:'Complete as 41 missões do Quadro de Missões.', tipo:'missoes', alvo:41 },
   { id:'a37', icone:'🗿', nome:'Caçador de guardiões', desc:'Derrote o Guardião Ancestral na Mina Ancestral.', tipo:'guardiao', alvo:1 },
   { id:'a38', icone:'🏛️', nome:'Galeria completa', desc:'Doe os 10 minerais para a Galeria do Nico e acenda todas as vitrines.', tipo:'galeria', alvo:10 },
   { id:'a39', icone:'🐣', nome:'Primeiro mascote', desc:'Choque o seu mascote de cristal abrindo o primeiro geodo na Bancada de Lapidação.', tipo:'mascote', alvo:1 },
-  { id:'a40', icone:'💥', nome:'Primeira explosão', desc:'Use a sua primeira dinamite — compre na Loja e plante perto de uma rocha.', tipo:'dinamite', alvo:1 }
+  { id:'a40', icone:'💥', nome:'Primeira explosão', desc:'Use a sua primeira dinamite — compre na Loja e plante perto de uma rocha.', tipo:'dinamite', alvo:1 },
+  { id:'a41', icone:'🧭', nome:'Primeira expedição', desc:'Complete a sua primeira expedição com cota — aceite no painel do Bento, colete a cota e volte à barraca.', tipo:'expedicaoCota', alvo:1 }
 ];
 
 /* Novidades: o que mudou em cada atualização, a mais nova primeiro.
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 123, data: '2026-12-09', titulo: 'Expedições com cota: o Bento encomenda fragmentos e paga prêmio por entregar no tempo', onde: 'Na barraca do Bento, na praça — abra o painel de venda e aceite a expedição: colete a cota do mineral dentro do tempo e volte à barraca para receber o prêmio em moedas e XP; uma por vez, e o tempo corre no tempo do jogo' },
   { ciclo: 122, data: '2026-12-09', titulo: 'Dinamite na Loja: compre um bastão, plante perto da rocha e exploda tudo num raio de 4 m', onde: 'Na Loja, na praça — a dinamite custa 200 🪙 (máx. 9 no estoque): compre, toque no botão 🧨 do HUD perto de uma rocha e afaste-se — o pavio queima 1,5 s e a explosão quebra (ou morde) tudo num raio de 4 m; o Guardião Ancestral não sente nada e a trava da picareta continua valendo' },
   { ciclo: 121, data: '2026-12-09', titulo: 'O Ferrão observa o seu trabalho: chegue na Bancada e ele vira para olhar', onde: 'Na Bancada de Lapidação, na praça — chegue perto da bancada e o Ferrão para de martelar, vira o corpo para ela e observa o seu trabalho, inclinado para frente; afaste-se e ele volta a martelar' },
   { ciclo: 120, data: '2026-12-09', titulo: 'O equipamento aparece no boneco: capacete, botas e luvas mudam com o nível', onde: 'No próprio boneco, o tempo todo — compre Capacete, Botas ou Luvas na Loja e veja mudar na hora: o capacete troca de cor e a lâmpada cresce a cada nível, as botas vão do couro ao gelo, e as luvas aparecem a partir do Nv. 2 (no Nv. 1 a mão é nua)' },
@@ -987,6 +1121,7 @@ function freshState(){
     missoesResgatadas:{}, conquistas:{},
     geodos:0, // geodos fechados esperando abertura na Bancada (ciclo 118) — não ocupam espaço na mochila
     dinamites:0, // bastões de dinamite no estoque (ciclo 122) — compra na Loja, planta com o botão 🧨 do HUD
+    expedicao:null, // expedição com cota (ciclo 123): null = nenhuma; ativa = { mineral, cota, coletados, restante, ativa:true } — o relógio é do jogo, não real: fechar o jogo pausa a expedição, como o pavio da dinamite
     mascote:null, // mascote de cristal (ciclo 119): null = ainda não chocou; { mineral } = nasceu do 1º geodo aberto e fica para sempre
     galeria:{}, marcosGaleria:{}, // Galeria do Colecionador (ciclo 118): mineral→true doado; marcos de 3/6/10 já pagos
     lapidacao:null,
@@ -999,7 +1134,7 @@ function freshState(){
     guardiao:{ derrotas:0, quebradoEm:null }, // Guardião Ancestral (ciclo 117): derrotas no save e o instante da última quebra — o respawn é por relógio real (10 min), como o canteiro
     npcs:{},
     canteiro:[null, null, null], // Canteiro de Cristais (ciclo 114): 3 vagas da praça — null = vazia; plantada = { mineral, plantadoEm }
-    stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, travadas:0, afinidades:0, bausAbertos:0, abaloQuebradas:0, veiosRarosCompletos:0, expedicoesCompletas:0, rochasReveladas:0, segredosQuebrados:0, guardioes:0, criticos:0, escuros:0, maiorCombo:0, maiorVenda:0, dropsSorte:0, geodosAbertos:0, dinamitesUsadas:0, porMineral:{} },
+    stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, travadas:0, afinidades:0, bausAbertos:0, abaloQuebradas:0, veiosRarosCompletos:0, expedicoesCompletas:0, rochasReveladas:0, segredosQuebrados:0, guardioes:0, criticos:0, escuros:0, maiorCombo:0, maiorVenda:0, dropsSorte:0, geodosAbertos:0, dinamitesUsadas:0, expedicoesCotaCompletas:0, porMineral:{} },
     tutorialConcluido:false,
     som:true,
     config:{ qualidadeAuto:true, mostrarFps:false, ordemMochila:'raridade' }
@@ -1434,8 +1569,9 @@ function refreshHUD(){
   $('bagcount').textContent = invTotal()+'/'+capacidade();
   const anyMission = MISSIONS.some(m => !S.missoesResgatadas[m.id] && missionProgress(m) >= m.meta) ||
     (S.diarias && S.diarias.metas.some(m => m.concluida && !m.resgatada));
-  if (missoesConcluidasEm() >= 40) unlockAch('a36'); // a conquista Lenda do Vale destrava quando a 40ª missão completa; refreshHUD roda após cada ação e unlockAch é idempotente, sem spam nem custo extra
+  if (missoesConcluidasEm() >= 41) unlockAch('a36'); // a conquista Lenda do Vale destrava quando a 41ª missão completa; refreshHUD roda após cada ação e unlockAch é idempotente, sem spam nem custo extra
   if ((S.stats.dinamitesUsadas||0) >= 1) unlockAch('a40'); // a conquista da 1ª explosão (ciclo 122), no mesmo desenho da a36
+  if ((S.stats.expedicoesCotaCompletas||0) >= 1) unlockAch('a41'); // a conquista da 1ª expedição (ciclo 123), no mesmo desenho da a36/a40
   $('misbdg').style.display = anyMission ? 'flex' : 'none';
   const sesEm = sessaoAtualEm();
   const chaveSessaoEm = sesEm.moedas + '|' + (sesEm.moedas > 0 ? '1' : '0');
@@ -1491,6 +1627,7 @@ function missionProgress(m){
   if (m.tipo==='critico') return S.stats.criticos||0;
   if (m.tipo==='pontofraco') return S.stats.pontoFraco||0;
   if (m.tipo==='dinamite') return S.stats.dinamitesUsadas||0;
+  if (m.tipo==='expedicaoCota') return S.stats.expedicoesCotaCompletas||0;
   if (m.tipo==='catalogo') return Object.keys(S.descoberto).length;
   if (m.tipo==='galeria') return Object.keys(S.galeria||{}).length; // nº atual de minerais doados à Galeria do Nico (ciclo 118)
   if (m.tipo==='mascote') return S.mascote ? 1 : 0; // mascote de cristal (ciclo 119): quem já tem o mascote nasce com a missão m40 concluída
@@ -1693,9 +1830,9 @@ function proximoPassoEm(){
     detalhe:'Coleção ' + colecao + ' — o Vazio vale ' + formatarNumero(MINERALS.vazio.valor) + ' 🪙.' };
   if (Object.keys(S.galeria||{}).length < 10) return { texto:'Doe um fragmento de cada mineral para a Galeria do Nico 🏛️ — as vitrines da praça acendem e pagam marcos.',
     detalhe:'Galeria ' + Object.keys(S.galeria||{}).length + '/10 — doe na praça, perto do Nico.' };
-  if (missoesConcluidasEm() < 40) return { texto:'Complete as missões do Quadro de Missões — a Lenda do Vale espera quem fizer as 40. 👑',
-    detalhe:'Missões ' + missoesConcluidasEm() + '/40 — resgate as concluídas no Quadro.' };
-  return { texto:'Lenda do Vale! Você completou as 40 missões do Quadro. 👑',
+  if (missoesConcluidasEm() < 41) return { texto:'Complete as missões do Quadro de Missões — a Lenda do Vale espera quem fizer as 41. 👑',
+    detalhe:'Missões ' + missoesConcluidasEm() + '/41 — resgate as concluídas no Quadro.' };
+  return { texto:'Lenda do Vale! Você completou as 41 missões do Quadro. 👑',
     detalhe:'Coleção 10/10 — todas as missões feitas. O Vale é seu, caçador. ⛏️' };
 }
 /* O HTML do cartão do próximo passo — uma só função para o Quadro e o
@@ -4744,6 +4881,7 @@ function collectFragment(f){
   sndPick(); gainXP(Math.round(MINERALS[k].xp/3));
   agregadoColetaEm = agregarColetaEm(agregadoColetaEm, k, Date.now());
   feed(textoToastColetaEm(agregadoColetaEm, MINERALS[k].nome) + sufixoDiaria(nomesDiaria), MINERALS[k].css, 'coleta:' + k);
+  if (coletarExpedicaoEm(S, k) && expedicaoProntaEm(S)) toast('🧭 Cota completa! Volte à barraca do Bento para receber o prêmio.');
   if (first) celebrarDescoberta(k, f.mesh.position);
   if (first) verificarColecoes();
   if (Object.keys(S.descoberto).length === 10) unlockAch('a24');
@@ -5418,6 +5556,111 @@ function explodirDinamite(){
   atualizarBotaoDinamiteEm();
   updateTargetPanel();
 }
+/* ---------------- Expedições com cota (ciclo 123) ----------------
+   A encomenda do Bento: uma missão com fim — cota de mineral, tempo e
+   extração na barraca. A oferta é sorteada na abertura do painel de
+   venda (ofertaExpedicaoEm, só da sessão) entre os minerais que a
+   picareta atual quebra; com uma expedição ativa, o painel mostra o
+   progresso e o tempo restante. A entrega é por proximidade: com a
+   cota cheia, chegar a 6u da barraca conclui na hora, sem precisar
+   abrir o painel. O relógio corre no tempo do jogo (dt do animate:
+   congela no hit-stop e na pausa, junto com o mundo — na hospedada o
+   loop não pausa com o painel aberto, mesma divergência do olhar do
+   Ferrão no ciclo 121). O chip é DOM — nenhuma mesh nova, nenhuma luz
+   nova. */
+let ofertaExpedicaoEm = null; // a oferta da sessão, fora do save
+function ofertarExpedicaoEm(forcar){
+  if (S && S.expedicao && S.expedicao.ativa){ ofertaExpedicaoEm = null; return null; }
+  const elegiveis = mineraisExpedicaoEm(S);
+  if (!elegiveis.length){ ofertaExpedicaoEm = null; return null; }
+  // O argumento é só do teste (força o mineral para provar o fluxo sem sorteio): no jogo, é sorteio.
+  if (forcar && elegiveis.indexOf(forcar) !== -1) ofertaExpedicaoEm = forcar;
+  else ofertaExpedicaoEm = elegiveis[Math.floor(Math.random() * elegiveis.length)];
+  return ofertaExpedicaoEm;
+}
+function htmlExpedicaoEm(){
+  const exp = S && S.expedicao;
+  if (exp && exp.ativa){
+    const M = MINERALS[exp.mineral];
+    if (!M) return '';
+    const premio = premioExpedicaoEm(exp.mineral) || { moedas:0, xp:0 };
+    const pronta = expedicaoProntaEm(S);
+    const detalhe = pronta
+      ? '✅ Cota completa! Volte à barraca para receber <b>+' + premio.moedas + ' 🪙 +' + premio.xp + ' XP</b>.'
+      : 'Colete <b>' + exp.coletados + '/' + exp.cota + '</b> fragmentos em <b>' + formatarTempoExpedicaoEm(exp.restante) + '</b> — prêmio: +' + premio.moedas + ' 🪙 +' + premio.xp + ' XP.';
+    return '<div class="invrow"><span class="dot" style="background:' + M.css + ';color:' + M.css + '"></span>' +
+      '<span class="nm">🧭 Expedição — ' + M.nome + '<small>' + detalhe + '</small></span>' +
+      '<span class="venda-ctrl"><button class="tab" data-desistir-expedicao style="padding:5px 12px;font-size:13px">Desistir</button></span></div>';
+  }
+  const oferta = ofertaExpedicaoEm;
+  if (!oferta || !MINERALS[oferta]) return '';
+  const plano = planoExpedicaoEm(oferta);
+  if (!plano) return '';
+  const M = MINERALS[oferta];
+  const premioOferta = premioExpedicaoEm(oferta) || { moedas:0, xp:0 };
+  return '<div class="invrow"><span class="dot" style="background:' + M.css + ';color:' + M.css + '"></span>' +
+    '<span class="nm">🧭 Expedição — o Bento precisa de ' + M.nome + '<small>Colete <b>' + plano.cota + '</b> fragmentos em <b>' + formatarTempoExpedicaoEm(plano.tempo) + '</b> e volte à barraca — prêmio: +' + premioOferta.moedas + ' 🪙 +' + premioOferta.xp + ' XP. Só contam os coletados depois de aceitar.</small></span>' +
+    '<span class="venda-ctrl"><button class="tab" data-aceitar-expedicao style="padding:5px 12px;font-size:13px">✅ Aceitar expedição</button></span></div>';
+}
+function aceitarExpedicaoPainelEm(){
+  if (!ofertaExpedicaoEm) return;
+  const mineral = ofertaExpedicaoEm;
+  const r = aceitarExpedicaoEm(S, mineral);
+  if (!r.ok){ sndDeny(); toast(r.motivo); return; }
+  ofertaExpedicaoEm = null;
+  sndNucleo();
+  const exp = S.expedicao;
+  toast('🧭 Expedição aceita! Colete ' + exp.cota + ' ' + MINERALS[exp.mineral].nome + ' em ' + formatarTempoExpedicaoEm(exp.restante) + ' e volte à barraca!');
+  atualizarChipExpedicaoEm();
+  renderPanel();
+  saveAuto();
+}
+function desistirExpedicaoPainelEm(){
+  const r = desistirExpedicaoEm(S);
+  if (!r.ok){ sndDeny(); toast(r.motivo); return; }
+  toast('🧭 Expedição cancelada — o Bento guarda a encomenda para outro minerador.');
+  atualizarChipExpedicaoEm();
+  renderPanel();
+  saveAuto();
+}
+function atualizarChipExpedicaoEm(){
+  const chip = $('chip-expedicao');
+  if (!chip) return;
+  const exp = S && S.expedicao;
+  if (!exp || !exp.ativa){ chip.style.display = 'none'; return; }
+  const M = MINERALS[exp.mineral];
+  if (!M){ chip.style.display = 'none'; return; }
+  const txt = $('texto-expedicao');
+  if (txt) txt.textContent = expedicaoProntaEm(S)
+    ? '✅ Cota completa — volte à barraca!'
+    : '🧭 ' + exp.coletados + '/' + exp.cota + ' ' + M.nome + ' · ' + formatarTempoExpedicaoEm(exp.restante);
+  chip.style.display = 'block';
+}
+function atualizarExpedicaoEm(dt){
+  const exp = S && S.expedicao;
+  if (!exp || !exp.ativa){ atualizarChipExpedicaoEm(); return; }
+  const res = tickExpedicaoEm(S, dt);
+  if (res.expirou){
+    toast('⏰ O tempo da expedição acabou — o Bento já encomendou para outro minerador.');
+    atualizarChipExpedicaoEm();
+    return;
+  }
+  if (expedicaoProntaEm(S)){
+    const d = Math.hypot(player.position.x - STALL_POS.x, player.position.z - STALL_POS.z);
+    if (d <= EXPEDICAO_RAIO_ENTREGA_EM){
+      const mineralAntes = exp.mineral;
+      const r = concluirExpedicaoEm(S);
+      if (r.ok){
+        sndCoin();
+        toast('🧭 Expedição entregue! +' + r.premio.moedas + ' 🪙 +' + r.premio.xp + ' XP — o Bento agradece os ' + MINERALS[mineralAntes].nome + '!');
+      }
+      atualizarChipExpedicaoEm();
+      saveAuto();
+      return;
+    }
+  }
+  atualizarChipExpedicaoEm();
+}
 function breakRock(dep){
   const dropSorte = sortearDropSorteEm(dep.mineral, sortePicaretaEm());
   const dropGeodo = Math.random() < (GEODO_CHANCE[dep.mineral] || 0); // geodo (ciclo 118): sorteio independente do drop de sorte — os dois podem cair na mesma quebra
@@ -6010,7 +6253,7 @@ function openPanel(tab){
   if (tab === 'lapidar' && !nearLapidar) { toast('💎 A Bancada de Lapidação fica na praça do Vale — vá até a bancada do Ferrão.'); sndDeny(); return; }
   if (tab === 'canteiro' && !nearCanteiro) { toast('🌱 O Canteiro de Cristais fica na praça, ao lado da Bancada de Lapidação.'); sndDeny(); return; }
   panelTab = tab || 'bag'; panelOpen = true;
-  if (panelTab === 'sell') iniciarSelecaoVendaEm(); // a venda abre sempre com tudo marcado
+  if (panelTab === 'sell') { iniciarSelecaoVendaEm(); ofertarExpedicaoEm(); } // a venda abre sempre com tudo marcado; a oferta da expedição é sorteada a cada abertura do painel de venda (ciclo 123)
   $('panelwrap').classList.add('open'); renderPanel();
 }
 function closePanel(){ fecharFacetar(); panelOpen = false; $('panelwrap').classList.remove('open'); }
@@ -6084,6 +6327,7 @@ function renderSell(b){
   const rec = textoRecordeVendaEm(); if (rec) h += '<p style="color:var(--muted);font-size:13px;text-align:center;margin:9px 0">' + rec + '</p>';
   const textoAltaV = textoMineralEmAltaEm();
   if (textoAltaV) h += '<p style="color:var(--muted);font-size:13px;text-align:center;margin:9px 0">' + textoAltaV + '</p>';
+  h += htmlExpedicaoEm(); // expedições com cota (ciclo 123): a seção aparece até de mochila vazia, pois a oferta não depende dela
   if (invTotal() === 0){
     h += '<div class="empty">Nada para vender. Volte depois de minerar!</div>';
   } else {
@@ -6144,6 +6388,8 @@ function renderSell(b){
     for (const k in selecaoVendaEm) selecaoVendaEm[k] = 0;
     renderPanel();
   });
+  b.querySelectorAll('[data-aceitar-expedicao]').forEach(btn => btn.onclick = () => { aceitarExpedicaoPainelEm(); renderPanel(); });
+  b.querySelectorAll('[data-desistir-expedicao]').forEach(btn => btn.onclick = () => { desistirExpedicaoPainelEm(); renderPanel(); });
 }
 function renderShop(b){
   let h = '<div style="font-size:14px;color:var(--muted)">Você tem <b style="color:var(--amber)">🪙 ' + S.moedas + '</b>. Cada melhoria muda o jogo de verdade.</div><div style="height:12px"></div>';
@@ -7065,7 +7311,8 @@ const ESTATISTICAS_DETALHES = [
   { campo:'travadas', icone:'🔒', rotulo:'Rochas travadas' },
   { campo:'afinidades', icone:'⚡', rotulo:'Rochas com afinidade' },
   { campo:'dropsSorte', icone:'🍀', rotulo:'Drops de sorte' },
-  { campo:'geodosAbertos', icone:'🪨', rotulo:'Geodos abertos' }
+  { campo:'geodosAbertos', icone:'🪨', rotulo:'Geodos abertos' },
+  { campo:'expedicoesCotaCompletas', icone:'🧭', rotulo:'Expedições com cota' }
 ];
 const SESSAO_LINHAS = [ { campo:'coletados', icone:'💎', rotulo:'Fragmentos coletados' }, { campo:'vendidos', icone:'🪙', rotulo:'Minerais vendidos' }, { campo:'rochas', icone:'⛏️', rotulo:'Rochas quebradas' }, { campo:'xp', icone:'⭐', rotulo:'XP ganho' } ];
 // Inteiro com separador de milhar pt-BR ("1.234.567"). Não-inteiro,
@@ -7253,6 +7500,7 @@ function renderMenu(b){
     '<p>🐣 <b>Mascote de cristal</b>: o primeiro geodo que você abrir na Bancada choca um mascote com a cor e o brilho do mineral revelado — ele fica para sempre, flutuando atrás de você pelo Vale. Ele junta os fragmentos parados a até 3 m dele (a coleta continua sendo ao passar por cima) e, enquanto estiver com você, a luz do seu capacete alcança +4 m.</p>' +
     '<p>⛑️ <b>Equipamento no boneco</b>: o seu equipamento aparece no boneco — compre Capacete, Botas e Luvas na Loja e veja mudar na hora: o capacete troca de cor e a lâmpada cresce a cada nível, as botas vão do couro ao gelo, e as luvas aparecem a partir do Nv. 2. 🔨 <b>O Ferrão observa o seu trabalho</b>: chegue na Bancada de Lapidação e ele vira para olhar, inclinado para frente.</p>' +
     '<p>🧨 <b>Dinamite</b>: compre bastões na <b>Loja</b> (200 🪙 cada, máx. 9) e plante com o botão 🧨 do HUD perto de uma rocha — o pavio queima 1,5 s e a explosão dá 250 de dano em tudo num raio de 4 m, sem crítico e sem ponto fraco; o Guardião Ancestral não sente nada e a trava da picareta continua valendo.</p>' +
+    '<p>🧭 <b>Expedições com cota</b>: o Bento encomenda fragmentos no painel de venda — aceite, colete a cota dentro do tempo e volte à barraca para receber o prêmio em moedas e XP; só contam os fragmentos coletados depois de aceitar, e uma expedição por vez.</p>' +
     '<p>🏛️ <b>Galeria do Colecionador</b>: na praça, ao lado do Nico, doe 1 fragmento de cada mineral para acender as 10 vitrines da Galeria — aos 3, 6 e 10 doações, os marcos pagam moedas e XP!</p>' +
     '<p>💰 <b>Vender</b>: só com o Bento 🧑‍🌾 na barraca 💰 do centro do Vale (ganha +10%) · compre melhorias só na <b>Loja</b> 🛒 da praça.</p>' +
     '<p>Na barraca, escolha o que vender: marque os minerais e as quantidades — o resto fica na mochila.</p>' +
@@ -7356,6 +7604,7 @@ function applyLoadedState(e){
   S.geodos = (typeof e.geodos === 'number' && isFinite(e.geodos) && e.geodos > 0) ? Math.floor(e.geodos) : 0;
   // dinamites (ciclo 122): save antigo sem o campo nasce com 0 bastões; valor inválido volta a 0
   S.dinamites = (typeof e.dinamites === 'number' && isFinite(e.dinamites) && e.dinamites > 0) ? Math.floor(e.dinamites) : 0;
+  S.expedicao = validarExpedicaoEm(e.expedicao); // expedição com cota (ciclo 123): save antigo sem o campo nasce sem expedição; valor inválido é apagado sem perder o resto
   // mascote de cristal (ciclo 119): save antigo sem o campo continua válido, SEM mascote; save com mascote restaura o mineral dele (mineral desconhecido de save editado volta a null, sem lançar). Quem já tem o mascote já chocou: a conquista a39 nasce marcada, sem toast no carregamento — e a missão m40 já nasce concluída porque missionProgress lê S.mascote direto
   S.mascote = (e.mascote && typeof e.mascote === 'object' && !Array.isArray(e.mascote) && MINERALS[e.mascote.mineral]) ? { mineral: e.mascote.mineral } : null;
   if (S.mascote) S.conquistas.a39 = true;
@@ -8274,6 +8523,7 @@ function animate(t){
   tempoJogo += dt*1000; // o relógio do jogo anda com o dt do jogo: congela no hit-stop junto com o mundo
   atualizarCombo(dt); // a janela do combo decai com o mesmo dt do jogo: congela no hit-stop e na pausa, junto com o mundo
   atualizarDinamite(dt); // o pavio queima com o dt do jogo: congela no hit-stop e na pausa, junto com o mundo
+  atualizarExpedicaoEm(dt); // a expedição com cota: o relógio corre no tempo do jogo (ciclo 123)
 
   /* --- movimento --- */
   let ix = joy.x, iy = joy.y;
