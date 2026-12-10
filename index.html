@@ -476,6 +476,7 @@
       <div id="rightbtns">
         <div id="btnrow">
           <button class="roundbtn" id="btndet" aria-label="Detector de minerais">📡</button>
+          <button class="roundbtn" id="btn-dinamite" aria-label="Plantar dinamite">🧨<span id="dinamite-qtd" style="font-size:11px;font-weight:800;display:block;line-height:1">×0</span></button>
         </div>
         <button id="btnmine">⛏<br/>MINERAR</button>
       </div>
@@ -764,11 +765,12 @@ const MISSIONS = [
   { id:'m33', nome:'Em ritmo de picareta', desc:'Acerte 20 golpes seguidos sem parar 6 s — o combo some se você ficar sem golpear.', meta:20, tipo:'combo', recompensa:{moedas:350, xp:60} },
   { id:'m34', nome:'Ferramenta do vazio', desc:'Lapide a Picareta do Vazio (Nv. 10) na Bancada de Lapidação — a última picareta do Vale.', meta:10, tipo:'picareta', recompensa:{moedas:800, xp:150} },
   { id:'m35', nome:'Rocha revelada', desc:'Quebre 3 rochas reveladas pela chuva', meta:3, tipo:'revelado', recompensa:{moedas:350, xp:60} },
-  { id:'m36', nome:'Lenda do Vale', desc:'Complete as 39 missões do Quadro de Missões — o feito final do Vale.', meta:39, tipo:'missoes', recompensa:{moedas:1500, xp:300} },
+  { id:'m36', nome:'Lenda do Vale', desc:'Complete as 40 missões do Quadro de Missões — o feito final do Vale.', meta:40, tipo:'missoes', recompensa:{moedas:1500, xp:300} },
   { id:'m37', nome:'No ponto fraco', desc:'Acerte 25 golpes no ponto fraco da rocha — o brilho dourado na lateral dela marca o lado fraco; contorne a rocha e mine por ali.', meta:25, tipo:'pontofraco', recompensa:{moedas:400, xp:80} },
   { id:'m38', nome:'Despertar o Guardião', desc:'Derrote o Guardião Ancestral na Mina Ancestral — ele dorme até o primeiro golpe e se regenera enquanto você não bate; o ponto fraco dourado é o que mantém o seu dano acima da regeneração dele.', meta:1, tipo:'guardiao', recompensa:{moedas:500, xp:100} },
   { id:'m39', nome:'Colecionador do Vale', desc:'Doe 5 minerais diferentes para a Galeria do Nico, na praça — cada doação acende uma vitrine para sempre.', meta:5, tipo:'galeria', recompensa:{moedas:500, xp:100} },
-  { id:'m40', nome:'Um amigo de cristal', desc:'Abra o primeiro geodo na Bancada de Lapidação — dele nasce o seu mascote de cristal, que te segue pelo Vale para sempre.', meta:1, tipo:'mascote', recompensa:{moedas:400, xp:80} }
+  { id:'m40', nome:'Um amigo de cristal', desc:'Abra o primeiro geodo na Bancada de Lapidação — dele nasce o seu mascote de cristal, que te segue pelo Vale para sempre.', meta:1, tipo:'mascote', recompensa:{moedas:400, xp:80} },
+  { id:'m41', nome:'Explosão controlada', desc:'Use 5 dinamites — compre na Loja, plante perto de uma rocha com o botão 🧨 e afaste-se: a explosão quebra (ou morde) tudo num raio de 4 m.', meta:5, tipo:'dinamite', recompensa:{moedas:400, xp:80} }
 ];
 /* Metas diárias: todo dia o jogo sorteia 3 desafios desta tabela (sorteio
    determinístico pela data — ver sortearMetasDiarias) e eles aparecem no
@@ -792,6 +794,59 @@ const METAS_DIARIAS = [
 /* Mineral em alta do dia: a cada dia um mineral do pool vale o DOBRO na
    venda (sorteio determinístico pela data — ver mineralEmAltaEm). */
 const ALTA_DO_DIA = { mult: 2, pool: ['quartzo', 'ametista', 'safira', 'rubi', 'gelo', 'magma', 'abismo', 'ancestral'] };
+/* Dinamite (ciclo 122): o primeiro consumível do jogo — compra na Loja por
+   200 🪙 (máx. 9 no estoque), planta com o botão 🧨 do HUD e explode tudo
+   num raio de 4 m depois de 1,5 s de pavio. O Guardião Ancestral nem entra
+   nos alvos e a trava da picareta/região/veio continua valendo:
+   podeMinerarEm é o espelho puro das travas do strikeRock, sem toast. */
+const DINAMITE_EM = { preco:200, dano:250, raio:4, pavio:1.5, maximo:9 };
+function alvosDinamiteEm(deps, x, z){
+  if (!Array.isArray(deps)) return [];
+  if (typeof x !== 'number' || !isFinite(x) || typeof z !== 'number' || !isFinite(z)) return [];
+  return deps.filter(function(d){
+    if (!d || typeof d !== 'object') return false;
+    if (!d.alive || d.guardiao) return false;
+    if (typeof d.x !== 'number' || !isFinite(d.x) || typeof d.z !== 'number' || !isFinite(d.z)) return false;
+    return Math.hypot(d.x - x, d.z - z) <= DINAMITE_EM.raio;
+  });
+}
+function podeMinerarEm(S, dep){
+  if (!dep || !S || typeof S !== 'object' || !S.up || typeof S.up !== 'object') return false;
+  const nivel = (typeof S.nivel === 'number' && isFinite(S.nivel)) ? S.nivel : 0;
+  const broca = (typeof S.up.broca === 'number' && isFinite(S.up.broca)) ? S.up.broca : 0;
+  const picareta = (typeof S.up.picareta === 'number' && isFinite(S.up.picareta)) ? S.up.picareta : 0;
+  if (dep.mineral === 'vazio' && broca < 1) return false;
+  if (dep.mineral === 'gelo' && nivel < 4) return false;
+  if (dep.mineral === 'magma' && (nivel < 6 || broca < 1)) return false;
+  if (dep.mineral === 'abismo' && nivel < 8) return false;
+  if (dep.mineral === 'ancestral' && (nivel < 10 || broca < 2)) return false;
+  if (dep.veio){
+    const v = VEIOS.find(x => x.id === dep.veio);
+    if (v && picareta + 1 < v.picaretaMin) return false;
+  }
+  const M = MINERALS[dep.mineral];
+  if (M && picareta < (M.picaretaMin || 0)) return false;
+  return true;
+}
+function elegiveisDinamiteEm(S, deps, x, z){ return alvosDinamiteEm(deps, x, z).filter(d => podeMinerarEm(S, d)); }
+function comprarDinamiteEm(S){
+  if (!S || typeof S !== 'object') return { ok:false, motivo:'' };
+  const estoque = (typeof S.dinamites === 'number' && isFinite(S.dinamites) && S.dinamites > 0) ? Math.floor(S.dinamites) : 0;
+  if (estoque >= DINAMITE_EM.maximo) return { ok:false, motivo:'Você já carrega o máximo de dinamites (9).' };
+  const moedas = (typeof S.moedas === 'number' && isFinite(S.moedas)) ? S.moedas : 0;
+  if (moedas < DINAMITE_EM.preco) return { ok:false, motivo:'Você precisa de 200 🪙 para comprar uma dinamite.' };
+  S.moedas = moedas - DINAMITE_EM.preco;
+  S.dinamites = estoque + 1;
+  return { ok:true, motivo:'' };
+}
+function consumirDinamiteEm(S){
+  if (!S || typeof S !== 'object') return { ok:false, motivo:'' };
+  if (!S.dinamites || S.dinamites < 1) return { ok:false, motivo:'Você não tem dinamites — compre na Loja.' };
+  S.dinamites -= 1;
+  if (!S.stats || typeof S.stats !== 'object') S.stats = {};
+  S.stats.dinamitesUsadas = (S.stats.dinamitesUsadas || 0) + 1; // registra 1 ponto da missão m41 e alimenta a conquista a40 (lidos de S.stats.dinamitesUsadas)
+  return { ok:true, motivo:'' };
+}
 const ACHIEVEMENTS = [
   { id:'a1', icone:'🪨', nome:'Primeira rocha', desc:'Quebre sua primeira rocha.' },
   { id:'a2', icone:'🔷', nome:'Caçador de raros', desc:'Recolha uma Safira ou algo mais raro.' },
@@ -825,16 +880,18 @@ const ACHIEVEMENTS = [
   { id:'a33', icone:'💡', nome:'Luz nas profundezas', desc:'Quebre uma rocha no escuro de uma região.', tipo:'escuro', alvo:1 },
   { id:'a34', icone:'🔥', nome:'Em ritmo!', desc:'Acerte 10 golpes seguidos sem parar — o combo está no ar.', tipo:'combo', alvo:10 },
   { id:'a35', icone:'💧', nome:'Tesouro da chuva', desc:'Quebre uma rocha revelada pela chuva.', tipo:'revelado', alvo:1 },
-  { id:'a36', icone:'👑', nome:'Lenda do Vale', desc:'Complete as 39 missões do Quadro de Missões.', tipo:'missoes', alvo:39 },
+  { id:'a36', icone:'👑', nome:'Lenda do Vale', desc:'Complete as 40 missões do Quadro de Missões.', tipo:'missoes', alvo:40 },
   { id:'a37', icone:'🗿', nome:'Caçador de guardiões', desc:'Derrote o Guardião Ancestral na Mina Ancestral.', tipo:'guardiao', alvo:1 },
   { id:'a38', icone:'🏛️', nome:'Galeria completa', desc:'Doe os 10 minerais para a Galeria do Nico e acenda todas as vitrines.', tipo:'galeria', alvo:10 },
-  { id:'a39', icone:'🐣', nome:'Primeiro mascote', desc:'Choque o seu mascote de cristal abrindo o primeiro geodo na Bancada de Lapidação.', tipo:'mascote', alvo:1 }
+  { id:'a39', icone:'🐣', nome:'Primeiro mascote', desc:'Choque o seu mascote de cristal abrindo o primeiro geodo na Bancada de Lapidação.', tipo:'mascote', alvo:1 },
+  { id:'a40', icone:'💥', nome:'Primeira explosão', desc:'Use a sua primeira dinamite — compre na Loja e plante perto de uma rocha.', tipo:'dinamite', alvo:1 }
 ];
 
 /* Novidades: o que mudou em cada atualização, a mais nova primeiro.
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 122, data: '2026-12-09', titulo: 'Dinamite na Loja: compre um bastão, plante perto da rocha e exploda tudo num raio de 4 m', onde: 'Na Loja, na praça — a dinamite custa 200 🪙 (máx. 9 no estoque): compre, toque no botão 🧨 do HUD perto de uma rocha e afaste-se — o pavio queima 1,5 s e a explosão quebra (ou morde) tudo num raio de 4 m; o Guardião Ancestral não sente nada e a trava da picareta continua valendo' },
   { ciclo: 121, data: '2026-12-09', titulo: 'O Ferrão observa o seu trabalho: chegue na Bancada e ele vira para olhar', onde: 'Na Bancada de Lapidação, na praça — chegue perto da bancada e o Ferrão para de martelar, vira o corpo para ela e observa o seu trabalho, inclinado para frente; afaste-se e ele volta a martelar' },
   { ciclo: 120, data: '2026-12-09', titulo: 'O equipamento aparece no boneco: capacete, botas e luvas mudam com o nível', onde: 'No próprio boneco, o tempo todo — compre Capacete, Botas ou Luvas na Loja e veja mudar na hora: o capacete troca de cor e a lâmpada cresce a cada nível, as botas vão do couro ao gelo, e as luvas aparecem a partir do Nv. 2 (no Nv. 1 a mão é nua)' },
   { ciclo: 119, data: '2026-12-09', titulo: 'Mascote de cristal: o primeiro geodo que você abrir choca um companheiro que te segue pelo Vale', onde: 'Na Bancada de Lapidação, na praça — abra o primeiro geodo e o mascote nasce com a cor do mineral revelado: ele flutua atrás de você, junta os fragmentos parados a até 3 m dele e a luz do seu capacete alcança +4 m enquanto ele estiver com você' },
@@ -929,6 +986,7 @@ function freshState(){
     up:{ picareta:0, mochila:0, detector:0, capacete:0, botas:0, luvas:0, ima:0, broca:0 },
     missoesResgatadas:{}, conquistas:{},
     geodos:0, // geodos fechados esperando abertura na Bancada (ciclo 118) — não ocupam espaço na mochila
+    dinamites:0, // bastões de dinamite no estoque (ciclo 122) — compra na Loja, planta com o botão 🧨 do HUD
     mascote:null, // mascote de cristal (ciclo 119): null = ainda não chocou; { mineral } = nasceu do 1º geodo aberto e fica para sempre
     galeria:{}, marcosGaleria:{}, // Galeria do Colecionador (ciclo 118): mineral→true doado; marcos de 3/6/10 já pagos
     lapidacao:null,
@@ -941,7 +999,7 @@ function freshState(){
     guardiao:{ derrotas:0, quebradoEm:null }, // Guardião Ancestral (ciclo 117): derrotas no save e o instante da última quebra — o respawn é por relógio real (10 min), como o canteiro
     npcs:{},
     canteiro:[null, null, null], // Canteiro de Cristais (ciclo 114): 3 vagas da praça — null = vazia; plantada = { mineral, plantadoEm }
-    stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, travadas:0, afinidades:0, bausAbertos:0, abaloQuebradas:0, veiosRarosCompletos:0, expedicoesCompletas:0, rochasReveladas:0, segredosQuebrados:0, guardioes:0, criticos:0, escuros:0, maiorCombo:0, maiorVenda:0, dropsSorte:0, geodosAbertos:0, porMineral:{} },
+    stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, travadas:0, afinidades:0, bausAbertos:0, abaloQuebradas:0, veiosRarosCompletos:0, expedicoesCompletas:0, rochasReveladas:0, segredosQuebrados:0, guardioes:0, criticos:0, escuros:0, maiorCombo:0, maiorVenda:0, dropsSorte:0, geodosAbertos:0, dinamitesUsadas:0, porMineral:{} },
     tutorialConcluido:false,
     som:true,
     config:{ qualidadeAuto:true, mostrarFps:false, ordemMochila:'raridade' }
@@ -1076,6 +1134,7 @@ function noiseBurst(dur, vol, cutoff, tipoFiltro){
 }
 /* quebra em 3 camadas: estalo agudo da rocha rachando + grave do desmoronamento + brilho do cristal se soltando */
 const sndBreak = () => { noiseBurst(.5, 1.0, 1800); tone(80, .5, 'triangle', .55, 0, 35); tone(1500, .25, 'sine', .12, 0, 2400); };
+const sndExplosao = () => { noiseBurst(.7, 1.0, 300); tone(60, .7, 'triangle', .6, 0, 30); }; // o estrondo é o grave da quebra esticado, sem o brilho agudo dela (ciclo 122)
 const sndPick  = () => { tone(880, .09, 'sine', .12); tone(1320, .12, 'sine', .1, .05); };
 const sndCoin  = () => { tone(990, .09, 'square', .09); tone(1320, .14, 'square', .09, .07); };
 const sndBuy   = () => { tone(660, .1, 'triangle', .14); tone(880, .1, 'triangle', .14, .08); tone(1100, .16, 'triangle', .14, .16); };
@@ -1375,11 +1434,13 @@ function refreshHUD(){
   $('bagcount').textContent = invTotal()+'/'+capacidade();
   const anyMission = MISSIONS.some(m => !S.missoesResgatadas[m.id] && missionProgress(m) >= m.meta) ||
     (S.diarias && S.diarias.metas.some(m => m.concluida && !m.resgatada));
-  if (missoesConcluidasEm() >= 39) unlockAch('a36'); // a conquista Lenda do Vale destrava quando a 39ª missão completa; refreshHUD roda após cada ação e unlockAch é idempotente, sem spam nem custo extra
+  if (missoesConcluidasEm() >= 40) unlockAch('a36'); // a conquista Lenda do Vale destrava quando a 40ª missão completa; refreshHUD roda após cada ação e unlockAch é idempotente, sem spam nem custo extra
+  if ((S.stats.dinamitesUsadas||0) >= 1) unlockAch('a40'); // a conquista da 1ª explosão (ciclo 122), no mesmo desenho da a36
   $('misbdg').style.display = anyMission ? 'flex' : 'none';
   const sesEm = sessaoAtualEm();
   const chaveSessaoEm = sesEm.moedas + '|' + (sesEm.moedas > 0 ? '1' : '0');
   if (chaveSessaoEm !== ultimoChipSessaoEm){ ultimoChipSessaoEm = chaveSessaoEm; $('sessioncoins').textContent = '+' + formatarNumero(sesEm.moedas); $('sessionchip').style.display = sesEm.moedas > 0 ? 'flex' : 'none'; }
+  atualizarBotaoDinamiteEm(); // o botão 🧨 do HUD acompanha o estoque a cada refresh
   updateObjective();
 }
 function gainXP(n){
@@ -1429,6 +1490,7 @@ function missionProgress(m){
   if (m.tipo==='revelado') return S.stats.rochasReveladas||0;
   if (m.tipo==='critico') return S.stats.criticos||0;
   if (m.tipo==='pontofraco') return S.stats.pontoFraco||0;
+  if (m.tipo==='dinamite') return S.stats.dinamitesUsadas||0;
   if (m.tipo==='catalogo') return Object.keys(S.descoberto).length;
   if (m.tipo==='galeria') return Object.keys(S.galeria||{}).length; // nº atual de minerais doados à Galeria do Nico (ciclo 118)
   if (m.tipo==='mascote') return S.mascote ? 1 : 0; // mascote de cristal (ciclo 119): quem já tem o mascote nasce com a missão m40 concluída
@@ -1631,9 +1693,9 @@ function proximoPassoEm(){
     detalhe:'Coleção ' + colecao + ' — o Vazio vale ' + formatarNumero(MINERALS.vazio.valor) + ' 🪙.' };
   if (Object.keys(S.galeria||{}).length < 10) return { texto:'Doe um fragmento de cada mineral para a Galeria do Nico 🏛️ — as vitrines da praça acendem e pagam marcos.',
     detalhe:'Galeria ' + Object.keys(S.galeria||{}).length + '/10 — doe na praça, perto do Nico.' };
-  if (missoesConcluidasEm() < 39) return { texto:'Complete as missões do Quadro de Missões — a Lenda do Vale espera quem fizer as 39. 👑',
-    detalhe:'Missões ' + missoesConcluidasEm() + '/39 — resgate as concluídas no Quadro.' };
-  return { texto:'Lenda do Vale! Você completou as 39 missões do Quadro. 👑',
+  if (missoesConcluidasEm() < 40) return { texto:'Complete as missões do Quadro de Missões — a Lenda do Vale espera quem fizer as 40. 👑',
+    detalhe:'Missões ' + missoesConcluidasEm() + '/40 — resgate as concluídas no Quadro.' };
+  return { texto:'Lenda do Vale! Você completou as 40 missões do Quadro. 👑',
     detalhe:'Coleção 10/10 — todas as missões feitas. O Vale é seu, caçador. ⛏️' };
 }
 /* O HTML do cartão do próximo passo — uma só função para o Quadro e o
@@ -5266,6 +5328,96 @@ function strikeRock(dep){
   if (dep.hp <= 0) breakRock(dep);
   updateTargetPanel();
 }
+/* ---------------- Dinamite (ciclo 122) ----------------
+   O bastão é um grupo reutilizável (sem luz nova): nasce invisível, aparece
+   onde o jogador planta, a faísca pisca cada vez mais rápido e, ao fim do
+   pavio, a explosão aplica o dano em tudo num raio de 4 m DO BASTÃO —
+   reusando o flash reutilizável, o tremor e o hit-stop da quebra. */
+let dinamiteAtivaEm = null, bastaoDinamiteEm = null, faiscaDinamiteEm = null;
+function atualizarBotaoDinamiteEm(){
+  const b = $('btn-dinamite'); if (!b) return;
+  const n = (typeof S.dinamites === 'number' && S.dinamites > 0) ? Math.floor(S.dinamites) : 0;
+  b.disabled = n <= 0 || !!dinamiteAtivaEm;
+  b.style.opacity = b.disabled ? .45 : 1;
+  const q = $('dinamite-qtd'); if (q) q.textContent = '×' + n;
+}
+function criarBastaoDinamiteEm(){
+  const g = new THREE.Group();
+  const corpo = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.09, 0.09, 0.45, 10),
+    new THREE.MeshStandardMaterial({ color:0xc22e2e, emissive:0x400000, roughness:.6 })
+  );
+  corpo.position.y = 0.225;
+  g.add(corpo);
+  faiscaDinamiteEm = new THREE.Mesh(
+    new THREE.SphereGeometry(0.09, 10, 8),
+    new THREE.MeshBasicMaterial({ color:0xffa726 })
+  );
+  faiscaDinamiteEm.position.y = 0.5;
+  g.add(faiscaDinamiteEm);
+  g.visible = false;
+  scene.add(g);
+  return g;
+}
+function plantarDinamite(){
+  if (dinamiteAtivaEm){ toast('Já há uma dinamite acesa — espere explodir!'); return false; }
+  if (elegiveisDinamiteEm(S, deposits, player.position.x, player.position.z).length === 0){
+    sndDeny();
+    toast('Nenhuma rocha ao alcance da dinamite — chegue perto de uma rocha que a sua picareta quebre.');
+    return false;
+  }
+  const c = consumirDinamiteEm(S);
+  if (!c.ok){ toast(c.motivo); return false; }
+  if (!bastaoDinamiteEm) bastaoDinamiteEm = criarBastaoDinamiteEm();
+  bastaoDinamiteEm.position.set(player.position.x, 0, player.position.z);
+  bastaoDinamiteEm.visible = true;
+  dinamiteAtivaEm = { x: player.position.x, z: player.position.z, tempo: DINAMITE_EM.pavio };
+  noiseBurst(1.2, .12, 4000); // o chiado do pavio queimando
+  toast('🧨 Dinamite acesa! Afaste-se!');
+  unlockAch('a40'); // a conquista da 1ª explosão destrava no plantio (o consumo já contou em S.stats.dinamitesUsadas)
+  atualizarBotaoDinamiteEm();
+  refreshHUD();
+  saveAuto();
+  return true;
+}
+function atualizarDinamite(dt){
+  if (!dinamiteAtivaEm) return;
+  dinamiteAtivaEm.tempo -= dt;
+  if (faiscaDinamiteEm){
+    const freq = 8 + (1 - Math.max(0, dinamiteAtivaEm.tempo) / DINAMITE_EM.pavio) * 22;
+    const s = 1 + Math.sin(performance.now() * 0.001 * freq * Math.PI * 2) * 0.35;
+    faiscaDinamiteEm.scale.set(s, s, s);
+  }
+  if (dinamiteAtivaEm.tempo <= 0) explodirDinamite();
+}
+function explodirDinamite(){
+  const x = dinamiteAtivaEm.x, z = dinamiteAtivaEm.z;
+  dinamiteAtivaEm = null;
+  if (bastaoDinamiteEm) bastaoDinamiteEm.visible = false;
+  let quebradas = 0;
+  for (const dep of elegiveisDinamiteEm(S, deposits, x, z)){
+    dep.hp -= DINAMITE_EM.dano;
+    registrarGolpeCombo(); // o mesmo caminho do golpe: a explosão alimenta o combo (sem crítico e sem ponto fraco)
+    applyRockDamage(dep, 1 - dep.hp / dep.maxHp);
+    if (dep.nucleo && !dep.nucleoRevelado && dep.hp > 0 && dep.hp <= dep.maxHp / 3) revealNucleo(dep);
+    if (dep.hp <= 0){ quebradas++; breakRock(dep); }
+  }
+  burst(new THREE.Vector3(x, 1.2, z), 0xff7b1c, 18);
+  if (flashLight){
+    flashLight.position.set(x, 1.5, z);
+    flashLight.color.setHex(0xff7b1c);
+    flashLight.intensity = 2.2;
+    flashT = .35;
+  }
+  shakeT = .35;
+  pedirHitStop(HITSTOP.quebra);
+  sndExplosao();
+  if (quebradas === 1) toast('💥 BOOM! 1 rocha explodiu!');
+  else if (quebradas > 1) toast('💥 BOOM! ' + quebradas + ' rochas explodiram!');
+  else toast('💥 A dinamite explodiu no vazio — as rochas por perto aguentaram. Quebre o resto à picareta!');
+  atualizarBotaoDinamiteEm();
+  updateTargetPanel();
+}
 function breakRock(dep){
   const dropSorte = sortearDropSorteEm(dep.mineral, sortePicaretaEm());
   const dropGeodo = Math.random() < (GEODO_CHANCE[dep.mineral] || 0); // geodo (ciclo 118): sorteio independente do drop de sorte — os dois podem cair na mesma quebra
@@ -6012,9 +6164,21 @@ function renderShop(b){
     }
     h += '</div>';
   }
+  // Dinamite (ciclo 122): consumível, sem nível — a linha mostra o estoque ×N / 9
+  const ndin = (typeof S.dinamites === 'number' && S.dinamites > 0) ? Math.floor(S.dinamites) : 0;
+  const dinCheia = ndin >= DINAMITE_EM.maximo;
+  const affordD = S.moedas >= DINAMITE_EM.preco;
+  h += '<div class="shopitem loja' + (dinCheia ? ' maximo' : '') + '"><div class="shead"><span class="sic">🧨</span>' +
+       '<span class="snm">Dinamite</span></div>' +
+       '<div class="sdesc">Estoque: <b style="color:var(--txt)">×' + ndin + ' / ' + DINAMITE_EM.maximo + '</b>' +
+       '<br/>Plante perto de uma rocha com o botão 🧨 do HUD: o pavio queima 1,5 s e a explosão quebra (ou morde) tudo num raio de 4 m. O Guardião Ancestral não sente nada e a trava da picareta continua valendo.</div>';
+  h += '<button class="buybtn" data-comprar-dinamite ' + ((affordD && !dinCheia) ? '' : 'disabled') + '>Comprar por 🪙 ' + DINAMITE_EM.preco + (dinCheia ? ' (estoque cheio)' : affordD ? '' : ' (moedas insuficientes)') + '</button>';
+  h += '</div>';
   b.innerHTML = h;
   b.querySelectorAll('[data-buy]').forEach(btn => btn.onclick = () => buyUpgrade(btn.dataset.buy));
+  b.querySelectorAll('[data-comprar-dinamite]').forEach(btn => btn.onclick = () => comprarDinamiteLojaEm());
 }
+function comprarDinamiteLojaEm(){ const c = comprarDinamiteEm(S); if (!c.ok){ toast(c.motivo); sndDeny(); return; } sndBuy(); toast('🧨 Dinamite comprada! Você tem ' + S.dinamites + ' (máx. ' + DINAMITE_EM.maximo + ').', true); refreshHUD(); renderPanel(); saveAuto(); }
 function buyUpgrade(key){
   if (key === 'picareta'){ toast('Picaretas se fabricam na Bancada de Lapidação 💎 — a Loja não vende mais picaretas.'); sndDeny(); return; }
   const u = UPGRADES[key], lvl = S.up[key];
@@ -7088,6 +7252,7 @@ function renderMenu(b){
     '<p>🪨 <b>Geodos</b>: algumas rochas escondem um geodo fechado — colete o fragmento cinza (ele não ocupa espaço na mochila) e abra na <b>Bancada de Lapidação</b> 💎 para revelar o mineral dentro: pode ser qualquer um que a sua picareta já quebra.</p>' +
     '<p>🐣 <b>Mascote de cristal</b>: o primeiro geodo que você abrir na Bancada choca um mascote com a cor e o brilho do mineral revelado — ele fica para sempre, flutuando atrás de você pelo Vale. Ele junta os fragmentos parados a até 3 m dele (a coleta continua sendo ao passar por cima) e, enquanto estiver com você, a luz do seu capacete alcança +4 m.</p>' +
     '<p>⛑️ <b>Equipamento no boneco</b>: o seu equipamento aparece no boneco — compre Capacete, Botas e Luvas na Loja e veja mudar na hora: o capacete troca de cor e a lâmpada cresce a cada nível, as botas vão do couro ao gelo, e as luvas aparecem a partir do Nv. 2. 🔨 <b>O Ferrão observa o seu trabalho</b>: chegue na Bancada de Lapidação e ele vira para olhar, inclinado para frente.</p>' +
+    '<p>🧨 <b>Dinamite</b>: compre bastões na <b>Loja</b> (200 🪙 cada, máx. 9) e plante com o botão 🧨 do HUD perto de uma rocha — o pavio queima 1,5 s e a explosão dá 250 de dano em tudo num raio de 4 m, sem crítico e sem ponto fraco; o Guardião Ancestral não sente nada e a trava da picareta continua valendo.</p>' +
     '<p>🏛️ <b>Galeria do Colecionador</b>: na praça, ao lado do Nico, doe 1 fragmento de cada mineral para acender as 10 vitrines da Galeria — aos 3, 6 e 10 doações, os marcos pagam moedas e XP!</p>' +
     '<p>💰 <b>Vender</b>: só com o Bento 🧑‍🌾 na barraca 💰 do centro do Vale (ganha +10%) · compre melhorias só na <b>Loja</b> 🛒 da praça.</p>' +
     '<p>Na barraca, escolha o que vender: marque os minerais e as quantidades — o resto fica na mochila.</p>' +
@@ -7189,6 +7354,8 @@ function applyLoadedState(e){
   S.npcs = e.npcs || {}; // save antigo sem moradores
   // geodos e Galeria (ciclo 118): save antigo sem os campos nasce com 0 geodos e as vitrines apagadas, sem perder o resto; S.stats.geodosAbertos já nasce 0 pela fusão com o estado fresco acima
   S.geodos = (typeof e.geodos === 'number' && isFinite(e.geodos) && e.geodos > 0) ? Math.floor(e.geodos) : 0;
+  // dinamites (ciclo 122): save antigo sem o campo nasce com 0 bastões; valor inválido volta a 0
+  S.dinamites = (typeof e.dinamites === 'number' && isFinite(e.dinamites) && e.dinamites > 0) ? Math.floor(e.dinamites) : 0;
   // mascote de cristal (ciclo 119): save antigo sem o campo continua válido, SEM mascote; save com mascote restaura o mineral dele (mineral desconhecido de save editado volta a null, sem lançar). Quem já tem o mascote já chocou: a conquista a39 nasce marcada, sem toast no carregamento — e a missão m40 já nasce concluída porque missionProgress lê S.mascote direto
   S.mascote = (e.mascote && typeof e.mascote === 'object' && !Array.isArray(e.mascote) && MINERALS[e.mascote.mineral]) ? { mineral: e.mascote.mineral } : null;
   if (S.mascote) S.conquistas.a39 = true;
@@ -7347,6 +7514,7 @@ function setupInput(){
     $('btndet').classList.toggle('on', detectorOn);
     toast(detectorOn ? '📡 Detector ligado — siga o apito!' : '📡 Detector desligado');
   });
+  $('btn-dinamite').addEventListener('click', () => { audio(); plantarDinamite(); });
   $('btnbag').addEventListener('click', () => openPanel('bag'));
   $('btnmissions').addEventListener('click', () => openPanel('missions'));
   $('btnmenu').addEventListener('click', () => openPanel('menu'));
@@ -8105,6 +8273,7 @@ function animate(t){
   if (!started) { renderer.render(scene, camera); return; }
   tempoJogo += dt*1000; // o relógio do jogo anda com o dt do jogo: congela no hit-stop junto com o mundo
   atualizarCombo(dt); // a janela do combo decai com o mesmo dt do jogo: congela no hit-stop e na pausa, junto com o mundo
+  atualizarDinamite(dt); // o pavio queima com o dt do jogo: congela no hit-stop e na pausa, junto com o mundo
 
   /* --- movimento --- */
   let ix = joy.x, iy = joy.y;
