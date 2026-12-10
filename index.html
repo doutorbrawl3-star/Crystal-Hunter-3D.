@@ -493,6 +493,7 @@
           <button class="tab" data-tab="shop">🛒 Loja</button>
           <button class="tab" data-tab="lapidar">💎 Lapidação</button>
           <button class="tab" data-tab="canteiro">🌱 Canteiro</button>
+          <button class="tab" data-tab="cristalario">💎 Cristalário</button>
           <button class="tab" data-tab="missions">📜 Missões</button>
           <button class="tab" data-tab="catalog">💎 Catálogo</button>
           <button class="tab" data-tab="menu">⚙️ Menu</button>
@@ -766,13 +767,14 @@ const MISSIONS = [
   { id:'m33', nome:'Em ritmo de picareta', desc:'Acerte 20 golpes seguidos sem parar 6 s — o combo some se você ficar sem golpear.', meta:20, tipo:'combo', recompensa:{moedas:350, xp:60} },
   { id:'m34', nome:'Ferramenta do vazio', desc:'Lapide a Picareta do Vazio (Nv. 10) na Bancada de Lapidação — a última picareta do Vale.', meta:10, tipo:'picareta', recompensa:{moedas:800, xp:150} },
   { id:'m35', nome:'Rocha revelada', desc:'Quebre 3 rochas reveladas pela chuva', meta:3, tipo:'revelado', recompensa:{moedas:350, xp:60} },
-  { id:'m36', nome:'Lenda do Vale', desc:'Complete as 41 missões do Quadro de Missões — o feito final do Vale.', meta:41, tipo:'missoes', recompensa:{moedas:1500, xp:300} },
+  { id:'m36', nome:'Lenda do Vale', desc:'Complete as 42 missões do Quadro de Missões — o feito final do Vale.', meta:42, tipo:'missoes', recompensa:{moedas:1500, xp:300} },
   { id:'m37', nome:'No ponto fraco', desc:'Acerte 25 golpes no ponto fraco da rocha — o brilho dourado na lateral dela marca o lado fraco; contorne a rocha e mine por ali.', meta:25, tipo:'pontofraco', recompensa:{moedas:400, xp:80} },
   { id:'m38', nome:'Despertar o Guardião', desc:'Derrote o Guardião Ancestral na Mina Ancestral — ele dorme até o primeiro golpe e se regenera enquanto você não bate; o ponto fraco dourado é o que mantém o seu dano acima da regeneração dele.', meta:1, tipo:'guardiao', recompensa:{moedas:500, xp:100} },
   { id:'m39', nome:'Colecionador do Vale', desc:'Doe 5 minerais diferentes para a Galeria do Nico, na praça — cada doação acende uma vitrine para sempre.', meta:5, tipo:'galeria', recompensa:{moedas:500, xp:100} },
   { id:'m40', nome:'Um amigo de cristal', desc:'Abra o primeiro geodo na Bancada de Lapidação — dele nasce o seu mascote de cristal, que te segue pelo Vale para sempre.', meta:1, tipo:'mascote', recompensa:{moedas:400, xp:80} },
   { id:'m41', nome:'Explosão controlada', desc:'Use 5 dinamites — compre na Loja, plante perto de uma rocha com o botão 🧨 e afaste-se: a explosão quebra (ou morde) tudo num raio de 4 m.', meta:5, tipo:'dinamite', recompensa:{moedas:400, xp:80} },
-  { id:'m42', nome:'Expedição cumprida', desc:'Complete 3 expedições com cota — aceite a encomenda no painel do Bento, colete a cota dentro do tempo e volte à barraca para receber o prêmio.', meta:3, tipo:'expedicaoCota', recompensa:{moedas:500, xp:100} }
+  { id:'m42', nome:'Expedição cumprida', desc:'Complete 3 expedições com cota — aceite a encomenda no painel do Bento, colete a cota dentro do tempo e volte à barraca para receber o prêmio.', meta:3, tipo:'expedicaoCota', recompensa:{moedas:500, xp:100} },
+  { id:'m43', nome:'Um brilho raro', desc:'Colete 1 cristal brilhante — um em cada cem fragmentos nasce brilhando em dourado. Venda na barraca do Bento por 3× o valor.', meta:1, tipo:'brilhante', recompensa:{moedas:300, xp:60} }
 ];
 /* Metas diárias: todo dia o jogo sorteia 3 desafios desta tabela (sorteio
    determinístico pela data — ver sortearMetasDiarias) e eles aparecem no
@@ -1012,18 +1014,20 @@ const ACHIEVEMENTS = [
   { id:'a33', icone:'💡', nome:'Luz nas profundezas', desc:'Quebre uma rocha no escuro de uma região.', tipo:'escuro', alvo:1 },
   { id:'a34', icone:'🔥', nome:'Em ritmo!', desc:'Acerte 10 golpes seguidos sem parar — o combo está no ar.', tipo:'combo', alvo:10 },
   { id:'a35', icone:'💧', nome:'Tesouro da chuva', desc:'Quebre uma rocha revelada pela chuva.', tipo:'revelado', alvo:1 },
-  { id:'a36', icone:'👑', nome:'Lenda do Vale', desc:'Complete as 41 missões do Quadro de Missões.', tipo:'missoes', alvo:41 },
+  { id:'a36', icone:'👑', nome:'Lenda do Vale', desc:'Complete as 42 missões do Quadro de Missões.', tipo:'missoes', alvo:42 },
   { id:'a37', icone:'🗿', nome:'Caçador de guardiões', desc:'Derrote o Guardião Ancestral na Mina Ancestral.', tipo:'guardiao', alvo:1 },
   { id:'a38', icone:'🏛️', nome:'Galeria completa', desc:'Doe os 10 minerais para a Galeria do Nico e acenda todas as vitrines.', tipo:'galeria', alvo:10 },
   { id:'a39', icone:'🐣', nome:'Primeiro mascote', desc:'Choque o seu mascote de cristal abrindo o primeiro geodo na Bancada de Lapidação.', tipo:'mascote', alvo:1 },
   { id:'a40', icone:'💥', nome:'Primeira explosão', desc:'Use a sua primeira dinamite — compre na Loja e plante perto de uma rocha.', tipo:'dinamite', alvo:1 },
-  { id:'a41', icone:'🧭', nome:'Primeira expedição', desc:'Complete a sua primeira expedição com cota — aceite no painel do Bento, colete a cota e volte à barraca.', tipo:'expedicaoCota', alvo:1 }
+  { id:'a41', icone:'🧭', nome:'Primeira expedição', desc:'Complete a sua primeira expedição com cota — aceite no painel do Bento, colete a cota e volte à barraca.', tipo:'expedicaoCota', alvo:1 },
+  { id:'a42', icone:'✨', nome:'Primeiro brilhante', desc:'Colete o seu primeiro cristal brilhante — um fragmento dourado, 1 em cada 100.', tipo:'brilhante', alvo:1 }
 ];
 
 /* Novidades: o que mudou em cada atualização, a mais nova primeiro.
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 124, data: '2026-12-10', titulo: 'Cristal Brilhante + Cristalário: um fragmento dourado em cada 100 e uma estrutura que replica cristais sozinha', onde: 'Em todo o Vale — um em cada cem fragmentos nasce brilhando em dourado: colete e venda na barraca do Bento por 3× o valor; na praça, no canto sudoeste, o Cristalário replica o fragmento que você inserir (Quartzo 10 min, Vazio 90 min), mesmo com o jogo fechado' },
   { ciclo: 123, data: '2026-12-09', titulo: 'Expedições com cota: o Bento encomenda fragmentos e paga prêmio por entregar no tempo', onde: 'Na barraca do Bento, na praça — abra o painel de venda e aceite a expedição: colete a cota do mineral dentro do tempo e volte à barraca para receber o prêmio em moedas e XP; uma por vez, e o tempo corre no tempo do jogo' },
   { ciclo: 122, data: '2026-12-09', titulo: 'Dinamite na Loja: compre um bastão, plante perto da rocha e exploda tudo num raio de 4 m', onde: 'Na Loja, na praça — a dinamite custa 200 🪙 (máx. 9 no estoque): compre, toque no botão 🧨 do HUD perto de uma rocha e afaste-se — o pavio queima 1,5 s e a explosão quebra (ou morde) tudo num raio de 4 m; o Guardião Ancestral não sente nada e a trava da picareta continua valendo' },
   { ciclo: 121, data: '2026-12-09', titulo: 'O Ferrão observa o seu trabalho: chegue na Bancada e ele vira para olhar', onde: 'Na Bancada de Lapidação, na praça — chegue perto da bancada e o Ferrão para de martelar, vira o corpo para ela e observa o seu trabalho, inclinado para frente; afaste-se e ele volta a martelar' },
@@ -1134,7 +1138,9 @@ function freshState(){
     guardiao:{ derrotas:0, quebradoEm:null }, // Guardião Ancestral (ciclo 117): derrotas no save e o instante da última quebra — o respawn é por relógio real (10 min), como o canteiro
     npcs:{},
     canteiro:[null, null, null], // Canteiro de Cristais (ciclo 114): 3 vagas da praça — null = vazia; plantada = { mineral, plantadoEm }
-    stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, travadas:0, afinidades:0, bausAbertos:0, abaloQuebradas:0, veiosRarosCompletos:0, expedicoesCompletas:0, rochasReveladas:0, segredosQuebrados:0, guardioes:0, criticos:0, escuros:0, maiorCombo:0, maiorVenda:0, dropsSorte:0, geodosAbertos:0, dinamitesUsadas:0, expedicoesCotaCompletas:0, porMineral:{} },
+    brilhantes:{}, // cristais brilhantes guardados (ciclo 124): mineral → qtd — NÃO ocupam espaço na mochila; vendem na barraca do Bento por 3× o valor do dia
+    cristalario:null, // Cristalário (ciclo 124): null = vazio; { mineral, inseridoEm } = replicando em tempo real (ms desde a época) — a cópia cresce mesmo com o jogo fechado
+    stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, travadas:0, afinidades:0, bausAbertos:0, abaloQuebradas:0, veiosRarosCompletos:0, expedicoesCompletas:0, rochasReveladas:0, segredosQuebrados:0, guardioes:0, criticos:0, escuros:0, maiorCombo:0, maiorVenda:0, dropsSorte:0, geodosAbertos:0, dinamitesUsadas:0, expedicoesCotaCompletas:0, brilhantesColetados:0, copiasCristalario:0, porMineral:{} },
     tutorialConcluido:false,
     som:true,
     config:{ qualidadeAuto:true, mostrarFps:false, ordemMochila:'raridade' }
@@ -1569,9 +1575,10 @@ function refreshHUD(){
   $('bagcount').textContent = invTotal()+'/'+capacidade();
   const anyMission = MISSIONS.some(m => !S.missoesResgatadas[m.id] && missionProgress(m) >= m.meta) ||
     (S.diarias && S.diarias.metas.some(m => m.concluida && !m.resgatada));
-  if (missoesConcluidasEm() >= 41) unlockAch('a36'); // a conquista Lenda do Vale destrava quando a 41ª missão completa; refreshHUD roda após cada ação e unlockAch é idempotente, sem spam nem custo extra
+  if (missoesConcluidasEm() >= 42) unlockAch('a36'); // a conquista Lenda do Vale destrava quando a 42ª missão completa; refreshHUD roda após cada ação e unlockAch é idempotente, sem spam nem custo extra
   if ((S.stats.dinamitesUsadas||0) >= 1) unlockAch('a40'); // a conquista da 1ª explosão (ciclo 122), no mesmo desenho da a36
   if ((S.stats.expedicoesCotaCompletas||0) >= 1) unlockAch('a41'); // a conquista da 1ª expedição (ciclo 123), no mesmo desenho da a36/a40
+  if ((S.stats.brilhantesColetados||0) >= 1) unlockAch('a42'); // a conquista do 1º cristal brilhante (ciclo 124), no mesmo desenho da a36/a40/a41
   $('misbdg').style.display = anyMission ? 'flex' : 'none';
   const sesEm = sessaoAtualEm();
   const chaveSessaoEm = sesEm.moedas + '|' + (sesEm.moedas > 0 ? '1' : '0');
@@ -1628,6 +1635,7 @@ function missionProgress(m){
   if (m.tipo==='pontofraco') return S.stats.pontoFraco||0;
   if (m.tipo==='dinamite') return S.stats.dinamitesUsadas||0;
   if (m.tipo==='expedicaoCota') return S.stats.expedicoesCotaCompletas||0;
+  if (m.tipo==='brilhante') return S.stats.brilhantesColetados||0; // cristal brilhante (ciclo 124): a missão m43 lê o contador de brilhantes coletados, como a m42 lê expedicoesCotaCompletas
   if (m.tipo==='catalogo') return Object.keys(S.descoberto).length;
   if (m.tipo==='galeria') return Object.keys(S.galeria||{}).length; // nº atual de minerais doados à Galeria do Nico (ciclo 118)
   if (m.tipo==='mascote') return S.mascote ? 1 : 0; // mascote de cristal (ciclo 119): quem já tem o mascote nasce com a missão m40 concluída
@@ -1830,9 +1838,9 @@ function proximoPassoEm(){
     detalhe:'Coleção ' + colecao + ' — o Vazio vale ' + formatarNumero(MINERALS.vazio.valor) + ' 🪙.' };
   if (Object.keys(S.galeria||{}).length < 10) return { texto:'Doe um fragmento de cada mineral para a Galeria do Nico 🏛️ — as vitrines da praça acendem e pagam marcos.',
     detalhe:'Galeria ' + Object.keys(S.galeria||{}).length + '/10 — doe na praça, perto do Nico.' };
-  if (missoesConcluidasEm() < 41) return { texto:'Complete as missões do Quadro de Missões — a Lenda do Vale espera quem fizer as 41. 👑',
-    detalhe:'Missões ' + missoesConcluidasEm() + '/41 — resgate as concluídas no Quadro.' };
-  return { texto:'Lenda do Vale! Você completou as 41 missões do Quadro. 👑',
+  if (missoesConcluidasEm() < 42) return { texto:'Complete as missões do Quadro de Missões — a Lenda do Vale espera quem fizer as 42. 👑',
+    detalhe:'Missões ' + missoesConcluidasEm() + '/42 — resgate as concluídas no Quadro.' };
+  return { texto:'Lenda do Vale! Você completou as 42 missões do Quadro. 👑',
     detalhe:'Coleção 10/10 — todas as missões feitas. O Vale é seu, caçador. ⛏️' };
 }
 /* O HTML do cartão do próximo passo — uma só função para o Quadro e o
@@ -1932,6 +1940,358 @@ const STALL_POS = new THREE.Vector3(-6, 0, 8);
 const SHOP_POS  = new THREE.Vector3(9, 0, 13);
 const LAPID_POS = new THREE.Vector3(15, 0, 9);
 const BOARD_POS = new THREE.Vector3(-1, 0, 18);
+
+/* ============================================================
+   CRISTAL BRILHANTE (ciclo 124)
+   A variante raríssima dos fragmentos (o "shiny" do Vale): na
+   quebra de cada rocha, cada fragmento da base tem 1% de chance
+   de nascer dourado — no máximo 1 por quebra. O brilhante NÃO
+   ocupa espaço na mochila, não paga XP na coleta e não registra
+   descoberta no catálogo: ele fica guardado em S.brilhantes até
+   a venda na barraca do Bento, por 3× o valor do dia do mineral
+   (com o dobro da alta do dia por cima, como qualquer venda).
+   ============================================================ */
+const BRILHANTE_EM = { chance: 0.01, multValor: 3, cor: 0xffd34d, brilho: 0xffd34d }; // dourado: a mesma cor do marcador de ponto fraco
+
+/* Pura: sorteia o índice do fragmento brilhante de uma quebra —
+   uma rolagem por fragmento da base, o PRIMEIRO acerto vence (no
+   máximo 1 brilhante por quebra). Devolve o índice ou -1; n <= 0
+   ou chance <= 0 vale -1. O rng é injetável (sem ele, Math.random). */
+function sortearBrilhanteEm(n, rng){
+  if (typeof n !== 'number' || !isFinite(n) || n <= 0) return -1;
+  if (!(BRILHANTE_EM.chance > 0)) return -1;
+  const rolar = (typeof rng === 'function') ? rng : Math.random;
+  const total = Math.floor(n);
+  for (let i = 0; i < total; i++){
+    if (rolar() < BRILHANTE_EM.chance) return i;
+  }
+  return -1;
+}
+/* Coleta de um brilhante: soma 1 em S.brilhantes[mineral] e no
+   contador S.stats.brilhantesColetados (a missão m43 e a conquista
+   a42 leem o contador). Mineral desconhecido recusa (false). */
+function coletarBrilhanteEm(k){
+  if (!MINERALS[k]) return false;
+  if (!S.brilhantes || typeof S.brilhantes !== 'object' || Array.isArray(S.brilhantes)) S.brilhantes = {};
+  S.brilhantes[k] = (S.brilhantes[k] || 0) + 1;
+  S.stats.brilhantesColetados = (S.stats.brilhantesColetados || 0) + 1;
+  return true;
+}
+/* Migração: só minerais da tabela com qtd > 0 sobrevivem; qualquer
+   lixo (save editado, valor inválido) vira {} — nunca lança. */
+function migrarBrilhantesEm(b){
+  const out = {};
+  if (!b || typeof b !== 'object' || Array.isArray(b)) return out;
+  for (const k in b){
+    if (!MINERALS[k]) continue;
+    const q = b[k];
+    if (typeof q === 'number' && isFinite(q) && q > 0) out[k] = Math.floor(q);
+  }
+  return out;
+}
+/* Valor de UM brilhante no dia: o valor do dia do mineral (2× na
+   alta, como o sellAll calcula via valorFragmentoEm) × 3 — SEM os
+   +10% da barraca, que entram só na hora de pagar. */
+function valorBrilhanteEm(k){
+  if (!MINERALS[k]) return 0;
+  return valorFragmentoEm(k) * BRILHANTE_EM.multValor;
+}
+/* Total dos brilhantes guardados no dia, sem os +10% da barraca. */
+function valorBrilhantesEm(){
+  let t = 0;
+  const guardados = migrarBrilhantesEm(S.brilhantes);
+  for (const k in guardados) t += guardados[k] * valorBrilhanteEm(k);
+  return t;
+}
+/* A seção dos brilhantes do painel de venda: só aparece com
+   brilhantes guardados — uma linha por mineral e o botão que vende
+   TODOS de uma vez (o total do botão já leva os +10% da barraca). */
+function htmlBrilhantesEm(){
+  const guardados = migrarBrilhantesEm(S.brilhantes);
+  const chaves = MIN_KEYS.filter(k => (guardados[k] || 0) > 0);
+  if (!chaves.length) return '';
+  const altaId = mineralEmAltaEm();
+  let h = '';
+  for (const k of chaves){
+    const M = MINERALS[k];
+    h += '<div class="invrow"><span style="font-size:22px;line-height:1">✨</span>' +
+      '<span class="nm">✨ ' + M.nome + ' Brilhante<small>' + guardados[k] + ' guardado(s) × ' + valorBrilhanteEm(k) + ' 🪙' + (k === altaId ? ' 🔥 em alta (2×)' : '') + '</small></span>' +
+      '<span class="vl">🪙' + (guardados[k] * valorBrilhanteEm(k)) + '</span></div>';
+  }
+  h += '<button class="buybtn" id="brilhantesbtn">✨ Vender brilhantes por ' + Math.round(valorBrilhantesEm() * 1.1) + ' 🪙</button>';
+  return h;
+}
+/* Vende TODOS os brilhantes guardados de uma vez: a mesma conta do
+   sellAll recortada para eles — valor do dia × 3, +10% da barraca,
+   XP de 15% do valor PAGO via gainXP, recorde de maior venda,
+   missão 'vendido', diária e sessão sobre o valor pago. Sem
+   brilhantes, não toca em nada e devolve ganho 0. */
+function venderBrilhantesEm(){
+  const porMineral = migrarBrilhantesEm(S.brilhantes);
+  let vendidos = 0;
+  for (const k in porMineral) vendidos += porMineral[k];
+  if (vendidos <= 0) return { ganho:0, vendidos:0, diarias:[], recorde:false, xp:0, subiu:false, emAlta:null, porMineral:{} };
+  const nivelAntes = nivelVendedor();
+  const val = Math.round(valorBrilhantesEm() * 1.1);
+  const altaId = mineralEmAltaEm();
+  const emAlta = (altaId && porMineral[altaId]) ? altaId : null;
+  // parcela da alta do dia nesta leva: o mesmo total com os valores
+  // base (e o mesmo +10% da barraca) — a diferença é o extra da alta
+  let extra = 0;
+  if (emAlta){
+    let baseSemAlta = 0;
+    for (const k in porMineral) baseSemAlta += porMineral[k] * MINERALS[k].valor * BRILHANTE_EM.multValor;
+    extra = val - Math.round(baseSemAlta * 1.1);
+  }
+  S.moedas += val;
+  S.stats.vendidoMoedas += val; S.stats.vendidoItens += vendidos;
+  const recAntigo = (typeof S.stats.maiorVenda === 'number' && isFinite(S.stats.maiorVenda)) ? S.stats.maiorVenda : 0;
+  const bateuRecorde = val > recAntigo;
+  if (bateuRecorde) S.stats.maiorVenda = val;
+  somarSessaoEm('moedas', val); somarSessaoEm('vendidos', vendidos);
+  registrarDestaqueVendaEm(val);
+  const nomesDiaria = avancarDiaria('vendido', null, val); // metas diárias de venda concluídas nesta leva
+  S.brilhantes = {}; // vendeu todos de uma vez
+  sndCoin();
+  const xpGanho = Math.round(val * .15);
+  gainXP(xpGanho);
+  // conquistas checadas ANTES do toast da venda: o toast da venda é sempre o último
+  if (S.stats.vendidoMoedas >= 500) unlockAch('a6');
+  const nivelDepois = atualizarVendedor(); // a banca do Bento cresce com o total vendido
+  if (nivelDepois >= 3) unlockAch('a17');
+  // o toast segue o desenho do sellAll (valor, recorde, extra da alta, sufixo das diárias)
+  let msg = '🧑 Bento: "Que brilho! ' + vendidos + ' cristal(is) brilhante(s) por ' + val + ' 🪙"';
+  if (nivelDepois > nivelAntes) msg += ' 🎉 A banca cresceu — agora é ' + VENDEDOR.niveis[nivelDepois].titulo + '!';
+  if (bateuRecorde) msg += ' 🏆 Novo recorde de venda!';
+  if (bateuRecorde) sndFanfarra(0);
+  if (extra > 0) msg += ' 🔥 ' + porMineral[emAlta] + '× ' + MINERALS[emAlta].nome + ' em alta: +' + formatarNumero(extra) + ' 🪙!';
+  if (extra > 0 && !bateuRecorde) sndFanfarra(0); // sem recorde, a fanfarra celebra a alta (o recorde já tocou a dele)
+  msg += sufixoDiaria(nomesDiaria); // o aviso da meta diária vai no fim do MESMO toast da venda
+  toast(msg);
+  refreshHUD();
+  saveAuto();
+  if (panelOpen) renderPanel();
+  return { ganho: val, vendidos: vendidos, diarias: nomesDiaria, recorde: bateuRecorde, xp: xpGanho, subiu: nivelDepois > nivelAntes, emAlta: emAlta, porMineral: porMineral };
+}
+
+/* ============================================================
+   CRISTALÁRIO (ciclo 124)
+   A estrutura que replica cristais sozinha, no canto sudoeste da
+   praça (-2, 2): insira 1 fragmento e ele se replica em TEMPO
+   REAL (o relógio é o Date.now() guardado no save — a cópia
+   cresce mesmo com o jogo fechado), cada mineral no seu tempo.
+   Colher a cópia RECOMEÇA o ciclo sozinho com o mesmo mineral;
+   retirar devolve a semente à mochila. Sem XP na colheita e sem
+   descoberta no catálogo, como a colheita do canteiro. Sem luz
+   nova: só a base de pedra e o octaedro da cópia.
+   ============================================================ */
+const CRISTALARIO_EM = {
+  posicao: [-2, 2],    // (x, z) no canto sudoeste da praça — fora de todos os raios dos outros pontos
+  raio: 3.2,           // proximidade do botão de contexto, como o canteiro
+  colisor: 1.2,        // colisor circular na lista de obstáculos da praça
+  excluir: 4,          // nada nasce a menos de 4u (rochas aleatórias e eventos), como o canteiro
+  tempoMin: { quartzo: 10, ametista: 15, safira: 20, rubi: 30, gelo: 30, magma: 40, abismo: 50, ancestral: 60, solar: 60, vazio: 90 }, // minutos reais por cópia, por mineral
+  escalaMin: 0.25, escalaMax: 1.15
+};
+function cristalarioValidoEm(c){
+  return !!(c && typeof c === 'object' && !Array.isArray(c) &&
+    typeof c.mineral === 'string' && !!MINERALS[c.mineral] &&
+    typeof c.inseridoEm === 'number' && isFinite(c.inseridoEm));
+}
+/* Tempo de uma cópia em ms (minutos da tabela × 60000); mineral
+   inválido vale 0. */
+function tempoCopiaCristalarioMsEm(mineral){
+  const min = CRISTALARIO_EM.tempoMin[mineral];
+  return (typeof min === 'number' && isFinite(min) && min > 0) ? min * 60000 : 0;
+}
+/* Progresso da cópia 0..1; cristalário/tempo inválido vale 0. */
+function progressoCristalarioEm(cristalario, agoraMs){
+  if (!cristalarioValidoEm(cristalario)) return 0;
+  if (typeof agoraMs !== 'number' || !isFinite(agoraMs)) return 0;
+  const total = tempoCopiaCristalarioMsEm(cristalario.mineral);
+  if (!(total > 0)) return 0;
+  return Math.max(0, Math.min(1, (agoraMs - cristalario.inseridoEm) / total));
+}
+/* A cópia do save está pronta? (lê S.cristalario) */
+function prontoCristalarioEm(agoraMs){
+  return cristalarioValidoEm(S.cristalario) && progressoCristalarioEm(S.cristalario, agoraMs) >= 1;
+}
+/* Ms até a cópia ficar pronta; pronto (ou vazio) vale 0. */
+function tempoRestanteCristalarioEm(agoraMs){
+  if (!cristalarioValidoEm(S.cristalario)) return 0;
+  if (typeof agoraMs !== 'number' || !isFinite(agoraMs)) return 0;
+  return Math.max(0, S.cristalario.inseridoEm + tempoCopiaCristalarioMsEm(S.cristalario.mineral) - agoraMs);
+}
+/* O texto do tempo que falta, no mesmo desenho do canteiro. */
+function textoTempoCristalarioEm(ms){
+  if (typeof ms !== 'number' || !isFinite(ms) || ms <= 0) return 'pronto';
+  const min = Math.ceil(ms / 60000);
+  if (min < 60) return 'pronto em ~' + min + ' min';
+  return 'pronto em ~' + Math.floor(min / 60) + 'h ' + (min % 60) + ' min';
+}
+/* A escala do cristal da cópia: 0,25 ao inserir → 1,15 pronta;
+   progresso inválido vale a escala mínima. */
+function escalaCristalarioEm(progresso){
+  if (typeof progresso !== 'number' || !isFinite(progresso)) return CRISTALARIO_EM.escalaMin;
+  const p = Math.max(0, Math.min(1, progresso));
+  return CRISTALARIO_EM.escalaMin + p * (CRISTALARIO_EM.escalaMax - CRISTALARIO_EM.escalaMin);
+}
+/* Inserir consome 1 fragmento da mochila e grava a semente com o
+   instante da inserção; recusa (com motivo, sem consumir) slot
+   ocupado, mineral desconhecido e falta de fragmento. */
+function inserirCristalarioEm(mineral, agoraMs){
+  if (S.cristalario) return { ok:false, motivo:'ocupado' };
+  if (typeof mineral !== 'string' || !MINERALS[mineral]) return { ok:false, motivo:'desconhecido' };
+  if ((S.inv[mineral] || 0) < 1) return { ok:false, motivo:'sem-fragmento' };
+  if (typeof agoraMs !== 'number' || !isFinite(agoraMs)) return { ok:false, motivo:'invalido' };
+  S.inv[mineral] -= 1;
+  S.cristalario = { mineral: mineral, inseridoEm: agoraMs };
+  return { ok:true };
+}
+/* Colher exige a cópia pronta e espaço para 1 na mochila; com a
+   mochila cheia recusa e a cópia SOBREVIVE. A cópia entra direto
+   no inventário — sem XP de coleta e sem descoberta, como a
+   colheita do canteiro —, soma em copiasCristalario e o ciclo
+   RECOMEÇA sozinho com o mesmo mineral. */
+function coletarCristalarioEm(agoraMs){
+  if (!cristalarioValidoEm(S.cristalario)) return { ok:false, motivo:'vazio' };
+  if (!prontoCristalarioEm(agoraMs)) return { ok:false, motivo:'nao-pronto' };
+  if (invTotal() >= capacidade()) return { ok:false, motivo:'mochila-cheia' };
+  const mineral = S.cristalario.mineral;
+  S.inv[mineral] = (S.inv[mineral] || 0) + 1;
+  S.stats.copiasCristalario = (S.stats.copiasCristalario || 0) + 1;
+  S.cristalario = { mineral: mineral, inseridoEm: agoraMs }; // o ciclo recomeça sozinho com o mesmo mineral
+  return { ok:true, mineral: mineral };
+}
+/* Retirar devolve a semente à mochila e esvazia o slot; mochila
+   cheia recusa sem esvaziar. */
+function retirarCristalarioEm(){
+  if (!cristalarioValidoEm(S.cristalario)) return { ok:false, motivo:'vazio' };
+  if (invTotal() >= capacidade()) return { ok:false, motivo:'mochila-cheia' };
+  const mineral = S.cristalario.mineral;
+  S.inv[mineral] = (S.inv[mineral] || 0) + 1;
+  S.cristalario = null;
+  return { ok:true, mineral: mineral };
+}
+/* Migração: save antigo sem o campo (ou valor inválido) nasce
+   vazio (null); valor válido é higienizado — nunca lança. */
+function validarCristalarioEm(c){
+  return cristalarioValidoEm(c) ? { mineral: c.mineral, inseridoEm: c.inseridoEm } : null;
+}
+/* Visual: montado em buildWorld (base de pedra + octaedro grande).
+   Vazio = cristal escondido; ocupado = cristal na cor e no brilho
+   do mineral, na escala do progresso, girando devagar; pronto
+   pulsa ±8% no ritmo de 2,4 s (o mesmo pulso do canteiro). */
+let cristalarioVisual = null; // { cristal, cmat }
+function buildCristalarioEm(){
+  const g = new THREE.Group();
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.3, .5, 12), mat(0x6e6257, { roughness:1 }));
+  base.position.y = .25; base.castShadow = true; g.add(base);
+  const cmat = new THREE.MeshStandardMaterial({ color:0xffffff, roughness:.15, metalness:.1, emissive:0x000000, emissiveIntensity:.55 });
+  const cristal = new THREE.Mesh(new THREE.OctahedronGeometry(.5), cmat);
+  cristal.castShadow = true; cristal.visible = false; g.add(cristal);
+  g.position.set(CRISTALARIO_EM.posicao[0], 0, CRISTALARIO_EM.posicao[1]); scene.add(g);
+  addObstacle(CRISTALARIO_EM.posicao[0], CRISTALARIO_EM.posicao[1], CRISTALARIO_EM.colisor);
+  cristalarioVisual = { cristal: cristal, cmat: cmat };
+}
+function atualizarCristalarioEm(dt){
+  if (!cristalarioVisual) return;
+  const agora = Date.now();
+  const c = (typeof S !== 'undefined' && S) ? S.cristalario : null;
+  if (!cristalarioValidoEm(c)){ cristalarioVisual.cristal.visible = false; return; }
+  const M = MINERALS[c.mineral];
+  const prog = progressoCristalarioEm(c, agora);
+  const vis = cristalarioVisual;
+  vis.cristal.visible = true;
+  vis.cmat.color.setHex(M.cor);
+  vis.cmat.emissive.setHex(M.brilho !== undefined ? M.brilho : M.cor);
+  let esc = escalaCristalarioEm(prog);
+  if (prog >= 1) esc *= 1 + 0.08 * Math.sin(agora / 2400 * Math.PI * 2); // pronto: pulsa ±8% no ritmo de 2,4 s, como o canteiro
+  vis.cristal.scale.setScalar(esc);
+  vis.cristal.rotation.y += (typeof dt === 'number' && isFinite(dt) ? dt : 0) * 0.6; // gira devagar
+  vis.cristal.position.y = .5 + .5 * esc; // apoiado no topo da base de pedra
+}
+function inserirNoCristalario(mineral){
+  const r = inserirCristalarioEm(mineral, Date.now());
+  if (!r.ok){
+    if (r.motivo === 'sem-fragmento') toast('💎 Você não tem fragmento desse mineral na mochila.');
+    else if (r.motivo === 'ocupado') toast('💎 O Cristalário já está replicando um mineral.');
+    else toast('💎 Não deu para inserir nesse Cristalário.');
+    sndDeny(); return;
+  }
+  toast('💎 ' + MINERALS[mineral].nome + ' inserido! A cópia fica pronta em ~' + CRISTALARIO_EM.tempoMin[mineral] + ' min — mesmo com o jogo fechado.', true);
+  sndPick();
+  atualizarCristalarioEm(0);
+  atualizarMochilaCostasEm(); // inserir consome 1 fragmento: a mochila nas costas murcha um pouco
+  saveAuto();
+  renderPanel();
+}
+function colherDoCristalario(){
+  const r = coletarCristalarioEm(Date.now());
+  if (!r.ok){
+    if (r.motivo === 'mochila-cheia') toast('Mochila cheia — venda antes de colher a cópia.');
+    else if (r.motivo === 'nao-pronto') toast('💎 A cópia ainda está crescendo.');
+    else toast('💎 Não há cópia para colher.');
+    sndDeny(); return;
+  }
+  toast('💎 Cópia colhida! +1 ' + MINERALS[r.mineral].nome + ' na mochila — e o Cristalário já recomeçou o ciclo.', true);
+  sndPick();
+  atualizarCristalarioEm(0);
+  atualizarMochilaCostasEm(); // a colheita enche a mochila nas costas
+  saveAuto();
+  renderPanel();
+}
+function retirarDoCristalario(){
+  const r = retirarCristalarioEm();
+  if (!r.ok){
+    if (r.motivo === 'mochila-cheia') toast('Mochila cheia — venda antes de retirar a semente.');
+    else toast('💎 O Cristalário está vazio.');
+    sndDeny(); return;
+  }
+  toast('💎 Semente de ' + MINERALS[r.mineral].nome + ' de volta à mochila.');
+  sndPick();
+  atualizarCristalarioEm(0);
+  atualizarMochilaCostasEm();
+  saveAuto();
+  renderPanel();
+}
+/* Painel 💎 Cristalário: vazio mostra os minerais da mochila como
+   botões (tocar insere a semente); ocupado mostra o mineral, o
+   progresso, a barra e o tempo que falta, o botão COLHER quando
+   pronto e sempre o botão RETIRAR. */
+function renderCristalarioEm(b){
+  const agora = Date.now();
+  let h = '<p style="color:var(--muted);font-size:13px;margin:2px 0 6px">Insira <b style="color:var(--txt)">1 fragmento</b>: o Cristalário o replica sozinho em <b style="color:var(--txt)">tempo real</b> — mesmo com o jogo fechado. Colha a cópia e o ciclo recomeça com o mesmo mineral; ou retire a semente quando quiser trocar.</p>';
+  const c = S.cristalario;
+  if (!cristalarioValidoEm(c)){
+    h += '<div class="invrow"><span style="font-size:24px;line-height:1">💎</span><span class="nm">Cristalário — vazio<small>Toque num mineral da mochila para inserir a semente:</small></span></div>';
+    const chaves = MIN_KEYS.filter(k => (S.inv[k] || 0) > 0);
+    if (!chaves.length){
+      h += '<div class="empty">Sua mochila está vazia — quebre rochas e recolha fragmentos para inserir.</div>';
+    } else {
+      h += '<div style="display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px">';
+      for (const k of chaves){
+        const M = MINERALS[k];
+        h += '<button class="tab" data-inserir-cristalario="' + k + '" style="padding:6px 12px;font-size:13px"><span style="display:inline-block;width:11px;height:11px;border-radius:4px;background:' + M.css + ';color:' + M.css + ';box-shadow:0 0 6px currentColor;margin-right:6px"></span>' + M.nome + ' ×' + (S.inv[k] || 0) + ' · ' + CRISTALARIO_EM.tempoMin[k] + ' min</button>';
+      }
+      h += '</div>';
+    }
+  } else {
+    const M = MINERALS[c.mineral];
+    const prog = progressoCristalarioEm(c, agora);
+    const pronto = prog >= 1;
+    h += '<div class="invrow"><span class="dot" style="background:' + M.css + ';color:' + M.css + '"></span>' +
+      '<span class="nm">' + M.nome + '<small>' + (pronto ? 'Cópia pronta para colher! Colher recomeça o ciclo com o mesmo mineral.' : 'Replicando… ' + textoTempoCristalarioEm(tempoRestanteCristalarioEm(agora))) + '</small></span>' +
+      '<span class="qt">' + Math.floor(prog * 100) + '%</span></div>';
+    h += '<div class="capbar"><i style="width:' + (prog * 100).toFixed(1) + '%"></i></div>';
+    if (pronto) h += '<button class="buybtn" data-colher-cristalario="1">💎 COLHER CÓPIA</button>';
+    h += '<button class="buybtn" data-retirar-cristalario="1">↩️ RETIRAR SEMENTE</button>';
+  }
+  b.innerHTML = h;
+  b.querySelectorAll('[data-inserir-cristalario]').forEach(btn => btn.onclick = () => inserirNoCristalario(btn.dataset.inserirCristalario));
+  b.querySelectorAll('[data-colher-cristalario]').forEach(btn => btn.onclick = () => colherDoCristalario());
+  b.querySelectorAll('[data-retirar-cristalario]').forEach(btn => btn.onclick = () => retirarDoCristalario());
+}
 
 /* ============================================================
    CANTEIRO DE CRISTAIS (ciclo 114)
@@ -3249,6 +3609,12 @@ function buildWorld(){
     g.position.set(v[0], 0, v[1]); scene.add(g);
     return { x: v[0], z: v[1], cristal: cristal, cmat: cmat };
   });
+
+  /* ----- cristalário (ciclo 124): base de pedra e um octaedro
+     grande no canto sudoeste da praça (-2, 2) — a cópia cresce em
+     tempo real dentro dele, na cor do mineral inserido; o colisor
+     entra na lista de obstáculos da praça. Sem luz nova ----- */
+  buildCristalarioEm();
 
   /* ----- quadro de missões ----- */
   (function board(){
@@ -4633,6 +4999,7 @@ function spawnDeposits(){
       if (Math.hypot(x-SHOP_POS.x, z-SHOP_POS.z) < 8) continue;
       if (Math.hypot(x-LAPID_POS.x, z-LAPID_POS.z) < 6) continue;
       if (CANTEIRO_EM.vagas.some(v => Math.hypot(x-v[0], z-v[1]) < CANTEIRO_EM.excluir)) continue; // nem em cima do canteiro (ciclo 114)
+      if (Math.hypot(x-CRISTALARIO_EM.posicao[0], z-CRISTALARIO_EM.posicao[1]) < CRISTALARIO_EM.excluir) continue; // nem em cima do cristalário (ciclo 124)
       if (GALERIA_EM.posicoes.some(v => Math.hypot(x-v[0], z-v[1]) < 2)) continue; // nem em cima das vitrines da Galeria (ciclo 118)
       if (Math.hypot(x-BOARD_POS.x, z-BOARD_POS.z) < 6) continue;
       if (Math.hypot(x-LAGOA.x, z-LAGOA.z) < 8) continue; // nada nasce dentro da lagoa (ciclo 99)
@@ -4811,15 +5178,24 @@ const geodoGeo = new THREE.OctahedronGeometry(.4);
 function spawnFragments(dep){
   const M = MINERALS[dep.mineral];
   const n = dep.guardiao ? (M.fragmentos || (3 + (Math.random()*2|0))) * 3 + GUARDIAO_EM.fragmentosBonus : dep.mestre ? (M.fragmentos || (3 + (Math.random()*2|0))) * 3 : dep.giant ? rand(6, 8)|0 : (M.fragmentos || (3 + (Math.random()*2|0))); // o mestre solta 3× os fragmentos do mineral; o guardião, 3× a base + o bônus da tabela (5 × 3 + 5 = 20)
+  // cristal brilhante (ciclo 124): uma rolagem por fragmento DESTA base —
+  // só os fragmentos do laço concorrem (o núcleo e o drop de sorte, que
+  // nascem fora daqui, não), o primeiro acerto vence, no máximo 1 por quebra
+  const brilhanteIdx = sortearBrilhanteEm(n, Math.random);
   for (let i = 0; i < n; i++){
-    const m = new THREE.Mesh(fragGeo, new THREE.MeshStandardMaterial({ color:M.cor, roughness:.2,
-      emissive:(M.brilho !== undefined ? M.brilho : M.cor), emissiveIntensity:.55 }));
+    const ehBrilhante = i === brilhanteIdx;
+    const m = new THREE.Mesh(fragGeo, ehBrilhante
+      ? new THREE.MeshStandardMaterial({ color:BRILHANTE_EM.cor, roughness:.2, emissive:BRILHANTE_EM.brilho, emissiveIntensity:.9 })
+      : new THREE.MeshStandardMaterial({ color:M.cor, roughness:.2,
+        emissive:(M.brilho !== undefined ? M.brilho : M.cor), emissiveIntensity:.55 }));
     m.scale.y = 1.6;
     const a = rand(0, Math.PI*2), hs = rand(1.5, 3.2);
     m.position.set(dep.x + Math.cos(a)*rand(.15, .45), .7, dep.z + Math.sin(a)*rand(.15, .45));
     m.castShadow = true; scene.add(m);
-    fragments.push({ mesh:m, mineral:dep.mineral, t: rand(0, 6), dieAt: performance.now() + 150000,
-      flying:true, vx: Math.cos(a)*hs, vy: rand(2.2, 4.2), vz: Math.sin(a)*hs, spin: rand(6, 11) });
+    const frag = { mesh:m, mineral:dep.mineral, t: rand(0, 6), dieAt: performance.now() + 150000,
+      flying:true, vx: Math.cos(a)*hs, vy: rand(2.2, 4.2), vz: Math.sin(a)*hs, spin: rand(6, 11) };
+    if (ehBrilhante) frag.brilhante = true;
+    fragments.push(frag);
   }
   return n;
 }
@@ -4850,6 +5226,18 @@ function collectFragment(f){
     f.vooMochila = 0; f.inicioVoo = { x: f.mesh.position.x, y: f.mesh.position.y, z: f.mesh.position.z }; f.flying = false; f.rainFall = false;
     sndPick();
     toast('🪨 Geodo fechado! Abra na Bancada de Lapidação para revelar o mineral dentro.');
+    refreshHUD(); saveAuto();
+    return true;
+  }
+  if (f.brilhante){
+    // cristal brilhante (ciclo 124): NÃO ocupa espaço na mochila — coleta
+    // mesmo com ela cheia —, NÃO paga XP na coleta e NÃO registra
+    // descoberta no catálogo (os fragmentos normais da mesma rocha
+    // registram); fica guardado em S.brilhantes até a venda na barraca
+    if (!coletarBrilhanteEm(f.mineral)) return false;
+    f.vooMochila = 0; f.inicioVoo = { x: f.mesh.position.x, y: f.mesh.position.y, z: f.mesh.position.z }; f.flying = false; f.rainFall = false;
+    sndPick();
+    toast('✨ Cristal Brilhante! +1 ' + MINERALS[f.mineral].nome + ' Brilhante — vale 3× na barraca do Bento!');
     refreshHUD(); saveAuto();
     return true;
   }
@@ -5015,6 +5403,7 @@ function lugarLivreEvento(x, z){
   if (Math.hypot(x - BOARD_POS.x, z - BOARD_POS.z) < 6) return false;
   if (Math.hypot(x - LAPID_POS.x, z - LAPID_POS.z) < 6) return false;
   for (const v of CANTEIRO_EM.vagas) if (Math.hypot(x - v[0], z - v[1]) < CANTEIRO_EM.excluir) return false; // nem em cima do canteiro (ciclo 114)
+  if (Math.hypot(x - CRISTALARIO_EM.posicao[0], z - CRISTALARIO_EM.posicao[1]) < CRISTALARIO_EM.excluir) return false; // nem em cima do cristalário (ciclo 124)
   for (const v of GALERIA_EM.posicoes) if (Math.hypot(x - v[0], z - v[1]) < 2) return false; // nem em cima das vitrines da Galeria (ciclo 118)
   if (Math.hypot(x - SPAWN_POS.x, z - SPAWN_POS.z) < 6) return false;
   for (const g of lockedGates) if (Math.hypot(x - g.pos.x, z - g.pos.z) < 7) return false;
@@ -6020,7 +6409,7 @@ function updateDetector(dt){
 }
 
 /* ---------------- Venda ---------------- */
-let nearStall = false, nearShop = false, nearLapidar = false, nearCanteiro = false;
+let nearStall = false, nearShop = false, nearLapidar = false, nearCanteiro = false, nearCristalario = false;
 /* Valor (já com a alta do dia) e total de fragmentos de uma seleção de
    venda { mineral: quantidade }: linha inválida (mineral desconhecido ou
    quantidade que não é número positivo finito) vale 0, sem lançar. */
@@ -6252,6 +6641,7 @@ function openPanel(tab){
   if (tab === 'shop' && !nearShop) { toast('🛒 A Loja fica na praça do Vale — vá até a barraca azul para comprar.'); sndDeny(); return; }
   if (tab === 'lapidar' && !nearLapidar) { toast('💎 A Bancada de Lapidação fica na praça do Vale — vá até a bancada do Ferrão.'); sndDeny(); return; }
   if (tab === 'canteiro' && !nearCanteiro) { toast('🌱 O Canteiro de Cristais fica na praça, ao lado da Bancada de Lapidação.'); sndDeny(); return; }
+  if (tab === 'cristalario' && !nearCristalario) { toast('💎 O Cristalário fica na praça, no canto sudoeste.'); sndDeny(); return; }
   panelTab = tab || 'bag'; panelOpen = true;
   if (panelTab === 'sell') { iniciarSelecaoVendaEm(); ofertarExpedicaoEm(); } // a venda abre sempre com tudo marcado; a oferta da expedição é sorteada a cada abertura do painel de venda (ciclo 123)
   $('panelwrap').classList.add('open'); renderPanel();
@@ -6259,7 +6649,7 @@ function openPanel(tab){
 function closePanel(){ fecharFacetar(); panelOpen = false; $('panelwrap').classList.remove('open'); }
 function renderPanel(){
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('sel', t.dataset.tab === panelTab));
-  const titles = { bag:'🎒 Mochila', sell:'💰 Ponto de Venda', shop:'🛒 Loja de Equipamentos', lapidar:'💎 Lapidação', canteiro:'🌱 Canteiro de Cristais', galeria:'🏛️ Galeria do Colecionador', missions:'📜 Missões', catalog:'💎 Catálogo de Descobertas', menu:'⚙️ Menu', npc:'🗣️ Conversa' };
+  const titles = { bag:'🎒 Mochila', sell:'💰 Ponto de Venda', shop:'🛒 Loja de Equipamentos', lapidar:'💎 Lapidação', canteiro:'🌱 Canteiro de Cristais', cristalario:'💎 Cristalário', galeria:'🏛️ Galeria do Colecionador', missions:'📜 Missões', catalog:'💎 Catálogo de Descobertas', menu:'⚙️ Menu', npc:'🗣️ Conversa' };
   $('paneltitle').textContent = titles[panelTab];
   const pw = $('panelwrap');
   pw.classList.toggle('faixa-shop', panelTab === 'shop');
@@ -6271,6 +6661,7 @@ function renderPanel(){
   else if (panelTab === 'shop') renderShop(b);
   else if (panelTab === 'lapidar') renderLapidar(b);
   else if (panelTab === 'canteiro') renderCanteiroEm(b);
+  else if (panelTab === 'cristalario') renderCristalarioEm(b);
   else if (panelTab === 'galeria') renderGaleria(b);
   else if (panelTab === 'missions') renderMissions(b);
   else if (panelTab === 'catalog') renderCatalog(b);
@@ -6328,6 +6719,7 @@ function renderSell(b){
   const textoAltaV = textoMineralEmAltaEm();
   if (textoAltaV) h += '<p style="color:var(--muted);font-size:13px;text-align:center;margin:9px 0">' + textoAltaV + '</p>';
   h += htmlExpedicaoEm(); // expedições com cota (ciclo 123): a seção aparece até de mochila vazia, pois a oferta não depende dela
+  h += htmlBrilhantesEm(); // cristais brilhantes (ciclo 124): a seção só aparece com brilhantes guardados — eles não ocupam a mochila, então a seção vem depois das Expedições, valha a mochila o que valer
   if (invTotal() === 0){
     h += '<div class="empty">Nada para vender. Volte depois de minerar!</div>';
   } else {
@@ -6364,6 +6756,8 @@ function renderSell(b){
   b.innerHTML = h;
   const sb = document.getElementById('sellbtn');
   if (sb) sb.onclick = () => sellAll(true);
+  const bb = document.getElementById('brilhantesbtn');
+  if (bb) bb.onclick = () => venderBrilhantesEm(); // vende TODOS os brilhantes de uma vez; a função re-renderiza o painel ao fim
   b.querySelectorAll('[data-venda-toggle]').forEach(btn => btn.onclick = () => {
     const k = btn.dataset.vendaToggle;
     if (!selecaoVendaEm) iniciarSelecaoVendaEm();
@@ -7312,7 +7706,9 @@ const ESTATISTICAS_DETALHES = [
   { campo:'afinidades', icone:'⚡', rotulo:'Rochas com afinidade' },
   { campo:'dropsSorte', icone:'🍀', rotulo:'Drops de sorte' },
   { campo:'geodosAbertos', icone:'🪨', rotulo:'Geodos abertos' },
-  { campo:'expedicoesCotaCompletas', icone:'🧭', rotulo:'Expedições com cota' }
+  { campo:'expedicoesCotaCompletas', icone:'🧭', rotulo:'Expedições com cota' },
+  { campo:'brilhantesColetados', icone:'✨', rotulo:'Cristais brilhantes' },
+  { campo:'copiasCristalario', icone:'💎', rotulo:'Cópias do Cristalário' }
 ];
 const SESSAO_LINHAS = [ { campo:'coletados', icone:'💎', rotulo:'Fragmentos coletados' }, { campo:'vendidos', icone:'🪙', rotulo:'Minerais vendidos' }, { campo:'rochas', icone:'⛏️', rotulo:'Rochas quebradas' }, { campo:'xp', icone:'⭐', rotulo:'XP ganho' } ];
 // Inteiro com separador de milhar pt-BR ("1.234.567"). Não-inteiro,
@@ -7506,6 +7902,7 @@ function renderMenu(b){
     '<p>Na barraca, escolha o que vender: marque os minerais e as quantidades — o resto fica na mochila.</p>' +
     '<p>🎓 <b>Novo por aqui?</b> O tutorial guia os primeiros passos. 🎁 Baús escondidos guardam tesouros — procure entre as pedras. 🗣️ Os moradores do Vale têm missões — fale com eles! 💎 Complete coleções no catálogo para ganhar prêmios. 🌋 Eventos agitam o vale — chuva, abalos, veios raros e sinais misteriosos!</p>' +
     '<p>💧 Quando a chuva passa, ela revela uma rocha rara — o detector aponta o caminho!</p>' +
+    '<p>✨ Cristal Brilhante: um em cada cem fragmentos nasce brilhando em dourado — colete e venda na barraca do Bento por 3× o valor do mineral (com o dobro da alta do dia por cima)! 💎 Cristalário: na praça, no canto sudoeste — insira 1 fragmento e ele se replica sozinho, mesmo com o jogo fechado (Quartzo 10 min, Vazio 90 min); colha a cópia e o ciclo recomeça com o mesmo mineral, ou retire a semente quando quiser trocar.</p>' +
     '<div class="secttl">📊 Estatísticas</div>' +
     '<p>🪨 Rochas quebradas: <b>' + S.stats.rochas + '</b> · 💎 Fragmentos coletados: <b>' + S.stats.coletados + '</b> · 🪙 Moedas ganhas vendendo: <b>' + S.stats.vendidoMoedas + '</b></p>' +
     '<p>🌋 Rochas de abalo quebradas: <b>' + (S.stats.abaloQuebradas||0) + '</b> · 🌟 Veios raros completos: <b>' + (S.stats.veiosRarosCompletos||0) + '</b> · 🗺️ Expedições completas: <b>' + (S.stats.expedicoesCompletas||0) + '</b></p>' +
@@ -7614,6 +8011,8 @@ function applyLoadedState(e){
   S.marcosGaleria = (e.marcosGaleria && typeof e.marcosGaleria === 'object' && !Array.isArray(e.marcosGaleria)) ? e.marcosGaleria : {};
   atualizarGaleriaVisual(); // as vitrines já nascem acesas/apagadas conforme o save carregado
   S.canteiro = migrarCanteiroEm(e.canteiro); // save antigo sem canteiro nasce com as 3 vagas vazias; entrada inválida vira vaga vazia (ciclo 114)
+  S.brilhantes = migrarBrilhantesEm(e.brilhantes); // cristais brilhantes (ciclo 124): save antigo nasce sem nenhum guardado; só minerais da tabela com qtd > 0 sobrevivem, lixo vira {}
+  S.cristalario = validarCristalarioEm(e.cristalario); // cristalário (ciclo 124): save antigo nasce vazio (null); valor inválido vira null, sem perder o resto do save
   S.lapidacao = (e.lapidacao && typeof e.lapidacao === 'object' && typeof e.lapidacao.perfeitos === 'number') ? e.lapidacao : null; // save antigo (ou valor inválido) sem o brilho da lapidação: nenhum brilho registrado
   // picaretas fabricadas (ciclo 93): save sem o mapa reconstrói a partir
   // de e.lapidacao — o registro dela vira o do nível dela e os tiers
@@ -7788,6 +8187,7 @@ function setupInput(){
     if (t.dataset.tab === 'shop' && !nearShop) { toast('🛒 A Loja fica na praça do Vale — vá até a barraca azul para comprar.'); sndDeny(); return; }
     if (t.dataset.tab === 'lapidar' && !nearLapidar) { toast('💎 A Bancada de Lapidação fica na praça do Vale — vá até a bancada do Ferrão.'); sndDeny(); return; }
     if (t.dataset.tab === 'canteiro' && !nearCanteiro) { toast('🌱 O Canteiro de Cristais fica na praça, ao lado da Bancada de Lapidação.'); sndDeny(); return; }
+    if (t.dataset.tab === 'cristalario' && !nearCristalario) { toast('💎 O Cristalário fica na praça, no canto sudoeste.'); sndDeny(); return; }
     panelTab = t.dataset.tab; renderPanel();
   }));
   $('ctxbtn').addEventListener('click', () => { if (ctxAction) ctxAction(); });
@@ -7823,6 +8223,10 @@ function updateContext(){
   let canteiroDist = Infinity;
   for (const v of CANTEIRO_EM.vagas){ const d = Math.hypot(p.x - v[0], p.z - v[1]); if (d < canteiroDist) canteiroDist = d; }
   nearCanteiro = canteiroDist < CANTEIRO_EM.raio;
+  // cristalário (ciclo 124): no canto sudoeste da praça — a 7,2u da barraca,
+  // o único ponto cujo raio pode se sobrepor ao dele; vence o mais próximo
+  const cristalarioDist = Math.hypot(p.x - CRISTALARIO_EM.posicao[0], p.z - CRISTALARIO_EM.posicao[1]);
+  nearCristalario = cristalarioDist < CRISTALARIO_EM.raio;
   let bauPerto = null;
   for (const bv of bauVisuals){
     if (!S.baus[bv.def.id] && Math.hypot(p.x - bv.def.x, p.z - bv.def.z) < 3.2){ bauPerto = bv; break; }
@@ -7836,7 +8240,9 @@ function updateContext(){
   const wrap = $('ctxwrap'), btn = $('ctxbtn');
   ctxAction = null;
   if (panelOpen){ wrap.style.display = 'none'; return; }
-  if (nearStall){
+  if (nearCristalario && cristalarioDist < Math.hypot(p.x - STALL_POS.x, p.z - STALL_POS.z)){
+    btn.textContent = '💎 CRISTALÁRIO'; ctxAction = () => openPanel('cristalario');
+  } else if (nearStall){
     btn.textContent = invTotal() > 0 ? '💰 Vender para o Bento por 🪙' + Math.round(invValor()*1.1) + ' (+10%)' : '🧑‍🌾 Falar com o Bento';
     ctxAction = () => openPanel('sell');
   } else if (nearShop){
@@ -8562,6 +8968,7 @@ function animate(t){
   atualizarPoeira(dt); // a poeira das zonas escuras brilha no feixe do capacete: lê a escuridão já fresca deste quadro
   atualizarPulsoCristais(dt); // os cristais dos depósitos respiram com o dt do jogo: congelam no hit-stop e na pausa
   atualizarCanteiroVisualEm(Date.now()); // o cristal do canteiro cresce em tempo real e pulsa quando está pronto (ciclo 114)
+  atualizarCristalarioEm(dt); // a cópia do cristalário cresce em tempo real, gira devagar e pulsa quando está pronta (ciclo 124)
   atualizarAmbiente(dt); // o ar da zona (vento, fundo e eventos) anda com o mesmo dt do jogo: congela no hit-stop e na pausa
   atualizarMusica(dt); // a melodia generativa da zona anda com o mesmo dt do jogo: congela no hit-stop e na pausa
 
@@ -8918,6 +9325,7 @@ buildMarcadorPontoFraco(); // a mesh compartilhada do ponto fraco nasce no boot,
 lamp.intensity = 0;
 const restored = loadAutoSave();
 atualizarCanteiroVisualEm(Date.now()); // o canteiro já nasce mostrando o estágio de cada vaga do save (ciclo 114)
+atualizarCristalarioEm(0); // o cristalário já nasce mostrando a cópia do save, na escala do progresso dela (ciclo 124)
 progressoAberturaEm(85, 'Preparando os controles…');
 atualizarCristalBancada(); // o save pode já ter picareta lapidada: a cor do cristal da bancada acompanha
 verificarColecoes(true); // acerto do boot: save antigo com conjunto já fechado recebe o prêmio atrasado sem toast (o jogador está na tela de abertura; o catálogo mostra ✅ Completo!)
@@ -8934,6 +9342,7 @@ sincronizarChipFps(); // o chip nasce conforme a preferência salva
 if (restored && temProgresso(S)) toast('✅ Progresso restaurado! Nv. ' + S.nivel + ' · 🪙 ' + S.moedas, true);
 const prontosCanteiroBoot = canteirosProntosEm(S.canteiro, Date.now());
 if (prontosCanteiroBoot.length) toast('🌱 Seu cristal de ' + MINERALS[prontosCanteiroBoot[0].mineral].nome + ' cresceu no canteiro! Colha na praça.', true, 5000); // cresceu com o jogo fechado: avisa só a primeira vaga pronta, por 5 s (ciclo 114)
+if (prontoCristalarioEm(Date.now())) toast('💎 O Cristalário terminou uma cópia de ' + MINERALS[S.cristalario.mineral].nome + '! Colha na praça.', true, 5000); // a cópia cresceu com o jogo fechado: avisa uma vez por abertura, por 5 s, depois do aviso do canteiro (ciclo 124)
 requestAnimationFrame(animate);
 progressoAberturaEm(100, 'Pronto!');
 if (window.__hideSplash) window.__hideSplash(); /* boot concluído: a tela de abertura some com fade */
