@@ -835,6 +835,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 121, data: '2026-12-09', titulo: 'O Ferrão observa o seu trabalho: chegue na Bancada e ele vira para olhar', onde: 'Na Bancada de Lapidação, na praça — chegue perto da bancada e o Ferrão para de martelar, vira o corpo para ela e observa o seu trabalho, inclinado para frente; afaste-se e ele volta a martelar' },
   { ciclo: 120, data: '2026-12-09', titulo: 'O equipamento aparece no boneco: capacete, botas e luvas mudam com o nível', onde: 'No próprio boneco, o tempo todo — compre Capacete, Botas ou Luvas na Loja e veja mudar na hora: o capacete troca de cor e a lâmpada cresce a cada nível, as botas vão do couro ao gelo, e as luvas aparecem a partir do Nv. 2 (no Nv. 1 a mão é nua)' },
   { ciclo: 119, data: '2026-12-09', titulo: 'Mascote de cristal: o primeiro geodo que você abrir choca um companheiro que te segue pelo Vale', onde: 'Na Bancada de Lapidação, na praça — abra o primeiro geodo e o mascote nasce com a cor do mineral revelado: ele flutua atrás de você, junta os fragmentos parados a até 3 m dele e a luz do seu capacete alcança +4 m enquanto ele estiver com você' },
   { ciclo: 118, data: '2026-12-09', titulo: 'Geodos e a Galeria do Colecionador: quebre rochas, abra geodos na Bancada e acenda as vitrines da praça', onde: 'Em todo o Vale — as rochas às vezes deixam um geodo fechado no chão; colete, abra na Bancada de Lapidação e revele o mineral dentro; na praça, ao lado do Nico, doe 1 fragmento de cada mineral para a Galeria e acenda as 10 vitrines (marcos com prêmio aos 3, 6 e 10)' },
@@ -4260,14 +4261,14 @@ function buildMoradores(){
     g.rotation.y = def.rot;
     scene.add(g);
     addObstacle(def.x, def.z, .8);
-    moradoresVisuais.push({ def, grupo:g, cabeca, corpo, bracoD, bracoE, cristalMao, fase: moradoresVisuais.length * 1.7 });
+    moradoresVisuais.push({ def, grupo:g, cabeca, corpo, bracoD, bracoE, cristalMao, fase: moradoresVisuais.length * 1.7, pesoObservar: 0 });
   }
 }
 /* Vida dos moradores, igual à do Bento: olham ao redor devagar (balanço
    suave em torno da rotação base) e ACENAM com o braço direito quando o
    jogador chega a menos de 6u; longe, o braço volta a descansar ao lado
    do corpo. Barato: poucos senos por quadro, sem mesh ou luz nova. */
-function animarMoradores(t){
+function animarMoradores(t, dt){
   if (!player) return;
   const s = t * .001;
   for (const mv of moradoresVisuais){
@@ -4278,9 +4279,14 @@ function animarMoradores(t){
       const w = Math.max(0, Math.min(1, 6 - dist));
       const martelo = poseMarteloEm((s / MARTELO_EM.duracao) % 1);
       const onda = -2.3 + Math.sin(s * 5 + mv.fase) * .3;
-      mv.bracoD.rotation.x = (-.15 + martelo.bracoD) * (1 - w) + onda * w;
-      mv.bracoE.rotation.x = (-.15 + martelo.bracoE) * (1 - w) + (-.15) * w;
-      mv.corpo.rotation.x = martelo.corpoX * (1 - w);
+      const naBancada = observandoBancadaEm(player.position.x, player.position.z, LAPID_POS.x, LAPID_POS.z, OBSERVAR_EM.raio);
+      mv.pesoObservar = passoPesoObservarEm(mv.pesoObservar, naBancada ? 1 : 0, dt);
+      const v = mv.pesoObservar; const obs = poseObservarEm(v);
+      mv.bracoD.rotation.x = ((-0.15 + martelo.bracoD) * (1 - w) + onda * w) * (1 - v) + obs.bracoD;
+      mv.bracoE.rotation.x = ((-0.15 + martelo.bracoE) * (1 - w) + (-0.15) * w) * (1 - v) + obs.bracoE;
+      mv.corpo.rotation.x = martelo.corpoX * (1 - w) * (1 - v) + obs.corpoX;
+      mv.cabeca.rotation.x = obs.cabecaX;
+      const giro = diferencaAnguloEm(anguloParaAlvoEm(mv.def.x, mv.def.z, LAPID_POS.x, LAPID_POS.z), mv.def.rot); mv.grupo.rotation.y = mv.def.rot + Math.sin(s * .5 + mv.fase) * .12 * (1 - v) + giro * v;
     } else {
       const perto = dist < 6;
       mv.bracoD.rotation.x = perto ? -2.3 + Math.sin(s * 5 + mv.fase) * .3 : -.15;
@@ -6396,6 +6402,7 @@ const VOO_MOCHILA_EM = { duracao: 0.35, escalaFinal: 0.2, alturaArco: 0.5, burst
 const COLETA_DUR_EM = 0.4;
 const COMEMORACAO_EM = { duracao: 0.9, braco: -2.2, corpoX: -0.08, bob: 0.08 };
 const MARTELO_EM = { duracao: 1.4 };
+const OBSERVAR_EM = { bracoD: -0.5, bracoE: -0.5, corpoX: 0.12, cabecaX: 0.22, raio: 3.2, velocidade: 2 };
 const ESTILHACOS_EM = { quantidade: 8, gigante: 12, tamanho: 0.3, vidaMin: 0.55, vidaMax: 0.85, encolher: 0.25, chao: 0.16 };
 /* Progresso linear do voo (0..1); entradas inválidas valem 0, nunca lança. */
 function progressoVooMochilaEm(tempo, duracao){ if (typeof tempo !== 'number' || typeof duracao !== 'number' || !isFinite(tempo) || !isFinite(duracao) || duracao <= 0) return 0; if (tempo <= 0) return 0; if (tempo >= duracao) return 1; return tempo / duracao; }
@@ -7080,7 +7087,7 @@ function renderMenu(b){
     '<p>🗿 O Guardião Ancestral dorme na Mina Ancestral: mine para despertar — ele se regenera enquanto você não bate, então não pare; quebrá-lo paga 1.500 🪙 e 250 XP, e ele volta em 10 minutos.</p>' +
     '<p>🪨 <b>Geodos</b>: algumas rochas escondem um geodo fechado — colete o fragmento cinza (ele não ocupa espaço na mochila) e abra na <b>Bancada de Lapidação</b> 💎 para revelar o mineral dentro: pode ser qualquer um que a sua picareta já quebra.</p>' +
     '<p>🐣 <b>Mascote de cristal</b>: o primeiro geodo que você abrir na Bancada choca um mascote com a cor e o brilho do mineral revelado — ele fica para sempre, flutuando atrás de você pelo Vale. Ele junta os fragmentos parados a até 3 m dele (a coleta continua sendo ao passar por cima) e, enquanto estiver com você, a luz do seu capacete alcança +4 m.</p>' +
-    '<p>⛑️ <b>Equipamento no boneco</b>: o seu equipamento aparece no boneco — compre Capacete, Botas e Luvas na Loja e veja mudar na hora: o capacete troca de cor e a lâmpada cresce a cada nível, as botas vão do couro ao gelo, e as luvas aparecem a partir do Nv. 2.</p>' +
+    '<p>⛑️ <b>Equipamento no boneco</b>: o seu equipamento aparece no boneco — compre Capacete, Botas e Luvas na Loja e veja mudar na hora: o capacete troca de cor e a lâmpada cresce a cada nível, as botas vão do couro ao gelo, e as luvas aparecem a partir do Nv. 2. 🔨 <b>O Ferrão observa o seu trabalho</b>: chegue na Bancada de Lapidação e ele vira para olhar, inclinado para frente.</p>' +
     '<p>🏛️ <b>Galeria do Colecionador</b>: na praça, ao lado do Nico, doe 1 fragmento de cada mineral para acender as 10 vitrines da Galeria — aos 3, 6 e 10 doações, os marcos pagam moedas e XP!</p>' +
     '<p>💰 <b>Vender</b>: só com o Bento 🧑‍🌾 na barraca 💰 do centro do Vale (ganha +10%) · compre melhorias só na <b>Loja</b> 🛒 da praça.</p>' +
     '<p>Na barraca, escolha o que vender: marque os minerais e as quantidades — o resto fica na mochila.</p>' +
@@ -8029,6 +8036,51 @@ function poseMarteloEm(t){
   else { const u = (t-.75)/.25, r = Math.pow(1-u, 3); d = .35*r; e = -.9*r; c = .12*r; }
   return { bracoD: d, bracoE: e, corpoX: c };
 }
+/* Pose de observar a Bancada: braços abaixados, corpo e cabeça inclinados
+   para frente, escalados pelo peso (0..1); peso 0 ou inválido = repouso. */
+function poseObservarEm(peso){
+  if (typeof peso !== 'number' || !isFinite(peso)) peso = 0;
+  peso = Math.max(0, Math.min(1, peso));
+  if (peso <= 0) return { bracoD: 0, bracoE: 0, corpoX: 0, cabecaX: 0, k: 0 };
+  return { bracoD: OBSERVAR_EM.bracoD * peso, bracoE: OBSERVAR_EM.bracoE * peso, corpoX: OBSERVAR_EM.corpoX * peso, cabecaX: OBSERVAR_EM.cabecaX * peso, k: peso };
+}
+/* Ângulo de (x,z) para o alvo, na mesma convenção do movimento (0 = +Z);
+   entradas inválidas valem 0 e em cima do alvo vale 0. */
+function anguloParaAlvoEm(x, z, alvoX, alvoZ){
+  const n = v => (typeof v === 'number' && isFinite(v)) ? v : 0;
+  const dx = n(alvoX) - n(x), dz = n(alvoZ) - n(z);
+  if (dx === 0 && dz === 0) return 0;
+  return Math.atan2(dx, dz);
+}
+/* Diferença de ângulos enrolada para [-π, π]: girar de -1,37 para 0 é +1,37. */
+function diferencaAnguloEm(alvo, atual){
+  const n = v => (typeof v === 'number' && isFinite(v)) ? v : 0;
+  let d = n(alvo) - n(atual);
+  while (d > Math.PI) d -= Math.PI * 2;
+  while (d < -Math.PI) d += Math.PI * 2;
+  return d;
+}
+/* True quando o jogador está a até `raio` da bancada (borda incluída);
+   qualquer entrada inválida ou raio negativo vale false. */
+function observandoBancadaEm(jx, jz, bx, bz, raio){
+  const vals = [jx, jz, bx, bz, raio];
+  for (const v of vals) if (typeof v !== 'number' || !isFinite(v)) return false;
+  if (raio < 0) return false;
+  return Math.hypot(jx - bx, jz - bz) <= raio;
+}
+/* Anda o peso (0..1) até o alvo à velocidade da tabela, com dt travado em
+   0,1 s; dt inválido ou <= 0 não move, e o peso nunca passa do alvo. */
+function passoPesoObservarEm(peso, alvo, dt){
+  if (typeof peso !== 'number' || !isFinite(peso)) peso = 0;
+  peso = Math.max(0, Math.min(1, peso));
+  if (typeof alvo !== 'number' || !isFinite(alvo)) alvo = 0;
+  alvo = Math.max(0, Math.min(1, alvo));
+  if (typeof dt !== 'number' || !isFinite(dt) || dt <= 0) return peso;
+  const passo = OBSERVAR_EM.velocidade * Math.min(dt, 0.1);
+  if (peso < alvo) return Math.min(alvo, peso + passo);
+  if (peso > alvo) return Math.max(alvo, peso - passo);
+  return peso;
+}
 const MOCHILA_COSTAS_EM = { escalaYVazia: 0.75, escalaYCheia: 1, escalaZVazia: 0.8, escalaZCheia: 1, abaMax: 0.35 };
 function visualMochilaCostasEm(f){
   const t = MOCHILA_COSTAS_EM;
@@ -8344,7 +8396,7 @@ function animate(t){
   updateDetector(dt);
   updateContext();
   animarVendedor(tempoJogo);
-  animarMoradores(tempoJogo);
+  animarMoradores(tempoJogo, dt);
   updateBaus(dt, tempoJogo);
   updateSegredos();
   updateTutorial(tempoJogo);
