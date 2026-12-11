@@ -706,6 +706,7 @@ const UPGRADES = {
   lupa: { nome:'Lupa de Lapidação', icone:'🔍', max:5, efeito:['Sem lupa','Refino +5%','Refino +10%','Refino +15%','Refino +20%','Refino +25%'], desc:l=>'Uma lupa dourada sobre a Bancada de Lapidação — cada nível soma +5% de chance de refinar a qualidade da picareta um degrau ao concluir a lapidação (Comum vira Boa, Boa vira Perfeita), até +25% no máximo. O racho nunca refina.', custos:[150,400,1000,2200,4500] },
   balanca: { nome:'Balança de Ouro', icone:'⚖️', max:5, efeito:['Sem balança','Venda +5%','Venda +10%','Venda +15%','Venda +20%','Venda +25%'], desc:l=>'Uma balança dourada no balcão do Bento — cada nível soma +5% no valor da venda na barraca (em cima dos +10% e do dobro da alta do dia), até +25% no máximo.', custos:[150,400,1000,2200,4500] },
   amostra: { nome:'Saco de Amostras', icone:'🧺', max:5, efeito:['Sem saco','Amostra +10%','Amostra +20%','Amostra +30%','Amostra +40%','Amostra +50%'], desc:l=>'Um saco de couro no cinto — cada nível soma +10% de chance de +1 fragmento a cada rocha quebrada (até +50% no máximo).', custos:[150,400,1000,2200,4500] },
+  diario: { nome:'Diário de Campo', icone:'📓', max:5, efeito:['Sem diário','XP +10%','XP +20%','XP +30%','XP +40%','XP +50%'], desc:l=>'Um caderno de couro no cinto — cada nível soma +10% de XP em tudo que você ganha (até +50% no máximo).', custos:[150,400,1000,2200,4500] },
   broca: { nome:'Broca de Perfuração', icone:'🌀', max:12,
     efeito:['Sem broca','Perfura rochas secretas','Perfura + dano dobrado em rochas duras','Perfura + dano ×2,5 em rochas endurecidas','Perfura + dano ×3 em rochas endurecidas','Perfura + dano ×4 em rochas endurecidas','Perfura + dano ×5 em rochas endurecidas','Perfura + dano ×6 em rochas endurecidas','Perfura + dano ×7 em rochas endurecidas','Perfura + dano ×8 em rochas endurecidas','Perfura + dano ×9 em rochas endurecidas','Perfura + dano ×10 em rochas endurecidas','Perfura + dano ×11 em rochas endurecidas'],
     desc:l=>'Nível 1 libera os Cristais do Vazio da câmara secreta. Nível 2 dobra seu dano em rochas com 200+ de resistência. Nível 3 fura as rochas endurecidas: dano ×2,5 nelas. Nível 4 fura mais fundo: dano ×3 nas endurecidas. Nível 5 fura até o fundo: dano ×4 nas endurecidas. Nível 6 fura até o núcleo: dano ×5 nas endurecidas. Nível 7 fura até a alma: dano ×6 nas endurecidas. Nível 8 fura até o centro: dano ×7 nas endurecidas. Nível 9 fura até o núcleo do núcleo: dano ×8 nas endurecidas. Nível 10 fura até o âmago: dano ×9 nas endurecidas. Nível 11 fura até o cerne: dano ×10 nas endurecidas. Nível 12 fura até o coração da rocha: dano ×11 nas endurecidas.',
@@ -780,7 +781,7 @@ const MISSIONS = [
   { id:'m33', nome:'Em ritmo de picareta', desc:'Acerte 20 golpes seguidos sem parar 6 s — o combo some se você ficar sem golpear.', meta:20, tipo:'combo', recompensa:{moedas:350, xp:60} },
   { id:'m34', nome:'Ferramenta do vazio', desc:'Lapide a Picareta do Vazio (Nv. 10) na Bancada de Lapidação — a última picareta do Vale.', meta:10, tipo:'picareta', recompensa:{moedas:800, xp:150} },
   { id:'m35', nome:'Rocha revelada', desc:'Quebre 3 rochas reveladas pela chuva', meta:3, tipo:'revelado', recompensa:{moedas:350, xp:60} },
-  { id:'m36', nome:'Lenda do Vale', desc:'Complete as 54 missões do Quadro de Missões — o feito final do Vale.', meta:54, tipo:'missoes', recompensa:{moedas:1500, xp:300} },
+  { id:'m36', nome:'Lenda do Vale', desc:'Complete as 55 missões do Quadro de Missões — o feito final do Vale.', meta:55, tipo:'missoes', recompensa:{moedas:1500, xp:300} },
   { id:'m37', nome:'No ponto fraco', desc:'Acerte 25 golpes no ponto fraco da rocha — o brilho dourado na lateral dela marca o lado fraco; contorne a rocha e mine por ali.', meta:25, tipo:'pontofraco', recompensa:{moedas:400, xp:80} },
   { id:'m38', nome:'Despertar o Guardião', desc:'Derrote o Guardião Ancestral na Mina Ancestral — ele dorme até o primeiro golpe e se regenera enquanto você não bate; o ponto fraco dourado é o que mantém o seu dano acima da regeneração dele.', meta:1, tipo:'guardiao', mineral:'ancestral', recompensa:{moedas:500, xp:100} },
   { id:'m39', nome:'Colecionador do Vale', desc:'Doe 5 minerais diferentes para a Galeria do Nico, na praça — cada doação acende uma vitrine para sempre.', meta:5, tipo:'galeria', recompensa:{moedas:500, xp:100} },
@@ -799,7 +800,8 @@ const MISSIONS = [
   { id:'m52', nome:'Cartógrafo dos Dez', desc:'Veja 10 depósitos de uma só vez no painel do Detector — só o Detector Infinito (Nv. 14) enxerga tão longe.', meta:10, tipo:'depositos', recompensa:{moedas:900, xp:175} },
   { id:'m53', nome:'Primeira balança', desc:'Compre a Balança de Ouro na Loja — pesar os minerais paga mais.', meta:1, tipo:'balanca', recompensa:{moedas:300, xp:60} },
   { id:'m54', nome:'Primeira lupa', desc:'Compre a Lupa de Lapidação na Loja — ela pode refinar a qualidade da picareta um degrau ao concluir a lapidação.', meta:1, tipo:'lupa', recompensa:{moedas:300, xp:60} },
-  { id:'m55', nome:'Primeira amostra', desc:'Compre o Saco de Amostras na Loja — ele pode dar +1 fragmento a cada rocha quebrada.', meta:1, tipo:'amostra', recompensa:{moedas:300, xp:60} }
+  { id:'m55', nome:'Primeira amostra', desc:'Compre o Saco de Amostras na Loja — ele pode dar +1 fragmento a cada rocha quebrada.', meta:1, tipo:'amostra', recompensa:{moedas:300, xp:60} },
+  { id:'m56', nome:'Primeiro diário', desc:'Compre o Diário de Campo na Loja — cada nível soma +10% de XP em tudo que você ganha.', meta:1, tipo:'diario', recompensa:{moedas:300, xp:60} }
 ];
 /* Metas diárias: todo dia o jogo sorteia 3 desafios desta tabela (sorteio
    determinístico pela data — ver sortearMetasDiarias) e eles aparecem no
@@ -1152,7 +1154,7 @@ const ACHIEVEMENTS = [
   { id:'a33', icone:'💡', nome:'Luz nas profundezas', desc:'Quebre uma rocha no escuro de uma região.', tipo:'escuro', alvo:1 },
   { id:'a34', icone:'🔥', nome:'Em ritmo!', desc:'Acerte 10 golpes seguidos sem parar — o combo está no ar.', tipo:'combo', alvo:10 },
   { id:'a35', icone:'💧', nome:'Tesouro da chuva', desc:'Quebre uma rocha revelada pela chuva.', tipo:'revelado', alvo:1 },
-  { id:'a36', icone:'👑', nome:'Lenda do Vale', desc:'Complete as 54 missões do Quadro de Missões.', tipo:'missoes', alvo:54 },
+  { id:'a36', icone:'👑', nome:'Lenda do Vale', desc:'Complete as 55 missões do Quadro de Missões.', tipo:'missoes', alvo:55 },
   { id:'a37', icone:'🗿', nome:'Caçador de guardiões', desc:'Derrote o Guardião Ancestral na Mina Ancestral.', tipo:'guardiao', mineral:'ancestral', alvo:1 },
   { id:'a38', icone:'🏛️', nome:'Galeria completa', desc:'Doe os 10 minerais para a Galeria do Nico e acenda todas as vitrines.', tipo:'galeria', alvo:10 },
   { id:'a39', icone:'🐣', nome:'Primeiro mascote', desc:'Choque o seu mascote de cristal abrindo o primeiro geodo na Bancada de Lapidação.', tipo:'mascote', alvo:1 },
@@ -1170,13 +1172,15 @@ const ACHIEVEMENTS = [
   { id:'a51', icone:'🔭', nome:'Cartógrafo dos Dez', desc:'Veja 10 depósitos de uma só vez no painel do Detector.', tipo:'depositos', alvo:10 },
   { id:'a52', icone:'⚖️', nome:'Primeira balança', desc:'Compre a Balança de Ouro na Loja.', tipo:'balanca', alvo:1 },
   { id:'a53', icone:'🔍', nome:'Primeira lupa', desc:'Compre a Lupa de Lapidação na Loja.', tipo:'lupa', alvo:1 },
-  { id:'a54', icone:'🧺', nome:'Primeira amostra', desc:'Compre o Saco de Amostras na Loja.', tipo:'amostra', alvo:1 }
+  { id:'a54', icone:'🧺', nome:'Primeira amostra', desc:'Compre o Saco de Amostras na Loja.', tipo:'amostra', alvo:1 },
+  { id:'a55', icone:'📓', nome:'Primeiro diário', desc:'Compre o Diário de Campo na Loja.', tipo:'diario', alvo:1 }
 ];
 
 /* Novidades: o que mudou em cada atualização, a mais nova primeiro.
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 150, data: '2026-12-11', titulo: 'Diário de Campo: +10% de XP por nível em tudo que você ganha', onde: 'Na Loja, na praça — compre o Diário de Campo (5 níveis, 150 a 4500 🪙): cada nível soma +10% de XP em tudo que você ganha (coleta, quebra, veio, baú, missão e coleção), até +50% no máximo; o caderno de couro aparece no cinto do minerador e o bônus aparece no toast da compra e no Quadro; a Lenda do Vale agora pede 55 missões' },
   { ciclo: 149, data: '2026-12-11', titulo: 'Saco de Amostras: +1 fragmento por rocha quebrada', onde: 'Na Loja, na praça — compre o Saco de Amostras (5 níveis, 150 a 4500 🪙): cada nível soma +10% de chance de +1 fragmento a cada rocha quebrada, até +50% no máximo; o saco de couro aparece no cinto do minerador e o bônus aparece no toast da quebra e no Quadro; a Lenda do Vale agora pede 54 missões' },
   { ciclo: 148, data: '2026-12-11', titulo: 'Lupa de Lapidação: refine a qualidade da picareta na Bancada', onde: 'Na Loja, na praça — compre a Lupa de Lapidação (5 níveis, 150 a 4500 🪙): cada nível soma +5% de chance de refinar a qualidade da picareta um degrau ao concluir a lapidação na Bancada (Comum vira Boa, Boa vira Perfeita), até +25% no máximo; a lupa dourada aparece sobre a Bancada e o bônus aparece no painel dela e no Quadro; a Lenda do Vale agora pede 53 missões' },
   { ciclo: 147, data: '2026-12-11', titulo: 'Balança de Ouro: pese os minerais e ganhe +5% por nível na venda', onde: 'Na Loja, na praça — compre a Balança de Ouro (5 níveis, 150 a 4500 🪙): cada nível soma +5% no valor da venda na barraca do Bento, até +25% no máximo; a balança dourada aparece no balcão do Bento e o bônus aparece no painel de venda e no Quadro; a Lenda do Vale agora pede 52 missões' },
@@ -1296,7 +1300,7 @@ function freshState(){
   return {
     moedas:0, xp:0, nivel:1,
     inv:{}, descoberto:{}, descobertoEm:{}, colecoes:{},
-    up:{ picareta:0, mochila:0, detector:0, capacete:0, botas:0, luvas:0, ima:0, amuleto:0, lupa:0, balanca:0, amostra:0, broca:0 },
+    up:{ picareta:0, mochila:0, detector:0, capacete:0, botas:0, luvas:0, ima:0, amuleto:0, lupa:0, balanca:0, amostra:0, diario:0, broca:0 },
     missoesResgatadas:{}, conquistas:{},
     geodos:0, // geodos fechados esperando abertura na Bancada (ciclo 118) — não ocupam espaço na mochila
     dinamites:0, // bastões de dinamite no estoque (ciclo 122) — compra na Loja, planta com o botão 🧨 do HUD
@@ -1767,6 +1771,7 @@ function refreshHUD(){
   if (S.up.balanca >= 1) unlockAch('a52'); // a conquista da 1ª balança (ciclo 147), no mesmo desenho da a44
   if (S.up.lupa >= 1) unlockAch('a53'); // a conquista da 1ª lupa (ciclo 148), no mesmo desenho da a52
   if (S.up.amostra >= 1) unlockAch('a54'); // a conquista da 1ª amostra (ciclo 149), no mesmo desenho da a53
+  if (S.up.diario >= 1) unlockAch('a55'); // a conquista do 1º diário (ciclo 150), no mesmo desenho da a54
   $('misbdg').style.display = anyMission ? 'flex' : 'none';
   const sesEm = sessaoAtualEm();
   const chaveSessaoEm = sesEm.moedas + '|' + (sesEm.moedas > 0 ? '1' : '0');
@@ -1776,6 +1781,7 @@ function refreshHUD(){
   updateObjective();
 }
 function gainXP(n){
+  if (bonusDiarioEm() > 0 && typeof n === 'number' && isFinite(n) && n > 0) n = Math.round(n * multiplicadorXpEm()); // Diário de Campo (ciclo 150): o bônus multiplica todo XP ganho; sem diário, o valor passa intacto
   S.xp += n;
   somarSessaoEm('xp', n);
   while (S.xp >= xpNecessario()){
@@ -1836,6 +1842,7 @@ function missionProgress(m){
   if (m.tipo==='balanca') return S.up.balanca;
   if (m.tipo==='lupa') return S.up.lupa;
   if (m.tipo==='amostra') return S.up.amostra;
+  if (m.tipo==='diario') return S.up.diario;
   if (m.tipo==='catalogo') return Object.keys(S.descoberto).length;
   if (m.tipo==='galeria') return Object.keys(S.galeria||{}).length; // nº atual de minerais doados à Galeria do Nico (ciclo 118)
   if (m.tipo==='mascote') return S.mascote ? 1 : 0; // mascote de cristal (ciclo 119): quem já tem o mascote nasce com a missão m40 concluída
@@ -2093,7 +2100,7 @@ const FOG_CLARA = new THREE.Color(0xe3d2ab);  // névoa do vale claro
 const FOG_ESCURA = new THREE.Color(0x232c3d); // índigo profundo das regiões escuras
 
 let player, pBody, pArmR, pArmL, pLegR, pLegL, pHead, lamp, lampBeam, pickMat, packPivot, packFlap;
-let helmetM, bootM, gloveM, lampBoxMesh, gloveL, gloveR, amuletoM, amuletoMesh, amostraMesh; // equipamento visível no boneco (ciclo 120; saco de amostras no ciclo 149)
+let helmetM, bootM, gloveM, lampBoxMesh, gloveL, gloveR, amuletoM, amuletoMesh, amostraMesh, diarioMesh; // equipamento visível no boneco (ciclo 120; saco de amostras no ciclo 149; diário de campo no ciclo 150)
 let detalhesBoneco = null; // os 12 detalhes do modelo remodelado (ciclo 126): rosto, ombreiras, peitoral, joelheiras, braçadeiras, cristal e punho da picareta
 let vendedor = null; // Bento, o NPC da barraca: { grupo, corpo, cabeca, bracoD, bracoE, decor, nivel }
 let lapidCristal = null, lapidCristalMat = null;
@@ -4248,6 +4255,10 @@ function buildPlayer(){
   amostraMesh = new THREE.Group(); amostraMesh.position.set(.52, .92, 0); amostraMesh.visible = false; pBody.add(amostraMesh);
   const sacoAmostra = new THREE.Mesh(new THREE.BoxGeometry(.28, .36, .24), mat(0x8a5a2a, { roughness:.7 })); sacoAmostra.castShadow = true; amostraMesh.add(sacoAmostra);
   const abaAmostra = new THREE.Mesh(new THREE.BoxGeometry(.32, .09, .27), mat(0x6b4a26, { roughness:.7 })); abaAmostra.position.y = .20; abaAmostra.castShadow = true; amostraMesh.add(abaAmostra);
+  // Diário de Campo (ciclo 150): caderno de couro no cinto, no quadril esquerdo (espelho do saco de amostras) — 2 meshes (capa + páginas claras), filho do corpo, visível a partir da 1ª compra (aplicarEquipamentoVisualEm)
+  diarioMesh = new THREE.Group(); diarioMesh.position.set(-.52, .92, 0); diarioMesh.visible = false; pBody.add(diarioMesh);
+  const capaDiario = new THREE.Mesh(new THREE.BoxGeometry(.30, .40, .10), mat(0x7a4a22, { roughness:.7 })); capaDiario.castShadow = true; diarioMesh.add(capaDiario);
+  const paginasDiario = new THREE.Mesh(new THREE.BoxGeometry(.26, .36, .06), mat(0xf2e6c8, { roughness:.9 })); paginasDiario.position.z = .045; paginasDiario.castShadow = true; diarioMesh.add(paginasDiario);
   // cabeça + capacete
   pHead = new THREE.Group(); pHead.position.y = 2.12; pBody.add(pHead);
   const head = new THREE.Mesh(new THREE.BoxGeometry(.56, .56, .56), skin);
@@ -4403,6 +4414,7 @@ function visualEquipamentoEm(){
   const luv = niv(up.luvas, EQUIPAMENTO_EM.luvasCor.length - 1);
   const amu = niv(up.amuleto, EQUIPAMENTO_EM.amuletoCor.length - 1);
   const amo = niv(up.amostra, 5);
+  const dia = niv(up.diario, 5);
   return {
     capaceteCor: EQUIPAMENTO_EM.capaceteCor[cap],
     lampadaEscala: EQUIPAMENTO_EM.lampadaEsc[cap],
@@ -4412,7 +4424,8 @@ function visualEquipamentoEm(){
     luvasVisiveis: luv >= 1,
     amuletoCor: EQUIPAMENTO_EM.amuletoCor[amu],
     amuletoVisivel: amu >= 1,
-    amostraVisivel: amo >= 1
+    amostraVisivel: amo >= 1,
+    diarioVisivel: dia >= 1
   };
 }
 /* Puras do modelo remodelado (ciclo 126): posição/tamanho de cada
@@ -4454,6 +4467,7 @@ function aplicarEquipamentoVisualEm(){
   if (amuletoM && v.amuletoCor!== null && v.amuletoCor!== undefined) { amuletoM.color.setHex(v.amuletoCor); amuletoM.emissive.setHex(v.amuletoCor);}
   if (amuletoMesh) amuletoMesh.visible = v.amuletoVisivel;
   if (amostraMesh) amostraMesh.visible = v.amostraVisivel;
+  if (diarioMesh) diarioMesh.visible = v.diarioVisivel;
 }
 /* O cristal da Bancada de Lapidação brilha na cor do mineral da primeira
    receita pendente — sem pendente, segue a picareta equipada.
@@ -7384,7 +7398,7 @@ function buyUpgrade(key){
   if (key === 'capacete'){ lamp.intensity = LANTERNA[S.up.capacete] * .09; aplicarFeixeCapacete(); } // o feixe cresce junto com a luz
   if (key === 'picareta'){ aplicarVisualPicareta(); if (S.up.picareta >= 5) unlockAch('a15'); }
   if (key === 'detector' && S.up.detector >= 4) unlockAch('a23');
-  sndBuy(); toast(key === 'picareta' ? '✅ ' + PICARETAS[S.up.picareta].nome + ' equipada! ' + u.efeito[S.up.picareta] : '✅ ' + u.nome + ' agora: ' + u.efeito[S.up[key]] + (key === 'amostra' ? ' · 🧺 Amostra +' + bonusAmostraEm() + '%' : ''), true); // comprar o Saco de Amostras mostra o bônus no toast (ciclo 149), como o da balança mostra o bônus da venda
+  sndBuy(); toast(key === 'picareta' ? '✅ ' + PICARETAS[S.up.picareta].nome + ' equipada! ' + u.efeito[S.up.picareta] : '✅ ' + u.nome + ' agora: ' + u.efeito[S.up[key]] + (key === 'amostra' ? ' · 🧺 Amostra +' + bonusAmostraEm() + '%' : key === 'diario' ? ' · 📓 XP +' + bonusDiarioEm() + '%' : ''), true); // comprar o Saco de Amostras (ciclo 149) ou o Diário de Campo (ciclo 150) mostra o bônus no toast, como o da balança mostra o bônus da venda
   refreshHUD(); renderPanel();
   saveAuto();
 }
@@ -7870,6 +7884,9 @@ const LUPA_EM = [0,5,10,15,20,25];
 function bonusLupaEm(){ const up = (S && S.up) || {}; const n = up.lupa; if (typeof n !== 'number' || !isFinite(n) || n < 0 || n > 5) return 0; return LUPA_EM[Math.floor(n)]; }
 const AMOSTRA_EM = [0,10,20,30,40,50];
 function bonusAmostraEm(){ const up = (S && S.up) || {}; const n = up.amostra; if (typeof n !== 'number' || !isFinite(n) || n < 0 || n > 5) return 0; return AMOSTRA_EM[Math.floor(n)]; }
+const DIARIO_EM = [0,10,20,30,40,50];
+function bonusDiarioEm(){ const up = (S && S.up) || {}; const n = up.diario; if (typeof n !== 'number' || !isFinite(n) || n < 0 || n > 5) return 0; return DIARIO_EM[Math.floor(n)]; }
+function multiplicadorXpEm(){ return 1 + bonusDiarioEm() / 100; }
 /* Saco de Amostras (ciclo 149): com a chance do bônus, a quebra solta
    +1 fragmento extra do mesmo mineral da rocha (material normal, nunca
    brilhante — o Cristal Brilhante só concorre na base). `sorteio` é
@@ -8304,7 +8321,8 @@ const ESTATISTICAS_DETALHES = [
   { campo:'sorteTotal', icone:'🍀', rotulo:'Sorte total' },
   { campo:'bonusBalanca', icone:'⚖️', rotulo:'Balança de Ouro' },
   { campo:'bonusLupa', icone:'🔍', rotulo:'Lupa de Lapidação' },
-  { campo:'bonusAmostra', icone:'🧺', rotulo:'Saco de Amostras' }
+  { campo:'bonusAmostra', icone:'🧺', rotulo:'Saco de Amostras' },
+  { campo:'bonusDiario', icone:'📓', rotulo:'Diário de Campo' }
 ];
 const SESSAO_LINHAS = [ { campo:'coletados', icone:'💎', rotulo:'Fragmentos coletados' }, { campo:'vendidos', icone:'🪙', rotulo:'Minerais vendidos' }, { campo:'rochas', icone:'⛏️', rotulo:'Rochas quebradas' }, { campo:'xp', icone:'⭐', rotulo:'XP ganho' } ];
 // Inteiro com separador de milhar pt-BR ("1.234.567"). Não-inteiro,
@@ -8329,6 +8347,7 @@ function linhasEstatisticas(){
     else if (d.campo === 'bonusBalanca') texto = '+' + bonusBalancaEm() + '%';
     else if (d.campo === 'bonusLupa') texto = '+' + bonusLupaEm() + '%';
     else if (d.campo === 'bonusAmostra') texto = '+' + bonusAmostraEm() + '%';
+    else if (d.campo === 'bonusDiario') texto = '+' + bonusDiarioEm() + '%';
     else texto = formatarNumero(st[d.campo] || 0);
     return { icone:d.icone, rotulo:d.rotulo, texto:texto };
   };
