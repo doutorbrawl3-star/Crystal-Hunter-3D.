@@ -161,6 +161,10 @@
       #rightbtns{ position:absolute; right:18px; bottom:calc(22px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; align-items:flex-end; gap:12px; pointer-events:auto; }
       #btnmine{ width:92px; height:92px; border-radius:50%; border:3px solid rgba(255,255,255,.4); background:radial-gradient(circle at 35% 30%, #ffc95e, #e89b17); color:#2a1c02; font-size:15px; font-weight:800; font-family:'Chakra Petch',sans-serif; box-shadow:0 8px 22px rgba(0,0,0,.45); touch-action:none; user-select:none; -webkit-user-select:none; }
       #btnmine:active, #btnmine.held{ transform:scale(.93); filter:brightness(1.12); }
+      #barra-carga{ display:none; width:92px; height:10px; background:rgba(0,0,0,.55); border:1px solid #ffd28a; border-radius:5px; overflow:hidden; }
+      #enchimento-carga{ height:100%; width:0%; background:linear-gradient(90deg,#ffb52e,#ffd94a); }
+      #barra-carga.cheia #enchimento-carga{ background:linear-gradient(90deg,#ffd94a,#fff3b0); animation:pulso-carga .5s ease-in-out infinite alternate; }
+      @keyframes pulso-carga{ from{ filter:brightness(1); } to{ filter:brightness(1.5); } }
       .roundbtn{ width:58px; height:58px; border-radius:50%; border:2px solid rgba(255,255,255,.3); background:rgba(10,18,24,.8); color:var(--txt); font-size:22px; touch-action:none; }
       .roundbtn.on{ background:var(--teal); color:#04231e; border-color:#fff; }
       #btnrow{ display:flex; gap:12px; }
@@ -350,6 +354,7 @@
       #falabento::after{ content:''; position:absolute; left:50%; bottom:-8px; width:12px; height:12px; background:#fff7e0; border-right:2px solid #f2b134; border-bottom:2px solid #f2b134; transform:translateX(-50%) rotate(45deg); }
       .dmgnum.crit{ color:#ffd23f; font-size:25px; }
       .dmgnum.pf{ color:#ffd23f; font-size:25px; }
+      .dmgnum.carregado{ color:#ffd23f; font-size:29px; }
       .dmgnum.show{ animation:dmgfloat .9s ease-out forwards; }
       body.hitstop .dmgnum.show{ animation-play-state:paused; } /* hit-stop: o número congela junto com o mundo e retoma depois da pausa */
       @keyframes dmgfloat{ 0%{ opacity:0; transform:translate(-50%,-50%); } 12%{ opacity:1; } 66%{ opacity:1; transform:translate(-50%,-50%) translateY(-34px); } 100%{ opacity:0; transform:translate(-50%,-50%) translateY(-52px); } }
@@ -372,6 +377,7 @@
         /* botões de ação menores */
         #rightbtns{ gap:8px; }
         #btnmine{ width:76px; height:76px; font-size:13px; }
+        #barra-carga{ width:76px; }
         .roundbtn{ width:52px; height:52px; font-size:20px; }
         #btnrow{ gap:8px; }
         /* HUD superior mais enxuto */
@@ -480,6 +486,7 @@
           <button class="roundbtn" id="btndet" aria-label="Detector de minerais">📡</button>
           <button class="roundbtn" id="btn-dinamite" aria-label="Plantar dinamite">🧨<span id="dinamite-qtd" style="font-size:11px;font-weight:800;display:block;line-height:1">×0</span></button>
         </div>
+        <div id="barra-carga"><div id="enchimento-carga"></div></div>
         <button id="btnmine">⛏<br/>MINERAR</button>
       </div>
     </div>
@@ -783,7 +790,7 @@ const MISSIONS = [
   { id:'m33', nome:'Em ritmo de picareta', desc:'Acerte 20 golpes seguidos sem parar 6 s — o combo some se você ficar sem golpear.', meta:20, tipo:'combo', recompensa:{moedas:350, xp:60} },
   { id:'m34', nome:'Ferramenta do vazio', desc:'Lapide a Picareta do Vazio (Nv. 10) na Bancada de Lapidação — a última picareta do Vale.', meta:10, tipo:'picareta', recompensa:{moedas:800, xp:150} },
   { id:'m35', nome:'Rocha revelada', desc:'Quebre 3 rochas reveladas pela chuva', meta:3, tipo:'revelado', recompensa:{moedas:350, xp:60} },
-  { id:'m36', nome:'Lenda do Vale', desc:'Complete as 57 missões do Quadro de Missões — o feito final do Vale.', meta:57, tipo:'missoes', recompensa:{moedas:1500, xp:300} },
+  { id:'m36', nome:'Lenda do Vale', desc:'Complete as 58 missões do Quadro de Missões — o feito final do Vale.', meta:58, tipo:'missoes', recompensa:{moedas:1500, xp:300} },
   { id:'m37', nome:'No ponto fraco', desc:'Acerte 25 golpes no ponto fraco da rocha — o brilho dourado na lateral dela marca o lado fraco; contorne a rocha e mine por ali.', meta:25, tipo:'pontofraco', recompensa:{moedas:400, xp:80} },
   { id:'m38', nome:'Despertar o Guardião', desc:'Derrote o Guardião Ancestral na Mina Ancestral — ele dorme até o primeiro golpe e se regenera enquanto você não bate; o ponto fraco dourado é o que mantém o seu dano acima da regeneração dele.', meta:1, tipo:'guardiao', mineral:'ancestral', recompensa:{moedas:500, xp:100} },
   { id:'m39', nome:'Colecionador do Vale', desc:'Doe 5 minerais diferentes para a Galeria do Nico, na praça — cada doação acende uma vitrine para sempre.', meta:5, tipo:'galeria', recompensa:{moedas:500, xp:100} },
@@ -805,7 +812,8 @@ const MISSIONS = [
   { id:'m55', nome:'Primeira amostra', desc:'Compre o Saco de Amostras na Loja — ele pode dar +1 fragmento a cada rocha quebrada.', meta:1, tipo:'amostra', recompensa:{moedas:300, xp:60} },
   { id:'m56', nome:'Primeiro diário', desc:'Compre o Diário de Campo na Loja — cada nível soma +10% de XP em tudo que você ganha.', meta:1, tipo:'diario', recompensa:{moedas:300, xp:60} },
   { id:'m57', nome:'Primeira mira', desc:'Compre a Mira de Cristal na Loja — cada nível alarga em 4° o setor do ponto fraco da rocha.', meta:1, tipo:'mira', recompensa:{moedas:300, xp:60} },
-  { id:'m58', nome:'Primeiro cinzel', desc:'Compre o Cinzel de Geodo na Loja — cada nível soma +2 p.p. na chance de um geodo fechado cair na quebra.', meta:1, tipo:'geodo', recompensa:{moedas:300, xp:60} }
+  { id:'m58', nome:'Primeiro cinzel', desc:'Compre o Cinzel de Geodo na Loja — cada nível soma +2 p.p. na chance de um geodo fechado cair na quebra.', meta:1, tipo:'geodo', recompensa:{moedas:300, xp:60} },
+  { id:'m59', nome:'Primeiro golpe carregado', desc:'Acerte um golpe carregado — segure MINERAR até a barra dourada encher: o próximo golpe sai com o dobro do dano.', meta:1, tipo:'carregado', recompensa:{moedas:300, xp:60} }
 ];
 /* Metas diárias: todo dia o jogo sorteia 3 desafios desta tabela (sorteio
    determinístico pela data — ver sortearMetasDiarias) e eles aparecem no
@@ -1158,7 +1166,7 @@ const ACHIEVEMENTS = [
   { id:'a33', icone:'💡', nome:'Luz nas profundezas', desc:'Quebre uma rocha no escuro de uma região.', tipo:'escuro', alvo:1 },
   { id:'a34', icone:'🔥', nome:'Em ritmo!', desc:'Acerte 10 golpes seguidos sem parar — o combo está no ar.', tipo:'combo', alvo:10 },
   { id:'a35', icone:'💧', nome:'Tesouro da chuva', desc:'Quebre uma rocha revelada pela chuva.', tipo:'revelado', alvo:1 },
-  { id:'a36', icone:'👑', nome:'Lenda do Vale', desc:'Complete as 57 missões do Quadro de Missões.', tipo:'missoes', alvo:57 },
+  { id:'a36', icone:'👑', nome:'Lenda do Vale', desc:'Complete as 58 missões do Quadro de Missões.', tipo:'missoes', alvo:58 },
   { id:'a37', icone:'🗿', nome:'Caçador de guardiões', desc:'Derrote o Guardião Ancestral na Mina Ancestral.', tipo:'guardiao', mineral:'ancestral', alvo:1 },
   { id:'a38', icone:'🏛️', nome:'Galeria completa', desc:'Doe os 10 minerais para a Galeria do Nico e acenda todas as vitrines.', tipo:'galeria', alvo:10 },
   { id:'a39', icone:'🐣', nome:'Primeiro mascote', desc:'Choque o seu mascote de cristal abrindo o primeiro geodo na Bancada de Lapidação.', tipo:'mascote', alvo:1 },
@@ -1179,13 +1187,15 @@ const ACHIEVEMENTS = [
   { id:'a54', icone:'🧺', nome:'Primeira amostra', desc:'Compre o Saco de Amostras na Loja.', tipo:'amostra', alvo:1 },
   { id:'a55', icone:'📓', nome:'Primeiro diário', desc:'Compre o Diário de Campo na Loja.', tipo:'diario', alvo:1 },
   { id:'a56', icone:'🎯', nome:'Primeira mira', desc:'Compre a Mira de Cristal na Loja.', tipo:'mira', alvo:1 },
-  { id:'a57', icone:'⚒️', nome:'Primeiro cinzel', desc:'Compre o Cinzel de Geodo na Loja.', tipo:'geodo', alvo:1 }
+  { id:'a57', icone:'⚒️', nome:'Primeiro cinzel', desc:'Compre o Cinzel de Geodo na Loja.', tipo:'geodo', alvo:1 },
+  { id:'a58', icone:'⚡', nome:'Primeiro golpe carregado', desc:'Acerte o seu primeiro golpe carregado — segure MINERAR até a barra dourada encher.', tipo:'carregado', alvo:1 }
 ];
 
 /* Novidades: o que mudou em cada atualização, a mais nova primeiro.
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 153, data: '2026-12-11', titulo: 'Golpe Carregado: segure MINERAR e o próximo golpe dá o dobro do dano', onde: 'Perto de uma rocha — segure MINERAR: a barra dourada sobre o botão enche em 1,2 s e o próximo golpe sai carregado (×2 de dano, ×4 com crítico, ×8 com crítico no ponto fraco); a carga só é consumida no golpe carregado; o 1º golpe carregado completa a missão no Quadro (300 🪙 + 60 XP) e a Lenda do Vale agora pede 58 missões' },
   { ciclo: 152, data: '2026-12-11', titulo: 'Cinzel de Geodo: mais geodos fechados a cada quebra', onde: 'Na Loja, na praça — compre o Cinzel de Geodo (5 níveis, 150 a 4500 🪙): cada nível soma +2 p.p. na chance de um geodo fechado cair na quebra (Quartzo 6% → 16% no máximo, Vazio 20% → 30%); abra os geodos na Bancada de Lapidação e revele o mineral dentro; o bônus aparece no toast da compra e no Quadro; a Lenda do Vale agora pede 57 missões' },
   { ciclo: 151, data: '2026-12-11', titulo: 'Mira de Cristal: o ponto fraco da rocha fica maior a cada nível', onde: 'Na Loja, na praça — compre a Mira de Cristal (5 níveis, 150 a 4500 🪙): cada nível alarga em 4° o setor do ponto fraco da rocha (o octaedro dourado cresce junto), até +20° no máximo; o golpe no lado fraco continua dando o dobro do dano (×4 com crítico); o bônus aparece no toast da compra e no Quadro; a Lenda do Vale agora pede 56 missões' },
   { ciclo: 150, data: '2026-12-11', titulo: 'Diário de Campo: +10% de XP por nível em tudo que você ganha', onde: 'Na Loja, na praça — compre o Diário de Campo (5 níveis, 150 a 4500 🪙): cada nível soma +10% de XP em tudo que você ganha (coleta, quebra, veio, baú, missão e coleção), até +50% no máximo; o caderno de couro aparece no cinto do minerador e o bônus aparece no toast da compra e no Quadro; a Lenda do Vale agora pede 55 missões' },
@@ -1331,7 +1341,7 @@ function freshState(){
     brilhantes:{}, // cristais brilhantes guardados (ciclo 124): mineral → qtd — NÃO ocupam espaço na mochila; vendem na barraca do Bento por 3× o valor do dia
     cristalario:null, // Cristalário (ciclo 124): null = vazio; { mineral, inseridoEm } = replicando em tempo real (ms desde a época) — a cópia cresce mesmo com o jogo fechado
     balcao:null, // Balcão do Bento (ciclo 125): null = vazio; { mineral, qtd, mult, proximoCliente } = listagem ativa — o relógio é do jogo, não real
-    stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, travadas:0, afinidades:0, bausAbertos:0, abaloQuebradas:0, veiosRarosCompletos:0, expedicoesCompletas:0, rochasReveladas:0, segredosQuebrados:0, guardioes:0, criticos:0, escuros:0, maiorCombo:0, maiorVenda:0, dropsSorte:0, geodosAbertos:0, dinamitesUsadas:0, expedicoesCotaCompletas:0, brilhantesColetados:0, copiasCristalario:0, balcaoVendidos:0, balcaoVendidosAlto:0, depositosVistos:0, porMineral:{} },
+    stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, travadas:0, afinidades:0, bausAbertos:0, abaloQuebradas:0, veiosRarosCompletos:0, expedicoesCompletas:0, rochasReveladas:0, segredosQuebrados:0, guardioes:0, criticos:0, carregados:0, escuros:0, maiorCombo:0, maiorVenda:0, dropsSorte:0, geodosAbertos:0, dinamitesUsadas:0, expedicoesCotaCompletas:0, brilhantesColetados:0, copiasCristalario:0, balcaoVendidos:0, balcaoVendidosAlto:0, depositosVistos:0, porMineral:{} },
     tutorialConcluido:false,
     som:true,
     config:{ qualidadeAuto:true, mostrarFps:false, ordemMochila:'raridade' }
@@ -1372,13 +1382,22 @@ function rollCrit(){ return Math.random() < chanceCriticoEm(); } // chance total
    anguloPontoFracoEm) — é pontaria, não sorte: não toca no som do crítico,
    em stats.criticos nem na conquista do crítico. */
 const PONTO_FRACO_EM = {mult:2, arco:0.7};
-const danoPicareta = (rock, crit, pontoFraco) => {
+/* Golpe Carregado (ciclo 153): segurar MINERAR numa rocha minerável acumula
+   carga por 1,2 s; cheia, o próximo golpe sai carregado com o dobro do dano
+   (×4 com crítico, ×8 com crítico no ponto fraco) e só ele consome a carga.
+   Os golpes seguem no ritmo de sempre — a carga acumula entre eles. */
+const CARGA_GOLPE_EM = { tempoCheia: 1.2, mult: 2 };
+function cargaGolpeEm(t){ if (typeof t !== 'number' || !isFinite(t) || t < 0) t = 0; var c = t / CARGA_GOLPE_EM.tempoCheia; if (c > 1) c = 1; return Math.round(c * 1e6) / 1e6; }
+function cargaCheiaEm(c){ if (typeof c !== 'number' || !isFinite(c)) return false; return c >= 1; }
+function multCargaEm(c){ return cargaCheiaEm(c) ? CARGA_GOLPE_EM.mult : 1; }
+const danoPicareta = (rock, crit, pontoFraco, carregado) => {
   let d = PIC_DANO[S.up.picareta];
   d = Math.ceil(d * qualidadeMultEm(qualidadeAtualEm())); // qualidade da lapidação (21c): Perfeita +5%, Boa +2%, Comum ×1 — ceil para o bônus nunca arredondar para zero
   if (S.up.broca >= 12 && rock && rock.endurecida) d = Math.round(d * 11); else if (S.up.broca >= 11 && rock && rock.endurecida) d = Math.round(d * 10); else if (S.up.broca >= 10 && rock && rock.endurecida) d = Math.round(d * 9); else if (S.up.broca >= 9 && rock && rock.endurecida) d = Math.round(d * 8); else if (S.up.broca >= 8 && rock && rock.endurecida) d = Math.round(d * 7); else if (S.up.broca >= 7 && rock && rock.endurecida) d = Math.round(d * 6); else if (S.up.broca >= 6 && rock && rock.endurecida) d = Math.round(d * 5); else if (S.up.broca >= 5 && rock && rock.endurecida) d = Math.round(d * 4); else if (S.up.broca >= 4 && rock && rock.endurecida) d = Math.round(d * 3); else if (S.up.broca >= 3 && rock && rock.endurecida) d = Math.round(d * 2.5); else if (S.up.broca >= 2 && rock && rock.maxHp >= 200) d *= 2;
   if (temAfinidade(S.up.picareta, rock && rock.mineral)) d = Math.round(d * AFINIDADE_MULT);
   if (crit) d = Math.round(d * CRITICO.mult);
-  if (pontoFraco) d = Math.round(d * PONTO_FRACO_EM.mult); // ponto fraco: último fator — crítico no ponto fraco dá ×4
+  if (pontoFraco) d = Math.round(d * PONTO_FRACO_EM.mult); // ponto fraco: fator antes da carga — crítico no ponto fraco dá ×4
+  if (carregado) d = Math.round(d * multCargaEm(1)); // golpe carregado: último fator — ×2, ×4 com crítico, ×8 com crítico no ponto fraco
   return d;
 };
 /* Ângulo determinístico do lado fraco da rocha: nasce da posição da rocha
@@ -1447,6 +1466,8 @@ function tone(freq, dur, type, vol, when, slideTo){
 const sndHit = (mineral) => { const s = SOM_GOLPE[mineral] || { freq:140, tipo:'square', corte:700 }; const tom = 1 + Math.min(comboAtual, 20) * .005; tone(s.freq * tom, .07, s.tipo, .09, 0, s.freq * .5 * tom); noiseBurst(.09, .45, s.corte); };
 /* crítico: duas notas agudas subindo (1560 Hz → 2200 Hz) por cima do som do material */
 const sndCrit = () => { tone(1560, .09, 'sine', .12); tone(2200, .15, 'sine', .11, .06); };
+/* golpe carregado: duas notas graves subindo, mais pesado que o crítico agudo */
+const sndCarregado = () => { tone(880, .12, 'triangle', .35, 0, 1760); tone(1760, .16, 'sine', .25, .06, 2200); };
 let noiseBuf = null;
 function noiseBurst(dur, vol, cutoff, tipoFiltro){
   if (!S.som) return; const ac = audio(); if (!ac) return;
@@ -1742,15 +1763,15 @@ function initDmgNums(){
     box.appendChild(d); DMG_POOL.push(d);
   }
 }
-function showDmgNum(x, y, z, dmg, crit, pontoFraco){
+function showDmgNum(x, y, z, dmg, crit, pontoFraco, carregado){
   if (!camera || !DMG_POOL.length) return;
   camera.getWorldDirection(dmgDir);
   dmgTo.set(x, y, z).sub(camera.position);
   if (dmgTo.dot(dmgDir) <= 0) return; // atrás da câmera: o número some
   dmgProj.set(x, y, z).project(camera);
   const el = DMG_POOL[dmgCursor]; dmgCursor = (dmgCursor + 1) % DMG_POOL.length;
-  el.textContent = pontoFraco ? (crit ? '🎯 CRÍT! ' + dmg : '🎯 PONTO FRACO! ' + dmg) : (crit ? 'CRÍT! ' + dmg : String(dmg));
-  el.className = 'dmgnum' + (pontoFraco ? ' pf' : (crit ? ' crit' : ''));
+  el.textContent = (carregado ? '⚡ CARREGADO! ' : '') + (pontoFraco ? (crit ? '🎯 CRÍT! ' + dmg : '🎯 PONTO FRACO! ' + dmg) : (crit ? 'CRÍT! ' + dmg : String(dmg)));
+  el.className = carregado ? 'dmgnum carregado' : 'dmgnum' + (pontoFraco ? ' pf' : (crit ? ' crit' : ''));
   el.style.left = ((dmgProj.x * .5 + .5) * window.innerWidth) + 'px';
   el.style.top = ((-dmgProj.y * .5 + .5) * window.innerHeight) + 'px';
   el.style.display = 'block';
@@ -1844,6 +1865,7 @@ function missionProgress(m){
   if (m.tipo==='revelado') return S.stats.rochasReveladas||0;
   if (m.tipo==='critico') return S.stats.criticos||0;
   if (m.tipo==='pontofraco') return S.stats.pontoFraco||0;
+  if (m.tipo==='carregado') return S.stats.carregados||0;
   if (m.tipo==='dinamite') return S.stats.dinamitesUsadas||0;
   if (m.tipo==='expedicaoCota') return S.stats.expedicoesCotaCompletas||0;
   if (m.tipo==='brilhante') return S.stats.brilhantesColetados||0; // cristal brilhante (ciclo 124): a missão m43 lê o contador de brilhantes coletados, como a m42 lê expedicoesCotaCompletas
@@ -6110,6 +6132,18 @@ function atualizarCombo(dt){
   atualizarChipCombo(false);
 }
 let miningHeld = false, swingT = 0, struckThisSwing = false;
+let tempoCargaEm = 0; // golpe carregado (ciclo 153): tempo segurando MINERAR numa rocha minerável; zera ao parar, sem rocha, sem poder minerar ou no golpe carregado
+let barraCargaEl = null, enchimentoCargaEl = null; // cache preguiçoso da barra de carga
+function atualizarBarraCargaEm(miningNow){
+  if (!barraCargaEl) barraCargaEl = $('barra-carga');
+  if (!enchimentoCargaEl) enchimentoCargaEl = $('enchimento-carga');
+  if (!barraCargaEl || !enchimentoCargaEl) return;
+  if (!miningNow){ barraCargaEl.style.display = 'none'; barraCargaEl.classList.remove('cheia'); enchimentoCargaEl.style.width = '0%'; return; }
+  const carga = cargaGolpeEm(tempoCargaEm);
+  barraCargaEl.style.display = 'block';
+  enchimentoCargaEl.style.width = (carga * 100).toFixed(1) + '%';
+  barraCargaEl.classList.toggle('cheia', cargaCheiaEm(carga));
+}
 let swingPeso = 1, armIni = 0, corpoXIni = 0, corpoYIni = 0, wasMining = false, walkPeso = 0, walkAmp = 0, coletaT = 1e9, comemoracaoT = 1e9; // ciclo 105: mistura de entrada na mineração
 let lockHintAt = 0; // trava anti-spam da dica de mineração bloqueada (Gelo)
 let lockHintMagmaAt = 0; // trava anti-spam da dica de mineração bloqueada (Magma)
@@ -6158,9 +6192,10 @@ function nearestDeposit(maxDist){
 }
 function strikeRock(dep){
   impactDur = .12; impactAmp = .03; // golpe comum; o crítico eleva os dois mais abaixo
+  const carga = cargaGolpeEm(tempoCargaEm); const carregado = cargaCheiaEm(carga); // golpe carregado: a carga cheia dobra este golpe e só é consumida nele (depois das travas)
   if (dep.mineral === 'vazio' && S.up.broca < 1){
     toast('🌑 Rocha secreta! Você precisa da Broca (loja, 500 🪙) para perfurá-la.');
-    sndDeny(); return;
+    tempoCargaEm = 0; sndDeny(); return; // sem poder minerar a carga zera
   }
   if (dep.mineral === 'gelo' && S.nivel < 4){
     // trava de verdade da Caverna Congelada (o portão é só visual): sem o
@@ -6171,7 +6206,7 @@ function strikeRock(dep){
       toast('O Cristal de Gelo só pode ser minerado a partir do Nv. 4 — é quando a Caverna Congelada se abre.');
       sndDeny();
     }
-    return;
+    tempoCargaEm = 0; return; // sem poder minerar a carga zera
   }
   if (dep.mineral === 'magma' && (S.nivel < 6 || S.up.broca < 1)){
     // trava de verdade da Mina Vulcânica (o portão é só visual): sem o
@@ -6182,7 +6217,7 @@ function strikeRock(dep){
       toast('O Cristal de Magma só pode ser minerado quando a Mina Vulcânica se abrir (Nv. 6 + Broca 🌀).');
       sndDeny();
     }
-    return;
+    tempoCargaEm = 0; return; // sem poder minerar a carga zera
   }
   if (dep.mineral === 'abismo' && S.nivel < 8){
     // trava de verdade do Abismo Cristalino (o portão é só visual): sem o
@@ -6193,7 +6228,7 @@ function strikeRock(dep){
       toast('O Cristal do Abismo só pode ser minerado a partir do Nv. 8 — é quando o Abismo Cristalino se abre.');
       sndDeny();
     }
-    return;
+    tempoCargaEm = 0; return; // sem poder minerar a carga zera
   }
   if (dep.mineral === 'ancestral' && (S.nivel < 10 || S.up.broca < 2)){
     // trava de verdade da Mina Ancestral (o portão é só visual): sem o
@@ -6205,7 +6240,7 @@ function strikeRock(dep){
       toast('O Cristal Ancestral só pode ser minerado quando a Mina Ancestral se abrir (Nv. 10 + Broca Nv. 2).');
       sndDeny();
     }
-    return;
+    tempoCargaEm = 0; return; // sem poder minerar a carga zera
   }
   if (dep.veio){
     // trava do veio: rochas de veio com picaretaMin só quebram com a picareta
@@ -6219,7 +6254,7 @@ function strikeRock(dep){
         toast('⛏️ O ' + v.nome + ' exige a ' + PICARETAS[v.picaretaMin - 1].nome + ' (Nv. ' + v.picaretaMin + ') (lapide na Bancada de Lapidação).');
         sndDeny();
       }
-      return;
+      tempoCargaEm = 0; return; // sem poder minerar a carga zera
     }
   }
   // trava por mineral (por último): cada mineral tem uma picareta mínima
@@ -6233,7 +6268,7 @@ function strikeRock(dep){
       toast('⛏️ O ' + MINERALS[dep.mineral].nome + ' só quebra com a ' + PICARETAS[MREQ].nome + ' (Nv. ' + (MREQ + 1) + ') (lapide na Bancada de Lapidação).');
       sndDeny();
     }
-    return;
+    tempoCargaEm = 0; return; // sem poder minerar a carga zera
   }
   // Guardião Ancestral: o primeiro golpe que passa das travas o desperta
   // (só nesta sessão) — acordado, ele se regenera 5%/s (ver atualizarGuardiao)
@@ -6249,7 +6284,7 @@ function strikeRock(dep){
   // golpes já acertaram o ponto fraco dela; estar dentro do setor dobra o dano
   const angPF = anguloPontoFracoEm(dep.x, dep.z, dep.golpesPontoFraco||0);
   const noPF = estaNoPontoFracoEm(player.position.x, player.position.z, dep.x, dep.z, angPF, arcoPontoFracoEm());
-  const dmg = danoPicareta(dep, crit, noPF);
+  const dmg = danoPicareta(dep, crit, noPF, carregado);
   dep.hp -= dmg;
   registrarGolpeCombo(); // o golpe acertou: combo soma 1 e a janela de 6 s renova — antes do som, para o tom já subir neste golpe
   S.stats.golpes = (S.stats.golpes||0) + 1; // total de golpes acertados: alimenta a linha 'Golpes dados' das estatísticas do Quadro
@@ -6263,16 +6298,22 @@ function strikeRock(dep){
   // distinguir sorte (crítico) de pontaria (ponto fraco)
   const forte = crit || noPF;
   sndHit(dep.mineral);
-  pedirHitStop(forte ? HITSTOP.critico : HITSTOP.golpe); // hit-stop do golpe: a micro-pausa cai junto com som, tremor, partículas e número
+  pedirHitStop(carregado ? 0.08 : (forte ? HITSTOP.critico : HITSTOP.golpe)); // hit-stop do golpe: a micro-pausa cai junto com som, tremor, partículas e número; o carregado pausa mais (0,08 s)
   if (crit){
     sndCrit(); // som agudo do crítico por cima do som do material
     S.stats.criticos = (S.stats.criticos||0) + 1; // alimenta a missão m30 (tipo 'critico')
     unlockAch('a31'); // conquista do primeiro crítico (unlockAch ignora repetição)
   }
-  if (forte){ impactDur = .15; impactAmp = .05; } // micro-tremor de impacto maior no crítico e no ponto fraco
-  burst(new THREE.Vector3(dep.x, 1.1, dep.z), MINERALS[dep.mineral].cor, forte ? 12 : 7, 2.4, forte ? 1.4 : 1);
+  if (carregado){
+    tempoCargaEm = 0; // a carga só é consumida no golpe carregado
+    S.stats.carregados = (S.stats.carregados||0)+1; // alimenta a missão m59 (tipo 'carregado') e o Quadro
+    unlockAch('a58'); // conquista do primeiro golpe carregado (unlockAch ignora repetição)
+    sndCarregado(); // som grave do golpe carregado por cima do som do material
+    impactDur = .18; impactAmp = .07; // micro-tremor de impacto maior no golpe carregado
+  } else if (forte){ impactDur = .15; impactAmp = .05; } // micro-tremor de impacto maior no crítico e no ponto fraco
+  burst(new THREE.Vector3(dep.x, 1.1, dep.z), MINERALS[dep.mineral].cor, carregado ? 18 : (forte ? 12 : 7), 2.4, carregado ? 1.8 : (forte ? 1.4 : 1));
   burst(new THREE.Vector3(dep.x, 1.1, dep.z), 0x8a8378, 5);
-  showDmgNum(dep.x, 1.6, dep.z, dmg, crit, noPF);
+  showDmgNum(dep.x, 1.6, dep.z, dmg, crit, noPF, carregado);
   dep.group.position.y = .12;
   const frac = 1 - dep.hp/dep.maxHp;
   applyRockDamage(dep, frac);
@@ -8312,6 +8353,7 @@ const ESTATISTICAS_DETALHES = [
   { campo:'coletados', icone:'🪨', rotulo:'Minerais coletados' },
   { campo:'golpes', icone:'💥', rotulo:'Golpes dados' },
   { campo:'criticos', icone:'✨', rotulo:'Golpes críticos' },
+  { campo:'carregados', icone:'⚡', rotulo:'Golpes carregados' },
   { campo:'gigantes', icone:'🗿', rotulo:'Gigantes quebrados' },
   { campo:'nucleosDescobertos', icone:'💠', rotulo:'Núcleos descobertos' },
   { campo:'veiosCompletos', icone:'⛏️', rotulo:'Veios esgotados' },
@@ -8546,7 +8588,7 @@ function renderMenu(b){
     '<p>🎓 <b>Novo por aqui?</b> O tutorial guia os primeiros passos. 🎁 Baús escondidos guardam tesouros — procure entre as pedras. 🗣️ Os moradores do Vale têm missões — fale com eles! 💎 Complete coleções no catálogo para ganhar prêmios. 🌋 Eventos agitam o vale — chuva, abalos, veios raros e sinais misteriosos!</p>' +
     '<p>💧 Quando a chuva passa, ela revela uma rocha rara — o detector aponta o caminho!</p>' +
     '<p>✨ Cristal Brilhante: um em cada cem fragmentos nasce brilhando em dourado — colete e venda na barraca do Bento por 3× o valor do mineral (com o dobro da alta do dia por cima)! 💎 Cristalário: na praça, no canto sudoeste — insira 1 fragmento e ele se replica sozinho, mesmo com o jogo fechado (Quartzo 10 min, Vazio 90 min); colha a cópia e o ciclo recomeça com o mesmo mineral, ou retire a semente quando quiser trocar.</p>' +
-    '<p>🏷️ <b>Preço Perfeito</b>: na barraca do Bento, ponha fragmentos no balcão com o preço que você escolher (0,5× a 2× o valor base) — os clientes da praça passam e compram se acharem justo; 1,3× é o ponto doce: mais moedas por fragmento, sem pressa; preço alto demais espanta, baixo demais vende rápido e barato. A venda no balcão não paga XP nem os +10% da barraca.</p> 🧑 <b>Minerador remodelado</b>: o minerador agora tem rosto (olhos e boca), ombreiras de couro, peitoral, joelheiras, braçadeiras e a picareta com um cristal cravado na lâmina; as poses, o equipamento e a mochila continuam iguais!</p> 💥 <b>As rachaduras brilham</b> — quando a rocha racha, as marcas brilham na cor do mineral: 1 rachadura com brilho fraco, 3 com brilho forte quando falta pouco para quebrar; dá para ver de longe o quanto falta para a rocha cair! 🍀 <b>Amuleto da Sorte</b>: compre na <b>Loja</b> — um cristal da sorte no peito, +2% de sorte por nível (até +26%): mais golpes críticos, mais drops raros e eventos raros mais frequentes; o pingente muda de cor por nível e a sorte total aparece no chip 🍀 do HUD e no Quadro! ⚖️ <b>Balança de Ouro</b>: compre na <b>Loja</b> — cada nível soma +5% no valor da venda na barraca do Bento (até +25%): a balança dourada aparece no balcão dele e o bônus aparece no painel de venda e no Quadro! 🔍 <b>Lupa de Lapidação</b>: compre na <b>Loja</b> — cada nível soma +5% de chance de refinar a qualidade da picareta um degrau ao concluir a lapidação na Bancada (até +25%; Comum vira Boa, Boa vira Perfeita, e o racho nunca refina); a lupa dourada aparece sobre a Bancada e o bônus aparece no painel dela e no Quadro! 🧺 <b>Saco de Amostras</b>: compre na <b>Loja</b> — cada nível soma +10% de chance de +1 fragmento a cada rocha quebrada (até +50%); o saco de couro aparece no cinto do minerador e o bônus aparece no toast da quebra e no Quadro! 🎯 <b>Mira de Cristal</b>: compre na <b>Loja</b> — cada nível alarga em 4° o setor do ponto fraco da rocha (até +20°): o octaedro dourado cresce junto e o golpe no lado fraco dá o dobro do dano (×4 com crítico)! ⚒️ <b>Cinzel de Geodo</b>: compre na <b>Loja</b> — cada nível soma +2 p.p. na chance de um geodo fechado cair na quebra (até +10 p.p.): o Quartzo vai de 6% a 16% e o Vazio de 20% a 30%! 🛒 A <b>Loja</b> tem níveis novos no topo: Mochila Nv. 15 (360 espaços), Detector Nv. 14 — o Infinito, que mostra o 10º depósito mais próximo no painel —, Capacete Nv. 13 (luz de 78u), Botas Nv. 14 (×3,50), Luvas Nv. 14 (golpes 70% mais rápidos), Ímã Nv. 14 (33u), Amuleto Nv. 13 (+26% de sorte) e Broca Nv. 12 (dano ×11 em rochas endurecidas); os topos novos são dourados no boneco!' +
+    '<p>🏷️ <b>Preço Perfeito</b>: na barraca do Bento, ponha fragmentos no balcão com o preço que você escolher (0,5× a 2× o valor base) — os clientes da praça passam e compram se acharem justo; 1,3× é o ponto doce: mais moedas por fragmento, sem pressa; preço alto demais espanta, baixo demais vende rápido e barato. A venda no balcão não paga XP nem os +10% da barraca.</p> 🧑 <b>Minerador remodelado</b>: o minerador agora tem rosto (olhos e boca), ombreiras de couro, peitoral, joelheiras, braçadeiras e a picareta com um cristal cravado na lâmina; as poses, o equipamento e a mochila continuam iguais!</p> 💥 <b>As rachaduras brilham</b> — quando a rocha racha, as marcas brilham na cor do mineral: 1 rachadura com brilho fraco, 3 com brilho forte quando falta pouco para quebrar; dá para ver de longe o quanto falta para a rocha cair! 🍀 <b>Amuleto da Sorte</b>: compre na <b>Loja</b> — um cristal da sorte no peito, +2% de sorte por nível (até +26%): mais golpes críticos, mais drops raros e eventos raros mais frequentes; o pingente muda de cor por nível e a sorte total aparece no chip 🍀 do HUD e no Quadro! ⚖️ <b>Balança de Ouro</b>: compre na <b>Loja</b> — cada nível soma +5% no valor da venda na barraca do Bento (até +25%): a balança dourada aparece no balcão dele e o bônus aparece no painel de venda e no Quadro! 🔍 <b>Lupa de Lapidação</b>: compre na <b>Loja</b> — cada nível soma +5% de chance de refinar a qualidade da picareta um degrau ao concluir a lapidação na Bancada (até +25%; Comum vira Boa, Boa vira Perfeita, e o racho nunca refina); a lupa dourada aparece sobre a Bancada e o bônus aparece no painel dela e no Quadro! 🧺 <b>Saco de Amostras</b>: compre na <b>Loja</b> — cada nível soma +10% de chance de +1 fragmento a cada rocha quebrada (até +50%); o saco de couro aparece no cinto do minerador e o bônus aparece no toast da quebra e no Quadro! 🎯 <b>Mira de Cristal</b>: compre na <b>Loja</b> — cada nível alarga em 4° o setor do ponto fraco da rocha (até +20°): o octaedro dourado cresce junto e o golpe no lado fraco dá o dobro do dano (×4 com crítico)! ⚒️ <b>Cinzel de Geodo</b>: compre na <b>Loja</b> — cada nível soma +2 p.p. na chance de um geodo fechado cair na quebra (até +10 p.p.): o Quartzo vai de 6% a 16% e o Vazio de 20% a 30%! ⚡ <b>Golpe Carregado</b>: segure MINERAR — a barra dourada sobre o botão enche em 1,2 s e o próximo golpe sai carregado, com o dobro do dano (×4 com crítico, ×8 com crítico no ponto fraco)! 🛒 A <b>Loja</b> tem níveis novos no topo: Mochila Nv. 15 (360 espaços), Detector Nv. 14 — o Infinito, que mostra o 10º depósito mais próximo no painel —, Capacete Nv. 13 (luz de 78u), Botas Nv. 14 (×3,50), Luvas Nv. 14 (golpes 70% mais rápidos), Ímã Nv. 14 (33u), Amuleto Nv. 13 (+26% de sorte) e Broca Nv. 12 (dano ×11 em rochas endurecidas); os topos novos são dourados no boneco!' +
     '<div class="secttl">📊 Estatísticas</div>' +
     '<p>🪨 Rochas quebradas: <b>' + S.stats.rochas + '</b> · 💎 Fragmentos coletados: <b>' + S.stats.coletados + '</b> · 🪙 Moedas ganhas vendendo: <b>' + S.stats.vendidoMoedas + '</b></p>' +
     '<p>🌋 Rochas de abalo quebradas: <b>' + (S.stats.abaloQuebradas||0) + '</b> · 🌟 Veios raros completos: <b>' + (S.stats.veiosRarosCompletos||0) + '</b> · 🗺️ Expedições completas: <b>' + (S.stats.expedicoesCompletas||0) + '</b></p>' +
@@ -9653,12 +9695,14 @@ function animate(t){
     const ciclo = TEMPO_GOLPE();
     const prevCyc = swingT % ciclo;
     swingT += dt;
+    if (podeMinerarEm(S, target)) tempoCargaEm += dt; else tempoCargaEm = 0; // a carga acumula entre os golpes, só com rocha minerável por perto; sem poder minerar, zera
     const cyc = swingT % ciclo, ph = cyc/ciclo;
     if (cyc < prevCyc){ // virada do ciclo: a picareta chegou na rocha — dano, som e partículas caem aqui
       if (target.alive) strikeRock(target);
       struckThisSwing = true;
       if (shakeT <= 0) impactT = impactDur; // micro-tremor do impacto (o tremor maior da quebra tem prioridade)
     }
+    atualizarBarraCargaEm(miningNow); // barra dourada sobre o MINERAR: enche com a carga e esvazia no golpe carregado
     // balanço varia com a picareta (S.up.picareta, 0..5): idx 0 = valores originais;
     // picaretas melhores levantam mais alto, cravam mais fundo e inclinam mais o corpo
     const idx = S.up.picareta;
@@ -9681,6 +9725,7 @@ function animate(t){
     target.group.position.y = Math.max(0, target.group.position.y - dt*1.4);
   } else {
     swingT = 0; struckThisSwing = false; wasMining = false;
+    tempoCargaEm = 0; atualizarBarraCargaEm(false); // parou de minerar (ou sem rocha por perto): a carga zera e a barra some
     // ao soltar o botão de minerar, braço e corpo voltam suaves ao repouso/caminhada, sem salto
     const blend = Math.min(1, dt*18);
     let armTarget, leanTarget;
