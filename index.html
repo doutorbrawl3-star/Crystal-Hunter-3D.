@@ -485,6 +485,7 @@
         <div id="btnrow">
           <button class="roundbtn" id="btndet" aria-label="Detector de minerais">📡</button>
           <button class="roundbtn" id="btn-dinamite" aria-label="Plantar dinamite">🧨<span id="dinamite-qtd" style="font-size:11px;font-weight:800;display:block;line-height:1">×0</span></button>
+          <button class="roundbtn" id="btn-lanterna" aria-label="Plantar lanterna">🔦<span id="lanterna-qtd" style="font-size:11px;font-weight:800;display:block;line-height:1">×0</span></button>
         </div>
         <div id="barra-carga"><div id="enchimento-carga"></div></div>
         <button id="btnmine">⛏<br/>MINERAR</button>
@@ -792,7 +793,7 @@ const MISSIONS = [
   { id:'m33', nome:'Em ritmo de picareta', desc:'Acerte 20 golpes seguidos sem parar 6 s — o combo some se você ficar sem golpear.', meta:20, tipo:'combo', recompensa:{moedas:350, xp:60} },
   { id:'m34', nome:'Ferramenta do vazio', desc:'Lapide a Picareta do Vazio (Nv. 10) na Bancada de Lapidação — a última picareta do Vale.', meta:10, tipo:'picareta', recompensa:{moedas:800, xp:150} },
   { id:'m35', nome:'Rocha revelada', desc:'Quebre 3 rochas reveladas pela chuva', meta:3, tipo:'revelado', recompensa:{moedas:350, xp:60} },
-  { id:'m36', nome:'Lenda do Vale', desc:'Complete as 60 missões do Quadro de Missões — o feito final do Vale.', meta:60, tipo:'missoes', recompensa:{moedas:1500, xp:300} },
+  { id:'m36', nome:'Lenda do Vale', desc:'Complete as 61 missões do Quadro de Missões — o feito final do Vale.', meta:61, tipo:'missoes', recompensa:{moedas:1500, xp:300} },
   { id:'m37', nome:'No ponto fraco', desc:'Acerte 25 golpes no ponto fraco da rocha — o brilho dourado na lateral dela marca o lado fraco; contorne a rocha e mine por ali.', meta:25, tipo:'pontofraco', recompensa:{moedas:400, xp:80} },
   { id:'m38', nome:'Despertar o Guardião', desc:'Derrote o Guardião Ancestral na Mina Ancestral — ele dorme até o primeiro golpe e se regenera enquanto você não bate; o ponto fraco dourado é o que mantém o seu dano acima da regeneração dele.', meta:1, tipo:'guardiao', mineral:'ancestral', recompensa:{moedas:500, xp:100} },
   { id:'m39', nome:'Colecionador do Vale', desc:'Doe 5 minerais diferentes para a Galeria do Nico, na praça — cada doação acende uma vitrine para sempre.', meta:5, tipo:'galeria', recompensa:{moedas:500, xp:100} },
@@ -817,7 +818,8 @@ const MISSIONS = [
   { id:'m58', nome:'Primeiro cinzel', desc:'Compre o Cinzel de Geodo na Loja — cada nível soma +2 p.p. na chance de um geodo fechado cair na quebra.', meta:1, tipo:'geodo', recompensa:{moedas:300, xp:60} },
   { id:'m59', nome:'Primeiro golpe carregado', desc:'Acerte um golpe carregado — segure MINERAR até a barra dourada encher: o próximo golpe sai com o dobro do dano.', meta:1, tipo:'carregado', recompensa:{moedas:300, xp:60} },
   { id:'m60', nome:'Primeiro punho', desc:'Compre o Punho de Aço na Loja — cada nível tira 0,1 s do tempo para carregar o golpe.', meta:1, tipo:'punho', recompensa:{moedas:300, xp:60} },
-  { id:'m61', nome:'Primeira semente', desc:'Compre a Semente de Cristal na Loja — cada nível tira 5 s do tempo para as rochas renascerem.', meta:1, tipo:'semente', recompensa:{moedas:300, xp:60} }
+  { id:'m61', nome:'Primeira semente', desc:'Compre a Semente de Cristal na Loja — cada nível tira 5 s do tempo para as rochas renascerem.', meta:1, tipo:'semente', recompensa:{moedas:300, xp:60} },
+  { id:'m62', nome:'Primeira luz', desc:'Plante a sua primeira Lanterna — compre na Loja e toque no botão 🔦 do HUD para marcar um lugar no Vale.', meta:1, tipo:'lanterna', recompensa:{moedas:300, xp:60} }
 ];
 /* Metas diárias: todo dia o jogo sorteia 3 desafios desta tabela (sorteio
    determinístico pela data — ver sortearMetasDiarias) e eles aparecem no
@@ -847,6 +849,11 @@ const ALTA_DO_DIA = { mult: 2, pool: ['quartzo', 'ametista', 'safira', 'rubi', '
    nos alvos e a trava da picareta/região/veio continua valendo:
    podeMinerarEm é o espelho puro das travas do strikeRock, sem toast. */
 const DINAMITE_EM = { preco:200, dano:250, raio:4, pavio:1.5, maximo:9 };
+/* Lanterna (ciclo 156): o segundo consumível do jogo — compra na Loja por
+   150 🪙 (máx. 6 no estoque), planta com o botão 🔦 do HUD e o farol fica
+   aceso para sempre onde o jogador plantou (máx. 6 no Vale, com 3 m entre
+   uma lanterna e outra) — para marcar o lugar nas regiões escuras. */
+const LANTERNA_EM = { preco:150, maximo:6, distanciaMin:3 };
 /* Expedições com cota (ciclo 123 — item 44, fatia 44g, P5/C): o Bento
    encomenda N fragmentos de um mineral, o jogador coleta a cota dentro
    do tempo e volta à barraca para receber o prêmio. A cota cai com o
@@ -917,6 +924,61 @@ function consumirDinamiteEm(S){
   if (!S.stats || typeof S.stats !== 'object') S.stats = {};
   S.stats.dinamitesUsadas = (S.stats.dinamitesUsadas || 0) + 1; // registra 1 ponto da missão m41 e alimenta a conquista a40 (lidos de S.stats.dinamitesUsadas)
   return { ok:true, motivo:'' };
+}
+/* Lanterna (ciclo 156): puras no mesmo desenho das da dinamite — recebem S
+   e só tocam nele, sem DOM, sem som, sem toast. comprarLanternaEm recusa no
+   máximo e sem moedas, sem gastar nada. podePlantarLanternaEm é a guarda do
+   plantio: sem estoque, com 6 já plantadas, a menos de 3 m de outra ou com
+   coordenadas inválidas, nada planta. consumirLanternaEm valida pela guarda,
+   gasta 1 do estoque, guarda o {x, z} plantado e soma a estatística que a
+   missão m62 e a conquista a61 leem. migrarLanternasEm higieniza a lista
+   salva: só {x, z} finitos, sem duplicata a menos de 3 m, no máximo 6. */
+function comprarLanternaEm(S){
+  if (!S || typeof S !== 'object') return { ok:false, motivo:'' };
+  const estoque = (typeof S.lanternas === 'number' && isFinite(S.lanternas) && S.lanternas > 0) ? Math.floor(S.lanternas) : 0;
+  if (estoque >= LANTERNA_EM.maximo) return { ok:false, motivo:'Você já carrega o máximo de lanternas (6).' };
+  const moedas = (typeof S.moedas === 'number' && isFinite(S.moedas)) ? S.moedas : 0;
+  if (moedas < LANTERNA_EM.preco) return { ok:false, motivo:'Você precisa de 150 🪙 para comprar uma lanterna.' };
+  S.moedas = moedas - LANTERNA_EM.preco;
+  S.lanternas = estoque + 1;
+  return { ok:true, motivo:'' };
+}
+function podePlantarLanternaEm(S, x, z){
+  if (!S || typeof S !== 'object') return { ok:false, motivo:'' };
+  const estoque = (typeof S.lanternas === 'number' && isFinite(S.lanternas) && S.lanternas > 0) ? Math.floor(S.lanternas) : 0;
+  if (estoque < 1) return { ok:false, motivo:'Você não tem lanternas — compre na Loja.' };
+  const plantadas = Array.isArray(S.lanternasNoMundo) ? S.lanternasNoMundo : [];
+  if (plantadas.length >= LANTERNA_EM.maximo) return { ok:false, motivo:'O Vale já tem 6 lanternas — o máximo.' };
+  for (const l of plantadas){
+    if (l && typeof l === 'object' && typeof l.x === 'number' && isFinite(l.x) && typeof l.z === 'number' && isFinite(l.z) &&
+        Math.hypot(l.x - x, l.z - z) < LANTERNA_EM.distanciaMin)
+      return { ok:false, motivo:'Já há uma lanterna a menos de 3 m daqui.' };
+  }
+  if (typeof x !== 'number' || !isFinite(x) || typeof z !== 'number' || !isFinite(z))
+    return { ok:false, motivo:'Posição inválida para plantar a lanterna.' };
+  return { ok:true, motivo:'' };
+}
+function consumirLanternaEm(S, x, z){
+  const guarda = podePlantarLanternaEm(S, x, z);
+  if (!guarda.ok) return guarda;
+  S.lanternas = Math.floor(S.lanternas) - 1;
+  if (!Array.isArray(S.lanternasNoMundo)) S.lanternasNoMundo = [];
+  S.lanternasNoMundo.push({ x:x, z:z });
+  if (!S.stats || typeof S.stats !== 'object') S.stats = {};
+  S.stats.lanternasPlantadas = (S.stats.lanternasPlantadas || 0) + 1; // registra 1 ponto da missão m62 e alimenta a conquista a61 (lidos de S.stats.lanternasPlantadas)
+  return { ok:true, motivo:'' };
+}
+function migrarLanternasEm(lista){
+  if (!Array.isArray(lista)) return [];
+  const limpa = [];
+  for (const l of lista){
+    if (limpa.length >= LANTERNA_EM.maximo) break;
+    if (!l || typeof l !== 'object') continue;
+    if (typeof l.x !== 'number' || !isFinite(l.x) || typeof l.z !== 'number' || !isFinite(l.z)) continue;
+    if (limpa.some(o => Math.hypot(o.x - l.x, o.z - l.z) < LANTERNA_EM.distanciaMin)) continue;
+    limpa.push({ x:l.x, z:l.z });
+  }
+  return limpa;
 }
 /* Expedições com cota (ciclo 123): puras no mesmo desenho das da dinamite —
    recebem S e só tocam nele, sem DOM, sem som, sem toast (a única exceção
@@ -1170,7 +1232,7 @@ const ACHIEVEMENTS = [
   { id:'a33', icone:'💡', nome:'Luz nas profundezas', desc:'Quebre uma rocha no escuro de uma região.', tipo:'escuro', alvo:1 },
   { id:'a34', icone:'🔥', nome:'Em ritmo!', desc:'Acerte 10 golpes seguidos sem parar — o combo está no ar.', tipo:'combo', alvo:10 },
   { id:'a35', icone:'💧', nome:'Tesouro da chuva', desc:'Quebre uma rocha revelada pela chuva.', tipo:'revelado', alvo:1 },
-  { id:'a36', icone:'👑', nome:'Lenda do Vale', desc:'Complete as 60 missões do Quadro de Missões.', tipo:'missoes', alvo:60 },
+  { id:'a36', icone:'👑', nome:'Lenda do Vale', desc:'Complete as 61 missões do Quadro de Missões.', tipo:'missoes', alvo:61 },
   { id:'a37', icone:'🗿', nome:'Caçador de guardiões', desc:'Derrote o Guardião Ancestral na Mina Ancestral.', tipo:'guardiao', mineral:'ancestral', alvo:1 },
   { id:'a38', icone:'🏛️', nome:'Galeria completa', desc:'Doe os 10 minerais para a Galeria do Nico e acenda todas as vitrines.', tipo:'galeria', alvo:10 },
   { id:'a39', icone:'🐣', nome:'Primeiro mascote', desc:'Choque o seu mascote de cristal abrindo o primeiro geodo na Bancada de Lapidação.', tipo:'mascote', alvo:1 },
@@ -1194,13 +1256,15 @@ const ACHIEVEMENTS = [
   { id:'a57', icone:'⚒️', nome:'Primeiro cinzel', desc:'Compre o Cinzel de Geodo na Loja.', tipo:'geodo', alvo:1 },
   { id:'a58', icone:'⚡', nome:'Primeiro golpe carregado', desc:'Acerte o seu primeiro golpe carregado — segure MINERAR até a barra dourada encher.', tipo:'carregado', alvo:1 },
   { id:'a59', icone:'💪', nome:'Primeiro punho', desc:'Compre o Punho de Aço na Loja.', tipo:'punho', alvo:1 },
-  { id:'a60', icone:'🌱', nome:'Primeira semente', desc:'Compre a sua primeira Semente de Cristal na Loja.', tipo:'semente', alvo:1 }
+  { id:'a60', icone:'🌱', nome:'Primeira semente', desc:'Compre a sua primeira Semente de Cristal na Loja.', tipo:'semente', alvo:1 },
+  { id:'a61', icone:'🔦', nome:'Primeira luz', desc:'Plante a sua primeira Lanterna no Vale — um farol aceso para sempre.', tipo:'lanterna', alvo:1 }
 ];
 
 /* Novidades: o que mudou em cada atualização, a mais nova primeiro.
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 156, data: '2026-12-11', titulo: 'Lanterna: plante um farol onde você minera', onde: 'Na Loja, na praça — compre a Lanterna (150 🪙, máx. 6 no estoque): toque no botão 🔦 do HUD para plantar um farol aos seus pés — ele fica aceso para sempre e marca o lugar nas regiões escuras; plante até 6, com 3 m entre elas; a 1ª lanterna completa a missão no Quadro (300 🪙 + 60 XP) e a Lenda do Vale agora pede 61 missões' },
   { ciclo: 155, data: '2026-12-11', titulo: 'Semente de Cristal: as rochas renascem mais rápido a cada nível', onde: 'Na Loja, na praça — compre a Semente de Cristal (5 níveis, 150 a 4500 🪙): cada nível tira 5 s do tempo para as rochas renascerem (45 s sem semente, 20 s no máximo); o vale se enche de novo enquanto você minera e o detector aponta a rocha que volta antes; o tempo de agora aparece no toast da compra e no Quadro; a Lenda do Vale agora pede 60 missões' },
   { ciclo: 154, data: '2026-12-11', titulo: 'Punho de Aço: o golpe carregado chega mais rápido a cada nível', onde: 'Na Loja, na praça — compre o Punho de Aço (5 níveis, 150 a 4500 🪙): cada nível tira 0,1 s do tempo para carregar o golpe (1,2 s sem punho, 0,7 s no máximo); a barra dourada enche mais rápido e o golpe carregado chega antes; o tempo de carga de agora aparece no toast da compra e no Quadro; a Lenda do Vale agora pede 59 missões' },
   { ciclo: 153, data: '2026-12-11', titulo: 'Golpe Carregado: segure MINERAR e o próximo golpe dá o dobro do dano', onde: 'Perto de uma rocha — segure MINERAR: a barra dourada sobre o botão enche em 1,2 s e o próximo golpe sai carregado (×2 de dano, ×4 com crítico, ×8 com crítico no ponto fraco); a carga só é consumida no golpe carregado; o 1º golpe carregado completa a missão no Quadro (300 🪙 + 60 XP) e a Lenda do Vale agora pede 58 missões' },
@@ -1330,6 +1394,8 @@ function freshState(){
     missoesResgatadas:{}, conquistas:{},
     geodos:0, // geodos fechados esperando abertura na Bancada (ciclo 118) — não ocupam espaço na mochila
     dinamites:0, // bastões de dinamite no estoque (ciclo 122) — compra na Loja, planta com o botão 🧨 do HUD
+    lanternas:0, // lanternas no estoque (ciclo 156) — compra na Loja, planta com o botão 🔦 do HUD
+    lanternasNoMundo:[], // faróis plantados no Vale (ciclo 156): lista de {x, z}, no máximo 6, acesos para sempre
     expedicao:null, // expedição com cota (ciclo 123): null = nenhuma; ativa = { mineral, cota, coletados, restante, ativa:true } — o relógio é do jogo, não real: fechar o jogo pausa a expedição, como o pavio da dinamite
     mascote:null, // mascote de cristal (ciclo 119): null = ainda não chocou; { mineral } = nasceu do 1º geodo aberto e fica para sempre
     galeria:{}, marcosGaleria:{}, // Galeria do Colecionador (ciclo 118): mineral→true doado; marcos de 3/6/10 já pagos
@@ -1349,7 +1415,7 @@ function freshState(){
     brilhantes:{}, // cristais brilhantes guardados (ciclo 124): mineral → qtd — NÃO ocupam espaço na mochila; vendem na barraca do Bento por 3× o valor do dia
     cristalario:null, // Cristalário (ciclo 124): null = vazio; { mineral, inseridoEm } = replicando em tempo real (ms desde a época) — a cópia cresce mesmo com o jogo fechado
     balcao:null, // Balcão do Bento (ciclo 125): null = vazio; { mineral, qtd, mult, proximoCliente } = listagem ativa — o relógio é do jogo, não real
-    stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, travadas:0, afinidades:0, bausAbertos:0, abaloQuebradas:0, veiosRarosCompletos:0, expedicoesCompletas:0, rochasReveladas:0, segredosQuebrados:0, guardioes:0, criticos:0, carregados:0, escuros:0, maiorCombo:0, maiorVenda:0, dropsSorte:0, geodosAbertos:0, dinamitesUsadas:0, expedicoesCotaCompletas:0, brilhantesColetados:0, copiasCristalario:0, balcaoVendidos:0, balcaoVendidosAlto:0, depositosVistos:0, porMineral:{} },
+    stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, travadas:0, afinidades:0, bausAbertos:0, abaloQuebradas:0, veiosRarosCompletos:0, expedicoesCompletas:0, rochasReveladas:0, segredosQuebrados:0, guardioes:0, criticos:0, carregados:0, escuros:0, maiorCombo:0, maiorVenda:0, dropsSorte:0, geodosAbertos:0, dinamitesUsadas:0, expedicoesCotaCompletas:0, brilhantesColetados:0, copiasCristalario:0, balcaoVendidos:0, balcaoVendidosAlto:0, depositosVistos:0, lanternasPlantadas:0, porMineral:{} },
     tutorialConcluido:false,
     som:true,
     config:{ qualidadeAuto:true, mostrarFps:false, ordemMochila:'raridade' }
@@ -1813,12 +1879,14 @@ function refreshHUD(){
   if (S.up.geodo >= 1) unlockAch('a57');
   if (S.up.punho >= 1) unlockAch('a59');
   if (S.up.semente >= 1) unlockAch('a60');
+  if ((S.stats.lanternasPlantadas||0) >= 1) unlockAch('a61'); // a conquista da 1ª lanterna (ciclo 156), no mesmo desenho da a40
   $('misbdg').style.display = anyMission ? 'flex' : 'none';
   const sesEm = sessaoAtualEm();
   const chaveSessaoEm = sesEm.moedas + '|' + (sesEm.moedas > 0 ? '1' : '0');
   if (chaveSessaoEm !== ultimoChipSessaoEm){ ultimoChipSessaoEm = chaveSessaoEm; $('sessioncoins').textContent = '+' + formatarNumero(sesEm.moedas); $('sessionchip').style.display = sesEm.moedas > 0 ? 'flex' : 'none'; }
   const sorteEm = sorteTotalEm(); const chaveSorteEm = sorteEm + '|' + (sorteEm > 0? '1': '0'); if (chaveSorteEm!== ultimoChipSorteEm){ ultimoChipSorteEm = chaveSorteEm; $('luckval').textContent = '+' + sorteEm; $('luckchip').style.display = sorteEm > 0? 'flex': 'none';}
   atualizarBotaoDinamiteEm(); // o botão 🧨 do HUD acompanha o estoque a cada refresh
+  atualizarBotaoLanternaEm(); // o botão 🔦 do HUD acompanha o estoque a cada refresh (ciclo 156)
   updateObjective();
 }
 function gainXP(n){
@@ -1877,6 +1945,7 @@ function missionProgress(m){
   if (m.tipo==='pontofraco') return S.stats.pontoFraco||0;
   if (m.tipo==='carregado') return S.stats.carregados||0;
   if (m.tipo==='dinamite') return S.stats.dinamitesUsadas||0;
+  if (m.tipo==='lanterna') return S.stats.lanternasPlantadas||0; // lanterna (ciclo 156): a missão m62 lê o contador de lanternas plantadas, como a m41 lê dinamitesUsadas
   if (m.tipo==='expedicaoCota') return S.stats.expedicoesCotaCompletas||0;
   if (m.tipo==='brilhante') return S.stats.brilhantesColetados||0; // cristal brilhante (ciclo 124): a missão m43 lê o contador de brilhantes coletados, como a m42 lê expedicoesCotaCompletas
   if (m.tipo==='balcaoAlto') return S.stats.balcaoVendidosAlto||0; // preço perfeito (ciclo 125): a missão m44 lê o contador de vendas a 1,3× ou mais
@@ -5439,6 +5508,7 @@ function spawnDeposits(){
       if (Math.hypot(x-LAGOA.x, z-LAGOA.z) < 8) continue; // nada nasce dentro da lagoa (ciclo 99)
       if (Math.hypot(x, z-26) < 6) continue;
       if (used.some(u => Math.hypot(u[0]-x, u[1]-z) < 6)) continue;
+      if ((S.lanternasNoMundo || []).some(l => l && Math.hypot(l.x-x, l.z-z) < LANTERNA_EM.distanciaMin)) continue; // nem em cima de uma lanterna plantada (ciclo 156)
       used.push([x,z]); return [x,z];
     }
     return null;
@@ -5868,6 +5938,7 @@ function lugarLivreEvento(x, z){
   for (const b of BAUS) if (Math.hypot(x - b.x, z - b.z) < 4) return false;
   for (const n of NPCS) if (Math.hypot(x - n.x, z - n.z) < 4) return false;
   for (const d of deposits) if (d.alive && Math.hypot(x - d.x, z - d.z) < 3.5) return false;
+  for (const l of (S.lanternasNoMundo || [])) if (l && Math.hypot(x - l.x, z - l.z) < LANTERNA_EM.distanciaMin) return false; // rocha de evento nunca nasce a menos de 3 m de uma lanterna plantada (ciclo 156)
   return true;
 }
 function acharLugarEvento(){
@@ -6423,6 +6494,66 @@ function explodirDinamite(){
   else toast('💥 A dinamite explodiu no vazio — as rochas por perto aguentaram. Quebre o resto à picareta!');
   atualizarBotaoDinamiteEm();
   updateTargetPanel();
+}
+/* ---------------- Lanterna (ciclo 156) ----------------
+   O farol plantado é um grupo por lanterna (no máximo 6): poste baixo,
+   lâmpada dourada emissiva (MeshBasicMaterial — brilha no escuro) e um
+   disco de brilho no chão. NENHUMA PointLight nova: o jogo continua com
+   as 6 que já tem. restaurarLanternas() reconstrói todos os faróis a
+   partir do save (boot e importação) — é idempotente: tira os grupos
+   antigos da cena antes de recriar. */
+let lanternasGruposEm = [];
+function atualizarBotaoLanternaEm(){
+  const b = $('btn-lanterna'); if (!b) return;
+  const n = (typeof S.lanternas === 'number' && S.lanternas > 0) ? Math.floor(S.lanternas) : 0;
+  b.disabled = n <= 0;
+  b.style.opacity = b.disabled ? .45 : 1;
+  const q = $('lanterna-qtd'); if (q) q.textContent = '×' + n;
+}
+function criarFarolLanternaEm(x, z){
+  const g = new THREE.Group();
+  const poste = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.07, 0.09, 0.9, 8),
+    new THREE.MeshStandardMaterial({ color:0x6b4a2f, roughness:.85 })
+  );
+  poste.position.y = 0.45;
+  g.add(poste);
+  const lampada = new THREE.Mesh(
+    new THREE.SphereGeometry(0.18, 12, 10),
+    new THREE.MeshBasicMaterial({ color:0xffd34d })
+  );
+  lampada.position.y = 1.0;
+  g.add(lampada);
+  const disco = new THREE.Mesh(
+    new THREE.CircleGeometry(1.6, 24),
+    new THREE.MeshBasicMaterial({ color:0xffd34d, transparent:true, opacity:0.18, depthWrite:false })
+  );
+  disco.rotation.x = -Math.PI / 2;
+  disco.position.y = 0.03;
+  g.add(disco);
+  g.position.set(x, 0, z);
+  scene.add(g);
+  return g;
+}
+function plantarLanterna(){
+  const x = player.position.x, z = player.position.z;
+  const c = consumirLanternaEm(S, x, z);
+  if (!c.ok){ toast(c.motivo); return false; }
+  lanternasGruposEm.push(criarFarolLanternaEm(x, z));
+  tone(784, .16, 'sine', .12); // duas notas suaves: a lanterna acende
+  tone(1047, .22, 'sine', .12, .09);
+  toast('🔦 Lanterna plantada — este canto do Vale agora tem luz.');
+  unlockAch('a61'); // a conquista da 1ª lanterna destrava no plantio (o consumo já contou em S.stats.lanternasPlantadas)
+  atualizarBotaoLanternaEm();
+  refreshHUD();
+  saveAuto();
+  return true;
+}
+function restaurarLanternas(){
+  for (const g of lanternasGruposEm) scene.remove(g);
+  lanternasGruposEm = [];
+  for (const l of (S.lanternasNoMundo || [])) lanternasGruposEm.push(criarFarolLanternaEm(l.x, l.z));
+  atualizarBotaoLanternaEm();
 }
 /* ---------------- Expedições com cota (ciclo 123) ----------------
    A encomenda do Bento: uma missão com fim — cota de mineral, tempo e
@@ -7442,11 +7573,22 @@ function renderShop(b){
        '<br/>Plante perto de uma rocha com o botão 🧨 do HUD: o pavio queima 1,5 s e a explosão quebra (ou morde) tudo num raio de 4 m. O Guardião Ancestral não sente nada e a trava da picareta continua valendo.</div>';
   h += '<button class="buybtn" data-comprar-dinamite ' + ((affordD && !dinCheia) ? '' : 'disabled') + '>Comprar por 🪙 ' + DINAMITE_EM.preco + (dinCheia ? ' (estoque cheio)' : affordD ? '' : ' (moedas insuficientes)') + '</button>';
   h += '</div>';
+  // Lanterna (ciclo 156): consumível, sem nível — a linha mostra a etiqueta ×N/6 do estoque
+  const nlan = (typeof S.lanternas === 'number' && S.lanternas > 0) ? Math.floor(S.lanternas) : 0;
+  const lanCheia = nlan >= LANTERNA_EM.maximo;
+  const affordL = S.moedas >= LANTERNA_EM.preco;
+  h += '<div class="shopitem loja' + (lanCheia ? ' maximo' : '') + '"><div class="shead"><span class="sic">🔦</span>' +
+       '<span class="snm">Lanterna</span><span style="font-weight:800;color:var(--amber)">×' + nlan + '/' + LANTERNA_EM.maximo + '</span></div>' +
+       '<div class="sdesc">Um farol que fica aceso para sempre e marca o lugar — plante com o botão 🔦 do HUD. Até 6 no Vale, com 3 m entre elas.</div>';
+  h += '<button class="buybtn" data-comprar-lanterna ' + ((affordL && !lanCheia) ? '' : 'disabled') + '>' + (lanCheia ? 'MÁXIMO' : 'Comprar por ' + LANTERNA_EM.preco + ' 🪙' + (affordL ? '' : ' (moedas insuficientes)')) + '</button>';
+  h += '</div>';
   b.innerHTML = h;
   b.querySelectorAll('[data-buy]').forEach(btn => btn.onclick = () => buyUpgrade(btn.dataset.buy));
   b.querySelectorAll('[data-comprar-dinamite]').forEach(btn => btn.onclick = () => comprarDinamiteLojaEm());
+  b.querySelectorAll('[data-comprar-lanterna]').forEach(btn => btn.onclick = () => comprarLanternaLojaEm());
 }
 function comprarDinamiteLojaEm(){ const c = comprarDinamiteEm(S); if (!c.ok){ toast(c.motivo); sndDeny(); return; } sndBuy(); toast('🧨 Dinamite comprada! Você tem ' + S.dinamites + ' (máx. ' + DINAMITE_EM.maximo + ').', true); refreshHUD(); renderPanel(); saveAuto(); }
+function comprarLanternaLojaEm(){ const c = comprarLanternaEm(S); if (!c.ok){ toast(c.motivo); sndDeny(); return; } sndBuy(); toast('🔦 Lanterna comprada! Você tem ' + S.lanternas + ' (máx. ' + LANTERNA_EM.maximo + ').', true); refreshHUD(); renderPanel(); saveAuto(); }
 function buyUpgrade(key){
   if (key === 'picareta'){ toast('Picaretas se fabricam na Bancada de Lapidação 💎 — a Loja não vende mais picaretas.'); sndDeny(); return; }
   const u = UPGRADES[key], lvl = S.up[key];
@@ -8405,7 +8547,8 @@ const ESTATISTICAS_DETALHES = [
   { campo:'bonusMira', icone:'🎯', rotulo:'Mira de Cristal' },
   { campo:'bonusGeodo', icone:'⚒️', rotulo:'Cinzel de Geodo' },
   { campo:'tempoCarga', icone:'💪', rotulo:'Punho de Aço' },
-  { campo:'tempoRespawn', icone:'🌱', rotulo:'Semente de Cristal' }
+  { campo:'tempoRespawn', icone:'🌱', rotulo:'Semente de Cristal' },
+  { campo:'lanternasPlantadas', icone:'🔦', rotulo:'Lanternas plantadas' }
 ];
 const SESSAO_LINHAS = [ { campo:'coletados', icone:'💎', rotulo:'Fragmentos coletados' }, { campo:'vendidos', icone:'🪙', rotulo:'Minerais vendidos' }, { campo:'rochas', icone:'⛏️', rotulo:'Rochas quebradas' }, { campo:'xp', icone:'⭐', rotulo:'XP ganho' } ];
 // Inteiro com separador de milhar pt-BR ("1.234.567"). Não-inteiro,
@@ -8610,7 +8753,7 @@ function renderMenu(b){
     '<p>🎓 <b>Novo por aqui?</b> O tutorial guia os primeiros passos. 🎁 Baús escondidos guardam tesouros — procure entre as pedras. 🗣️ Os moradores do Vale têm missões — fale com eles! 💎 Complete coleções no catálogo para ganhar prêmios. 🌋 Eventos agitam o vale — chuva, abalos, veios raros e sinais misteriosos!</p>' +
     '<p>💧 Quando a chuva passa, ela revela uma rocha rara — o detector aponta o caminho!</p>' +
     '<p>✨ Cristal Brilhante: um em cada cem fragmentos nasce brilhando em dourado — colete e venda na barraca do Bento por 3× o valor do mineral (com o dobro da alta do dia por cima)! 💎 Cristalário: na praça, no canto sudoeste — insira 1 fragmento e ele se replica sozinho, mesmo com o jogo fechado (Quartzo 10 min, Vazio 90 min); colha a cópia e o ciclo recomeça com o mesmo mineral, ou retire a semente quando quiser trocar.</p>' +
-    '<p>🏷️ <b>Preço Perfeito</b>: na barraca do Bento, ponha fragmentos no balcão com o preço que você escolher (0,5× a 2× o valor base) — os clientes da praça passam e compram se acharem justo; 1,3× é o ponto doce: mais moedas por fragmento, sem pressa; preço alto demais espanta, baixo demais vende rápido e barato. A venda no balcão não paga XP nem os +10% da barraca.</p> 🧑 <b>Minerador remodelado</b>: o minerador agora tem rosto (olhos e boca), ombreiras de couro, peitoral, joelheiras, braçadeiras e a picareta com um cristal cravado na lâmina; as poses, o equipamento e a mochila continuam iguais!</p> 💥 <b>As rachaduras brilham</b> — quando a rocha racha, as marcas brilham na cor do mineral: 1 rachadura com brilho fraco, 3 com brilho forte quando falta pouco para quebrar; dá para ver de longe o quanto falta para a rocha cair! 🍀 <b>Amuleto da Sorte</b>: compre na <b>Loja</b> — um cristal da sorte no peito, +2% de sorte por nível (até +26%): mais golpes críticos, mais drops raros e eventos raros mais frequentes; o pingente muda de cor por nível e a sorte total aparece no chip 🍀 do HUD e no Quadro! ⚖️ <b>Balança de Ouro</b>: compre na <b>Loja</b> — cada nível soma +5% no valor da venda na barraca do Bento (até +25%): a balança dourada aparece no balcão dele e o bônus aparece no painel de venda e no Quadro! 🔍 <b>Lupa de Lapidação</b>: compre na <b>Loja</b> — cada nível soma +5% de chance de refinar a qualidade da picareta um degrau ao concluir a lapidação na Bancada (até +25%; Comum vira Boa, Boa vira Perfeita, e o racho nunca refina); a lupa dourada aparece sobre a Bancada e o bônus aparece no painel dela e no Quadro! 🧺 <b>Saco de Amostras</b>: compre na <b>Loja</b> — cada nível soma +10% de chance de +1 fragmento a cada rocha quebrada (até +50%); o saco de couro aparece no cinto do minerador e o bônus aparece no toast da quebra e no Quadro! 🎯 <b>Mira de Cristal</b>: compre na <b>Loja</b> — cada nível alarga em 4° o setor do ponto fraco da rocha (até +20°): o octaedro dourado cresce junto e o golpe no lado fraco dá o dobro do dano (×4 com crítico)! ⚒️ <b>Cinzel de Geodo</b>: compre na <b>Loja</b> — cada nível soma +2 p.p. na chance de um geodo fechado cair na quebra (até +10 p.p.): o Quartzo vai de 6% a 16% e o Vazio de 20% a 30%! ⚡ <b>Golpe Carregado</b>: segure MINERAR — a barra dourada sobre o botão enche em 1,2 s e o próximo golpe sai carregado, com o dobro do dano (×4 com crítico, ×8 com crítico no ponto fraco)! 💪 Punho de Aço: compre na Loja — cada nível tira 0,1 s do tempo para carregar o golpe (até 0,7 s): a barra dourada enche mais rápido e o golpe carregado chega antes! 🌱 <b>Semente de Cristal</b>: compre na <b>Loja</b> — cada nível tira 5 s do tempo para as rochas renascerem (45 s sem semente, 20 s no máximo): o vale se enche de novo enquanto você minera! 🛒 A <b>Loja</b> tem níveis novos no topo: Mochila Nv. 15 (360 espaços), Detector Nv. 14 — o Infinito, que mostra o 10º depósito mais próximo no painel —, Capacete Nv. 13 (luz de 78u), Botas Nv. 14 (×3,50), Luvas Nv. 14 (golpes 70% mais rápidos), Ímã Nv. 14 (33u), Amuleto Nv. 13 (+26% de sorte) e Broca Nv. 12 (dano ×11 em rochas endurecidas); os topos novos são dourados no boneco!' +
+    '<p>🏷️ <b>Preço Perfeito</b>: na barraca do Bento, ponha fragmentos no balcão com o preço que você escolher (0,5× a 2× o valor base) — os clientes da praça passam e compram se acharem justo; 1,3× é o ponto doce: mais moedas por fragmento, sem pressa; preço alto demais espanta, baixo demais vende rápido e barato. A venda no balcão não paga XP nem os +10% da barraca.</p> 🧑 <b>Minerador remodelado</b>: o minerador agora tem rosto (olhos e boca), ombreiras de couro, peitoral, joelheiras, braçadeiras e a picareta com um cristal cravado na lâmina; as poses, o equipamento e a mochila continuam iguais!</p> 💥 <b>As rachaduras brilham</b> — quando a rocha racha, as marcas brilham na cor do mineral: 1 rachadura com brilho fraco, 3 com brilho forte quando falta pouco para quebrar; dá para ver de longe o quanto falta para a rocha cair! 🍀 <b>Amuleto da Sorte</b>: compre na <b>Loja</b> — um cristal da sorte no peito, +2% de sorte por nível (até +26%): mais golpes críticos, mais drops raros e eventos raros mais frequentes; o pingente muda de cor por nível e a sorte total aparece no chip 🍀 do HUD e no Quadro! ⚖️ <b>Balança de Ouro</b>: compre na <b>Loja</b> — cada nível soma +5% no valor da venda na barraca do Bento (até +25%): a balança dourada aparece no balcão dele e o bônus aparece no painel de venda e no Quadro! 🔍 <b>Lupa de Lapidação</b>: compre na <b>Loja</b> — cada nível soma +5% de chance de refinar a qualidade da picareta um degrau ao concluir a lapidação na Bancada (até +25%; Comum vira Boa, Boa vira Perfeita, e o racho nunca refina); a lupa dourada aparece sobre a Bancada e o bônus aparece no painel dela e no Quadro! 🧺 <b>Saco de Amostras</b>: compre na <b>Loja</b> — cada nível soma +10% de chance de +1 fragmento a cada rocha quebrada (até +50%); o saco de couro aparece no cinto do minerador e o bônus aparece no toast da quebra e no Quadro! 🎯 <b>Mira de Cristal</b>: compre na <b>Loja</b> — cada nível alarga em 4° o setor do ponto fraco da rocha (até +20°): o octaedro dourado cresce junto e o golpe no lado fraco dá o dobro do dano (×4 com crítico)! ⚒️ <b>Cinzel de Geodo</b>: compre na <b>Loja</b> — cada nível soma +2 p.p. na chance de um geodo fechado cair na quebra (até +10 p.p.): o Quartzo vai de 6% a 16% e o Vazio de 20% a 30%! ⚡ <b>Golpe Carregado</b>: segure MINERAR — a barra dourada sobre o botão enche em 1,2 s e o próximo golpe sai carregado, com o dobro do dano (×4 com crítico, ×8 com crítico no ponto fraco)! 💪 Punho de Aço: compre na Loja — cada nível tira 0,1 s do tempo para carregar o golpe (até 0,7 s): a barra dourada enche mais rápido e o golpe carregado chega antes! 🌱 <b>Semente de Cristal</b>: compre na <b>Loja</b> — cada nível tira 5 s do tempo para as rochas renascerem (45 s sem semente, 20 s no máximo): o vale se enche de novo enquanto você minera! 🔦 <b>Lanterna</b>: compre na <b>Loja</b> — um farol que fica aceso para sempre e marca o lugar: toque no botão 🔦 do HUD para plantar um aos seus pés (até 6 no Vale, com 3 m entre elas) e encontre o caminho de volta nas regiões escuras! 🛒 A <b>Loja</b> tem níveis novos no topo: Mochila Nv. 15 (360 espaços), Detector Nv. 14 — o Infinito, que mostra o 10º depósito mais próximo no painel —, Capacete Nv. 13 (luz de 78u), Botas Nv. 14 (×3,50), Luvas Nv. 14 (golpes 70% mais rápidos), Ímã Nv. 14 (33u), Amuleto Nv. 13 (+26% de sorte) e Broca Nv. 12 (dano ×11 em rochas endurecidas); os topos novos são dourados no boneco!' +
     '<div class="secttl">📊 Estatísticas</div>' +
     '<p>🪨 Rochas quebradas: <b>' + S.stats.rochas + '</b> · 💎 Fragmentos coletados: <b>' + S.stats.coletados + '</b> · 🪙 Moedas ganhas vendendo: <b>' + S.stats.vendidoMoedas + '</b></p>' +
     '<p>🌋 Rochas de abalo quebradas: <b>' + (S.stats.abaloQuebradas||0) + '</b> · 🌟 Veios raros completos: <b>' + (S.stats.veiosRarosCompletos||0) + '</b> · 🗺️ Expedições completas: <b>' + (S.stats.expedicoesCompletas||0) + '</b></p>' +
@@ -8727,6 +8870,11 @@ function applyLoadedState(e){
   S.geodos = (typeof e.geodos === 'number' && isFinite(e.geodos) && e.geodos > 0) ? Math.floor(e.geodos) : 0;
   // dinamites (ciclo 122): save antigo sem o campo nasce com 0 bastões; valor inválido volta a 0
   S.dinamites = (typeof e.dinamites === 'number' && isFinite(e.dinamites) && e.dinamites > 0) ? Math.floor(e.dinamites) : 0;
+  // lanternas (ciclo 156): save antigo sem os campos nasce com 0 no estoque e nenhum farol no Vale; a lista plantada é higienizada (só {x, z} finitos, sem duplicata a menos de 3 m, no máximo 6) e os faróis são reconstruídos na cena. Quem já plantou encontra a missão m62 concluída (missionProgress lê S.stats.lanternasPlantadas, como o mascote) e a conquista a61 marcada, sem toast no carregamento
+  S.lanternas = (typeof e.lanternas === 'number' && isFinite(e.lanternas) && e.lanternas > 0) ? Math.floor(e.lanternas) : 0;
+  S.lanternasNoMundo = migrarLanternasEm(e.lanternasNoMundo);
+  if ((S.stats.lanternasPlantadas||0) >= 1) S.conquistas.a61 = true;
+  restaurarLanternas();
   S.expedicao = validarExpedicaoEm(e.expedicao); // expedição com cota (ciclo 123): save antigo sem o campo nasce sem expedição; valor inválido é apagado sem perder o resto
   // mascote de cristal (ciclo 119): save antigo sem o campo continua válido, SEM mascote; save com mascote restaura o mineral dele (mineral desconhecido de save editado volta a null, sem lançar). Quem já tem o mascote já chocou: a conquista a39 nasce marcada, sem toast no carregamento — e a missão m40 já nasce concluída porque missionProgress lê S.mascote direto
   S.mascote = (e.mascote && typeof e.mascote === 'object' && !Array.isArray(e.mascote) && MINERALS[e.mascote.mineral]) ? { mineral: e.mascote.mineral } : null;
@@ -8891,6 +9039,7 @@ function setupInput(){
     toast(detectorOn ? '📡 Detector ligado — siga o apito!' : '📡 Detector desligado');
   });
   $('btn-dinamite').addEventListener('click', () => { audio(); plantarDinamite(); });
+  $('btn-lanterna').addEventListener('click', () => { audio(); plantarLanterna(); });
   $('btnbag').addEventListener('click', () => openPanel('bag'));
   $('btnmissions').addEventListener('click', () => openPanel('missions'));
   $('btnmenu').addEventListener('click', () => openPanel('menu'));
