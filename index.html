@@ -703,6 +703,7 @@ const UPGRADES = {
     desc: l=>'Um ímã de coleta — os fragmentos em repouso deslizam até você sem precisar andar por cima deles. No Nv. 5, o ímã alcança 15 m. No Nv. 6, alcança 17 m. No Nv. 7, alcança 19 m. No Nv. 8, alcança 21 m. No Nv. 9, alcança 23 m. No Nv. 10, alcança 25 m. No Nv. 11, alcança 27 m. No Nv. 12, alcança 29 m. No Nv. 13, alcança 31 m. No Nv. 14, alcança 33 m.',
     custos:[150,400,1000,2200,4500,9000,18000,36000,72000,144000,288000,576000,1152000,2304000] },
   amuleto: { nome:'Amuleto da Sorte', icone:'🍀', max:13, efeito:['Sem amuleto','Sorte +2%','Sorte +4%','Sorte +6%','Sorte +8%','Sorte +10%','Sorte +12%','Sorte +14%','Sorte +16%','Sorte +18%','Sorte +20%','Sorte +22%','Sorte +24%','Sorte +26%'], desc:l=>'Um cristal da sorte no peito — cada nível soma +2% de sorte: mais golpes críticos, mais drops raros e eventos raros mais frequentes.', custos:[150,400,1000,2200,4500,9000,18000,36000,72000,144000,288000,576000,1152000]},
+  balanca: { nome:'Balança de Ouro', icone:'⚖️', max:5, efeito:['Sem balança','Venda +5%','Venda +10%','Venda +15%','Venda +20%','Venda +25%'], desc:l=>'Uma balança dourada no balcão do Bento — cada nível soma +5% no valor da venda na barraca (em cima dos +10% e do dobro da alta do dia), até +25% no máximo.', custos:[150,400,1000,2200,4500] },
   broca: { nome:'Broca de Perfuração', icone:'🌀', max:12,
     efeito:['Sem broca','Perfura rochas secretas','Perfura + dano dobrado em rochas duras','Perfura + dano ×2,5 em rochas endurecidas','Perfura + dano ×3 em rochas endurecidas','Perfura + dano ×4 em rochas endurecidas','Perfura + dano ×5 em rochas endurecidas','Perfura + dano ×6 em rochas endurecidas','Perfura + dano ×7 em rochas endurecidas','Perfura + dano ×8 em rochas endurecidas','Perfura + dano ×9 em rochas endurecidas','Perfura + dano ×10 em rochas endurecidas','Perfura + dano ×11 em rochas endurecidas'],
     desc:l=>'Nível 1 libera os Cristais do Vazio da câmara secreta. Nível 2 dobra seu dano em rochas com 200+ de resistência. Nível 3 fura as rochas endurecidas: dano ×2,5 nelas. Nível 4 fura mais fundo: dano ×3 nas endurecidas. Nível 5 fura até o fundo: dano ×4 nas endurecidas. Nível 6 fura até o núcleo: dano ×5 nas endurecidas. Nível 7 fura até a alma: dano ×6 nas endurecidas. Nível 8 fura até o centro: dano ×7 nas endurecidas. Nível 9 fura até o núcleo do núcleo: dano ×8 nas endurecidas. Nível 10 fura até o âmago: dano ×9 nas endurecidas. Nível 11 fura até o cerne: dano ×10 nas endurecidas. Nível 12 fura até o coração da rocha: dano ×11 nas endurecidas.',
@@ -777,7 +778,7 @@ const MISSIONS = [
   { id:'m33', nome:'Em ritmo de picareta', desc:'Acerte 20 golpes seguidos sem parar 6 s — o combo some se você ficar sem golpear.', meta:20, tipo:'combo', recompensa:{moedas:350, xp:60} },
   { id:'m34', nome:'Ferramenta do vazio', desc:'Lapide a Picareta do Vazio (Nv. 10) na Bancada de Lapidação — a última picareta do Vale.', meta:10, tipo:'picareta', recompensa:{moedas:800, xp:150} },
   { id:'m35', nome:'Rocha revelada', desc:'Quebre 3 rochas reveladas pela chuva', meta:3, tipo:'revelado', recompensa:{moedas:350, xp:60} },
-  { id:'m36', nome:'Lenda do Vale', desc:'Complete as 51 missões do Quadro de Missões — o feito final do Vale.', meta:51, tipo:'missoes', recompensa:{moedas:1500, xp:300} },
+  { id:'m36', nome:'Lenda do Vale', desc:'Complete as 52 missões do Quadro de Missões — o feito final do Vale.', meta:52, tipo:'missoes', recompensa:{moedas:1500, xp:300} },
   { id:'m37', nome:'No ponto fraco', desc:'Acerte 25 golpes no ponto fraco da rocha — o brilho dourado na lateral dela marca o lado fraco; contorne a rocha e mine por ali.', meta:25, tipo:'pontofraco', recompensa:{moedas:400, xp:80} },
   { id:'m38', nome:'Despertar o Guardião', desc:'Derrote o Guardião Ancestral na Mina Ancestral — ele dorme até o primeiro golpe e se regenera enquanto você não bate; o ponto fraco dourado é o que mantém o seu dano acima da regeneração dele.', meta:1, tipo:'guardiao', mineral:'ancestral', recompensa:{moedas:500, xp:100} },
   { id:'m39', nome:'Colecionador do Vale', desc:'Doe 5 minerais diferentes para a Galeria do Nico, na praça — cada doação acende uma vitrine para sempre.', meta:5, tipo:'galeria', recompensa:{moedas:500, xp:100} },
@@ -793,7 +794,8 @@ const MISSIONS = [
   { id:'m49', nome:'Cartógrafo do Vale', desc:'Veja 9 depósitos de uma só vez no painel do Detector — só o Detector Absoluto (Nv. 13) enxerga tão longe.', meta:9, tipo:'depositos', recompensa:{moedas:800, xp:150} },
   { id:'m50', nome:'Guardião do Abismo', desc:'Derrote o Guardião do Abismo no Abismo Cristalino — ele dorme até o primeiro golpe e se regenera enquanto você não bate; o ponto fraco dourado é o que mantém o seu dano acima da regeneração dele.', meta:1, tipo:'guardiao', mineral:'abismo', recompensa:{moedas:600, xp:120} },
   { id:'m51', nome:'Quarteto de Guardiões', desc:'Derrote os 4 chefes do Vale — o Guardião Ancestral na Mina Ancestral, o Golem de Gelo na Caverna Congelada, a Sentinela de Magma na Mina Vulcânica e o Guardião do Abismo no Abismo Cristalino.', meta:4, tipo:'quarteto', recompensa:{moedas:1200, xp:250} },
-  { id:'m52', nome:'Cartógrafo dos Dez', desc:'Veja 10 depósitos de uma só vez no painel do Detector — só o Detector Infinito (Nv. 14) enxerga tão longe.', meta:10, tipo:'depositos', recompensa:{moedas:900, xp:175} }
+  { id:'m52', nome:'Cartógrafo dos Dez', desc:'Veja 10 depósitos de uma só vez no painel do Detector — só o Detector Infinito (Nv. 14) enxerga tão longe.', meta:10, tipo:'depositos', recompensa:{moedas:900, xp:175} },
+  { id:'m53', nome:'Primeira balança', desc:'Compre a Balança de Ouro na Loja — pesar os minerais paga mais.', meta:1, tipo:'balanca', recompensa:{moedas:300, xp:60} }
 ];
 /* Metas diárias: todo dia o jogo sorteia 3 desafios desta tabela (sorteio
    determinístico pela data — ver sortearMetasDiarias) e eles aparecem no
@@ -1146,7 +1148,7 @@ const ACHIEVEMENTS = [
   { id:'a33', icone:'💡', nome:'Luz nas profundezas', desc:'Quebre uma rocha no escuro de uma região.', tipo:'escuro', alvo:1 },
   { id:'a34', icone:'🔥', nome:'Em ritmo!', desc:'Acerte 10 golpes seguidos sem parar — o combo está no ar.', tipo:'combo', alvo:10 },
   { id:'a35', icone:'💧', nome:'Tesouro da chuva', desc:'Quebre uma rocha revelada pela chuva.', tipo:'revelado', alvo:1 },
-  { id:'a36', icone:'👑', nome:'Lenda do Vale', desc:'Complete as 51 missões do Quadro de Missões.', tipo:'missoes', alvo:51 },
+  { id:'a36', icone:'👑', nome:'Lenda do Vale', desc:'Complete as 52 missões do Quadro de Missões.', tipo:'missoes', alvo:52 },
   { id:'a37', icone:'🗿', nome:'Caçador de guardiões', desc:'Derrote o Guardião Ancestral na Mina Ancestral.', tipo:'guardiao', mineral:'ancestral', alvo:1 },
   { id:'a38', icone:'🏛️', nome:'Galeria completa', desc:'Doe os 10 minerais para a Galeria do Nico e acenda todas as vitrines.', tipo:'galeria', alvo:10 },
   { id:'a39', icone:'🐣', nome:'Primeiro mascote', desc:'Choque o seu mascote de cristal abrindo o primeiro geodo na Bancada de Lapidação.', tipo:'mascote', alvo:1 },
@@ -1161,13 +1163,15 @@ const ACHIEVEMENTS = [
   { id:'a48', icone:'🗺️', nome:'Cartógrafo do Vale', desc:'Veja 9 depósitos de uma só vez no painel do Detector.', tipo:'depositos', alvo:9 },
   { id:'a49', icone:'🌑', nome:'Guardião do Abismo derrubado', desc:'Derrote o Guardião do Abismo no Abismo Cristalino.', tipo:'guardiao', mineral:'abismo', alvo:1 },
   { id:'a50', icone:'🛡️', nome:'Quarteto de Guardiões', desc:'Derrote os 4 chefes do Vale — o Guardião Ancestral, o Golem de Gelo, a Sentinela de Magma e o Guardião do Abismo.', tipo:'quarteto', alvo:4 },
-  { id:'a51', icone:'🔭', nome:'Cartógrafo dos Dez', desc:'Veja 10 depósitos de uma só vez no painel do Detector.', tipo:'depositos', alvo:10 }
+  { id:'a51', icone:'🔭', nome:'Cartógrafo dos Dez', desc:'Veja 10 depósitos de uma só vez no painel do Detector.', tipo:'depositos', alvo:10 },
+  { id:'a52', icone:'⚖️', nome:'Primeira balança', desc:'Compre a Balança de Ouro na Loja.', tipo:'balanca', alvo:1 }
 ];
 
 /* Novidades: o que mudou em cada atualização, a mais nova primeiro.
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 147, data: '2026-12-11', titulo: 'Balança de Ouro: pese os minerais e ganhe +5% por nível na venda', onde: 'Na Loja, na praça — compre a Balança de Ouro (5 níveis, 150 a 4500 🪙): cada nível soma +5% no valor da venda na barraca do Bento, até +25% no máximo; a balança dourada aparece no balcão do Bento e o bônus aparece no painel de venda e no Quadro; a Lenda do Vale agora pede 52 missões' },
   { ciclo: 146, data: '2026-12-11', titulo: 'Cartógrafo dos Dez: veja 10 depósitos de uma vez e ganhe a missão do Detector Infinito', onde: 'No Quadro de Missões — a missão Cartógrafo dos Dez pede 10 depósitos de uma só vez no painel do Detector (só com o Detector Infinito, Nv. 14); ver os 10 paga 900 🪙 e 175 XP na missão e desbloqueia a conquista Cartógrafo dos Dez; a Lenda do Vale agora pede 51 missões' },
   { ciclo: 145, data: '2026-12-11', titulo: 'Mais coisa na Loja, 11ª onda: 8 níveis novos no topo — o Detector Infinito vê o 10º depósito', onde: 'Na Loja, na praça — Mochila Nv. 15 (360 espaços), Detector Nv. 14 Infinito (390u de alcance, mostra o 10º depósito mais próximo), Capacete Nv. 13 (luz de 78u), Botas Nv. 14 (×3,50), Luvas Nv. 14 (golpes 70% mais rápidos), Ímã Nv. 14 (33u), Amuleto Nv. 13 (+26% de sorte, crítico até 51%) e Broca Nv. 12 (dano ×11 em rochas endurecidas); os topos novos são dourados no boneco!' },
   { ciclo: 144, data: '2026-12-11', titulo: 'Quarteto de Guardiões: derrote os 4 chefes do Vale e ganhe a missão final dos guardiões', onde: 'No Quadro de Missões — a missão Quarteto de Guardiões pede os 4 chefes: o Guardião Ancestral na Mina Ancestral (58, 67), o Golem de Gelo na Caverna Congelada (-68, -46), a Sentinela de Magma na Mina Vulcânica (80.5, 30) e o Guardião do Abismo no Abismo Cristalino (-22.5, 70.5); derrotar os 4 paga 1.200 🪙 e 250 XP na missão e desbloqueia a conquista Quarteto de Guardiões; a Lenda do Vale agora pede 50 missões' },
@@ -1284,7 +1288,7 @@ function freshState(){
   return {
     moedas:0, xp:0, nivel:1,
     inv:{}, descoberto:{}, descobertoEm:{}, colecoes:{},
-    up:{ picareta:0, mochila:0, detector:0, capacete:0, botas:0, luvas:0, ima:0, amuleto:0, broca:0 },
+    up:{ picareta:0, mochila:0, detector:0, capacete:0, botas:0, luvas:0, ima:0, amuleto:0, balanca:0, broca:0 },
     missoesResgatadas:{}, conquistas:{},
     geodos:0, // geodos fechados esperando abertura na Bancada (ciclo 118) — não ocupam espaço na mochila
     dinamites:0, // bastões de dinamite no estoque (ciclo 122) — compra na Loja, planta com o botão 🧨 do HUD
@@ -1752,6 +1756,7 @@ function refreshHUD(){
   if (quartetoDerrotadosEm() >= 4) unlockAch('a50');
   if ((S.stats.depositosVistos||0) >= 9) unlockAch('a48'); // a conquista do Cartógrafo do Vale (ciclo 142), no mesmo desenho da a36/a47
   if ((S.stats.depositosVistos||0) >= 10) unlockAch('a51'); // a conquista do Cartógrafo dos Dez (ciclo 146), no mesmo desenho da a48
+  if (S.up.balanca >= 1) unlockAch('a52'); // a conquista da 1ª balança (ciclo 147), no mesmo desenho da a44
   $('misbdg').style.display = anyMission ? 'flex' : 'none';
   const sesEm = sessaoAtualEm();
   const chaveSessaoEm = sesEm.moedas + '|' + (sesEm.moedas > 0 ? '1' : '0');
@@ -1818,6 +1823,7 @@ function missionProgress(m){
   if (m.tipo==='brilhante') return S.stats.brilhantesColetados||0; // cristal brilhante (ciclo 124): a missão m43 lê o contador de brilhantes coletados, como a m42 lê expedicoesCotaCompletas
   if (m.tipo==='balcaoAlto') return S.stats.balcaoVendidosAlto||0; // preço perfeito (ciclo 125): a missão m44 lê o contador de vendas a 1,3× ou mais
   if (m.tipo==='amuleto') return S.up.amuleto;
+  if (m.tipo==='balanca') return S.up.balanca;
   if (m.tipo==='catalogo') return Object.keys(S.descoberto).length;
   if (m.tipo==='galeria') return Object.keys(S.galeria||{}).length; // nº atual de minerais doados à Galeria do Nico (ciclo 118)
   if (m.tipo==='mascote') return S.mascote ? 1 : 0; // mascote de cristal (ciclo 119): quem já tem o mascote nasce com a missão m40 concluída
@@ -1979,7 +1985,7 @@ function proximoPassoEm(){
     const alta = mineralEmAltaEm();
     const temAlta = alta && (S.inv[alta] || 0) > 0;
     return { texto:'Mineral na mochila! Venda na barraca do Bento, no centro do Vale — lá você ganha +10%.',
-      detalhe:'Você carrega ' + invTotal() + ' fragmentos — valem ' + formatarNumero(Math.round(valorNaMochilaEm() * 1.1)) + ' 🪙 na barraca (+10%).' + (temAlta ? ' 🔥 ' + MINERALS[alta].nome + ' em alta hoje (2×)!' : '') };
+      detalhe:'Você carrega ' + invTotal() + ' fragmentos — valem ' + formatarNumero(Math.round(valorNaMochilaEm() * 1.1 * multiplicadorBalancaEm())) + ' 🪙 na barraca ' + (bonusBalancaEm() > 0 ? '(+10% + ⚖️ ' + bonusBalancaEm() + '%)' : '(+10%)') + '.' + (temAlta ? ' 🔥 ' + MINERALS[alta].nome + ' em alta hoje (2×)!' : '') };
   }
   if (S.moedas >= UPGRADES.picareta.custos[0] && (S.inv.quartzo||0) >= 5 && S.up.picareta === 0) return { texto:'Você já pode lapidar a Picareta de Quartzo na Bancada de Lapidação 💎 — 5 Quartzos + 50 🪙!',
     detalhe:'Você tem ' + (S.inv.quartzo||0) + ' Quartzos e ' + formatarNumero(S.moedas) + ' 🪙 — a receita pede 5 Quartzos + 50 🪙.' };
@@ -2201,7 +2207,7 @@ function htmlBrilhantesEm(){
       '<span class="nm">✨ ' + M.nome + ' Brilhante<small>' + guardados[k] + ' guardado(s) × ' + valorBrilhanteEm(k) + ' 🪙' + (k === altaId ? ' 🔥 em alta (2×)' : '') + '</small></span>' +
       '<span class="vl">🪙' + (guardados[k] * valorBrilhanteEm(k)) + '</span></div>';
   }
-  h += '<button class="buybtn" id="brilhantesbtn">✨ Vender brilhantes por ' + Math.round(valorBrilhantesEm() * 1.1) + ' 🪙</button>';
+  h += '<button class="buybtn" id="brilhantesbtn">✨ Vender brilhantes por ' + Math.round(valorBrilhantesEm() * 1.1 * multiplicadorBalancaEm()) + ' 🪙</button>';
   return h;
 }
 /* Vende TODOS os brilhantes guardados de uma vez: a mesma conta do
@@ -2215,7 +2221,7 @@ function venderBrilhantesEm(){
   for (const k in porMineral) vendidos += porMineral[k];
   if (vendidos <= 0) return { ganho:0, vendidos:0, diarias:[], recorde:false, xp:0, subiu:false, emAlta:null, porMineral:{} };
   const nivelAntes = nivelVendedor();
-  const val = Math.round(valorBrilhantesEm() * 1.1);
+  const val = Math.round(valorBrilhantesEm() * 1.1 * multiplicadorBalancaEm());
   const altaId = mineralEmAltaEm();
   const emAlta = (altaId && porMineral[altaId]) ? altaId : null;
   // parcela da alta do dia nesta leva: o mesmo total com os valores
@@ -2224,7 +2230,7 @@ function venderBrilhantesEm(){
   if (emAlta){
     let baseSemAlta = 0;
     for (const k in porMineral) baseSemAlta += porMineral[k] * MINERALS[k].valor * BRILHANTE_EM.multValor;
-    extra = val - Math.round(baseSemAlta * 1.1);
+    extra = val - Math.round(baseSemAlta * 1.1 * multiplicadorBalancaEm());
   }
   S.moedas += val;
   S.stats.vendidoMoedas += val; S.stats.vendidoItens += vendidos;
@@ -3745,6 +3751,17 @@ function buildWorld(){
     const pilha1 = new THREE.Mesh(new THREE.CylinderGeometry(.28, .32, .22, 10), ouro); pilha1.position.y = .11; moedasG.add(pilha1);
     const pilha2 = new THREE.Mesh(new THREE.CylinderGeometry(.19, .22, .18, 10), ouro); pilha2.position.set(.32, .09, .08); moedasG.add(pilha2);
     moedasG.position.set(.85, 1.225, 1.05); bg.add(moedasG); decor.moedas = moedasG;
+    // balança de ouro no centro do balcão (ciclo 147): haste, travessa e dois
+    // pratos pendurados, no mesmo ouro das moedas — 5 meshes, nenhuma luz nova;
+    // nasce escondida e aparece com a compra (ver atualizarVendedor)
+    const balancaG = new THREE.Group();
+    const baseBal = new THREE.Mesh(new THREE.CylinderGeometry(.11, .14, .04, 10), ouro); baseBal.position.y = .02; balancaG.add(baseBal);
+    const hasteBal = caixa(.045, .34, .045, ouro); hasteBal.position.y = .21; balancaG.add(hasteBal);
+    const travBal = caixa(.56, .035, .035, ouro); travBal.position.y = .39; balancaG.add(travBal);
+    [-.25, .25].forEach(px=>{
+      const prato = new THREE.Mesh(new THREE.CylinderGeometry(.1, .06, .03, 10), ouro); prato.position.set(px, .31, 0); balancaG.add(prato);
+    });
+    balancaG.position.set(0, 1.225, 1.05); bg.add(balancaG); decor.balanca = balancaG;
     // nível 2: lanterna acesa no poste — SÓ material emissivo, nenhuma PointLight nova
     const lanternaG = new THREE.Group();
     const lampada = new THREE.Mesh(new THREE.SphereGeometry(.14, 8, 6),
@@ -6911,13 +6928,13 @@ function sellAll(bonus){
   if (total === 0){ toast('🎒 Sua mochila está vazia.'); sndDeny(); return; }
   const nivelAntes = nivelVendedor();
   let val = temSelecao ? valorSelecaoEm(selVenda) : invValor();
-  if (bonus) val = Math.round(val * 1.1);
+  if (bonus) val = Math.round(val * 1.1 * multiplicadorBalancaEm());
   // parcela da alta do dia nesta leva: o mesmo total com os valores base
   // (e o mesmo +10% da barraca) — a diferença é o extra pago pela alta
   let baseSemAlta = 0;
   if (temSelecao){ for (const k in selVenda){ if (MINERALS[k]) baseSemAlta += (selVenda[k] || 0) * MINERALS[k].valor; } }
   else { for (const k in S.inv){ if (MINERALS[k]) baseSemAlta += (S.inv[k] || 0) * MINERALS[k].valor; } }
-  const valSemAlta = bonus ? Math.round(baseSemAlta * 1.1) : baseSemAlta;
+  const valSemAlta = bonus ? Math.round(baseSemAlta * 1.1 * multiplicadorBalancaEm()) : baseSemAlta;
   const extra = val - valSemAlta;
   const altaId = mineralEmAltaEm();
   const qtdAlta = altaId ? (temSelecao ? (selVenda[altaId] || 0) : (S.inv[altaId] || 0)) : 0;
@@ -6966,6 +6983,7 @@ function atualizarVendedor(){
   vendedor.nivel = n;
   vendedor.corpo.material = ROUPAS_BENTO[n];
   vendedor.decor.caixa.visible = n >= 1;
+  vendedor.decor.balanca.visible = (S.up.balanca || 0) >= 1; // a balança de ouro (ciclo 147): aparece no balcão com a compra, com guarda para saves antigos
   vendedor.decor.moedas.visible = n >= 2;
   vendedor.decor.lanterna.visible = n >= 2;
   vendedor.decor.bandeira.visible = n >= 3;
@@ -7017,7 +7035,7 @@ function deveChamarBentoEm(cheia, perto, feita){
    pt-BR: leva pequena ganha o convite genérico; a partir dos limiares
    da config, o Bento nomeia o valor. */
 function falaBentoCheioEm(){
-  const valor = Math.round(invValor() * 1.1);
+  const valor = Math.round(invValor() * 1.1 * multiplicadorBalancaEm());
   if (valor >= CHAMADA_BENTO.limiares[1]) return '🧑‍🌾 Que leva! Isso aqui vale ' + formatarNumero(valor) + ' 🪙 — vende tudo pra mim!';
   if (valor >= CHAMADA_BENTO.limiares[0]) return '🧑‍🌾 Boa leva! Essa mochila vale ' + formatarNumero(valor) + ' 🪙 aqui na barraca!';
   return '🧑‍🌾 Chegou carregado! Vende aqui que eu pago +10%! 💰';
@@ -7213,8 +7231,8 @@ function renderSell(b){
            '<button class="venda-qtd-btn" data-venda-mais="' + k + '">+</button></span>' +
            '<span class="vl">🪙' + (sel*valorFragmentoEm(k)) + '</span></div>';
     }
-    const val = Math.round(valorSelecaoEm(selecaoVendaEm) * 1.1);
-    h += '<p style="color:var(--muted);font-size:13px;text-align:center;margin:9px 0">Na barraca do Bento você ganha <b style="color:var(--amber)">+10%</b> — total: <b style="color:var(--txt)">🪙 ' + val + '</b></p>';
+    const val = Math.round(valorSelecaoEm(selecaoVendaEm) * 1.1 * multiplicadorBalancaEm());
+    h += '<p style="color:var(--muted);font-size:13px;text-align:center;margin:9px 0">Na barraca do Bento você ganha <b style="color:var(--amber)">+10%</b>' + (bonusBalancaEm() > 0 ? ' e a Balança de Ouro <b style="color:var(--amber)">+' + bonusBalancaEm() + '%</b>' : '') + ' — total: <b style="color:var(--txt)">🪙 ' + val + '</b></p>';
     const selTotal = totalSelecaoEm(selecaoVendaEm);
     if (selTotal === 0) h += '<button class="buybtn" id="sellbtn" disabled>Nada selecionado</button>';
     else if (selTotal >= invTotal()) h += '<button class="buybtn" id="sellbtn">💰 Vender tudo por 🪙 ' + val + '</button>';
@@ -7302,6 +7320,7 @@ function buyUpgrade(key){
   S.moedas -= cost; S.up[key]++;
   atualizarMochilaCostasEm(); // comprar Mochila muda a capacidade — a fração (e o enchimento) muda junto (ciclo 110)
   aplicarEquipamentoVisualEm(); // comprar Capacete, Botas ou Luvas muda o boneco na hora (ciclo 120)
+  atualizarVendedor(); // comprar a Balança de Ouro faz a balança aparecer no balcão na hora (ciclo 147)
   if (key === 'broca' && S.nivel >= 6) openVolcanicGate(true); // Broca comprada já no Nv. 6+: a Mina Vulcânica se abre
   if (key === 'broca' && S.up.broca >= 2 && S.nivel >= 10) openAncestralGate(true); // Broca Nv. 2 comprada já no Nv. 10+: a Mina Ancestral se abre
   if (key === 'capacete'){ lamp.intensity = LANTERNA[S.up.capacete] * .09; aplicarFeixeCapacete(); } // o feixe cresce junto com a luz
@@ -7778,6 +7797,9 @@ function sortePicaretaEm(){
 }
 const AMULETO_SORTE_EM = [0,2,4,6,8,10,12,14,16,18,20,22,24,26];
 function sorteAmuletoEm(){ const up = (S && S.up) || {}; const n = up.amuleto; if (typeof n !== 'number' || !isFinite(n) || n < 0 || n > 13) return 0; return AMULETO_SORTE_EM[Math.floor(n)]; }
+const BALANCA_OURO_EM = [0,5,10,15,20,25];
+function bonusBalancaEm(){ const up = (S && S.up) || {}; const n = up.balanca; if (typeof n !== 'number' || !isFinite(n) || n < 0 || n > 5) return 0; return BALANCA_OURO_EM[Math.floor(n)]; }
+function multiplicadorBalancaEm(){ return 1 + bonusBalancaEm() / 100; }
 function sorteTotalEm(){ return sortePicaretaEm() + sorteAmuletoEm(); }
 /* A chance total de crítico do golpe: base 10% + sorte, em pontos
    percentuais inteiros (10 + sorte)/100 — 0,10 + 0,02 em ponto flutuante
@@ -8189,7 +8211,8 @@ const ESTATISTICAS_DETALHES = [
   { campo:'balcaoVendidos', icone:'🏷️', rotulo:'Fragmentos vendidos no balcão' },
   { campo:'balcaoVendidosAlto', icone:'💰', rotulo:'Vendidos a 1,3× ou mais' },
   { campo:'depositosVistos', icone:'📡', rotulo:'Depósitos vistos de uma vez' },
-  { campo:'sorteTotal', icone:'🍀', rotulo:'Sorte total' }
+  { campo:'sorteTotal', icone:'🍀', rotulo:'Sorte total' },
+  { campo:'bonusBalanca', icone:'⚖️', rotulo:'Balança de Ouro' }
 ];
 const SESSAO_LINHAS = [ { campo:'coletados', icone:'💎', rotulo:'Fragmentos coletados' }, { campo:'vendidos', icone:'🪙', rotulo:'Minerais vendidos' }, { campo:'rochas', icone:'⛏️', rotulo:'Rochas quebradas' }, { campo:'xp', icone:'⭐', rotulo:'XP ganho' } ];
 // Inteiro com separador de milhar pt-BR ("1.234.567"). Não-inteiro,
@@ -8211,6 +8234,7 @@ function linhasEstatisticas(){
     let texto;
     if (d.campo === 'catalogo') texto = formatarNumero(descobertos) + ' / ' + formatarNumero(MIN_KEYS.length);
     else if (d.campo === 'sorteTotal') texto = '+' + sorteTotalEm() + '%';
+    else if (d.campo === 'bonusBalanca') texto = '+' + bonusBalancaEm() + '%';
     else texto = formatarNumero(st[d.campo] || 0);
     return { icone:d.icone, rotulo:d.rotulo, texto:texto };
   };
@@ -8386,7 +8410,7 @@ function renderMenu(b){
     '<p>🎓 <b>Novo por aqui?</b> O tutorial guia os primeiros passos. 🎁 Baús escondidos guardam tesouros — procure entre as pedras. 🗣️ Os moradores do Vale têm missões — fale com eles! 💎 Complete coleções no catálogo para ganhar prêmios. 🌋 Eventos agitam o vale — chuva, abalos, veios raros e sinais misteriosos!</p>' +
     '<p>💧 Quando a chuva passa, ela revela uma rocha rara — o detector aponta o caminho!</p>' +
     '<p>✨ Cristal Brilhante: um em cada cem fragmentos nasce brilhando em dourado — colete e venda na barraca do Bento por 3× o valor do mineral (com o dobro da alta do dia por cima)! 💎 Cristalário: na praça, no canto sudoeste — insira 1 fragmento e ele se replica sozinho, mesmo com o jogo fechado (Quartzo 10 min, Vazio 90 min); colha a cópia e o ciclo recomeça com o mesmo mineral, ou retire a semente quando quiser trocar.</p>' +
-    '<p>🏷️ <b>Preço Perfeito</b>: na barraca do Bento, ponha fragmentos no balcão com o preço que você escolher (0,5× a 2× o valor base) — os clientes da praça passam e compram se acharem justo; 1,3× é o ponto doce: mais moedas por fragmento, sem pressa; preço alto demais espanta, baixo demais vende rápido e barato. A venda no balcão não paga XP nem os +10% da barraca.</p> 🧑 <b>Minerador remodelado</b>: o minerador agora tem rosto (olhos e boca), ombreiras de couro, peitoral, joelheiras, braçadeiras e a picareta com um cristal cravado na lâmina; as poses, o equipamento e a mochila continuam iguais!</p> 💥 <b>As rachaduras brilham</b> — quando a rocha racha, as marcas brilham na cor do mineral: 1 rachadura com brilho fraco, 3 com brilho forte quando falta pouco para quebrar; dá para ver de longe o quanto falta para a rocha cair! 🍀 <b>Amuleto da Sorte</b>: compre na <b>Loja</b> — um cristal da sorte no peito, +2% de sorte por nível (até +26%): mais golpes críticos, mais drops raros e eventos raros mais frequentes; o pingente muda de cor por nível e a sorte total aparece no chip 🍀 do HUD e no Quadro! 🛒 A <b>Loja</b> tem níveis novos no topo: Mochila Nv. 15 (360 espaços), Detector Nv. 14 — o Infinito, que mostra o 10º depósito mais próximo no painel —, Capacete Nv. 13 (luz de 78u), Botas Nv. 14 (×3,50), Luvas Nv. 14 (golpes 70% mais rápidos), Ímã Nv. 14 (33u), Amuleto Nv. 13 (+26% de sorte) e Broca Nv. 12 (dano ×11 em rochas endurecidas); os topos novos são dourados no boneco!' +
+    '<p>🏷️ <b>Preço Perfeito</b>: na barraca do Bento, ponha fragmentos no balcão com o preço que você escolher (0,5× a 2× o valor base) — os clientes da praça passam e compram se acharem justo; 1,3× é o ponto doce: mais moedas por fragmento, sem pressa; preço alto demais espanta, baixo demais vende rápido e barato. A venda no balcão não paga XP nem os +10% da barraca.</p> 🧑 <b>Minerador remodelado</b>: o minerador agora tem rosto (olhos e boca), ombreiras de couro, peitoral, joelheiras, braçadeiras e a picareta com um cristal cravado na lâmina; as poses, o equipamento e a mochila continuam iguais!</p> 💥 <b>As rachaduras brilham</b> — quando a rocha racha, as marcas brilham na cor do mineral: 1 rachadura com brilho fraco, 3 com brilho forte quando falta pouco para quebrar; dá para ver de longe o quanto falta para a rocha cair! 🍀 <b>Amuleto da Sorte</b>: compre na <b>Loja</b> — um cristal da sorte no peito, +2% de sorte por nível (até +26%): mais golpes críticos, mais drops raros e eventos raros mais frequentes; o pingente muda de cor por nível e a sorte total aparece no chip 🍀 do HUD e no Quadro! ⚖️ <b>Balança de Ouro</b>: compre na <b>Loja</b> — cada nível soma +5% no valor da venda na barraca do Bento (até +25%): a balança dourada aparece no balcão dele e o bônus aparece no painel de venda e no Quadro! 🛒 A <b>Loja</b> tem níveis novos no topo: Mochila Nv. 15 (360 espaços), Detector Nv. 14 — o Infinito, que mostra o 10º depósito mais próximo no painel —, Capacete Nv. 13 (luz de 78u), Botas Nv. 14 (×3,50), Luvas Nv. 14 (golpes 70% mais rápidos), Ímã Nv. 14 (33u), Amuleto Nv. 13 (+26% de sorte) e Broca Nv. 12 (dano ×11 em rochas endurecidas); os topos novos são dourados no boneco!' +
     '<div class="secttl">📊 Estatísticas</div>' +
     '<p>🪨 Rochas quebradas: <b>' + S.stats.rochas + '</b> · 💎 Fragmentos coletados: <b>' + S.stats.coletados + '</b> · 🪙 Moedas ganhas vendendo: <b>' + S.stats.vendidoMoedas + '</b></p>' +
     '<p>🌋 Rochas de abalo quebradas: <b>' + (S.stats.abaloQuebradas||0) + '</b> · 🌟 Veios raros completos: <b>' + (S.stats.veiosRarosCompletos||0) + '</b> · 🗺️ Expedições completas: <b>' + (S.stats.expedicoesCompletas||0) + '</b></p>' +
