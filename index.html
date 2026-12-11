@@ -708,6 +708,7 @@ const UPGRADES = {
   amostra: { nome:'Saco de Amostras', icone:'🧺', max:5, efeito:['Sem saco','Amostra +10%','Amostra +20%','Amostra +30%','Amostra +40%','Amostra +50%'], desc:l=>'Um saco de couro no cinto — cada nível soma +10% de chance de +1 fragmento a cada rocha quebrada (até +50% no máximo).', custos:[150,400,1000,2200,4500] },
   diario: { nome:'Diário de Campo', icone:'📓', max:5, efeito:['Sem diário','XP +10%','XP +20%','XP +30%','XP +40%','XP +50%'], desc:l=>'Um caderno de couro no cinto — cada nível soma +10% de XP em tudo que você ganha (até +50% no máximo).', custos:[150,400,1000,2200,4500] },
   mira: { nome:'Mira de Cristal', icone:'🎯', max:5, efeito:['Sem mira','Ponto fraco +4°','Ponto fraco +8°','Ponto fraco +12°','Ponto fraco +16°','Ponto fraco +20°'], desc:l=>'Uma mira de cristal na picareta — cada nível alarga em 4° o setor do ponto fraco da rocha (o octaedro dourado cresce junto), até +20° no máximo.', custos:[150,400,1000,2200,4500] },
+  geodo: { nome:'Cinzel de Geodo', icone:'⚒️', max:5, efeito:['Sem cinzel','Geodo +2 p.p.','Geodo +4 p.p.','Geodo +6 p.p.','Geodo +8 p.p.','Geodo +10 p.p.'], desc:l=>'Um cinzel que abre as rochas no ponto certo — cada nível soma +2 p.p. na chance de um geodo fechado cair na quebra (o geodo alimenta a Galeria e o mascote), até +10 p.p. no máximo.', custos:[150,400,1000,2200,4500] },
   broca: { nome:'Broca de Perfuração', icone:'🌀', max:12,
     efeito:['Sem broca','Perfura rochas secretas','Perfura + dano dobrado em rochas duras','Perfura + dano ×2,5 em rochas endurecidas','Perfura + dano ×3 em rochas endurecidas','Perfura + dano ×4 em rochas endurecidas','Perfura + dano ×5 em rochas endurecidas','Perfura + dano ×6 em rochas endurecidas','Perfura + dano ×7 em rochas endurecidas','Perfura + dano ×8 em rochas endurecidas','Perfura + dano ×9 em rochas endurecidas','Perfura + dano ×10 em rochas endurecidas','Perfura + dano ×11 em rochas endurecidas'],
     desc:l=>'Nível 1 libera os Cristais do Vazio da câmara secreta. Nível 2 dobra seu dano em rochas com 200+ de resistência. Nível 3 fura as rochas endurecidas: dano ×2,5 nelas. Nível 4 fura mais fundo: dano ×3 nas endurecidas. Nível 5 fura até o fundo: dano ×4 nas endurecidas. Nível 6 fura até o núcleo: dano ×5 nas endurecidas. Nível 7 fura até a alma: dano ×6 nas endurecidas. Nível 8 fura até o centro: dano ×7 nas endurecidas. Nível 9 fura até o núcleo do núcleo: dano ×8 nas endurecidas. Nível 10 fura até o âmago: dano ×9 nas endurecidas. Nível 11 fura até o cerne: dano ×10 nas endurecidas. Nível 12 fura até o coração da rocha: dano ×11 nas endurecidas.',
@@ -782,7 +783,7 @@ const MISSIONS = [
   { id:'m33', nome:'Em ritmo de picareta', desc:'Acerte 20 golpes seguidos sem parar 6 s — o combo some se você ficar sem golpear.', meta:20, tipo:'combo', recompensa:{moedas:350, xp:60} },
   { id:'m34', nome:'Ferramenta do vazio', desc:'Lapide a Picareta do Vazio (Nv. 10) na Bancada de Lapidação — a última picareta do Vale.', meta:10, tipo:'picareta', recompensa:{moedas:800, xp:150} },
   { id:'m35', nome:'Rocha revelada', desc:'Quebre 3 rochas reveladas pela chuva', meta:3, tipo:'revelado', recompensa:{moedas:350, xp:60} },
-  { id:'m36', nome:'Lenda do Vale', desc:'Complete as 56 missões do Quadro de Missões — o feito final do Vale.', meta:56, tipo:'missoes', recompensa:{moedas:1500, xp:300} },
+  { id:'m36', nome:'Lenda do Vale', desc:'Complete as 57 missões do Quadro de Missões — o feito final do Vale.', meta:57, tipo:'missoes', recompensa:{moedas:1500, xp:300} },
   { id:'m37', nome:'No ponto fraco', desc:'Acerte 25 golpes no ponto fraco da rocha — o brilho dourado na lateral dela marca o lado fraco; contorne a rocha e mine por ali.', meta:25, tipo:'pontofraco', recompensa:{moedas:400, xp:80} },
   { id:'m38', nome:'Despertar o Guardião', desc:'Derrote o Guardião Ancestral na Mina Ancestral — ele dorme até o primeiro golpe e se regenera enquanto você não bate; o ponto fraco dourado é o que mantém o seu dano acima da regeneração dele.', meta:1, tipo:'guardiao', mineral:'ancestral', recompensa:{moedas:500, xp:100} },
   { id:'m39', nome:'Colecionador do Vale', desc:'Doe 5 minerais diferentes para a Galeria do Nico, na praça — cada doação acende uma vitrine para sempre.', meta:5, tipo:'galeria', recompensa:{moedas:500, xp:100} },
@@ -803,7 +804,8 @@ const MISSIONS = [
   { id:'m54', nome:'Primeira lupa', desc:'Compre a Lupa de Lapidação na Loja — ela pode refinar a qualidade da picareta um degrau ao concluir a lapidação.', meta:1, tipo:'lupa', recompensa:{moedas:300, xp:60} },
   { id:'m55', nome:'Primeira amostra', desc:'Compre o Saco de Amostras na Loja — ele pode dar +1 fragmento a cada rocha quebrada.', meta:1, tipo:'amostra', recompensa:{moedas:300, xp:60} },
   { id:'m56', nome:'Primeiro diário', desc:'Compre o Diário de Campo na Loja — cada nível soma +10% de XP em tudo que você ganha.', meta:1, tipo:'diario', recompensa:{moedas:300, xp:60} },
-  { id:'m57', nome:'Primeira mira', desc:'Compre a Mira de Cristal na Loja — cada nível alarga em 4° o setor do ponto fraco da rocha.', meta:1, tipo:'mira', recompensa:{moedas:300, xp:60} }
+  { id:'m57', nome:'Primeira mira', desc:'Compre a Mira de Cristal na Loja — cada nível alarga em 4° o setor do ponto fraco da rocha.', meta:1, tipo:'mira', recompensa:{moedas:300, xp:60} },
+  { id:'m58', nome:'Primeiro cinzel', desc:'Compre o Cinzel de Geodo na Loja — cada nível soma +2 p.p. na chance de um geodo fechado cair na quebra.', meta:1, tipo:'geodo', recompensa:{moedas:300, xp:60} }
 ];
 /* Metas diárias: todo dia o jogo sorteia 3 desafios desta tabela (sorteio
    determinístico pela data — ver sortearMetasDiarias) e eles aparecem no
@@ -1156,7 +1158,7 @@ const ACHIEVEMENTS = [
   { id:'a33', icone:'💡', nome:'Luz nas profundezas', desc:'Quebre uma rocha no escuro de uma região.', tipo:'escuro', alvo:1 },
   { id:'a34', icone:'🔥', nome:'Em ritmo!', desc:'Acerte 10 golpes seguidos sem parar — o combo está no ar.', tipo:'combo', alvo:10 },
   { id:'a35', icone:'💧', nome:'Tesouro da chuva', desc:'Quebre uma rocha revelada pela chuva.', tipo:'revelado', alvo:1 },
-  { id:'a36', icone:'👑', nome:'Lenda do Vale', desc:'Complete as 56 missões do Quadro de Missões.', tipo:'missoes', alvo:56 },
+  { id:'a36', icone:'👑', nome:'Lenda do Vale', desc:'Complete as 57 missões do Quadro de Missões.', tipo:'missoes', alvo:57 },
   { id:'a37', icone:'🗿', nome:'Caçador de guardiões', desc:'Derrote o Guardião Ancestral na Mina Ancestral.', tipo:'guardiao', mineral:'ancestral', alvo:1 },
   { id:'a38', icone:'🏛️', nome:'Galeria completa', desc:'Doe os 10 minerais para a Galeria do Nico e acenda todas as vitrines.', tipo:'galeria', alvo:10 },
   { id:'a39', icone:'🐣', nome:'Primeiro mascote', desc:'Choque o seu mascote de cristal abrindo o primeiro geodo na Bancada de Lapidação.', tipo:'mascote', alvo:1 },
@@ -1176,13 +1178,15 @@ const ACHIEVEMENTS = [
   { id:'a53', icone:'🔍', nome:'Primeira lupa', desc:'Compre a Lupa de Lapidação na Loja.', tipo:'lupa', alvo:1 },
   { id:'a54', icone:'🧺', nome:'Primeira amostra', desc:'Compre o Saco de Amostras na Loja.', tipo:'amostra', alvo:1 },
   { id:'a55', icone:'📓', nome:'Primeiro diário', desc:'Compre o Diário de Campo na Loja.', tipo:'diario', alvo:1 },
-  { id:'a56', icone:'🎯', nome:'Primeira mira', desc:'Compre a Mira de Cristal na Loja.', tipo:'mira', alvo:1 }
+  { id:'a56', icone:'🎯', nome:'Primeira mira', desc:'Compre a Mira de Cristal na Loja.', tipo:'mira', alvo:1 },
+  { id:'a57', icone:'⚒️', nome:'Primeiro cinzel', desc:'Compre o Cinzel de Geodo na Loja.', tipo:'geodo', alvo:1 }
 ];
 
 /* Novidades: o que mudou em cada atualização, a mais nova primeiro.
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 152, data: '2026-12-11', titulo: 'Cinzel de Geodo: mais geodos fechados a cada quebra', onde: 'Na Loja, na praça — compre o Cinzel de Geodo (5 níveis, 150 a 4500 🪙): cada nível soma +2 p.p. na chance de um geodo fechado cair na quebra (Quartzo 6% → 16% no máximo, Vazio 20% → 30%); abra os geodos na Bancada de Lapidação e revele o mineral dentro; o bônus aparece no toast da compra e no Quadro; a Lenda do Vale agora pede 57 missões' },
   { ciclo: 151, data: '2026-12-11', titulo: 'Mira de Cristal: o ponto fraco da rocha fica maior a cada nível', onde: 'Na Loja, na praça — compre a Mira de Cristal (5 níveis, 150 a 4500 🪙): cada nível alarga em 4° o setor do ponto fraco da rocha (o octaedro dourado cresce junto), até +20° no máximo; o golpe no lado fraco continua dando o dobro do dano (×4 com crítico); o bônus aparece no toast da compra e no Quadro; a Lenda do Vale agora pede 56 missões' },
   { ciclo: 150, data: '2026-12-11', titulo: 'Diário de Campo: +10% de XP por nível em tudo que você ganha', onde: 'Na Loja, na praça — compre o Diário de Campo (5 níveis, 150 a 4500 🪙): cada nível soma +10% de XP em tudo que você ganha (coleta, quebra, veio, baú, missão e coleção), até +50% no máximo; o caderno de couro aparece no cinto do minerador e o bônus aparece no toast da compra e no Quadro; a Lenda do Vale agora pede 55 missões' },
   { ciclo: 149, data: '2026-12-11', titulo: 'Saco de Amostras: +1 fragmento por rocha quebrada', onde: 'Na Loja, na praça — compre o Saco de Amostras (5 níveis, 150 a 4500 🪙): cada nível soma +10% de chance de +1 fragmento a cada rocha quebrada, até +50% no máximo; o saco de couro aparece no cinto do minerador e o bônus aparece no toast da quebra e no Quadro; a Lenda do Vale agora pede 54 missões' },
@@ -1304,7 +1308,7 @@ function freshState(){
   return {
     moedas:0, xp:0, nivel:1,
     inv:{}, descoberto:{}, descobertoEm:{}, colecoes:{},
-    up:{ picareta:0, mochila:0, detector:0, capacete:0, botas:0, luvas:0, ima:0, amuleto:0, lupa:0, balanca:0, amostra:0, diario:0, mira:0, broca:0 },
+    up:{ picareta:0, mochila:0, detector:0, capacete:0, botas:0, luvas:0, ima:0, amuleto:0, lupa:0, balanca:0, amostra:0, diario:0, mira:0, geodo:0, broca:0 },
     missoesResgatadas:{}, conquistas:{},
     geodos:0, // geodos fechados esperando abertura na Bancada (ciclo 118) — não ocupam espaço na mochila
     dinamites:0, // bastões de dinamite no estoque (ciclo 122) — compra na Loja, planta com o botão 🧨 do HUD
@@ -1777,6 +1781,7 @@ function refreshHUD(){
   if (S.up.amostra >= 1) unlockAch('a54'); // a conquista da 1ª amostra (ciclo 149), no mesmo desenho da a53
   if (S.up.diario >= 1) unlockAch('a55'); // a conquista do 1º diário (ciclo 150), no mesmo desenho da a54
   if (S.up.mira >= 1) unlockAch('a56');
+  if (S.up.geodo >= 1) unlockAch('a57');
   $('misbdg').style.display = anyMission ? 'flex' : 'none';
   const sesEm = sessaoAtualEm();
   const chaveSessaoEm = sesEm.moedas + '|' + (sesEm.moedas > 0 ? '1' : '0');
@@ -1849,6 +1854,7 @@ function missionProgress(m){
   if (m.tipo==='amostra') return S.up.amostra;
   if (m.tipo==='diario') return S.up.diario;
   if (m.tipo==='mira') return S.up.mira;
+  if (m.tipo==='geodo') return S.up.geodo;
   if (m.tipo==='catalogo') return Object.keys(S.descoberto).length;
   if (m.tipo==='galeria') return Object.keys(S.galeria||{}).length; // nº atual de minerais doados à Galeria do Nico (ciclo 118)
   if (m.tipo==='mascote') return S.mascote ? 1 : 0; // mascote de cristal (ciclo 119): quem já tem o mascote nasce com a missão m40 concluída
@@ -6568,7 +6574,7 @@ function atualizarBalcaoEm(dt){
 }
 function breakRock(dep){
   const dropSorte = sortearDropSorteEm(dep.mineral, sorteTotalEm());
-  const dropGeodo = Math.random() < (GEODO_CHANCE[dep.mineral] || 0); // geodo (ciclo 118): sorteio independente do drop de sorte — os dois podem cair na mesma quebra
+  const dropGeodo = Math.random() < chanceGeodoEm(dep.mineral); // geodo (ciclo 118): sorteio independente do drop de sorte — os dois podem cair na mesma quebra (ciclo 152: o Cinzel de Geodo soma +2 p.p. por nível na chance)
   const geodoSufixo = dropGeodo ? ' 🪨 Um geodo fechado caiu — colete e abra na Bancada!' : ''; // entra por último em TODOS os ramos do toast da quebra, depois do sufixo da sorte
   let descobertaTocou = false;
   /* Rocha em camadas quebrando a CASCA: a quebra paga exatamente como uma
@@ -7404,7 +7410,7 @@ function buyUpgrade(key){
   if (key === 'capacete'){ lamp.intensity = LANTERNA[S.up.capacete] * .09; aplicarFeixeCapacete(); } // o feixe cresce junto com a luz
   if (key === 'picareta'){ aplicarVisualPicareta(); if (S.up.picareta >= 5) unlockAch('a15'); }
   if (key === 'detector' && S.up.detector >= 4) unlockAch('a23');
-  sndBuy(); toast(key === 'picareta' ? '✅ ' + PICARETAS[S.up.picareta].nome + ' equipada! ' + u.efeito[S.up.picareta] : '✅ ' + u.nome + ' agora: ' + u.efeito[S.up[key]] + (key === 'amostra' ? ' · 🧺 Amostra +' + bonusAmostraEm() + '%' : key === 'diario' ? ' · 📓 XP +' + bonusDiarioEm() + '%' : key === 'mira' ? ' · 🎯 Ponto fraco +' + bonusMiraEm() + '°' : ''), true); // comprar o Saco de Amostras (ciclo 149) ou o Diário de Campo (ciclo 150) mostra o bônus no toast, como o da balança mostra o bônus da venda
+  sndBuy(); toast(key === 'picareta' ? '✅ ' + PICARETAS[S.up.picareta].nome + ' equipada! ' + u.efeito[S.up.picareta] : '✅ ' + u.nome + ' agora: ' + u.efeito[S.up[key]] + (key === 'amostra' ? ' · 🧺 Amostra +' + bonusAmostraEm() + '%' : key === 'diario' ? ' · 📓 XP +' + bonusDiarioEm() + '%' : key === 'mira' ? ' · 🎯 Ponto fraco +' + bonusMiraEm() + '°' : key === 'geodo' ? ' · ⚒️ Geodo +' + bonusGeodoEm() + ' p.p.' : ''), true); // comprar o Saco de Amostras (ciclo 149) ou o Diário de Campo (ciclo 150) mostra o bônus no toast, como o da balança mostra o bônus da venda
   refreshHUD(); renderPanel();
   saveAuto();
 }
@@ -7897,6 +7903,9 @@ const MIRA_EM = [0,4,8,12,16,20];
 function bonusMiraEm(){ const up = (S && S.up) || {}; const n = up.mira; if (typeof n !== 'number' || !isFinite(n) || n < 0 || n > 5) return 0; return MIRA_EM[Math.floor(n)]; }
 function arcoPontoFracoEm(){ return PONTO_FRACO_EM.arco + bonusMiraEm() * Math.PI / 180; }
 function escalaMarcadorPontoFracoEm(){ return arcoPontoFracoEm() / PONTO_FRACO_EM.arco; }
+const GEODO_EM = [0,2,4,6,8,10];
+function bonusGeodoEm(){ const up = (S && S.up) || {}; const n = up.geodo; if (typeof n !== 'number' || !isFinite(n) || n < 0 || n > 5) return 0; return GEODO_EM[Math.floor(n)]; }
+function chanceGeodoEm(mineral){ const base = GEODO_CHANCE[mineral] || 0; if (base <= 0) return 0; return (Math.round(base*100) + bonusGeodoEm())/100; }
 /* Saco de Amostras (ciclo 149): com a chance do bônus, a quebra solta
    +1 fragmento extra do mesmo mineral da rocha (material normal, nunca
    brilhante — o Cristal Brilhante só concorre na base). `sorteio` é
@@ -8333,7 +8342,8 @@ const ESTATISTICAS_DETALHES = [
   { campo:'bonusLupa', icone:'🔍', rotulo:'Lupa de Lapidação' },
   { campo:'bonusAmostra', icone:'🧺', rotulo:'Saco de Amostras' },
   { campo:'bonusDiario', icone:'📓', rotulo:'Diário de Campo' },
-  { campo:'bonusMira', icone:'🎯', rotulo:'Mira de Cristal' }
+  { campo:'bonusMira', icone:'🎯', rotulo:'Mira de Cristal' },
+  { campo:'bonusGeodo', icone:'⚒️', rotulo:'Cinzel de Geodo' }
 ];
 const SESSAO_LINHAS = [ { campo:'coletados', icone:'💎', rotulo:'Fragmentos coletados' }, { campo:'vendidos', icone:'🪙', rotulo:'Minerais vendidos' }, { campo:'rochas', icone:'⛏️', rotulo:'Rochas quebradas' }, { campo:'xp', icone:'⭐', rotulo:'XP ganho' } ];
 // Inteiro com separador de milhar pt-BR ("1.234.567"). Não-inteiro,
@@ -8360,6 +8370,7 @@ function linhasEstatisticas(){
     else if (d.campo === 'bonusAmostra') texto = '+' + bonusAmostraEm() + '%';
     else if (d.campo === 'bonusDiario') texto = '+' + bonusDiarioEm() + '%';
     else if (d.campo === 'bonusMira') texto = '+' + bonusMiraEm() + '°';
+    else if (d.campo === 'bonusGeodo') texto = '+' + bonusGeodoEm() + ' p.p.';
     else texto = formatarNumero(st[d.campo] || 0);
     return { icone:d.icone, rotulo:d.rotulo, texto:texto };
   };
@@ -8535,7 +8546,7 @@ function renderMenu(b){
     '<p>🎓 <b>Novo por aqui?</b> O tutorial guia os primeiros passos. 🎁 Baús escondidos guardam tesouros — procure entre as pedras. 🗣️ Os moradores do Vale têm missões — fale com eles! 💎 Complete coleções no catálogo para ganhar prêmios. 🌋 Eventos agitam o vale — chuva, abalos, veios raros e sinais misteriosos!</p>' +
     '<p>💧 Quando a chuva passa, ela revela uma rocha rara — o detector aponta o caminho!</p>' +
     '<p>✨ Cristal Brilhante: um em cada cem fragmentos nasce brilhando em dourado — colete e venda na barraca do Bento por 3× o valor do mineral (com o dobro da alta do dia por cima)! 💎 Cristalário: na praça, no canto sudoeste — insira 1 fragmento e ele se replica sozinho, mesmo com o jogo fechado (Quartzo 10 min, Vazio 90 min); colha a cópia e o ciclo recomeça com o mesmo mineral, ou retire a semente quando quiser trocar.</p>' +
-    '<p>🏷️ <b>Preço Perfeito</b>: na barraca do Bento, ponha fragmentos no balcão com o preço que você escolher (0,5× a 2× o valor base) — os clientes da praça passam e compram se acharem justo; 1,3× é o ponto doce: mais moedas por fragmento, sem pressa; preço alto demais espanta, baixo demais vende rápido e barato. A venda no balcão não paga XP nem os +10% da barraca.</p> 🧑 <b>Minerador remodelado</b>: o minerador agora tem rosto (olhos e boca), ombreiras de couro, peitoral, joelheiras, braçadeiras e a picareta com um cristal cravado na lâmina; as poses, o equipamento e a mochila continuam iguais!</p> 💥 <b>As rachaduras brilham</b> — quando a rocha racha, as marcas brilham na cor do mineral: 1 rachadura com brilho fraco, 3 com brilho forte quando falta pouco para quebrar; dá para ver de longe o quanto falta para a rocha cair! 🍀 <b>Amuleto da Sorte</b>: compre na <b>Loja</b> — um cristal da sorte no peito, +2% de sorte por nível (até +26%): mais golpes críticos, mais drops raros e eventos raros mais frequentes; o pingente muda de cor por nível e a sorte total aparece no chip 🍀 do HUD e no Quadro! ⚖️ <b>Balança de Ouro</b>: compre na <b>Loja</b> — cada nível soma +5% no valor da venda na barraca do Bento (até +25%): a balança dourada aparece no balcão dele e o bônus aparece no painel de venda e no Quadro! 🔍 <b>Lupa de Lapidação</b>: compre na <b>Loja</b> — cada nível soma +5% de chance de refinar a qualidade da picareta um degrau ao concluir a lapidação na Bancada (até +25%; Comum vira Boa, Boa vira Perfeita, e o racho nunca refina); a lupa dourada aparece sobre a Bancada e o bônus aparece no painel dela e no Quadro! 🧺 <b>Saco de Amostras</b>: compre na <b>Loja</b> — cada nível soma +10% de chance de +1 fragmento a cada rocha quebrada (até +50%); o saco de couro aparece no cinto do minerador e o bônus aparece no toast da quebra e no Quadro! 🎯 <b>Mira de Cristal</b>: compre na <b>Loja</b> — cada nível alarga em 4° o setor do ponto fraco da rocha (até +20°): o octaedro dourado cresce junto e o golpe no lado fraco dá o dobro do dano (×4 com crítico)! 🛒 A <b>Loja</b> tem níveis novos no topo: Mochila Nv. 15 (360 espaços), Detector Nv. 14 — o Infinito, que mostra o 10º depósito mais próximo no painel —, Capacete Nv. 13 (luz de 78u), Botas Nv. 14 (×3,50), Luvas Nv. 14 (golpes 70% mais rápidos), Ímã Nv. 14 (33u), Amuleto Nv. 13 (+26% de sorte) e Broca Nv. 12 (dano ×11 em rochas endurecidas); os topos novos são dourados no boneco!' +
+    '<p>🏷️ <b>Preço Perfeito</b>: na barraca do Bento, ponha fragmentos no balcão com o preço que você escolher (0,5× a 2× o valor base) — os clientes da praça passam e compram se acharem justo; 1,3× é o ponto doce: mais moedas por fragmento, sem pressa; preço alto demais espanta, baixo demais vende rápido e barato. A venda no balcão não paga XP nem os +10% da barraca.</p> 🧑 <b>Minerador remodelado</b>: o minerador agora tem rosto (olhos e boca), ombreiras de couro, peitoral, joelheiras, braçadeiras e a picareta com um cristal cravado na lâmina; as poses, o equipamento e a mochila continuam iguais!</p> 💥 <b>As rachaduras brilham</b> — quando a rocha racha, as marcas brilham na cor do mineral: 1 rachadura com brilho fraco, 3 com brilho forte quando falta pouco para quebrar; dá para ver de longe o quanto falta para a rocha cair! 🍀 <b>Amuleto da Sorte</b>: compre na <b>Loja</b> — um cristal da sorte no peito, +2% de sorte por nível (até +26%): mais golpes críticos, mais drops raros e eventos raros mais frequentes; o pingente muda de cor por nível e a sorte total aparece no chip 🍀 do HUD e no Quadro! ⚖️ <b>Balança de Ouro</b>: compre na <b>Loja</b> — cada nível soma +5% no valor da venda na barraca do Bento (até +25%): a balança dourada aparece no balcão dele e o bônus aparece no painel de venda e no Quadro! 🔍 <b>Lupa de Lapidação</b>: compre na <b>Loja</b> — cada nível soma +5% de chance de refinar a qualidade da picareta um degrau ao concluir a lapidação na Bancada (até +25%; Comum vira Boa, Boa vira Perfeita, e o racho nunca refina); a lupa dourada aparece sobre a Bancada e o bônus aparece no painel dela e no Quadro! 🧺 <b>Saco de Amostras</b>: compre na <b>Loja</b> — cada nível soma +10% de chance de +1 fragmento a cada rocha quebrada (até +50%); o saco de couro aparece no cinto do minerador e o bônus aparece no toast da quebra e no Quadro! 🎯 <b>Mira de Cristal</b>: compre na <b>Loja</b> — cada nível alarga em 4° o setor do ponto fraco da rocha (até +20°): o octaedro dourado cresce junto e o golpe no lado fraco dá o dobro do dano (×4 com crítico)! ⚒️ <b>Cinzel de Geodo</b>: compre na <b>Loja</b> — cada nível soma +2 p.p. na chance de um geodo fechado cair na quebra (até +10 p.p.): o Quartzo vai de 6% a 16% e o Vazio de 20% a 30%! 🛒 A <b>Loja</b> tem níveis novos no topo: Mochila Nv. 15 (360 espaços), Detector Nv. 14 — o Infinito, que mostra o 10º depósito mais próximo no painel —, Capacete Nv. 13 (luz de 78u), Botas Nv. 14 (×3,50), Luvas Nv. 14 (golpes 70% mais rápidos), Ímã Nv. 14 (33u), Amuleto Nv. 13 (+26% de sorte) e Broca Nv. 12 (dano ×11 em rochas endurecidas); os topos novos são dourados no boneco!' +
     '<div class="secttl">📊 Estatísticas</div>' +
     '<p>🪨 Rochas quebradas: <b>' + S.stats.rochas + '</b> · 💎 Fragmentos coletados: <b>' + S.stats.coletados + '</b> · 🪙 Moedas ganhas vendendo: <b>' + S.stats.vendidoMoedas + '</b></p>' +
     '<p>🌋 Rochas de abalo quebradas: <b>' + (S.stats.abaloQuebradas||0) + '</b> · 🌟 Veios raros completos: <b>' + (S.stats.veiosRarosCompletos||0) + '</b> · 🗺️ Expedições completas: <b>' + (S.stats.expedicoesCompletas||0) + '</b></p>' +
