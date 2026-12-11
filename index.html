@@ -777,7 +777,7 @@ const MISSIONS = [
   { id:'m33', nome:'Em ritmo de picareta', desc:'Acerte 20 golpes seguidos sem parar 6 s — o combo some se você ficar sem golpear.', meta:20, tipo:'combo', recompensa:{moedas:350, xp:60} },
   { id:'m34', nome:'Ferramenta do vazio', desc:'Lapide a Picareta do Vazio (Nv. 10) na Bancada de Lapidação — a última picareta do Vale.', meta:10, tipo:'picareta', recompensa:{moedas:800, xp:150} },
   { id:'m35', nome:'Rocha revelada', desc:'Quebre 3 rochas reveladas pela chuva', meta:3, tipo:'revelado', recompensa:{moedas:350, xp:60} },
-  { id:'m36', nome:'Lenda do Vale', desc:'Complete as 50 missões do Quadro de Missões — o feito final do Vale.', meta:50, tipo:'missoes', recompensa:{moedas:1500, xp:300} },
+  { id:'m36', nome:'Lenda do Vale', desc:'Complete as 51 missões do Quadro de Missões — o feito final do Vale.', meta:51, tipo:'missoes', recompensa:{moedas:1500, xp:300} },
   { id:'m37', nome:'No ponto fraco', desc:'Acerte 25 golpes no ponto fraco da rocha — o brilho dourado na lateral dela marca o lado fraco; contorne a rocha e mine por ali.', meta:25, tipo:'pontofraco', recompensa:{moedas:400, xp:80} },
   { id:'m38', nome:'Despertar o Guardião', desc:'Derrote o Guardião Ancestral na Mina Ancestral — ele dorme até o primeiro golpe e se regenera enquanto você não bate; o ponto fraco dourado é o que mantém o seu dano acima da regeneração dele.', meta:1, tipo:'guardiao', mineral:'ancestral', recompensa:{moedas:500, xp:100} },
   { id:'m39', nome:'Colecionador do Vale', desc:'Doe 5 minerais diferentes para a Galeria do Nico, na praça — cada doação acende uma vitrine para sempre.', meta:5, tipo:'galeria', recompensa:{moedas:500, xp:100} },
@@ -792,7 +792,8 @@ const MISSIONS = [
   { id:'m48', nome:'Trio de Guardiões', desc:'Derrote os 3 chefes do Vale — o Guardião Ancestral na Mina Ancestral, o Golem de Gelo na Caverna Congelada e a Sentinela de Magma na Mina Vulcânica.', meta:3, tipo:'guardioes', recompensa:{moedas:1000, xp:200} },
   { id:'m49', nome:'Cartógrafo do Vale', desc:'Veja 9 depósitos de uma só vez no painel do Detector — só o Detector Absoluto (Nv. 13) enxerga tão longe.', meta:9, tipo:'depositos', recompensa:{moedas:800, xp:150} },
   { id:'m50', nome:'Guardião do Abismo', desc:'Derrote o Guardião do Abismo no Abismo Cristalino — ele dorme até o primeiro golpe e se regenera enquanto você não bate; o ponto fraco dourado é o que mantém o seu dano acima da regeneração dele.', meta:1, tipo:'guardiao', mineral:'abismo', recompensa:{moedas:600, xp:120} },
-  { id:'m51', nome:'Quarteto de Guardiões', desc:'Derrote os 4 chefes do Vale — o Guardião Ancestral na Mina Ancestral, o Golem de Gelo na Caverna Congelada, a Sentinela de Magma na Mina Vulcânica e o Guardião do Abismo no Abismo Cristalino.', meta:4, tipo:'quarteto', recompensa:{moedas:1200, xp:250} }
+  { id:'m51', nome:'Quarteto de Guardiões', desc:'Derrote os 4 chefes do Vale — o Guardião Ancestral na Mina Ancestral, o Golem de Gelo na Caverna Congelada, a Sentinela de Magma na Mina Vulcânica e o Guardião do Abismo no Abismo Cristalino.', meta:4, tipo:'quarteto', recompensa:{moedas:1200, xp:250} },
+  { id:'m52', nome:'Cartógrafo dos Dez', desc:'Veja 10 depósitos de uma só vez no painel do Detector — só o Detector Infinito (Nv. 14) enxerga tão longe.', meta:10, tipo:'depositos', recompensa:{moedas:900, xp:175} }
 ];
 /* Metas diárias: todo dia o jogo sorteia 3 desafios desta tabela (sorteio
    determinístico pela data — ver sortearMetasDiarias) e eles aparecem no
@@ -1145,7 +1146,7 @@ const ACHIEVEMENTS = [
   { id:'a33', icone:'💡', nome:'Luz nas profundezas', desc:'Quebre uma rocha no escuro de uma região.', tipo:'escuro', alvo:1 },
   { id:'a34', icone:'🔥', nome:'Em ritmo!', desc:'Acerte 10 golpes seguidos sem parar — o combo está no ar.', tipo:'combo', alvo:10 },
   { id:'a35', icone:'💧', nome:'Tesouro da chuva', desc:'Quebre uma rocha revelada pela chuva.', tipo:'revelado', alvo:1 },
-  { id:'a36', icone:'👑', nome:'Lenda do Vale', desc:'Complete as 50 missões do Quadro de Missões.', tipo:'missoes', alvo:50 },
+  { id:'a36', icone:'👑', nome:'Lenda do Vale', desc:'Complete as 51 missões do Quadro de Missões.', tipo:'missoes', alvo:51 },
   { id:'a37', icone:'🗿', nome:'Caçador de guardiões', desc:'Derrote o Guardião Ancestral na Mina Ancestral.', tipo:'guardiao', mineral:'ancestral', alvo:1 },
   { id:'a38', icone:'🏛️', nome:'Galeria completa', desc:'Doe os 10 minerais para a Galeria do Nico e acenda todas as vitrines.', tipo:'galeria', alvo:10 },
   { id:'a39', icone:'🐣', nome:'Primeiro mascote', desc:'Choque o seu mascote de cristal abrindo o primeiro geodo na Bancada de Lapidação.', tipo:'mascote', alvo:1 },
@@ -1159,13 +1160,15 @@ const ACHIEVEMENTS = [
   { id:'a47', icone:'⚔️', nome:'Trio de Guardiões', desc:'Derrote os 3 chefes do Vale — o Guardião Ancestral, o Golem de Gelo e a Sentinela de Magma.', tipo:'guardioes', alvo:3 },
   { id:'a48', icone:'🗺️', nome:'Cartógrafo do Vale', desc:'Veja 9 depósitos de uma só vez no painel do Detector.', tipo:'depositos', alvo:9 },
   { id:'a49', icone:'🌑', nome:'Guardião do Abismo derrubado', desc:'Derrote o Guardião do Abismo no Abismo Cristalino.', tipo:'guardiao', mineral:'abismo', alvo:1 },
-  { id:'a50', icone:'🛡️', nome:'Quarteto de Guardiões', desc:'Derrote os 4 chefes do Vale — o Guardião Ancestral, o Golem de Gelo, a Sentinela de Magma e o Guardião do Abismo.', tipo:'quarteto', alvo:4 }
+  { id:'a50', icone:'🛡️', nome:'Quarteto de Guardiões', desc:'Derrote os 4 chefes do Vale — o Guardião Ancestral, o Golem de Gelo, a Sentinela de Magma e o Guardião do Abismo.', tipo:'quarteto', alvo:4 },
+  { id:'a51', icone:'🔭', nome:'Cartógrafo dos Dez', desc:'Veja 10 depósitos de uma só vez no painel do Detector.', tipo:'depositos', alvo:10 }
 ];
 
 /* Novidades: o que mudou em cada atualização, a mais nova primeiro.
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 146, data: '2026-12-11', titulo: 'Cartógrafo dos Dez: veja 10 depósitos de uma vez e ganhe a missão do Detector Infinito', onde: 'No Quadro de Missões — a missão Cartógrafo dos Dez pede 10 depósitos de uma só vez no painel do Detector (só com o Detector Infinito, Nv. 14); ver os 10 paga 900 🪙 e 175 XP na missão e desbloqueia a conquista Cartógrafo dos Dez; a Lenda do Vale agora pede 51 missões' },
   { ciclo: 145, data: '2026-12-11', titulo: 'Mais coisa na Loja, 11ª onda: 8 níveis novos no topo — o Detector Infinito vê o 10º depósito', onde: 'Na Loja, na praça — Mochila Nv. 15 (360 espaços), Detector Nv. 14 Infinito (390u de alcance, mostra o 10º depósito mais próximo), Capacete Nv. 13 (luz de 78u), Botas Nv. 14 (×3,50), Luvas Nv. 14 (golpes 70% mais rápidos), Ímã Nv. 14 (33u), Amuleto Nv. 13 (+26% de sorte, crítico até 51%) e Broca Nv. 12 (dano ×11 em rochas endurecidas); os topos novos são dourados no boneco!' },
   { ciclo: 144, data: '2026-12-11', titulo: 'Quarteto de Guardiões: derrote os 4 chefes do Vale e ganhe a missão final dos guardiões', onde: 'No Quadro de Missões — a missão Quarteto de Guardiões pede os 4 chefes: o Guardião Ancestral na Mina Ancestral (58, 67), o Golem de Gelo na Caverna Congelada (-68, -46), a Sentinela de Magma na Mina Vulcânica (80.5, 30) e o Guardião do Abismo no Abismo Cristalino (-22.5, 70.5); derrotar os 4 paga 1.200 🪙 e 250 XP na missão e desbloqueia a conquista Quarteto de Guardiões; a Lenda do Vale agora pede 50 missões' },
   { ciclo: 143, data: '2026-12-11', titulo: 'Guardião do Abismo: o 4º chefe do Vale dorme no fundo do Abismo Cristalino', onde: 'No Quadro de Missões — a missão Guardião do Abismo pede a derrota do 4º chefe, que dorme no fundo do Abismo Cristalino e se regenera enquanto você não bate; quebrá-lo paga 1.350 🪙 e 225 XP na quebra e 600 🪙 e 120 XP na missão e desbloqueia a conquista Guardião do Abismo derrubado; a Lenda do Vale agora pede 49 missões' },
@@ -1748,6 +1751,7 @@ function refreshHUD(){
   if (chefesDerrotadosEm() >= 3) unlockAch('a47');
   if (quartetoDerrotadosEm() >= 4) unlockAch('a50');
   if ((S.stats.depositosVistos||0) >= 9) unlockAch('a48'); // a conquista do Cartógrafo do Vale (ciclo 142), no mesmo desenho da a36/a47
+  if ((S.stats.depositosVistos||0) >= 10) unlockAch('a51'); // a conquista do Cartógrafo dos Dez (ciclo 146), no mesmo desenho da a48
   $('misbdg').style.display = anyMission ? 'flex' : 'none';
   const sesEm = sessaoAtualEm();
   const chaveSessaoEm = sesEm.moedas + '|' + (sesEm.moedas > 0 ? '1' : '0');
@@ -8370,7 +8374,7 @@ function renderMenu(b){
     '<p>🕹️ <b>Joystick</b> anda (empurre até o fim para correr) · arraste a tela para girar a câmera. (No PC: WASD + mouse, Espaço minera.)</p>' +
     '<p>⛏️ <b>Segure MINERAR</b> perto de uma rocha: cada golpe tira resistência, a rocha quebra soltando fragmentos. Ande sobre eles para coletar.</p>' +
     '<p>🎯 Cada rocha tem um ponto fraco — o brilho dourado na lateral dela marca o lado fraco: mine daquele lado e o golpe dá o dobro do dano! A cada acerto no ponto fraco, ele muda de lado.</p>' +
-    '<p>🗿 O Guardião Ancestral dorme na Mina Ancestral: mine para despertar — ele se regenera enquanto você não bate, então não pare; quebrá-lo paga 1.500 🪙 e 250 XP, e ele volta em 10 minutos. ❄️ O Golem de Gelo dorme na Caverna Congelada: a mesma luta, com o prêmio de 900 🪙 e 150 XP — ele também volta em 10 minutos. 🔥 A Sentinela de Magma dorme na Mina Vulcânica: a mesma luta, com o prêmio de 1.200 🪙 e 200 XP — ela também volta em 10 minutos. 🌑 O Guardião do Abismo dorme no Abismo Cristalino: a mesma luta, com o prêmio de 1.350 🪙 e 225 XP — ele também volta em 10 minutos. 🏆 Derrote os 3 chefes e complete a missão Trio de Guardiões no Quadro de Missões. Derrote os 4 e complete a missão Quarteto de Guardiões — o feito final dos guardiões. 🗺️ Com o Detector Absoluto (Nv. 13) o painel mostra 9 depósitos de uma só vez — ver os 9 completa a missão Cartógrafo do Vale no Quadro (800 🪙 + 150 XP) e desbloqueia a conquista!</p>' +
+    '<p>🗿 O Guardião Ancestral dorme na Mina Ancestral: mine para despertar — ele se regenera enquanto você não bate, então não pare; quebrá-lo paga 1.500 🪙 e 250 XP, e ele volta em 10 minutos. ❄️ O Golem de Gelo dorme na Caverna Congelada: a mesma luta, com o prêmio de 900 🪙 e 150 XP — ele também volta em 10 minutos. 🔥 A Sentinela de Magma dorme na Mina Vulcânica: a mesma luta, com o prêmio de 1.200 🪙 e 200 XP — ela também volta em 10 minutos. 🌑 O Guardião do Abismo dorme no Abismo Cristalino: a mesma luta, com o prêmio de 1.350 🪙 e 225 XP — ele também volta em 10 minutos. 🏆 Derrote os 3 chefes e complete a missão Trio de Guardiões no Quadro de Missões. Derrote os 4 e complete a missão Quarteto de Guardiões — o feito final dos guardiões. 🗺️ Com o Detector Absoluto (Nv. 13) o painel mostra 9 depósitos de uma só vez — ver os 9 completa a missão Cartógrafo do Vale no Quadro (800 🪙 + 150 XP) e desbloqueia a conquista! 🔭 Com o Detector Infinito (Nv. 14) o painel mostra 10 depósitos de uma só vez — ver os 10 completa a missão Cartógrafo dos Dez no Quadro (900 🪙 + 175 XP) e desbloqueia a conquista!</p>' +
     '<p>🪨 <b>Geodos</b>: algumas rochas escondem um geodo fechado — colete o fragmento cinza (ele não ocupa espaço na mochila) e abra na <b>Bancada de Lapidação</b> 💎 para revelar o mineral dentro: pode ser qualquer um que a sua picareta já quebra.</p>' +
     '<p>🐣 <b>Mascote de cristal</b>: o primeiro geodo que você abrir na Bancada choca um mascote com a cor e o brilho do mineral revelado — ele fica para sempre, flutuando atrás de você pelo Vale. Ele junta os fragmentos parados a até 3 m dele (a coleta continua sendo ao passar por cima) e, enquanto estiver com você, a luz do seu capacete alcança +4 m.</p>' +
     '<p>⛑️ <b>Equipamento no boneco</b>: o seu equipamento aparece no boneco — compre Capacete, Botas e Luvas na Loja e veja mudar na hora: o capacete troca de cor e a lâmpada cresce a cada nível, as botas vão do couro ao gelo, e as luvas aparecem a partir do Nv. 2. 🔨 <b>O Ferrão observa o seu trabalho</b>: chegue na Bancada de Lapidação e ele vira para olhar, inclinado para frente.</p>' +
