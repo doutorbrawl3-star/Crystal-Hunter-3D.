@@ -776,7 +776,7 @@ const MISSIONS = [
   { id:'m33', nome:'Em ritmo de picareta', desc:'Acerte 20 golpes seguidos sem parar 6 s — o combo some se você ficar sem golpear.', meta:20, tipo:'combo', recompensa:{moedas:350, xp:60} },
   { id:'m34', nome:'Ferramenta do vazio', desc:'Lapide a Picareta do Vazio (Nv. 10) na Bancada de Lapidação — a última picareta do Vale.', meta:10, tipo:'picareta', recompensa:{moedas:800, xp:150} },
   { id:'m35', nome:'Rocha revelada', desc:'Quebre 3 rochas reveladas pela chuva', meta:3, tipo:'revelado', recompensa:{moedas:350, xp:60} },
-  { id:'m36', nome:'Lenda do Vale', desc:'Complete as 47 missões do Quadro de Missões — o feito final do Vale.', meta:47, tipo:'missoes', recompensa:{moedas:1500, xp:300} },
+  { id:'m36', nome:'Lenda do Vale', desc:'Complete as 48 missões do Quadro de Missões — o feito final do Vale.', meta:48, tipo:'missoes', recompensa:{moedas:1500, xp:300} },
   { id:'m37', nome:'No ponto fraco', desc:'Acerte 25 golpes no ponto fraco da rocha — o brilho dourado na lateral dela marca o lado fraco; contorne a rocha e mine por ali.', meta:25, tipo:'pontofraco', recompensa:{moedas:400, xp:80} },
   { id:'m38', nome:'Despertar o Guardião', desc:'Derrote o Guardião Ancestral na Mina Ancestral — ele dorme até o primeiro golpe e se regenera enquanto você não bate; o ponto fraco dourado é o que mantém o seu dano acima da regeneração dele.', meta:1, tipo:'guardiao', mineral:'ancestral', recompensa:{moedas:500, xp:100} },
   { id:'m39', nome:'Colecionador do Vale', desc:'Doe 5 minerais diferentes para a Galeria do Nico, na praça — cada doação acende uma vitrine para sempre.', meta:5, tipo:'galeria', recompensa:{moedas:500, xp:100} },
@@ -788,7 +788,8 @@ const MISSIONS = [
   { id:'m45', nome:'Amuleto da sorte', desc:'Compre o Amuleto da Sorte na Loja — um cristal da sorte no peito que soma +2% de sorte por nível.', meta:1, tipo:'amuleto', recompensa:{moedas:300, xp:60} },
   { id:'m46', nome:'Golem de Gelo', desc:'Derrote o Golem de Gelo na Caverna Congelada — ele dorme até o primeiro golpe e se regenera enquanto você não bate; o ponto fraco dourado é o que mantém o seu dano acima da regeneração dele.', meta:1, tipo:'guardiao', mineral:'gelo', recompensa:{moedas:600, xp:120} },
   { id:'m47', nome:'Sentinela de Magma', desc:'Derrote a Sentinela de Magma na Mina Vulcânica — ela dorme até o primeiro golpe e se regenera enquanto você não bate; o ponto fraco dourado é o que mantém o seu dano acima da regeneração dela.', meta:1, tipo:'guardiao', mineral:'magma', recompensa:{moedas:600, xp:120} },
-  { id:'m48', nome:'Trio de Guardiões', desc:'Derrote os 3 chefes do Vale — o Guardião Ancestral na Mina Ancestral, o Golem de Gelo na Caverna Congelada e a Sentinela de Magma na Mina Vulcânica.', meta:3, tipo:'guardioes', recompensa:{moedas:1000, xp:200} }
+  { id:'m48', nome:'Trio de Guardiões', desc:'Derrote os 3 chefes do Vale — o Guardião Ancestral na Mina Ancestral, o Golem de Gelo na Caverna Congelada e a Sentinela de Magma na Mina Vulcânica.', meta:3, tipo:'guardioes', recompensa:{moedas:1000, xp:200} },
+  { id:'m49', nome:'Cartógrafo do Vale', desc:'Veja 9 depósitos de uma só vez no painel do Detector — só o Detector Absoluto (Nv. 13) enxerga tão longe.', meta:9, tipo:'depositos', recompensa:{moedas:800, xp:150} }
 ];
 /* Metas diárias: todo dia o jogo sorteia 3 desafios desta tabela (sorteio
    determinístico pela data — ver sortearMetasDiarias) e eles aparecem no
@@ -1141,7 +1142,7 @@ const ACHIEVEMENTS = [
   { id:'a33', icone:'💡', nome:'Luz nas profundezas', desc:'Quebre uma rocha no escuro de uma região.', tipo:'escuro', alvo:1 },
   { id:'a34', icone:'🔥', nome:'Em ritmo!', desc:'Acerte 10 golpes seguidos sem parar — o combo está no ar.', tipo:'combo', alvo:10 },
   { id:'a35', icone:'💧', nome:'Tesouro da chuva', desc:'Quebre uma rocha revelada pela chuva.', tipo:'revelado', alvo:1 },
-  { id:'a36', icone:'👑', nome:'Lenda do Vale', desc:'Complete as 47 missões do Quadro de Missões.', tipo:'missoes', alvo:47 },
+  { id:'a36', icone:'👑', nome:'Lenda do Vale', desc:'Complete as 48 missões do Quadro de Missões.', tipo:'missoes', alvo:48 },
   { id:'a37', icone:'🗿', nome:'Caçador de guardiões', desc:'Derrote o Guardião Ancestral na Mina Ancestral.', tipo:'guardiao', mineral:'ancestral', alvo:1 },
   { id:'a38', icone:'🏛️', nome:'Galeria completa', desc:'Doe os 10 minerais para a Galeria do Nico e acenda todas as vitrines.', tipo:'galeria', alvo:10 },
   { id:'a39', icone:'🐣', nome:'Primeiro mascote', desc:'Choque o seu mascote de cristal abrindo o primeiro geodo na Bancada de Lapidação.', tipo:'mascote', alvo:1 },
@@ -1152,13 +1153,15 @@ const ACHIEVEMENTS = [
   { id:'a44', icone:'🍀', nome:'Primeiro amuleto', desc:'Compre o seu primeiro Amuleto da Sorte na Loja — um cristal da sorte no peito.', tipo:'amuleto', alvo:1 },
   { id:'a45', icone:'❄️', nome:'Golem derrubado', desc:'Derrote o Golem de Gelo na Caverna Congelada.', tipo:'guardiao', mineral:'gelo', alvo:1 },
   { id:'a46', icone:'🔥', nome:'Sentinela derrubada', desc:'Derrote a Sentinela de Magma na Mina Vulcânica.', tipo:'guardiao', mineral:'magma', alvo:1 },
-  { id:'a47', icone:'⚔️', nome:'Trio de Guardiões', desc:'Derrote os 3 chefes do Vale — o Guardião Ancestral, o Golem de Gelo e a Sentinela de Magma.', tipo:'guardioes', alvo:3 }
+  { id:'a47', icone:'⚔️', nome:'Trio de Guardiões', desc:'Derrote os 3 chefes do Vale — o Guardião Ancestral, o Golem de Gelo e a Sentinela de Magma.', tipo:'guardioes', alvo:3 },
+  { id:'a48', icone:'🗺️', nome:'Cartógrafo do Vale', desc:'Veja 9 depósitos de uma só vez no painel do Detector.', tipo:'depositos', alvo:9 }
 ];
 
 /* Novidades: o que mudou em cada atualização, a mais nova primeiro.
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 142, data: '2026-12-10', titulo: 'Cartógrafo do Vale: veja 9 depósitos de uma vez e ganhe a missão do Detector Absoluto', onde: 'No Quadro de Missões — a missão Cartógrafo do Vale pede 9 depósitos de uma só vez no painel do Detector (só com o Detector Absoluto, Nv. 13); ver os 9 paga 800 🪙 e 150 XP na missão e desbloqueia a conquista Cartógrafo do Vale; a Lenda do Vale agora pede 48 missões' },
   { ciclo: 141, data: '2026-12-10', titulo: 'Tempo de golpe unificado: as duas versões golpeiam no mesmo ritmo', onde: 'Na mineração — Madeira e Quartzo 0,46 s, Ametista 0,43 s, Safira 0,40 s, Rubi 0,37 s, Gelo 0,33 s, Magma 0,32 s, Abismo 0,31 s, Ancestral 0,30 s e Vazio 0,29 s, como na versão hospedada; com as Luvas no máximo, o golpe mais rápido é 0,161 s' },
   { ciclo: 140, data: '2026-12-10', titulo: 'Mais coisa na Loja, 10ª onda: 8 níveis novos no topo — o Detector Absoluto vê o 9º depósito', onde: 'Na Loja, na praça — Mochila Nv. 14 (330 espaços), Detector Nv. 13 Absoluto (360u de alcance, mostra o 9º depósito mais próximo), Capacete Nv. 12 (luz de 72u), Botas Nv. 13 (×3,30), Luvas Nv. 13 (golpes 65% mais rápidos), Ímã Nv. 13 (31u), Amuleto Nv. 12 (+24% de sorte, crítico até 49%) e Broca Nv. 11 (dano ×10 em rochas endurecidas); os topos novos são dourados no boneco!' },
   { ciclo: 139, data: '2026-12-10', titulo: 'Mais coisa na Loja, 9ª onda: 8 níveis novos no topo — o Detector Onisciente vê o 8º depósito', onde: 'Na Loja, na praça — Mochila Nv. 13 (300 espaços), Detector Nv. 12 Onisciente (330u de alcance, mostra o 8º depósito mais próximo), Capacete Nv. 11 (luz de 66u), Botas Nv. 12 (×3,10), Luvas Nv. 12 (golpes 60% mais rápidos), Ímã Nv. 12 (29u), Amuleto Nv. 11 (+22% de sorte, crítico até 47%) e Broca Nv. 10 (dano ×9 em rochas endurecidas); os topos novos são dourados no boneco!' },
@@ -1292,7 +1295,7 @@ function freshState(){
     brilhantes:{}, // cristais brilhantes guardados (ciclo 124): mineral → qtd — NÃO ocupam espaço na mochila; vendem na barraca do Bento por 3× o valor do dia
     cristalario:null, // Cristalário (ciclo 124): null = vazio; { mineral, inseridoEm } = replicando em tempo real (ms desde a época) — a cópia cresce mesmo com o jogo fechado
     balcao:null, // Balcão do Bento (ciclo 125): null = vazio; { mineral, qtd, mult, proximoCliente } = listagem ativa — o relógio é do jogo, não real
-    stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, travadas:0, afinidades:0, bausAbertos:0, abaloQuebradas:0, veiosRarosCompletos:0, expedicoesCompletas:0, rochasReveladas:0, segredosQuebrados:0, guardioes:0, criticos:0, escuros:0, maiorCombo:0, maiorVenda:0, dropsSorte:0, geodosAbertos:0, dinamitesUsadas:0, expedicoesCotaCompletas:0, brilhantesColetados:0, copiasCristalario:0, balcaoVendidos:0, balcaoVendidosAlto:0, porMineral:{} },
+    stats:{ rochas:0, coletados:0, vendidoMoedas:0, vendidoItens:0, gigantes:0, chuvasVistas:0, cristaisChuva:0, nucleosDescobertos:0, veiosCompletos:0, travadas:0, afinidades:0, bausAbertos:0, abaloQuebradas:0, veiosRarosCompletos:0, expedicoesCompletas:0, rochasReveladas:0, segredosQuebrados:0, guardioes:0, criticos:0, escuros:0, maiorCombo:0, maiorVenda:0, dropsSorte:0, geodosAbertos:0, dinamitesUsadas:0, expedicoesCotaCompletas:0, brilhantesColetados:0, copiasCristalario:0, balcaoVendidos:0, balcaoVendidosAlto:0, depositosVistos:0, porMineral:{} },
     tutorialConcluido:false,
     som:true,
     config:{ qualidadeAuto:true, mostrarFps:false, ordemMochila:'raridade' }
@@ -1734,6 +1737,7 @@ function refreshHUD(){
   if ((S.stats.balcaoVendidos||0) >= 1) unlockAch('a43'); // a conquista da 1ª venda no balcão (ciclo 125), no mesmo desenho da a36/a40/a41/a42
   if (S.up.amuleto >= 1) unlockAch('a44');
   if (chefesDerrotadosEm() >= 3) unlockAch('a47');
+  if ((S.stats.depositosVistos||0) >= 9) unlockAch('a48'); // a conquista do Cartógrafo do Vale (ciclo 142), no mesmo desenho da a36/a47
   $('misbdg').style.display = anyMission ? 'flex' : 'none';
   const sesEm = sessaoAtualEm();
   const chaveSessaoEm = sesEm.moedas + '|' + (sesEm.moedas > 0 ? '1' : '0');
@@ -1784,6 +1788,7 @@ function missionProgress(m){
   if (m.tipo==='segredo') return S.stats.segredosQuebrados||0;
   if (m.tipo==='guardiao') return m.mineral==='gelo' ? (S.guardiaoGelo?S.guardiaoGelo.derrotas||0:0) : m.mineral==='magma' ? (S.guardiaoMagma?S.guardiaoMagma.derrotas||0:0) : m.mineral==='ancestral' ? (S.guardiao?S.guardiao.derrotas||0:0) : S.stats.guardioes||0;
   if (m.tipo==='guardioes') return chefesDerrotadosEm();
+  if (m.tipo==='depositos') return S.stats.depositosVistos||0;
   if (m.tipo==='coletar') return S.stats.porMineral[m.mineral]||0;
   if (m.tipo==='colecao') return Object.keys(S.colecoes||{}).length;
   if (m.tipo==='abalo') return S.stats.abaloQuebradas||0;
@@ -6723,6 +6728,8 @@ function updateTargetPanel(){
 let detectorOn = false, beepT = 0;
 /* Depósitos cujo núcleo já foi farejado nesta sessão (toast uma única vez). */
 const farejados = new Set();
+/* Quantos depósitos o painel do Detector mostra de uma só vez (ciclo 142 — Cartógrafo do Vale): o 1º conta pelo nome e os demais pelo campo ({ nome, distancia } ou null) — o campo só existe no nível que o revela, então o máximo é o nível do Detector + 1 (Nv. 13 → 9). Inválido (null, sem nome) vale 0, sem lançar. */
+function contarDepositosVisiveisEm(det){ if (!det || typeof det !== 'object') return 0; let n = 0; if (det.nome) n++; if (det.segundo) n++; if (det.terceiro) n++; if (det.quarto) n++; if (det.quinto) n++; if (det.sexto) n++; if (det.setimo) n++; if (det.oitavo) n++; if (det.nono) n++; return n; }
 function updateDetector(dt){
   const box = $('detector');
   if (!detectorOn){ box.style.display = 'none'; return; }
@@ -6830,6 +6837,10 @@ function updateDetector(dt){
   if (detNv >= 11 && best7 && bd7 <= range) txt += ' · 7º: ' + MINERALS[best7.mineral].nome + ' a ' + bd7.toFixed(2).replace('.', ',') + ' m';
   if (detNv >= 12 && best8 && bd8 <= range) txt += ' · 8º: ' + MINERALS[best8.mineral].nome + ' a ' + bd8.toFixed(2).replace('.', ',') + ' m';
   if (detNv >= 13 && best9 && bd9 <= range) txt += ' · 9º: ' + MINERALS[best9.mineral].nome + ' a ' + bd9.toFixed(2).replace('.', ',') + ' m';
+  /* Ciclo 142 (Cartógrafo do Vale): quantos depósitos o painel mostra de uma vez — o máximo vira S.stats.depositosVistos (a missão m49 e a conquista a48 pedem 9, só o Detector Absoluto enxerga o 9º). */
+  const infoDetEm = { nome: M.nome, segundo: (detNv >= 6 && best2 && bd2 <= range) ? { nome: MINERALS[best2.mineral].nome, distancia: bd2 } : null, terceiro: (detNv >= 7 && best3 && bd3 <= range) ? { nome: MINERALS[best3.mineral].nome, distancia: bd3 } : null, quarto: (detNv >= 8 && best4 && bd4 <= range) ? { nome: MINERALS[best4.mineral].nome, distancia: bd4 } : null, quinto: (detNv >= 9 && best5 && bd5 <= range) ? { nome: MINERALS[best5.mineral].nome, distancia: bd5 } : null, sexto: (detNv >= 10 && best6 && bd6 <= range) ? { nome: MINERALS[best6.mineral].nome, distancia: bd6 } : null, setimo: (detNv >= 11 && best7 && bd7 <= range) ? { nome: MINERALS[best7.mineral].nome, distancia: bd7 } : null, oitavo: (detNv >= 12 && best8 && bd8 <= range) ? { nome: MINERALS[best8.mineral].nome, distancia: bd8 } : null, nono: (detNv >= 13 && best9 && bd9 <= range) ? { nome: MINERALS[best9.mineral].nome, distancia: bd9 } : null };
+  const vistosEm = contarDepositosVisiveisEm(infoDetEm);
+  if (vistosEm > (S.stats.depositosVistos || 0)) S.stats.depositosVistos = vistosEm;
   $('detdist').innerHTML = txt;
   const ang = Math.atan2(best.x - player.position.x, best.z - player.position.z);
   $('detarrow').style.transform = 'rotate(' + ((camYaw - ang) * 180/Math.PI - 90 + 360) % 360 + 'deg)';
@@ -8151,6 +8162,7 @@ const ESTATISTICAS_DETALHES = [
   { campo:'copiasCristalario', icone:'💎', rotulo:'Cópias do Cristalário' },
   { campo:'balcaoVendidos', icone:'🏷️', rotulo:'Fragmentos vendidos no balcão' },
   { campo:'balcaoVendidosAlto', icone:'💰', rotulo:'Vendidos a 1,3× ou mais' },
+  { campo:'depositosVistos', icone:'📡', rotulo:'Depósitos vistos de uma vez' },
   { campo:'sorteTotal', icone:'🍀', rotulo:'Sorte total' }
 ];
 const SESSAO_LINHAS = [ { campo:'coletados', icone:'💎', rotulo:'Fragmentos coletados' }, { campo:'vendidos', icone:'🪙', rotulo:'Minerais vendidos' }, { campo:'rochas', icone:'⛏️', rotulo:'Rochas quebradas' }, { campo:'xp', icone:'⭐', rotulo:'XP ganho' } ];
@@ -8336,7 +8348,7 @@ function renderMenu(b){
     '<p>🕹️ <b>Joystick</b> anda (empurre até o fim para correr) · arraste a tela para girar a câmera. (No PC: WASD + mouse, Espaço minera.)</p>' +
     '<p>⛏️ <b>Segure MINERAR</b> perto de uma rocha: cada golpe tira resistência, a rocha quebra soltando fragmentos. Ande sobre eles para coletar.</p>' +
     '<p>🎯 Cada rocha tem um ponto fraco — o brilho dourado na lateral dela marca o lado fraco: mine daquele lado e o golpe dá o dobro do dano! A cada acerto no ponto fraco, ele muda de lado.</p>' +
-    '<p>🗿 O Guardião Ancestral dorme na Mina Ancestral: mine para despertar — ele se regenera enquanto você não bate, então não pare; quebrá-lo paga 1.500 🪙 e 250 XP, e ele volta em 10 minutos. ❄️ O Golem de Gelo dorme na Caverna Congelada: a mesma luta, com o prêmio de 900 🪙 e 150 XP — ele também volta em 10 minutos. 🔥 A Sentinela de Magma dorme na Mina Vulcânica: a mesma luta, com o prêmio de 1.200 🪙 e 200 XP — ela também volta em 10 minutos. 🏆 Derrote os 3 chefes e complete a missão Trio de Guardiões no Quadro de Missões.</p>' +
+    '<p>🗿 O Guardião Ancestral dorme na Mina Ancestral: mine para despertar — ele se regenera enquanto você não bate, então não pare; quebrá-lo paga 1.500 🪙 e 250 XP, e ele volta em 10 minutos. ❄️ O Golem de Gelo dorme na Caverna Congelada: a mesma luta, com o prêmio de 900 🪙 e 150 XP — ele também volta em 10 minutos. 🔥 A Sentinela de Magma dorme na Mina Vulcânica: a mesma luta, com o prêmio de 1.200 🪙 e 200 XP — ela também volta em 10 minutos. 🏆 Derrote os 3 chefes e complete a missão Trio de Guardiões no Quadro de Missões. 🗺️ Com o Detector Absoluto (Nv. 13) o painel mostra 9 depósitos de uma só vez — ver os 9 completa a missão Cartógrafo do Vale no Quadro (800 🪙 + 150 XP) e desbloqueia a conquista!</p>' +
     '<p>🪨 <b>Geodos</b>: algumas rochas escondem um geodo fechado — colete o fragmento cinza (ele não ocupa espaço na mochila) e abra na <b>Bancada de Lapidação</b> 💎 para revelar o mineral dentro: pode ser qualquer um que a sua picareta já quebra.</p>' +
     '<p>🐣 <b>Mascote de cristal</b>: o primeiro geodo que você abrir na Bancada choca um mascote com a cor e o brilho do mineral revelado — ele fica para sempre, flutuando atrás de você pelo Vale. Ele junta os fragmentos parados a até 3 m dele (a coleta continua sendo ao passar por cima) e, enquanto estiver com você, a luz do seu capacete alcança +4 m.</p>' +
     '<p>⛑️ <b>Equipamento no boneco</b>: o seu equipamento aparece no boneco — compre Capacete, Botas e Luvas na Loja e veja mudar na hora: o capacete troca de cor e a lâmpada cresce a cada nível, as botas vão do couro ao gelo, e as luvas aparecem a partir do Nv. 2. 🔨 <b>O Ferrão observa o seu trabalho</b>: chegue na Bancada de Lapidação e ele vira para olhar, inclinado para frente.</p>' +
