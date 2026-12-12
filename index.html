@@ -1280,6 +1280,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 193, data: '2026-12-12', titulo: 'Abelhas na Sombra: a abelha recolhe quando a nuvem passa', onde: 'No Vale — quando a sombra de uma nuvem passa pela flor, cada abelha desce um pouquinho, encolhe a órbita e bate a asinha mais devagar até o sol voltar; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 192, data: '2026-12-12', titulo: 'Vida na Sombra: a vida sente a sombra da nuvem', onde: 'No Vale — quando a sombra de uma nuvem passa, as borboletas descem e batem a asa devagar e as flores fecham a cabecinha como botão até o sol voltar; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 191, data: '2026-12-12', titulo: 'Sombras das Nuvens: a sombra passeia pelo Vale', onde: 'No chão do Vale — as 8 nuvens agora projetam uma sombra macia e escura que passeia pela grama na direção contrária ao sol, sumindo aos poucos quando a nuvem sai para longe; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 190, data: '2026-12-12', titulo: 'Nuvens na Rajada: o céu inteiro corre com o vento', onde: 'No céu do Vale — as 8 nuvens agora derivam no ritmo do vento: quase paradas na calmaria, no passo de sempre com vento normal e bem mais rápidas quando a rajada passa empurrando folhas e copas; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
@@ -9052,7 +9053,7 @@ function renderMenu(b){
     '<p>🐦 <b>Pássaros do Vale</b>: 6 pássaros circulam bem alto sobre o Vale, batendo as asas e planando em turnos, inclinando nas curvas — é só vida no mundo!</p>' +
     '<p>🦋 <b>Fuga com Memória</b>: borboletas, vagalumes e peixes que fugiram de você não voltam de uma vez — o susto demora alguns segundos para passar e eles retornam devagar!</p>' +
     '<p>💥 <b>Susto da Explosão</b>: a dinamite espanta a vida do Vale — borboletas, vagalumes e peixes num raio de 16 m fogem do ponto da explosão e voltam aos poucos!</p>' +
-    '<p>🐦 <b>Pássaros Espantados</b>: o estrondo também espanta o céu — os pássaros sobem, fogem da explosão batendo as asas sem planar e voltam aos poucos! 🍃 <b>Folhas ao Vento</b>: folhas verdes e douradas caem devagar pelo Vale, balançando e girando levadas pelo vento! 🌬️ <b>Rajadas de Vento</b>: o vento tem calmaria e rajada — quando a rajada passa, as folhas caem mais de lado e as borboletas são empurradas juntas! 🐦 <b>Vento nos Pássaros</b>: a rajada também chega ao céu — os pássaros são empurrados na mesma direção, sobem um pouco e planam mais, batendo menos a asa! 🌳 <b>Árvores ao Vento</b>: as copas do Vale balançam devagar e, quando a rajada passa, inclinam juntas na direção do vento! ☔ <b>Abrigo da Chuva</b>: quando chove cristais no Vale, as borboletas descem, os pássaros baixam do céu e os peixes mergulham — e todo mundo volta aos poucos quando ela passa! 🍃 <b>Folhas na Chuva</b>: quando chove cristais, as folhas são derrubadas para perto do chão e só voltam a cair quando a chuva passa! 🌬️ <b>Vento que se Ouve</b>: no Vale, o som do vento acompanha a rajada — baixinho na calmaria e mais forte quando ela passa empurrando as folhas! 🎐 <b>Vento que Assobia</b>: quando a rajada passa pelo Vale, o vento afina e assobia junto com as folhas; na calmaria, volta a soar grave e distante! 🌿 <b>Arbustos ao Vento</b>: os arbustos do Vale tremem o tempo todo e, quando a rajada passa, inclinam juntos na direção do vento! 🌾 <b>Grama Alta ao Vento</b>: tufos de grama alta ondulam pelo Vale e, quando a rajada passa, deitam juntos como uma onda verde pelo chão! 🌸 <b>Flores ao Vento</b>: flores coloridas acenam pelo Vale e, quando a rajada passa, inclinam juntas na direção do vento! 🐝 <b>Abelhas nas Flores</b>: abelhas amarelas orbitam as flores do Vale, subindo e descendo com a asinha batendo rápido! 🐝 <b>Abelhas Trocam de Flor</b>: de tempos em tempos cada abelha deixa a flor dela e voa em arco para outra, fazendo a ronda pelo Vale! 🐝 <b>Abelha Pousa na Flor</b>: depois de chegar numa flor, cada abelha pousa na cabecinha colorida e fica colhendo néctar com a asinha quase parada, antes de decolar para a próxima! 🌸 <b>Pétalas na Rajada</b>: quando a rajada de vento aperta, pétalas coloridas se soltam das flores e voam girando na direção do vento! 🎐 <b>Assobio Fino da Rajada</b>: quando a rajada aperta, o assobio do vento fica mais fino e focado, e na calmaria volta a soar largo e distante! 🐝 <b>Abelha de Frente para o Néctar</b>: ao pousar numa flor, cada abelha vira de frente para o centro da cabecinha colorida enquanto colhe o néctar! 🍃 <b>Folhas Pousando na Chuva</b>: quando chove cristais, as folhas pousam deitadas no chão e param de tombar até a chuva passar! ☁️ <b>Nuvens na Rajada</b>: as nuvens do céu derivam no ritmo do vento — quase paradas na calmaria e bem mais rápidas quando a rajada passa! 🌥️ <b>Sombras das Nuvens</b>: as nuvens projetam uma sombra macia que passeia pela grama do Vale, na direção contrária ao sol! 🦋 <b>Vida na Sombra</b>: quando a sombra de uma nuvem passa, as borboletas descem e batem a asa devagar e as flores fecham a cabecinha até o sol voltar! </p>' +
+    '<p>🐦 <b>Pássaros Espantados</b>: o estrondo também espanta o céu — os pássaros sobem, fogem da explosão batendo as asas sem planar e voltam aos poucos! 🍃 <b>Folhas ao Vento</b>: folhas verdes e douradas caem devagar pelo Vale, balançando e girando levadas pelo vento! 🌬️ <b>Rajadas de Vento</b>: o vento tem calmaria e rajada — quando a rajada passa, as folhas caem mais de lado e as borboletas são empurradas juntas! 🐦 <b>Vento nos Pássaros</b>: a rajada também chega ao céu — os pássaros são empurrados na mesma direção, sobem um pouco e planam mais, batendo menos a asa! 🌳 <b>Árvores ao Vento</b>: as copas do Vale balançam devagar e, quando a rajada passa, inclinam juntas na direção do vento! ☔ <b>Abrigo da Chuva</b>: quando chove cristais no Vale, as borboletas descem, os pássaros baixam do céu e os peixes mergulham — e todo mundo volta aos poucos quando ela passa! 🍃 <b>Folhas na Chuva</b>: quando chove cristais, as folhas são derrubadas para perto do chão e só voltam a cair quando a chuva passa! 🌬️ <b>Vento que se Ouve</b>: no Vale, o som do vento acompanha a rajada — baixinho na calmaria e mais forte quando ela passa empurrando as folhas! 🎐 <b>Vento que Assobia</b>: quando a rajada passa pelo Vale, o vento afina e assobia junto com as folhas; na calmaria, volta a soar grave e distante! 🌿 <b>Arbustos ao Vento</b>: os arbustos do Vale tremem o tempo todo e, quando a rajada passa, inclinam juntos na direção do vento! 🌾 <b>Grama Alta ao Vento</b>: tufos de grama alta ondulam pelo Vale e, quando a rajada passa, deitam juntos como uma onda verde pelo chão! 🌸 <b>Flores ao Vento</b>: flores coloridas acenam pelo Vale e, quando a rajada passa, inclinam juntas na direção do vento! 🐝 <b>Abelhas nas Flores</b>: abelhas amarelas orbitam as flores do Vale, subindo e descendo com a asinha batendo rápido! 🐝 <b>Abelhas Trocam de Flor</b>: de tempos em tempos cada abelha deixa a flor dela e voa em arco para outra, fazendo a ronda pelo Vale! 🐝 <b>Abelha Pousa na Flor</b>: depois de chegar numa flor, cada abelha pousa na cabecinha colorida e fica colhendo néctar com a asinha quase parada, antes de decolar para a próxima! 🌸 <b>Pétalas na Rajada</b>: quando a rajada de vento aperta, pétalas coloridas se soltam das flores e voam girando na direção do vento! 🎐 <b>Assobio Fino da Rajada</b>: quando a rajada aperta, o assobio do vento fica mais fino e focado, e na calmaria volta a soar largo e distante! 🐝 <b>Abelha de Frente para o Néctar</b>: ao pousar numa flor, cada abelha vira de frente para o centro da cabecinha colorida enquanto colhe o néctar! 🍃 <b>Folhas Pousando na Chuva</b>: quando chove cristais, as folhas pousam deitadas no chão e param de tombar até a chuva passar! ☁️ <b>Nuvens na Rajada</b>: as nuvens do céu derivam no ritmo do vento — quase paradas na calmaria e bem mais rápidas quando a rajada passa! 🌥️ <b>Sombras das Nuvens</b>: as nuvens projetam uma sombra macia que passeia pela grama do Vale, na direção contrária ao sol! 🦋 <b>Vida na Sombra</b>: quando a sombra de uma nuvem passa, as borboletas descem e batem a asa devagar e as flores fecham a cabecinha até o sol voltar! 🐝 <b>Abelhas na Sombra</b>: quando a sombra da nuvem passa pela flor, cada abelha desce um pouquinho, encolhe a órbita e bate a asinha mais devagar até o sol voltar! </p>' +
     '<p>⛑️ <b>Equipamento no boneco</b>: o seu equipamento aparece no boneco — compre Capacete, Botas e Luvas na Loja e veja mudar na hora: o capacete troca de cor e a lâmpada cresce a cada nível, as botas vão do couro ao gelo, e as luvas aparecem a partir do Nv. 2. 🔨 <b>O Ferrão observa o seu trabalho</b>: chegue na Bancada de Lapidação e ele vira para olhar, inclinado para frente.</p>' +
     '<p>🧨 <b>Dinamite</b>: compre bastões na <b>Loja</b> (200 🪙 cada, máx. 9) e plante com o botão 🧨 do HUD perto de uma rocha — o pavio queima 1,5 s e a explosão dá 250 de dano em tudo num raio de 4 m, sem crítico e sem ponto fraco; o Guardião Ancestral não sente nada e a trava da picareta continua valendo.</p>' +
     '<p>🧭 <b>Expedições com cota</b>: o Bento encomenda fragmentos no painel de venda — aceite, colete a cota dentro do tempo e volte à barraca para receber o prêmio em moedas e XP; só contam os fragmentos coletados depois de aceitar, e uma expedição por vez.</p>' +
@@ -10134,7 +10135,7 @@ const VENTO_EM = { periodoRajada: 18, forcaMin: 0.4, forcaMax: 1.8, empurraoBorb
 /* Abelhas nas Flores (ciclo 183): 8 abelhas amarelas com listras orbitam
    as flores coloridas do Vale, subindo e descendo com a asinha batendo
    rápido. Só vida no mundo: nada muda em preço, XP, dano ou HP. */
-const ABELHAS_EM = { quantidade: 8, velocidadeOrbita: 0.9, raioBase: 0.55, alturaHover: 0.35, batidaAsa: 28, tempoNaFlor: 14, tempoTroca: 4, passoFlor: 11, alturaArco: 0.9, inicioPouso: 1, fimPouso: 3.5, inicioDecolagem: 11, fimDecolagem: 13, descidaPouso: 0.25, encolheOrbitaPouso: 0.82, freioAsaPouso: 0.75, giroPousoFator: 1 };
+const ABELHAS_EM = { quantidade: 8, velocidadeOrbita: 0.9, raioBase: 0.55, alturaHover: 0.35, batidaAsa: 28, tempoNaFlor: 14, tempoTroca: 4, passoFlor: 11, alturaArco: 0.9, inicioPouso: 1, fimPouso: 3.5, inicioDecolagem: 11, fimDecolagem: 13, descidaPouso: 0.25, encolheOrbitaPouso: 0.82, freioAsaPouso: 0.75, giroPousoFator: 1, sombraDescida: 0.18, sombraAsa: 0.35, sombraOrbita: 0.3 };
 function intensidadeVentoEm(t){
   const tempo = (typeof t === 'number' && isFinite(t)) ? t : 0;
   const onda = 0.5 + 0.5 * Math.sin(tempo * Math.PI * 2 / VENTO_EM.periodoRajada - Math.PI / 2);
@@ -10455,6 +10456,20 @@ function giroAbelhaPousadaEm(giro, peso){
   const p = (typeof peso === 'number' && isFinite(peso)) ? Math.min(1, Math.max(0, peso)) : 0;
   return g + Math.PI * fator * p;
 }
+/* Abelhas na Sombra (ciclo 193, item 44, fatia 44aw): quando a sombra
+   de uma nuvem passa pela flor, a abelha recolhe — desce um pouquinho,
+   encolhe a órbita e bate a asinha mais devagar até o sol voltar. No
+   sol (força 0) a descida é 0 e os fatores são 1, o voo de sempre; na
+   sombra cheia (força 1) desce 0,18, a asa cai para 0,65 e a órbita
+   para 0,7. Função pura: só lê ABELHAS_EM e a força é travada em
+   [0, 1], com força inválida caindo para 0. Nunca NaN, nunca lança. */
+function abelhaNaSombraEm(forca){
+  const sombraDescida = (typeof ABELHAS_EM !== 'undefined' && ABELHAS_EM && typeof ABELHAS_EM.sombraDescida === 'number' && isFinite(ABELHAS_EM.sombraDescida)) ? ABELHAS_EM.sombraDescida : 0.18;
+  const sombraAsa = (typeof ABELHAS_EM !== 'undefined' && ABELHAS_EM && typeof ABELHAS_EM.sombraAsa === 'number' && isFinite(ABELHAS_EM.sombraAsa)) ? ABELHAS_EM.sombraAsa : 0.35;
+  const sombraOrbita = (typeof ABELHAS_EM !== 'undefined' && ABELHAS_EM && typeof ABELHAS_EM.sombraOrbita === 'number' && isFinite(ABELHAS_EM.sombraOrbita)) ? ABELHAS_EM.sombraOrbita : 0.3;
+  const f = (typeof forca === 'number' && isFinite(forca)) ? Math.min(1, Math.max(0, forca)) : 0;
+  return { descida: sombraDescida * f, asaFator: 1 - sombraAsa * f, orbitaFator: 1 - sombraOrbita * f };
+}
 /* Pétalas na Rajada (ciclo 186): quando a rajada de vento aperta, uma
    pétala se solta da flor e voa girando na direção do vento, subindo e
    descendo até sumir quando ele acalma. Função pura: só lê VENTO_EM e
@@ -10617,6 +10632,7 @@ function atualizarAbelhasEm(t){
   if (!abelhasCorposMeshEm || !abelhasListrasMeshEm || !abelhasAsasMeshEm) return;
   if (!abelhaDummyEm) abelhaDummyEm = new THREE.Object3D();
   const dummy = abelhaDummyEm;
+  const sombras192 = sombrasAtuaisEm(); // Abelhas na Sombra (ciclo 193): as sombras das nuvens agora no chão, as mesmas do ciclo 192
   for (let i = 0; i < abelhasEm.length; i++){
     const abelha = abelhasEm[i];
     const flor = abelha.flor;
@@ -10636,9 +10652,10 @@ function atualizarAbelhasEm(t){
     // cabecinha, o balanço quase para e ela desce até a flor
     const po = pousoAbelhaEm(abelha.indice, tempo);
     const alturaHover = (typeof ABELHAS_EM !== 'undefined' && ABELHAS_EM && typeof ABELHAS_EM.alturaHover === 'number' && isFinite(ABELHAS_EM.alturaHover)) ? ABELHAS_EM.alturaHover : 0.35;
-    const x = ancoraX + v.dx * po.raioFator;
-    const y = ancoraAltura + alturaHover + (v.dy - alturaHover) * po.balancoFator + arco - po.descida;
-    const z = ancoraZ + v.dz * po.raioFator;
+    const recolhimento193 = abelhaNaSombraEm(sombraNoPontoEm(ancoraX + v.dx * po.raioFator, ancoraZ + v.dz * po.raioFator, sombras192)); // Abelhas na Sombra (ciclo 193): quanta sombra de nuvem cai nela agora
+    const x = ancoraX + v.dx * po.raioFator * recolhimento193.orbitaFator;
+    const y = ancoraAltura + alturaHover + (v.dy - alturaHover) * po.balancoFator + arco - po.descida - recolhimento193.descida * (1 - po.peso); // na sombra desce, mas pousada não afunda na flor
+    const z = ancoraZ + v.dz * po.raioFator * recolhimento193.orbitaFator;
     let giro = giroAbelhaPousadaEm(v.giro, po.peso); // pousando, vira de frente para o centro da flor; decolando, desfaz a meia-volta (ciclo 188)
     if (p > 0 && p < 1){
       const giroViagem = Math.atan2(-(florPara.z - florDe.z), florPara.x - florDe.x);
@@ -10646,7 +10663,7 @@ function atualizarAbelhasEm(t){
       diferenca = Math.atan2(Math.sin(diferenca), Math.cos(diferenca)); // caminho angular mais curto
       giro = giro + diferenca * Math.sin(Math.PI * p);
     }
-    const asa = v.asa * (1 + 0.3 * Math.sin(Math.PI * p)) * po.asaFator; // na viagem a asinha bate mais forte; pousada, quase para (ciclo 185)
+    const asa = v.asa * (1 + 0.3 * Math.sin(Math.PI * p)) * po.asaFator * recolhimento193.asaFator; // na viagem a asinha bate mais forte; pousada, quase para (ciclo 185); na sombra da nuvem, bate mais devagar (ciclo 193)
     dummy.position.set(x, y, z);
     dummy.rotation.set(0, giro, 0);
     dummy.scale.set(1.35, 0.95, 0.95); // corpinho alongado na direção do voo
