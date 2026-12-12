@@ -1280,6 +1280,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 173, data: '2026-12-12', titulo: 'Rajadas de Vento: o Vale inteiro sente o mesmo vento', onde: 'No Vale — o vento agora tem calmaria e rajada num ciclo de 18 s: quando a rajada passa, as folhas caem mais de lado e tombam mais, e as borboletas são empurradas juntas na mesma direção; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 172, data: '2026-12-12', titulo: 'Folhas ao Vento: o Vale respira', onde: 'No Vale — 18 folhas verdes e douradas caem devagar das copas, balançando e girando levadas pelo vento até o chão, e o ciclo recomeça; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 171, data: '2026-12-12', titulo: 'Pássaros Espantados: o estrondo também espanta o céu', onde: 'Perto de uma dinamite, olhando para cima — quando ela explode, os pássaros num raio de 16 m sobem, fogem do ponto da explosão batendo as asas sem planar e voltam aos poucos quando o susto passa; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 170, data: '2026-12-12', titulo: 'Susto da Explosão: a dinamite espanta a vida do Vale', onde: 'Perto de uma dinamite — quando ela explode, borboletas, vagalumes e peixes num raio de 16 m levam um susto e fogem do ponto da explosão, voltando aos poucos quando o susto passa; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
@@ -8829,7 +8830,7 @@ function renderMenu(b){
     '<p>🐦 <b>Pássaros do Vale</b>: 6 pássaros circulam bem alto sobre o Vale, batendo as asas e planando em turnos, inclinando nas curvas — é só vida no mundo!</p>' +
     '<p>🦋 <b>Fuga com Memória</b>: borboletas, vagalumes e peixes que fugiram de você não voltam de uma vez — o susto demora alguns segundos para passar e eles retornam devagar!</p>' +
     '<p>💥 <b>Susto da Explosão</b>: a dinamite espanta a vida do Vale — borboletas, vagalumes e peixes num raio de 16 m fogem do ponto da explosão e voltam aos poucos!</p>' +
-    '<p>🐦 <b>Pássaros Espantados</b>: o estrondo também espanta o céu — os pássaros sobem, fogem da explosão batendo as asas sem planar e voltam aos poucos! 🍃 <b>Folhas ao Vento</b>: folhas verdes e douradas caem devagar pelo Vale, balançando e girando levadas pelo vento!</p>' +
+    '<p>🐦 <b>Pássaros Espantados</b>: o estrondo também espanta o céu — os pássaros sobem, fogem da explosão batendo as asas sem planar e voltam aos poucos! 🍃 <b>Folhas ao Vento</b>: folhas verdes e douradas caem devagar pelo Vale, balançando e girando levadas pelo vento! 🌬️ <b>Rajadas de Vento</b>: o vento tem calmaria e rajada — quando a rajada passa, as folhas caem mais de lado e as borboletas são empurradas juntas!</p>' +
     '<p>⛑️ <b>Equipamento no boneco</b>: o seu equipamento aparece no boneco — compre Capacete, Botas e Luvas na Loja e veja mudar na hora: o capacete troca de cor e a lâmpada cresce a cada nível, as botas vão do couro ao gelo, e as luvas aparecem a partir do Nv. 2. 🔨 <b>O Ferrão observa o seu trabalho</b>: chegue na Bancada de Lapidação e ele vira para olhar, inclinado para frente.</p>' +
     '<p>🧨 <b>Dinamite</b>: compre bastões na <b>Loja</b> (200 🪙 cada, máx. 9) e plante com o botão 🧨 do HUD perto de uma rocha — o pavio queima 1,5 s e a explosão dá 250 de dano em tudo num raio de 4 m, sem crítico e sem ponto fraco; o Guardião Ancestral não sente nada e a trava da picareta continua valendo.</p>' +
     '<p>🧭 <b>Expedições com cota</b>: o Bento encomenda fragmentos no painel de venda — aceite, colete a cota dentro do tempo e volte à barraca para receber o prêmio em moedas e XP; só contam os fragmentos coletados depois de aceitar, e uma expedição por vez.</p>' +
@@ -9465,7 +9466,7 @@ function posicaoBorboletaEm(ancora, fase, t){
   const tempo = (typeof t === 'number' && isFinite(t)) ? t : 0;
   const B = BORBOLETAS_EM;
   return {
-    x: ax + Math.sin(tempo * B.velocidade + f) * B.raioVoo,
+    x: ax + Math.sin(tempo * B.velocidade + f) * B.raioVoo + VENTO_EM.empurraoBorboleta * (intensidadeVentoEm(tempo) - 1),
     y: B.alturaBase + Math.sin(tempo * 1.9 + f * 2.3) * B.alturaAmp,
     z: az + Math.sin(tempo * B.velocidade * 0.83 + f * 1.7) * B.raioVoo * 0.8
   };
@@ -9888,6 +9889,17 @@ function atualizarPassaros(t){
    sem campo no save, sem luz nova, sem colisão/interação. Geometria
    compartilhada e 1 material por cor para não pesar no Android. */
 const FOLHAS_EM = { quantidade: 18, periodo: 14, alturaTopo: 5.5, raioBalanco: 1.1, ventoX: 1.8, giroHz: 0.9, tamanho: 0.22, ancoras: [[-6,16],[8,12],[-26,22],[-18,28],[22,18],[14,28],[-30,6],[26,4],[-14,-4],[18,-10],[2,24],[-10,8],[12,2],[-22,14],[28,24],[-4,-14],[6,34],[-34,30]], cores: [0x7fbf4d, 0x5da244, 0xa8c256, 0xd9b84a, 0x8fbf5a, 0xc98a3a] };
+/* Rajadas de Vento (ciclo 173): um vento só para o Vale inteiro, com
+   calmaria e rajada num ciclo de 18 s — as folhas caem mais de lado e
+   tombam mais, e as borboletas são empurradas juntas na mesma direção.
+   Só vida no mundo: nada muda em preço, XP, dano ou HP. */
+const VENTO_EM = { periodoRajada: 18, forcaMin: 0.4, forcaMax: 1.8, empurraoBorboleta: 0.8 };
+function intensidadeVentoEm(t){
+  const tempo = (typeof t === 'number' && isFinite(t)) ? t : 0;
+  const onda = 0.5 + 0.5 * Math.sin(tempo * Math.PI * 2 / VENTO_EM.periodoRajada - Math.PI / 2);
+  const rajada = onda * onda * (3 - 2 * onda);
+  return VENTO_EM.forcaMin + (VENTO_EM.forcaMax - VENTO_EM.forcaMin) * rajada;
+}
 function posicaoFolhaEm(ancora, fase, t){
   const ax = (ancora && typeof ancora[0] === 'number' && isFinite(ancora[0])) ? ancora[0] : 0;
   const az = (ancora && typeof ancora[1] === 'number' && isFinite(ancora[1])) ? ancora[1] : 0;
@@ -9900,10 +9912,12 @@ function posicaoFolhaEm(ancora, fase, t){
   const ventoX = (typeof P.ventoX === 'number' && isFinite(P.ventoX)) ? P.ventoX : 1.8;
   const bruto = tempo / periodo + f / (Math.PI * 2);
   const u = bruto - Math.floor(bruto); // progresso da queda embrulhado em [0,1)
+  const vento = intensidadeVentoEm(tempo);
+  const balanco = raioBalanco * (0.7 + 0.3 * vento);
   return {
-    x: ax + Math.sin(tempo * 1.3 + f) * raioBalanco + ventoX * u,
+    x: ax + Math.sin(tempo * 1.3 + f) * balanco + ventoX * u * vento,
     y: 0.1 + alturaTopo * (1 - u),
-    z: az + Math.cos(tempo * 1.1 + f * 1.7) * raioBalanco * 0.8,
+    z: az + Math.cos(tempo * 1.1 + f * 1.7) * balanco * 0.8,
     progresso: u
   };
 }
@@ -9912,10 +9926,11 @@ function rotacaoFolhaEm(t, fase){
   const f = (typeof fase === 'number' && isFinite(fase)) ? fase : 0;
   const P = (typeof FOLHAS_EM !== 'undefined' && FOLHAS_EM) ? FOLHAS_EM : {};
   const giroHz = (typeof P.giroHz === 'number' && isFinite(P.giroHz)) ? P.giroHz : 0.9;
+  const tombo = 0.7 + 0.3 * intensidadeVentoEm(tempo);
   return {
-    x: Math.sin(tempo * 2.1 + f) * 0.9,
+    x: Math.sin(tempo * 2.1 + f) * 0.9 * tombo,
     y: tempo * giroHz * Math.PI * 2 + f,
-    z: Math.cos(tempo * 1.7 + f * 1.3) * 0.7
+    z: Math.cos(tempo * 1.7 + f * 1.3) * 0.7 * tombo
   };
 }
 let folhasEm = [];
