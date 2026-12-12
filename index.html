@@ -1280,6 +1280,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 167, data: '2026-12-12', titulo: 'Peixes da Lagoa: a água do Vale ganhou moradores', onde: 'Na lagoa do Vale — 8 peixes nadam batendo a cauda e fogem da margem quando você chega perto, sem nunca sair da água; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 166, data: '2026-12-12', titulo: 'Vida que Reage: borboletas e vagalumes fogem de você', onde: 'No Vale e nas 4 regiões escuras — chegue perto de uma borboleta ou de um vagalume e ele desvia e sobe, fugindo de você; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 165, data: '2026-12-12', titulo: 'Vagalumes das Regiões: o escuro ganhou vida', onde: 'Nas 4 regiões escuras — 24 vagalumes (6 por região) flutuam pulsando com o brilho na cor do mineral de cada lugar; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 164, data: '2026-12-12', titulo: 'Borboletas de Cristal: o Vale ganhou vida', onde: 'No Vale — 10 borboletas com asas nas cores dos 10 minerais voam pela praça, pela lagoa e pelos arredores, batendo as asas; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
@@ -8818,6 +8819,7 @@ function renderMenu(b){
     '<p>🦋 <b>Borboletas de cristal</b>: 10 borboletas com asas nas cores dos 10 minerais voam pelo Vale, batendo as asas — é só vida no mundo, pode admirar à vontade.</p>' +
     '<p>✨ <b>Vagalumes das Regiões</b>: 24 vagalumes (6 por região) flutuam pulsando nas 4 regiões escuras, com o brilho na cor do mineral de cada lugar — é só vida no mundo, nada muda em preço, XP, dano ou HP!</p>' +
     '<p>🦋 <b>Vida que Reage</b>: chegue perto de uma borboleta ou de um vagalume e ele desvia e sobe, fugindo de você — a borboleta bate a asa mais forte e o vagalume brilha maior!</p>' +
+    '<p>🐟 <b>Peixes da Lagoa</b>: 8 peixes nadam na lagoa batendo a cauda e fogem da margem quando você chega perto, sem nunca sair da água — é só vida no mundo!</p>' +
     '<p>⛑️ <b>Equipamento no boneco</b>: o seu equipamento aparece no boneco — compre Capacete, Botas e Luvas na Loja e veja mudar na hora: o capacete troca de cor e a lâmpada cresce a cada nível, as botas vão do couro ao gelo, e as luvas aparecem a partir do Nv. 2. 🔨 <b>O Ferrão observa o seu trabalho</b>: chegue na Bancada de Lapidação e ele vira para olhar, inclinado para frente.</p>' +
     '<p>🧨 <b>Dinamite</b>: compre bastões na <b>Loja</b> (200 🪙 cada, máx. 9) e plante com o botão 🧨 do HUD perto de uma rocha — o pavio queima 1,5 s e a explosão dá 250 de dano em tudo num raio de 4 m, sem crítico e sem ponto fraco; o Guardião Ancestral não sente nada e a trava da picareta continua valendo.</p>' +
     '<p>🧭 <b>Expedições com cota</b>: o Bento encomenda fragmentos no painel de venda — aceite, colete a cota dentro do tempo e volte à barraca para receber o prêmio em moedas e XP; só contam os fragmentos coletados depois de aceitar, e uma expedição por vez.</p>' +
@@ -9603,6 +9605,93 @@ function atualizarVagalumes(t){
   }
 }
 
+/* ---------------- Peixes da Lagoa (ciclo 167) ----------------
+   8 peixes nadando na lagoa do Vale, batendo a cauda, fugindo da
+   margem quando o jogador chega perto — sem nunca sair da água: a
+   trava do raioMax puxa o peixe de volta para dentro da lagoa. Só
+   vida no mundo: sem missão/conquista, sem economia, sem campo no
+   save, sem luz nova, sem colisão/interação. Geometrias
+   compartilhadas e 1 material por cor para não pesar no Android. */
+const PEIXES_EM = { quantidade: 8, raioNado: 1.5, velocidade: 0.35, altura: 0.07, tamanho: 0.42, caudaHz: 3, caudaAmp: 0.5, raioMax: 5.6, ancoras: [[-2.6,-1.2],[2.2,-2.4],[0.4,0.6],[-1.8,2.6],[3,1.4],[-3.4,0.8],[1.2,-0.8],[-0.6,-3]], cores: [0xbfe3f2,0x9b59d0,0x2f6fe0,0xe02040,0x9fdcf0,0xffc21c,0x2fd6c8,0xf2d06b] };
+function posicaoPeixeEm(ancora, fase, t, jx, jz){
+  const ax = (ancora && typeof ancora[0] === 'number' && isFinite(ancora[0])) ? ancora[0] : 0;
+  const az = (ancora && typeof ancora[1] === 'number' && isFinite(ancora[1])) ? ancora[1] : 0;
+  const f = (typeof fase === 'number' && isFinite(fase)) ? fase : 0;
+  const tempo = (typeof t === 'number' && isFinite(t)) ? t : 0;
+  const P = (typeof PEIXES_EM !== 'undefined' && PEIXES_EM) ? PEIXES_EM : {};
+  const raioNado = (typeof P.raioNado === 'number' && isFinite(P.raioNado)) ? P.raioNado : 1.5;
+  const velocidade = (typeof P.velocidade === 'number' && isFinite(P.velocidade)) ? P.velocidade : 0.35;
+  const altura = (typeof P.altura === 'number' && isFinite(P.altura)) ? P.altura : 0.07;
+  const raioMax = (typeof P.raioMax === 'number' && isFinite(P.raioMax) && P.raioMax > 0) ? P.raioMax : 5.6;
+  const L = (typeof LAGOA !== 'undefined' && LAGOA) ? LAGOA : {};
+  const cx = (typeof L.x === 'number' && isFinite(L.x)) ? L.x : -34;
+  const cz = (typeof L.z === 'number' && isFinite(L.z)) ? L.z : 30;
+  let x = cx + ax + Math.sin(tempo * velocidade + f) * raioNado;
+  let z = cz + az + Math.sin(tempo * velocidade * 0.81 + f * 1.6) * raioNado * 0.8;
+  const fuga = fugaVidaEm(x, z, jx, jz); // foge da margem reusando a Vida que Reage (ciclo 166), sem a subida: peixe não voa
+  x += fuga.x;
+  z += fuga.z;
+  const dx = x - cx, dz = z - cz;
+  const d = Math.sqrt(dx * dx + dz * dz);
+  if (d > raioMax && d > 0){ x = cx + dx / d * raioMax; z = cz + dz / d * raioMax; } // trava da água: nunca sai da lagoa
+  return { x: x, y: altura + fuga.intensidade * 0.03, z: z, intensidade: fuga.intensidade };
+}
+function anguloCaudaPeixeEm(t, fase){
+  const tempo = (typeof t === 'number' && isFinite(t)) ? t : 0;
+  const f = (typeof fase === 'number' && isFinite(fase)) ? fase : 0;
+  const P = (typeof PEIXES_EM !== 'undefined' && PEIXES_EM) ? PEIXES_EM : {};
+  const caudaHz = (typeof P.caudaHz === 'number' && isFinite(P.caudaHz)) ? P.caudaHz : 3;
+  const caudaAmp = (typeof P.caudaAmp === 'number' && isFinite(P.caudaAmp)) ? P.caudaAmp : 0.5;
+  return Math.sin(tempo * caudaHz * Math.PI * 2 + f) * caudaAmp;
+}
+let peixesEm = [];
+function criarPeixes(){
+  const P = PEIXES_EM;
+  const corpoGeo = new THREE.SphereGeometry(0.5, 10, 8);
+  const dorsalGeo = new THREE.ConeGeometry(0.09, 0.18, 4);
+  const caudaGeo = new THREE.ConeGeometry(0.16, 0.3, 4);
+  const materiais = {};
+  peixesEm = [];
+  for (let i = 0; i < P.quantidade; i++){
+    const cor = P.cores[i % P.cores.length];
+    if (!materiais[cor]) materiais[cor] = new THREE.MeshStandardMaterial({ color: cor, emissive: cor, emissiveIntensity: 0.25, roughness: 0.4 });
+    const grupo = new THREE.Group();
+    const corpo = new THREE.Mesh(corpoGeo, materiais[cor]);
+    corpo.scale.set(P.tamanho * 0.36, P.tamanho * 0.22, P.tamanho); // esfera achatada, longa em z = direção do nado
+    grupo.add(corpo);
+    const dorsal = new THREE.Mesh(dorsalGeo, materiais[cor]);
+    dorsal.scale.x = 0.3;
+    dorsal.position.set(0, P.tamanho * 0.22, -P.tamanho * 0.1); // barbatana rompendo a superfície
+    grupo.add(dorsal);
+    const cauda = new THREE.Group();
+    cauda.position.z = -P.tamanho * 0.85; // pivô da cauda, atrás do corpo
+    const caudaMalha = new THREE.Mesh(caudaGeo, materiais[cor]);
+    caudaMalha.rotation.x = -Math.PI / 2; // cone apontando para trás (-z)
+    caudaMalha.scale.x = 0.25; // achatado de lado, como cauda de peixe
+    caudaMalha.position.z = -0.13;
+    cauda.add(caudaMalha);
+    grupo.add(cauda);
+    const fase = i * 2.399963; // ângulo de ouro: nenhum nada em sincronia com outro
+    const ancora = P.ancoras[i % P.ancoras.length];
+    scene.add(grupo);
+    peixesEm.push({ grupo: grupo, cauda: cauda, ancora: ancora, fase: fase });
+  }
+  atualizarPeixes(0); // já nascem posicionados nadando na lagoa em t=0
+}
+function atualizarPeixes(t){
+  const tempo = (typeof t === 'number' && isFinite(t)) ? t : tempoBorboletasEm; // mesmo relógio interno das borboletas: congela na pausa e no hit-stop
+  const jx = (typeof player !== 'undefined' && player && player.position) ? player.position.x : 1e9; // sem jogador ainda, sem fuga
+  const jz = (typeof player !== 'undefined' && player && player.position) ? player.position.z : 1e9;
+  for (let i = 0; i < peixesEm.length; i++){
+    const peixe = peixesEm[i];
+    const pos = posicaoPeixeEm(peixe.ancora, peixe.fase, tempo, jx, jz);
+    const posFrente = posicaoPeixeEm(peixe.ancora, peixe.fase, tempo + 0.05, jx, jz);
+    peixe.grupo.position.set(pos.x, pos.y, pos.z);
+    peixe.grupo.rotation.y = Math.atan2(posFrente.x - pos.x, posFrente.z - pos.z); // rumo pela derivada, já com a fuga e a trava da água
+    peixe.cauda.rotation.y = anguloCaudaPeixeEm(tempo, peixe.fase) * (1 + 0.8 * pos.intensidade); // fugindo, a cauda bate até 80% mais forte
+  }
+}
+
 /* ---------------- Guia de volta à barraca (ciclo 54) ----------------
    Com a mochila a 90% ou mais, um farol âmbar acende sobre a barraca do
    Bento e um chip no HUD aponta o caminho com seta e distância — quem
@@ -10087,6 +10176,7 @@ function animate(t){
   atualizarPoeira(dt); // a poeira das zonas escuras brilha no feixe do capacete: lê a escuridão já fresca deste quadro
   atualizarBorboletas(dt); // as borboletas de cristal voam e batem as asas com o dt do jogo (ciclo 164)
   atualizarVagalumes(tempoBorboletasEm); // os vagalumes flutuam e pulsam no mesmo relógio interno das borboletas (ciclo 165)
+  atualizarPeixes(tempoBorboletasEm); // os peixes nadam na lagoa no mesmo relógio interno das borboletas (ciclo 167)
   atualizarPulsoCristais(dt); // os cristais dos depósitos respiram com o dt do jogo: congelam no hit-stop e na pausa
   atualizarCanteiroVisualEm(Date.now()); // o cristal do canteiro cresce em tempo real e pulsa quando está pronto (ciclo 114)
   atualizarCristalarioEm(dt); // a cópia do cristalário cresce em tempo real, gira devagar e pulsa quando está pronta (ciclo 124)
@@ -10435,6 +10525,7 @@ progressoAberturaEm(35, 'Construindo o Vale dos Cristais…');
 criarPoeira();
 criarBorboletas(); // as 10 borboletas de cristal nascem no boot, voando pelo Vale (ciclo 164)
 criarVagalumes(); // os 24 vagalumes das regiões nascem no boot, pulsando nas 4 regiões escuras (ciclo 165)
+criarPeixes(); // os 8 peixes da lagoa nascem no boot, nadando na água do Vale (ciclo 167)
 camera.position.set(player.position.x, 6, player.position.z + 13);
 camera.lookAt(player.position.x, 2, player.position.z);
 spawnDeposits();
