@@ -1280,6 +1280,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 168, data: '2026-12-12', titulo: 'Pássaros do Vale: o céu ganhou moradores', onde: 'No céu do Vale — 6 pássaros circulam bem alto sobre a praça, a lagoa e os arredores, batendo as asas e planando em turnos, inclinando nas curvas; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 167, data: '2026-12-12', titulo: 'Peixes da Lagoa: a água do Vale ganhou moradores', onde: 'Na lagoa do Vale — 8 peixes nadam batendo a cauda e fogem da margem quando você chega perto, sem nunca sair da água; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 166, data: '2026-12-12', titulo: 'Vida que Reage: borboletas e vagalumes fogem de você', onde: 'No Vale e nas 4 regiões escuras — chegue perto de uma borboleta ou de um vagalume e ele desvia e sobe, fugindo de você; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 165, data: '2026-12-12', titulo: 'Vagalumes das Regiões: o escuro ganhou vida', onde: 'Nas 4 regiões escuras — 24 vagalumes (6 por região) flutuam pulsando com o brilho na cor do mineral de cada lugar; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
@@ -8820,6 +8821,7 @@ function renderMenu(b){
     '<p>✨ <b>Vagalumes das Regiões</b>: 24 vagalumes (6 por região) flutuam pulsando nas 4 regiões escuras, com o brilho na cor do mineral de cada lugar — é só vida no mundo, nada muda em preço, XP, dano ou HP!</p>' +
     '<p>🦋 <b>Vida que Reage</b>: chegue perto de uma borboleta ou de um vagalume e ele desvia e sobe, fugindo de você — a borboleta bate a asa mais forte e o vagalume brilha maior!</p>' +
     '<p>🐟 <b>Peixes da Lagoa</b>: 8 peixes nadam na lagoa batendo a cauda e fogem da margem quando você chega perto, sem nunca sair da água — é só vida no mundo!</p>' +
+    '<p>🐦 <b>Pássaros do Vale</b>: 6 pássaros circulam bem alto sobre o Vale, batendo as asas e planando em turnos, inclinando nas curvas — é só vida no mundo!</p>' +
     '<p>⛑️ <b>Equipamento no boneco</b>: o seu equipamento aparece no boneco — compre Capacete, Botas e Luvas na Loja e veja mudar na hora: o capacete troca de cor e a lâmpada cresce a cada nível, as botas vão do couro ao gelo, e as luvas aparecem a partir do Nv. 2. 🔨 <b>O Ferrão observa o seu trabalho</b>: chegue na Bancada de Lapidação e ele vira para olhar, inclinado para frente.</p>' +
     '<p>🧨 <b>Dinamite</b>: compre bastões na <b>Loja</b> (200 🪙 cada, máx. 9) e plante com o botão 🧨 do HUD perto de uma rocha — o pavio queima 1,5 s e a explosão dá 250 de dano em tudo num raio de 4 m, sem crítico e sem ponto fraco; o Guardião Ancestral não sente nada e a trava da picareta continua valendo.</p>' +
     '<p>🧭 <b>Expedições com cota</b>: o Bento encomenda fragmentos no painel de venda — aceite, colete a cota dentro do tempo e volte à barraca para receber o prêmio em moedas e XP; só contam os fragmentos coletados depois de aceitar, e uma expedição por vez.</p>' +
@@ -9692,6 +9694,98 @@ function atualizarPeixes(t){
   }
 }
 
+/* ---------------- Pássaros do Vale (ciclo 168) ----------------
+   6 pássaros circulando bem alto sobre o Vale, batendo as asas e
+   planando em turnos, inclinando nas curvas. Só vida no mundo: sem
+   missão/conquista, sem economia, sem campo no save, sem luz nova,
+   sem colisão/interação. Geometrias compartilhadas e 1 material por
+   cor para não pesar no Android. */
+const PASSAROS_EM = { quantidade: 6, raioVoo: 14, alturaBase: 13, alturaAmp: 1.8, velocidade: 0.14, batidaHz: 2.2, asaAmp: 0.7, tamanhoAsa: 0.85, ancoras: [[0,10],[-24,22],[24,14],[-10,-14],[16,-20],[0,34]], cores: [0xdfe9f2,0x9b59d0,0xe02040,0x2f6fe0,0xffc21c,0x2fd6c8] };
+function posicaoPassaroEm(ancora, fase, t){
+  const ax = (ancora && typeof ancora[0] === 'number' && isFinite(ancora[0])) ? ancora[0] : 0;
+  const az = (ancora && typeof ancora[1] === 'number' && isFinite(ancora[1])) ? ancora[1] : 0;
+  const f = (typeof fase === 'number' && isFinite(fase)) ? fase : 0;
+  const tempo = (typeof t === 'number' && isFinite(t)) ? t : 0;
+  const P = (typeof PASSAROS_EM !== 'undefined' && PASSAROS_EM) ? PASSAROS_EM : {};
+  const raioVoo = (typeof P.raioVoo === 'number' && isFinite(P.raioVoo)) ? P.raioVoo : 14;
+  const alturaBase = (typeof P.alturaBase === 'number' && isFinite(P.alturaBase)) ? P.alturaBase : 13;
+  const alturaAmp = (typeof P.alturaAmp === 'number' && isFinite(P.alturaAmp)) ? P.alturaAmp : 1.8;
+  const velocidade = (typeof P.velocidade === 'number' && isFinite(P.velocidade)) ? P.velocidade : 0.14;
+  return {
+    x: ax + Math.sin(tempo * velocidade + f) * raioVoo,
+    y: alturaBase + Math.sin(tempo * 0.5 + f * 2.3) * alturaAmp,
+    z: az + Math.sin(tempo * velocidade * 0.83 + f * 1.7) * raioVoo * 0.8
+  };
+}
+function anguloAsaPassaroEm(t, fase){
+  const tempo = (typeof t === 'number' && isFinite(t)) ? t : 0;
+  const f = (typeof fase === 'number' && isFinite(fase)) ? fase : 0;
+  const P = (typeof PASSAROS_EM !== 'undefined' && PASSAROS_EM) ? PASSAROS_EM : {};
+  const batidaHz = (typeof P.batidaHz === 'number' && isFinite(P.batidaHz)) ? P.batidaHz : 2.2;
+  const asaAmp = (typeof P.asaAmp === 'number' && isFinite(P.asaAmp)) ? P.asaAmp : 0.7;
+  const envelope = Math.max(0, Math.sin(tempo * 0.35 + f * 1.3)); // bate em turnos, plana entre eles
+  return Math.sin(tempo * batidaHz * Math.PI * 2 + f) * asaAmp * envelope;
+}
+function inclinacaoPassaroEm(t, fase){
+  const tempo = (typeof t === 'number' && isFinite(t)) ? t : 0;
+  const f = (typeof fase === 'number' && isFinite(fase)) ? fase : 0;
+  const P = (typeof PASSAROS_EM !== 'undefined' && PASSAROS_EM) ? PASSAROS_EM : {};
+  const velocidade = (typeof P.velocidade === 'number' && isFinite(P.velocidade)) ? P.velocidade : 0.14;
+  return Math.sin(tempo * velocidade + f) * 0.35;
+}
+let passarosEm = [];
+function criarPassaros(){
+  const P = PASSAROS_EM;
+  const corpoGeo = new THREE.SphereGeometry(0.5, 10, 8);
+  const caudaGeo = new THREE.ConeGeometry(0.22, 0.5, 4);
+  const asaGeo = new THREE.PlaneGeometry(P.tamanhoAsa, P.tamanhoAsa * 0.42);
+  const materiais = {};
+  passarosEm = [];
+  for (let i = 0; i < P.quantidade; i++){
+    const cor = P.cores[i % P.cores.length];
+    if (!materiais[cor]) materiais[cor] = new THREE.MeshStandardMaterial({ color: cor, emissive: cor, emissiveIntensity: 0.3, roughness: 0.4, side: THREE.DoubleSide });
+    const grupo = new THREE.Group();
+    const corpo = new THREE.Mesh(corpoGeo, materiais[cor]);
+    corpo.scale.set(0.22, 0.2, 0.62); // esfera achatada, longa em z = direção do voo
+    grupo.add(corpo);
+    const cauda = new THREE.Mesh(caudaGeo, materiais[cor]);
+    cauda.rotation.x = Math.PI / 2; // cone deitado, leque da cauda atrás do corpo
+    cauda.scale.set(1, 1, 0.25); // achatado na vertical, como leque de cauda
+    cauda.position.z = -0.62;
+    grupo.add(cauda);
+    const pivots = [];
+    [-1, 1].forEach(function(lado){
+      const pivot = new THREE.Group(); // pivô da asa, no centro do corpo
+      const asa = new THREE.Mesh(asaGeo, materiais[cor]);
+      asa.rotation.x = -Math.PI / 2; // plano deitado, horizontal
+      asa.position.x = lado * P.tamanhoAsa / 2;
+      pivot.add(asa);
+      grupo.add(pivot);
+      pivots.push(pivot);
+    });
+    const fase = i * 2.399963; // ângulo de ouro: nenhum voa em sincronia com outro
+    const ancora = P.ancoras[i % P.ancoras.length];
+    scene.add(grupo);
+    passarosEm.push({ grupo: grupo, asaE: pivots[0], asaD: pivots[1], ancora: ancora, fase: fase });
+  }
+  atualizarPassaros(0); // já nascem posicionados circulando no céu em t=0
+}
+function atualizarPassaros(t){
+  const tempo = (typeof t === 'number' && isFinite(t)) ? t : tempoBorboletasEm; // mesmo relógio interno das borboletas: congela na pausa e no hit-stop
+  for (let i = 0; i < passarosEm.length; i++){
+    const passaro = passarosEm[i];
+    const pos = posicaoPassaroEm(passaro.ancora, passaro.fase, tempo);
+    const posFrente = posicaoPassaroEm(passaro.ancora, passaro.fase, tempo + 0.05);
+    passaro.grupo.position.set(pos.x, pos.y, pos.z);
+    passaro.grupo.rotation.order = 'YZX';
+    passaro.grupo.rotation.y = Math.atan2(posFrente.x - pos.x, posFrente.z - pos.z); // rumo pela derivada do voo
+    passaro.grupo.rotation.z = inclinacaoPassaroEm(tempo, passaro.fase); // inclina nas curvas
+    const ang = anguloAsaPassaroEm(tempo, passaro.fase);
+    passaro.asaE.rotation.z = ang;
+    passaro.asaD.rotation.z = -ang;
+  }
+}
+
 /* ---------------- Guia de volta à barraca (ciclo 54) ----------------
    Com a mochila a 90% ou mais, um farol âmbar acende sobre a barraca do
    Bento e um chip no HUD aponta o caminho com seta e distância — quem
@@ -10177,6 +10271,7 @@ function animate(t){
   atualizarBorboletas(dt); // as borboletas de cristal voam e batem as asas com o dt do jogo (ciclo 164)
   atualizarVagalumes(tempoBorboletasEm); // os vagalumes flutuam e pulsam no mesmo relógio interno das borboletas (ciclo 165)
   atualizarPeixes(tempoBorboletasEm); // os peixes nadam na lagoa no mesmo relógio interno das borboletas (ciclo 167)
+  atualizarPassaros(tempoBorboletasEm); // os pássaros circulam no céu do Vale no mesmo relógio interno das borboletas (ciclo 168)
   atualizarPulsoCristais(dt); // os cristais dos depósitos respiram com o dt do jogo: congelam no hit-stop e na pausa
   atualizarCanteiroVisualEm(Date.now()); // o cristal do canteiro cresce em tempo real e pulsa quando está pronto (ciclo 114)
   atualizarCristalarioEm(dt); // a cópia do cristalário cresce em tempo real, gira devagar e pulsa quando está pronta (ciclo 124)
@@ -10526,6 +10621,7 @@ criarPoeira();
 criarBorboletas(); // as 10 borboletas de cristal nascem no boot, voando pelo Vale (ciclo 164)
 criarVagalumes(); // os 24 vagalumes das regiões nascem no boot, pulsando nas 4 regiões escuras (ciclo 165)
 criarPeixes(); // os 8 peixes da lagoa nascem no boot, nadando na água do Vale (ciclo 167)
+criarPassaros(); // os 6 pássaros do céu nascem no boot, circulando sobre o Vale (ciclo 168)
 camera.position.set(player.position.x, 6, player.position.z + 13);
 camera.lookAt(player.position.x, 2, player.position.z);
 spawnDeposits();
