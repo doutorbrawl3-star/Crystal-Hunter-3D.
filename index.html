@@ -793,10 +793,10 @@ const MISSIONS = [
   { id:'m30', nome:'Golpe de sorte', desc:'Acerte 10 golpes críticos (1 em cada 10 golpes é um CRÍTICO — o dobro do dano, em dourado).', meta:10, tipo:'critico', recompensa:{moedas:350, xp:60} },
   { id:'m31', nome:'Caçador de novidades', desc:'Descubra 5 minerais diferentes no catálogo — cada primeiro fragmento conta.', meta:5, tipo:'catalogo', recompensa:{moedas:300, xp:60} },
   { id:'m32', nome:'Luz nas profundezas', desc:'Quebre 5 rochas dentro das regiões escuras — a luz do seu capacete revela os depósitos.', meta:5, tipo:'escuro', recompensa:{moedas:400, xp:80} },
-  { id:'m33', nome:'Em ritmo de picareta', desc:'Acerte 20 golpes seguidos sem parar 6 s — o combo some se você ficar sem golpear.', meta:20, tipo:'combo', recompensa:{moedas:350, xp:60} },
+  { id:'m33', nome:'Em ritmo de picareta', desc:'Acerte 20 golpes seguidos sem deixar a janela do combo apagar — o combo some se você ficar sem golpear.', meta:20, tipo:'combo', recompensa:{moedas:350, xp:60} },
   { id:'m34', nome:'Ferramenta do vazio', desc:'Lapide a Picareta do Vazio (Nv. 10) na Bancada de Lapidação — a última picareta do Vale.', meta:10, tipo:'picareta', recompensa:{moedas:800, xp:150} },
   { id:'m35', nome:'Rocha revelada', desc:'Quebre 3 rochas reveladas pela chuva', meta:3, tipo:'revelado', recompensa:{moedas:350, xp:60} },
-  { id:'m36', nome:'Lenda do Vale', desc:'Complete as 64 missões do Quadro de Missões — o feito final do Vale.', meta:64, tipo:'missoes', recompensa:{moedas:1500, xp:300} },
+  { id:'m36', nome:'Lenda do Vale', desc:'Complete as 65 missões do Quadro de Missões — o feito final do Vale.', meta:65, tipo:'missoes', recompensa:{moedas:1500, xp:300} },
   { id:'m37', nome:'No ponto fraco', desc:'Acerte 25 golpes no ponto fraco da rocha — o brilho dourado na lateral dela marca o lado fraco; contorne a rocha e mine por ali.', meta:25, tipo:'pontofraco', recompensa:{moedas:400, xp:80} },
   { id:'m38', nome:'Despertar o Guardião', desc:'Derrote o Guardião Ancestral na Mina Ancestral — ele dorme até o primeiro golpe e se regenera enquanto você não bate; o ponto fraco dourado é o que mantém o seu dano acima da regeneração dele.', meta:1, tipo:'guardiao', mineral:'ancestral', recompensa:{moedas:500, xp:100} },
   { id:'m39', nome:'Colecionador do Vale', desc:'Doe 5 minerais diferentes para a Galeria do Nico, na praça — cada doação acende uma vitrine para sempre.', meta:5, tipo:'galeria', recompensa:{moedas:500, xp:100} },
@@ -825,7 +825,8 @@ const MISSIONS = [
   { id:'m62', nome:'Primeira luz', desc:'Plante a sua primeira Lanterna — compre na Loja e toque no botão 🔦 do HUD para marcar um lugar no Vale.', meta:1, tipo:'lanterna', recompensa:{moedas:300, xp:60} },
   { id:'m63', nome:'Primeira lâmina', desc:'Compre a Lâmina de Cristal na Loja — cada nível soma +0,5× no dano do golpe crítico.', meta:1, tipo:'lamina', recompensa:{moedas:300, xp:60} },
   { id:'m64', nome:'Primeira ampulheta', desc:'Compre a Ampulheta do Combo na Loja — cada nível soma +0,5 s na janela do combo de mineração.', meta:1, tipo:'ampulheta', recompensa:{moedas:300, xp:60} },
-  { id:'m65', nome:'Primeiro braseiro', desc:'Compre o Braseiro do Combo na Loja — cada nível soma +5 pontos percentuais no teto do bônus do combo de mineração.', meta:1, tipo:'braseiro', recompensa:{moedas:300, xp:60} }
+  { id:'m65', nome:'Primeiro braseiro', desc:'Compre o Braseiro do Combo na Loja — cada nível soma +5 pontos percentuais no teto do bônus do combo de mineração.', meta:1, tipo:'braseiro', recompensa:{moedas:300, xp:60} },
+  { id:'m66', nome:'Combo lendário', desc:'Acerte 45 golpes seguidos sem deixar a janela do combo apagar — com Ampulheta e Braseiro no máximo, a quebra paga +45% em moedas.', meta:45, tipo:'combo', recompensa:{moedas:1000, xp:150} }
 ];
 /* Metas diárias: todo dia o jogo sorteia 3 desafios desta tabela (sorteio
    determinístico pela data — ver sortearMetasDiarias) e eles aparecem no
@@ -1238,7 +1239,7 @@ const ACHIEVEMENTS = [
   { id:'a33', icone:'💡', nome:'Luz nas profundezas', desc:'Quebre uma rocha no escuro de uma região.', tipo:'escuro', alvo:1 },
   { id:'a34', icone:'🔥', nome:'Em ritmo!', desc:'Acerte 10 golpes seguidos sem parar — o combo está no ar.', tipo:'combo', alvo:10 },
   { id:'a35', icone:'💧', nome:'Tesouro da chuva', desc:'Quebre uma rocha revelada pela chuva.', tipo:'revelado', alvo:1 },
-  { id:'a36', icone:'👑', nome:'Lenda do Vale', desc:'Complete as 64 missões do Quadro de Missões.', tipo:'missoes', alvo:64 },
+  { id:'a36', icone:'👑', nome:'Lenda do Vale', desc:'Complete as 65 missões do Quadro de Missões.', tipo:'missoes', alvo:65 },
   { id:'a37', icone:'🗿', nome:'Caçador de guardiões', desc:'Derrote o Guardião Ancestral na Mina Ancestral.', tipo:'guardiao', mineral:'ancestral', alvo:1 },
   { id:'a38', icone:'🏛️', nome:'Galeria completa', desc:'Doe os 10 minerais para a Galeria do Nico e acenda todas as vitrines.', tipo:'galeria', alvo:10 },
   { id:'a39', icone:'🐣', nome:'Primeiro mascote', desc:'Choque o seu mascote de cristal abrindo o primeiro geodo na Bancada de Lapidação.', tipo:'mascote', alvo:1 },
@@ -1266,13 +1267,15 @@ const ACHIEVEMENTS = [
   { id:'a61', icone:'🔦', nome:'Primeira luz', desc:'Plante a sua primeira Lanterna no Vale — um farol aceso para sempre.', tipo:'lanterna', alvo:1 },
   { id:'a62', icone:'⚔️', nome:'Primeira lâmina', desc:'Compre a sua primeira Lâmina de Cristal na Loja.', tipo:'lamina', alvo:1 },
   { id:'a63', icone:'⏳', nome:'Primeira ampulheta', desc:'Compre a sua primeira Ampulheta do Combo na Loja.', tipo:'ampulheta', alvo:1 },
-  { id:'a64', icone:'🔥', nome:'Primeiro braseiro', desc:'Compre o seu primeiro Braseiro do Combo na Loja.', tipo:'braseiro', alvo:1 }
+  { id:'a64', icone:'🔥', nome:'Primeiro braseiro', desc:'Compre o seu primeiro Braseiro do Combo na Loja.', tipo:'braseiro', alvo:1 },
+  { id:'a65', icone:'🔥', nome:'Combo ×30', desc:'Acerte 30 golpes seguidos sem deixar a janela do combo apagar.', tipo:'combo', alvo:30 }
 ];
 
 /* Novidades: o que mudou em cada atualização, a mais nova primeiro.
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 162, data: '2026-12-11', titulo: 'Combo Lendário: os marcos do combo vão até ×45 e a quebra paga até +45%', onde: 'Minerando sem parar — os marcos do combo agora anunciam ×25, ×30, ×35, ×40 e ×45 (antes paravam no ×20); sem Braseiro, o toast avisa que o bônus está no teto de +20% e que o Braseiro do Combo sobe esse teto; combo 30 desbloqueia a conquista nova e combo 45 completa a missão Combo lendário no Quadro (1000 🪙 + 150 XP); a Lenda do Vale agora pede 65 missões' },
   { ciclo: 161, data: '2026-12-11', titulo: 'Braseiro do Combo: o teto do bônus do combo de mineração sobe a cada nível', onde: 'Na Loja, na praça — compre o Braseiro do Combo (5 níveis, 150 a 4500 🪙): cada nível soma +5 pontos percentuais no teto do bônus do combo de mineração (+20% sem braseiro, +45% no máximo); o teto de agora aparece no toast da compra e no Quadro; a Lenda do Vale agora pede 64 missões' },
   { ciclo: 160, data: '2026-12-11', titulo: 'Ampulheta do Combo: a janela do combo de mineração fica maior a cada nível', onde: 'Na Loja, na praça — compre a Ampulheta do Combo (5 níveis, 150 a 4500 🪙): cada nível soma +0,5 s na janela do combo de mineração (6 s sem ampulheta, 8,5 s no máximo); a barrinha do chip do combo acompanha a janela nova, e o tempo de agora aparece no toast da compra e no Quadro; a Lenda do Vale agora pede 63 missões' },
   { ciclo: 159, data: '2026-12-11', titulo: 'Lâmina de Cristal: o golpe crítico fica mais forte a cada nível', onde: 'Na Loja, na praça — compre a Lâmina de Cristal (5 níveis, 150 a 4500 🪙): cada nível soma +0,5× no dano do golpe crítico (×2 sem lâmina, ×4,5 no máximo); o número dourado do crítico cresce junto e o multiplicador de agora aparece no toast da compra e no Quadro; a Lenda do Vale agora pede 62 missões' },
@@ -1896,6 +1899,7 @@ function refreshHUD(){
   if (S.up.lamina >= 1) unlockAch('a62');
   if (S.up.ampulheta >= 1) unlockAch('a63');
   if (S.up.braseiro >= 1) unlockAch('a64');
+  if ((S.stats.maiorCombo||0) >= 30) unlockAch('a65');
   if ((S.stats.lanternasPlantadas||0) >= 1) unlockAch('a61'); // a conquista da 1ª lanterna (ciclo 156), no mesmo desenho da a40
   $('misbdg').style.display = anyMission ? 'flex' : 'none';
   const sesEm = sessaoAtualEm();
@@ -6203,16 +6207,17 @@ function resetarRevelado(){
    decaimento da janela anda com o dt do jogo (atualizarCombo é chamado
    no loop principal), então congela junto no hit-stop e na pausa. */
 let comboAtual = 0, comboJanela = 0;
-const COMBO_JANELA = 6, COMBO_MARCOS = [5, 10, 15, 20];
+const COMBO_JANELA = 6, COMBO_MARCOS = [5, 10, 15, 20, 25, 30, 35, 40, 45]; // com a Ampulheta (janela até 8,5 s) e o Braseiro (teto até +45%), a sequência longa ficou alcançável, mas nenhum marco anunciava além do ×20
 let comboMarcosMostrados = {}; // marcos já anunciados nesta sequência (um toast por marco por sequência)
 function registrarGolpeCombo(){
   comboAtual++;
   comboJanela = janelaComboEm();
   if (comboAtual > (S.stats.maiorCombo || 0)) S.stats.maiorCombo = comboAtual; // recorde: alimenta a m33 e a a34
   if (comboAtual >= 10) unlockAch('a34'); // unlockAch ignora repetição
+  if (comboAtual >= 30) unlockAch('a65');
   if (COMBO_MARCOS.indexOf(comboAtual) !== -1 && !comboMarcosMostrados[comboAtual]){
     comboMarcosMostrados[comboAtual] = true;
-    toast('🔥 COMBO ×' + comboAtual + '! A quebra agora paga +' + comboAtual + '% em moedas!', true);
+    toast(textoMarcoComboEm(comboAtual), true);
   }
   atualizarChipCombo(true);
 }
@@ -8136,6 +8141,10 @@ function janelaComboEm(){ return (600 + Math.round(bonusAmpulhetaEm() * 100)) / 
 const BRASEIRO_EM = [0, 5, 10, 15, 20, 25];
 function bonusBraseiroEm(){ const up = (S && S.up) || {}; const n = up.braseiro; if (typeof n !== 'number' || !isFinite(n) || n < 0 || n > 5) return 0; return BRASEIRO_EM[Math.floor(n)]; }
 function tetoComboEm(){ return 20 + bonusBraseiroEm(); }
+/* Marco do combo (ciclo 162): o toast mostra o bônus de agora,
+   min(marco, teto do braseiro), nunca promete o que a quebra não pagaria. */
+function bonusMarcoComboEm(marco){ const m = (typeof marco === 'number' && isFinite(marco) && marco > 0) ? Math.floor(marco) : 0; if (m <= 0) return 0; return Math.min(m, tetoComboEm()); }
+function textoMarcoComboEm(marco){ const bonus = bonusMarcoComboEm(marco); if (marco > bonus) return '🔥 COMBO ×' + marco + '! O bônus está no teto: +' + bonus + '% — o Braseiro do Combo sobe esse teto!'; return '🔥 COMBO ×' + marco + '! A quebra agora paga +' + bonus + '% em moedas!'; }
 /* Saco de Amostras (ciclo 149): com a chance do bônus, a quebra solta
    +1 fragmento extra do mesmo mineral da rocha (material normal, nunca
    brilhante — o Cristal Brilhante só concorre na base). `sorteio` é
