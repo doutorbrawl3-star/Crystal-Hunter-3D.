@@ -1280,6 +1280,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 176, data: '2026-12-12', titulo: 'Abrigo da Chuva: a vida do Vale se esconde dos cristais', onde: 'No Vale, durante a Chuva de Cristais — as borboletas descem para perto do chão e batem a asa devagar, os pássaros baixam do céu e os peixes mergulham na lagoa; quando a chuva passa, todo mundo volta aos poucos; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 175, data: '2026-12-12', titulo: 'Árvores ao Vento: as copas balançam na rajada', onde: 'No Vale — as árvores balançam devagar o tempo todo e, quando a rajada de vento passa, inclinam juntas na mesma direção das folhas, das borboletas e dos pássaros; as árvores das regiões escuras continuam paradas; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 174, data: '2026-12-12', titulo: 'Vento nos Pássaros: a rajada também chega ao céu', onde: 'No céu do Vale — quando a rajada de vento passa, os pássaros são empurrados na mesma direção das folhas e das borboletas, sobem um pouco e planam mais, batendo menos a asa; na calmaria o voo é o de sempre; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 173, data: '2026-12-12', titulo: 'Rajadas de Vento: o Vale inteiro sente o mesmo vento', onde: 'No Vale — o vento agora tem calmaria e rajada num ciclo de 18 s: quando a rajada passa, as folhas caem mais de lado e tombam mais, e as borboletas são empurradas juntas na mesma direção; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
@@ -5879,6 +5880,7 @@ function collectFragment(f){
    (updateRain é chamado fora da pausa/menu). Primeira chuva: 90–150 s após
    o início; seguintes: 180–300 s após o fim da anterior. Duração: 45 s. */
 let rain = { active:false, tNext: rand(90, 150), tLeft:0, spawnT:0, collected:0 };
+let abrigoChuvaEm = 0; // Abrigo da Chuva (ciclo 176): 0 sem chuva, sobe durante a Chuva de Cristais e volta aos poucos; transitório como a chuva, fora do save e zerado no reset (que recarrega a página)
 /* Sorteio dos cristais que caem: as mesmas chances dos depósitos do vale.
    Gelo e Vazio NUNCA caem do céu — continuam exclusivos das regiões deles. */
 function rollRainMineral(){
@@ -5953,6 +5955,7 @@ function updateRain(dt){
     rain.tNext -= dt;
     if (rain.tNext <= 0 && !eventoAtivo) startRain(); // nunca junto de um evento do vale: a chuva espera ele acabar
   }
+  abrigoChuvaEm = passoAbrigoChuvaEm(abrigoChuvaEm, rain.active, dt); // Abrigo da Chuva (ciclo 176): a vida do Vale se esconde enquanto chove e volta aos poucos quando passa
 }
 
 /* ---------------- Eventos do Vale (abalo, veio raro, expedição) ----------------
@@ -8843,7 +8846,7 @@ function renderMenu(b){
     '<p>🐦 <b>Pássaros do Vale</b>: 6 pássaros circulam bem alto sobre o Vale, batendo as asas e planando em turnos, inclinando nas curvas — é só vida no mundo!</p>' +
     '<p>🦋 <b>Fuga com Memória</b>: borboletas, vagalumes e peixes que fugiram de você não voltam de uma vez — o susto demora alguns segundos para passar e eles retornam devagar!</p>' +
     '<p>💥 <b>Susto da Explosão</b>: a dinamite espanta a vida do Vale — borboletas, vagalumes e peixes num raio de 16 m fogem do ponto da explosão e voltam aos poucos!</p>' +
-    '<p>🐦 <b>Pássaros Espantados</b>: o estrondo também espanta o céu — os pássaros sobem, fogem da explosão batendo as asas sem planar e voltam aos poucos! 🍃 <b>Folhas ao Vento</b>: folhas verdes e douradas caem devagar pelo Vale, balançando e girando levadas pelo vento! 🌬️ <b>Rajadas de Vento</b>: o vento tem calmaria e rajada — quando a rajada passa, as folhas caem mais de lado e as borboletas são empurradas juntas! 🐦 <b>Vento nos Pássaros</b>: a rajada também chega ao céu — os pássaros são empurrados na mesma direção, sobem um pouco e planam mais, batendo menos a asa! 🌳 <b>Árvores ao Vento</b>: as copas do Vale balançam devagar e, quando a rajada passa, inclinam juntas na direção do vento!</p>' +
+    '<p>🐦 <b>Pássaros Espantados</b>: o estrondo também espanta o céu — os pássaros sobem, fogem da explosão batendo as asas sem planar e voltam aos poucos! 🍃 <b>Folhas ao Vento</b>: folhas verdes e douradas caem devagar pelo Vale, balançando e girando levadas pelo vento! 🌬️ <b>Rajadas de Vento</b>: o vento tem calmaria e rajada — quando a rajada passa, as folhas caem mais de lado e as borboletas são empurradas juntas! 🐦 <b>Vento nos Pássaros</b>: a rajada também chega ao céu — os pássaros são empurrados na mesma direção, sobem um pouco e planam mais, batendo menos a asa! 🌳 <b>Árvores ao Vento</b>: as copas do Vale balançam devagar e, quando a rajada passa, inclinam juntas na direção do vento! ☔ <b>Abrigo da Chuva</b>: quando chove cristais no Vale, as borboletas descem, os pássaros baixam do céu e os peixes mergulham — e todo mundo volta aos poucos quando ela passa!</p>' +
     '<p>⛑️ <b>Equipamento no boneco</b>: o seu equipamento aparece no boneco — compre Capacete, Botas e Luvas na Loja e veja mudar na hora: o capacete troca de cor e a lâmpada cresce a cada nível, as botas vão do couro ao gelo, e as luvas aparecem a partir do Nv. 2. 🔨 <b>O Ferrão observa o seu trabalho</b>: chegue na Bancada de Lapidação e ele vira para olhar, inclinado para frente.</p>' +
     '<p>🧨 <b>Dinamite</b>: compre bastões na <b>Loja</b> (200 🪙 cada, máx. 9) e plante com o botão 🧨 do HUD perto de uma rocha — o pavio queima 1,5 s e a explosão dá 250 de dano em tudo num raio de 4 m, sem crítico e sem ponto fraco; o Guardião Ancestral não sente nada e a trava da picareta continua valendo.</p>' +
     '<p>🧭 <b>Expedições com cota</b>: o Bento encomenda fragmentos no painel de venda — aceite, colete a cota dentro do tempo e volte à barraca para receber o prêmio em moedas e XP; só contam os fragmentos coletados depois de aceitar, e uma expedição por vez.</p>' +
@@ -9542,9 +9545,9 @@ function atualizarBorboletas(dt){
     const fuga = fugaVidaEm(p.x, p.z, origem.x, origem.z, b.susto); // desvia e sobe fugindo do jogador ao chegar perto (ciclo 166); com memória, o susto demora a passar (ciclo 169)
     const pFrente = posicaoBorboletaEm(b.ancora, b.fase, tempoBorboletasEm + 0.05);
     const fugaFrente = fugaVidaEm(pFrente.x, pFrente.z, origem.x, origem.z, b.susto);
-    b.grupo.position.set(p.x + fuga.x, p.y + fuga.y, p.z + fuga.z);
+    b.grupo.position.set(p.x + fuga.x, (p.y + fuga.y) * (1 - ABRIGO_CHUVA_EM.descidaBorboleta * abrigoChuvaEm), p.z + fuga.z); // Abrigo da Chuva (ciclo 176): na chuva, desce para perto do chão
     b.grupo.rotation.y = Math.atan2((pFrente.x + fugaFrente.x) - (p.x + fuga.x), (pFrente.z + fugaFrente.z) - (p.z + fuga.z)); // orientada na direção do voo, já com a fuga
-    const ang = anguloAsaBorboletaEm(tempoBorboletasEm, b.fase) * (1 + VIDA_REATIVA_EM.asaExtra * fuga.intensidade); // fugindo, bate a asa mais forte
+    const ang = anguloAsaBorboletaEm(tempoBorboletasEm, b.fase) * (1 + VIDA_REATIVA_EM.asaExtra * fuga.intensidade) * (1 - ABRIGO_CHUVA_EM.asaBorboleta * abrigoChuvaEm); // fugindo, bate a asa mais forte; na chuva, bate devagar (ciclo 176)
     b.pivoE.rotation.z = ang;
     b.pivoD.rotation.z = -ang;
   }
@@ -9779,9 +9782,9 @@ function atualizarPeixes(t){
     const origem = origemFugaEm(peixe, alvo, jx, jz); // Susto da Explosão (ciclo 170): foge do estrondo enquanto o susto dele manda, senão do jogador
     const pos = posicaoPeixeEm(peixe.ancora, peixe.fase, tempo, origem.x, origem.z, peixe.susto);
     const posFrente = posicaoPeixeEm(peixe.ancora, peixe.fase, tempo + 0.05, origem.x, origem.z, peixe.susto);
-    peixe.grupo.position.set(pos.x, pos.y, pos.z);
+    peixe.grupo.position.set(pos.x, pos.y - ABRIGO_CHUVA_EM.mergulhoPeixe * abrigoChuvaEm, pos.z); // Abrigo da Chuva (ciclo 176): na chuva, mergulha na lagoa
     peixe.grupo.rotation.y = Math.atan2(posFrente.x - pos.x, posFrente.z - pos.z); // rumo pela derivada, já com a fuga e a trava da água
-    peixe.cauda.rotation.y = anguloCaudaPeixeEm(tempo, peixe.fase) * (1 + 0.8 * pos.intensidade); // fugindo, a cauda bate até 80% mais forte
+    peixe.cauda.rotation.y = anguloCaudaPeixeEm(tempo, peixe.fase) * (1 + 0.8 * pos.intensidade) * (1 - ABRIGO_CHUVA_EM.caudaPeixe * abrigoChuvaEm); // fugindo, a cauda bate até 80% mais forte; na chuva, bate devagar (ciclo 176)
   }
 }
 
@@ -9892,11 +9895,11 @@ function atualizarPassaros(t){
     passaro.susto = memoriaFugaEm(passaro.susto, 0, dtQuadro); // Pássaros Espantados (ciclo 171): o susto desce devagar e ele volta aos poucos
     const pos = posicaoPassaroEm(passaro.ancora, passaro.fase, tempo, passaro.susto, passaro.fonte);
     const posFrente = posicaoPassaroEm(passaro.ancora, passaro.fase, tempo + 0.05, passaro.susto, passaro.fonte);
-    passaro.grupo.position.set(pos.x, pos.y, pos.z);
+    passaro.grupo.position.set(pos.x, pos.y - ABRIGO_CHUVA_EM.descidaPassaro * abrigoChuvaEm, pos.z); // Abrigo da Chuva (ciclo 176): na chuva, baixa do céu
     passaro.grupo.rotation.order = 'YZX';
     passaro.grupo.rotation.y = Math.atan2(posFrente.x - pos.x, posFrente.z - pos.z); // rumo pela derivada do voo
     passaro.grupo.rotation.z = inclinacaoPassaroEm(tempo, passaro.fase); // inclina nas curvas
-    const ang = anguloAsaPassaroEm(tempo, passaro.fase, passaro.susto); // assustado, bate sem planar (ciclo 171)
+    const ang = anguloAsaPassaroEm(tempo, passaro.fase, passaro.susto) * (1 - ABRIGO_CHUVA_EM.asaPassaro * abrigoChuvaEm); // assustado, bate sem planar (ciclo 171); na chuva, bate devagar (ciclo 176)
     passaro.asaE.rotation.z = ang;
     passaro.asaD.rotation.z = -ang;
   }
@@ -9919,6 +9922,20 @@ function intensidadeVentoEm(t){
   const onda = 0.5 + 0.5 * Math.sin(tempo * Math.PI * 2 / VENTO_EM.periodoRajada - Math.PI / 2);
   const rajada = onda * onda * (3 - 2 * onda);
   return VENTO_EM.forcaMin + (VENTO_EM.forcaMax - VENTO_EM.forcaMin) * rajada;
+}
+/* Abrigo da Chuva (ciclo 176): durante a Chuva de Cristais, a vida do
+   Vale se esconde — as borboletas descem e batem a asa devagar, os
+   pássaros baixam do céu e os peixes mergulham; quando a chuva passa,
+   todo mundo volta aos poucos (a volta é mais lenta que a fuga). Só
+   vida no mundo: nada muda em preço, XP, dano ou HP. */
+const ABRIGO_CHUVA_EM = { subida: 0.35, descida: 0.18, descidaBorboleta: 0.5, asaBorboleta: 0.35, descidaPassaro: 3.5, asaPassaro: 0.25, mergulhoPeixe: 0.05, caudaPeixe: 0.3 };
+function passoAbrigoChuvaEm(atual, ativo, dt){
+  const sobe = (typeof ABRIGO_CHUVA_EM !== 'undefined' && ABRIGO_CHUVA_EM && typeof ABRIGO_CHUVA_EM.subida === 'number' && isFinite(ABRIGO_CHUVA_EM.subida) && ABRIGO_CHUVA_EM.subida > 0) ? ABRIGO_CHUVA_EM.subida : 0.35;
+  const desce = (typeof ABRIGO_CHUVA_EM !== 'undefined' && ABRIGO_CHUVA_EM && typeof ABRIGO_CHUVA_EM.descida === 'number' && isFinite(ABRIGO_CHUVA_EM.descida) && ABRIGO_CHUVA_EM.descida > 0) ? ABRIGO_CHUVA_EM.descida : 0.18;
+  const a = (typeof atual === 'number' && isFinite(atual)) ? Math.min(1, Math.max(0, atual)) : 0;
+  const passo = (typeof dt === 'number' && isFinite(dt) && dt > 0) ? Math.min(0.1, dt) : 0;
+  if (ativo) return Math.min(1, a + sobe * passo);
+  return Math.max(0, a - desce * passo);
 }
 /* Árvores ao Vento (ciclo 175): a inclinação de uma copa do Vale — balanço
    lento o tempo todo (mais forte conforme o vento) e, na rajada, inclinação
