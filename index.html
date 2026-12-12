@@ -1280,6 +1280,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 190, data: '2026-12-12', titulo: 'Nuvens na Rajada: o céu inteiro corre com o vento', onde: 'No céu do Vale — as 8 nuvens agora derivam no ritmo do vento: quase paradas na calmaria, no passo de sempre com vento normal e bem mais rápidas quando a rajada passa empurrando folhas e copas; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 189, data: '2026-12-12', titulo: 'Folhas Pousando na Chuva: a folha molhada deita no chão', onde: 'No Vale, durante a Chuva de Cristais — as folhas derrubadas para perto do chão agora pousam deitadas e param de tombar e girar enquanto chove, e voltam a cair balançando quando a chuva passa; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 188, data: '2026-12-12', titulo: 'Abelha de Frente para o Néctar: pousada, ela encara o centro da flor', onde: 'No Vale — ao pousar numa flor, cada abelha vira de frente para o centro da cabecinha colorida enquanto colhe o néctar, e volta a encarar o voo ao decolar; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 187, data: '2026-12-12', titulo: 'Assobio Fino da Rajada: o filtro do vento afina', onde: 'No Vale — quando a rajada de vento aperta, o assobio do vento fica mais fino e focado, e na calmaria ele volta a soar largo e distante; é só o som do mundo: nada muda em preço, XP, dano ou HP' },
@@ -4459,10 +4460,13 @@ function construirCeu(){
   scene.add(chaoDist);
 }
 
-/* Nuvens derivam para +x e voltam do outro lado ao passar de x=210. */
-function animarCeu(dt){
+/* Nuvens derivam para +x e voltam do outro lado ao passar de x=210.
+   Nuvens na Rajada (ciclo 190): com o tempo do jogo, a deriva acompanha
+   o vento; sem tempo válido, fica o passo de sempre (fator 1). */
+function animarCeu(dt, t){
+  const fator = (typeof t === 'number' && isFinite(t)) ? fatorDerivaNuvemEm(intensidadeVentoEm(t)) : 1;
   for (const n of nuvens){
-    n.grupo.position.x += n.velocidade * dt;
+    n.grupo.position.x += n.velocidade * fator * dt;
     if (n.grupo.position.x > 210) n.grupo.position.x -= 420;
   }
 }
@@ -9029,7 +9033,7 @@ function renderMenu(b){
     '<p>🐦 <b>Pássaros do Vale</b>: 6 pássaros circulam bem alto sobre o Vale, batendo as asas e planando em turnos, inclinando nas curvas — é só vida no mundo!</p>' +
     '<p>🦋 <b>Fuga com Memória</b>: borboletas, vagalumes e peixes que fugiram de você não voltam de uma vez — o susto demora alguns segundos para passar e eles retornam devagar!</p>' +
     '<p>💥 <b>Susto da Explosão</b>: a dinamite espanta a vida do Vale — borboletas, vagalumes e peixes num raio de 16 m fogem do ponto da explosão e voltam aos poucos!</p>' +
-    '<p>🐦 <b>Pássaros Espantados</b>: o estrondo também espanta o céu — os pássaros sobem, fogem da explosão batendo as asas sem planar e voltam aos poucos! 🍃 <b>Folhas ao Vento</b>: folhas verdes e douradas caem devagar pelo Vale, balançando e girando levadas pelo vento! 🌬️ <b>Rajadas de Vento</b>: o vento tem calmaria e rajada — quando a rajada passa, as folhas caem mais de lado e as borboletas são empurradas juntas! 🐦 <b>Vento nos Pássaros</b>: a rajada também chega ao céu — os pássaros são empurrados na mesma direção, sobem um pouco e planam mais, batendo menos a asa! 🌳 <b>Árvores ao Vento</b>: as copas do Vale balançam devagar e, quando a rajada passa, inclinam juntas na direção do vento! ☔ <b>Abrigo da Chuva</b>: quando chove cristais no Vale, as borboletas descem, os pássaros baixam do céu e os peixes mergulham — e todo mundo volta aos poucos quando ela passa! 🍃 <b>Folhas na Chuva</b>: quando chove cristais, as folhas são derrubadas para perto do chão e só voltam a cair quando a chuva passa! 🌬️ <b>Vento que se Ouve</b>: no Vale, o som do vento acompanha a rajada — baixinho na calmaria e mais forte quando ela passa empurrando as folhas! 🎐 <b>Vento que Assobia</b>: quando a rajada passa pelo Vale, o vento afina e assobia junto com as folhas; na calmaria, volta a soar grave e distante! 🌿 <b>Arbustos ao Vento</b>: os arbustos do Vale tremem o tempo todo e, quando a rajada passa, inclinam juntos na direção do vento! 🌾 <b>Grama Alta ao Vento</b>: tufos de grama alta ondulam pelo Vale e, quando a rajada passa, deitam juntos como uma onda verde pelo chão! 🌸 <b>Flores ao Vento</b>: flores coloridas acenam pelo Vale e, quando a rajada passa, inclinam juntas na direção do vento! 🐝 <b>Abelhas nas Flores</b>: abelhas amarelas orbitam as flores do Vale, subindo e descendo com a asinha batendo rápido! 🐝 <b>Abelhas Trocam de Flor</b>: de tempos em tempos cada abelha deixa a flor dela e voa em arco para outra, fazendo a ronda pelo Vale! 🐝 <b>Abelha Pousa na Flor</b>: depois de chegar numa flor, cada abelha pousa na cabecinha colorida e fica colhendo néctar com a asinha quase parada, antes de decolar para a próxima! 🌸 <b>Pétalas na Rajada</b>: quando a rajada de vento aperta, pétalas coloridas se soltam das flores e voam girando na direção do vento! 🎐 <b>Assobio Fino da Rajada</b>: quando a rajada aperta, o assobio do vento fica mais fino e focado, e na calmaria volta a soar largo e distante! 🐝 <b>Abelha de Frente para o Néctar</b>: ao pousar numa flor, cada abelha vira de frente para o centro da cabecinha colorida enquanto colhe o néctar! 🍃 <b>Folhas Pousando na Chuva</b>: quando chove cristais, as folhas pousam deitadas no chão e param de tombar até a chuva passar! </p>' +
+    '<p>🐦 <b>Pássaros Espantados</b>: o estrondo também espanta o céu — os pássaros sobem, fogem da explosão batendo as asas sem planar e voltam aos poucos! 🍃 <b>Folhas ao Vento</b>: folhas verdes e douradas caem devagar pelo Vale, balançando e girando levadas pelo vento! 🌬️ <b>Rajadas de Vento</b>: o vento tem calmaria e rajada — quando a rajada passa, as folhas caem mais de lado e as borboletas são empurradas juntas! 🐦 <b>Vento nos Pássaros</b>: a rajada também chega ao céu — os pássaros são empurrados na mesma direção, sobem um pouco e planam mais, batendo menos a asa! 🌳 <b>Árvores ao Vento</b>: as copas do Vale balançam devagar e, quando a rajada passa, inclinam juntas na direção do vento! ☔ <b>Abrigo da Chuva</b>: quando chove cristais no Vale, as borboletas descem, os pássaros baixam do céu e os peixes mergulham — e todo mundo volta aos poucos quando ela passa! 🍃 <b>Folhas na Chuva</b>: quando chove cristais, as folhas são derrubadas para perto do chão e só voltam a cair quando a chuva passa! 🌬️ <b>Vento que se Ouve</b>: no Vale, o som do vento acompanha a rajada — baixinho na calmaria e mais forte quando ela passa empurrando as folhas! 🎐 <b>Vento que Assobia</b>: quando a rajada passa pelo Vale, o vento afina e assobia junto com as folhas; na calmaria, volta a soar grave e distante! 🌿 <b>Arbustos ao Vento</b>: os arbustos do Vale tremem o tempo todo e, quando a rajada passa, inclinam juntos na direção do vento! 🌾 <b>Grama Alta ao Vento</b>: tufos de grama alta ondulam pelo Vale e, quando a rajada passa, deitam juntos como uma onda verde pelo chão! 🌸 <b>Flores ao Vento</b>: flores coloridas acenam pelo Vale e, quando a rajada passa, inclinam juntas na direção do vento! 🐝 <b>Abelhas nas Flores</b>: abelhas amarelas orbitam as flores do Vale, subindo e descendo com a asinha batendo rápido! 🐝 <b>Abelhas Trocam de Flor</b>: de tempos em tempos cada abelha deixa a flor dela e voa em arco para outra, fazendo a ronda pelo Vale! 🐝 <b>Abelha Pousa na Flor</b>: depois de chegar numa flor, cada abelha pousa na cabecinha colorida e fica colhendo néctar com a asinha quase parada, antes de decolar para a próxima! 🌸 <b>Pétalas na Rajada</b>: quando a rajada de vento aperta, pétalas coloridas se soltam das flores e voam girando na direção do vento! 🎐 <b>Assobio Fino da Rajada</b>: quando a rajada aperta, o assobio do vento fica mais fino e focado, e na calmaria volta a soar largo e distante! 🐝 <b>Abelha de Frente para o Néctar</b>: ao pousar numa flor, cada abelha vira de frente para o centro da cabecinha colorida enquanto colhe o néctar! 🍃 <b>Folhas Pousando na Chuva</b>: quando chove cristais, as folhas pousam deitadas no chão e param de tombar até a chuva passar! ☁️ <b>Nuvens na Rajada</b>: as nuvens do céu derivam no ritmo do vento — quase paradas na calmaria e bem mais rápidas quando a rajada passa! </p>' +
     '<p>⛑️ <b>Equipamento no boneco</b>: o seu equipamento aparece no boneco — compre Capacete, Botas e Luvas na Loja e veja mudar na hora: o capacete troca de cor e a lâmpada cresce a cada nível, as botas vão do couro ao gelo, e as luvas aparecem a partir do Nv. 2. 🔨 <b>O Ferrão observa o seu trabalho</b>: chegue na Bancada de Lapidação e ele vira para olhar, inclinado para frente.</p>' +
     '<p>🧨 <b>Dinamite</b>: compre bastões na <b>Loja</b> (200 🪙 cada, máx. 9) e plante com o botão 🧨 do HUD perto de uma rocha — o pavio queima 1,5 s e a explosão dá 250 de dano em tudo num raio de 4 m, sem crítico e sem ponto fraco; o Guardião Ancestral não sente nada e a trava da picareta continua valendo.</p>' +
     '<p>🧭 <b>Expedições com cota</b>: o Bento encomenda fragmentos no painel de venda — aceite, colete a cota dentro do tempo e volte à barraca para receber o prêmio em moedas e XP; só contam os fragmentos coletados depois de aceitar, e uma expedição por vez.</p>' +
@@ -10099,7 +10103,7 @@ const FOLHAS_EM = { quantidade: 18, periodo: 14, alturaTopo: 5.5, raioBalanco: 1
    calmaria e rajada num ciclo de 18 s — as folhas caem mais de lado e
    tombam mais, e as borboletas são empurradas juntas na mesma direção.
    Só vida no mundo: nada muda em preço, XP, dano ou HP. */
-const VENTO_EM = { periodoRajada: 18, forcaMin: 0.4, forcaMax: 1.8, empurraoBorboleta: 0.8, empurraoPassaro: 2.4, subidaPassaro: 0.9, balancoArvoreAmp: 0.02, inclinacaoArvoreRajada: 0.04, somVentoPiso: 0.7, somVentoRajada: 0.75, filtroVentoBase: 400, filtroVentoCalmaria: 0.3, filtroVentoRajada: 0.75, qFiltroBase: 0.8, qFiltroCalmaria: 0.5, qFiltroRajada: 1, balancoArbustoAmp: 0.05, inclinacaoArbustoRajada: 0.09, achatamentoArbusto: 0.075, balancoGramaAmp: 0.08, inclinacaoGramaRajada: 0.22, achatamentoGrama: 0.05, balancoFlorAmp: 0.05, inclinacaoFlorRajada: 0.15, acenoFlor: 0.07, quantidadePetalas: 24, periodoPetala: 9, distanciaPetala: 6, subidaPetala: 1.2, limiarPetala: 1.15 };
+const VENTO_EM = { periodoRajada: 18, forcaMin: 0.4, forcaMax: 1.8, empurraoBorboleta: 0.8, empurraoPassaro: 2.4, subidaPassaro: 0.9, balancoArvoreAmp: 0.02, inclinacaoArvoreRajada: 0.04, somVentoPiso: 0.7, somVentoRajada: 0.75, filtroVentoBase: 400, filtroVentoCalmaria: 0.3, filtroVentoRajada: 0.75, qFiltroBase: 0.8, qFiltroCalmaria: 0.5, qFiltroRajada: 1, balancoArbustoAmp: 0.05, inclinacaoArbustoRajada: 0.09, achatamentoArbusto: 0.075, balancoGramaAmp: 0.08, inclinacaoGramaRajada: 0.22, achatamentoGrama: 0.05, balancoFlorAmp: 0.05, inclinacaoFlorRajada: 0.15, acenoFlor: 0.07, quantidadePetalas: 24, periodoPetala: 9, distanciaPetala: 6, subidaPetala: 1.2, limiarPetala: 1.15, derivaNuvemPiso: 0.4, derivaNuvemRajada: 0.9 };
 /* Abelhas nas Flores (ciclo 183): 8 abelhas amarelas com listras orbitam
    as flores coloridas do Vale, subindo e descendo com a asinha batendo
    rápido. Só vida no mundo: nada muda em preço, XP, dano ou HP. */
@@ -10143,6 +10147,17 @@ function qFiltroVentoEm(intensidade){
   const i = (typeof intensidade === 'number' && isFinite(intensidade)) ? Math.min(1.8, Math.max(0, intensidade)) : 1;
   if (i <= 1) return base * (1 - calmaria * (1 - i));
   return base * (1 + rajada * (i - 1));
+}
+/* Nuvens na Rajada (ciclo 190, item 44, fatia 44at): a deriva das 8
+   nuvens do céu acompanha a mesma rajada que empurra folhas e copas —
+   0,64 na calmaria (quase paradas), 1 no vento normal (o passo de
+   sempre) e 1,72 no pico. Função pura: só lê VENTO_EM. */
+function fatorDerivaNuvemEm(intensidade){
+  const piso = (typeof VENTO_EM !== 'undefined' && VENTO_EM && typeof VENTO_EM.derivaNuvemPiso === 'number' && isFinite(VENTO_EM.derivaNuvemPiso)) ? VENTO_EM.derivaNuvemPiso : 0.4;
+  const rajada = (typeof VENTO_EM !== 'undefined' && VENTO_EM && typeof VENTO_EM.derivaNuvemRajada === 'number' && isFinite(VENTO_EM.derivaNuvemRajada)) ? VENTO_EM.derivaNuvemRajada : 0.9;
+  const i = (typeof intensidade === 'number' && isFinite(intensidade)) ? Math.min(1.8, Math.max(0, intensidade)) : 1;
+  if (i <= 1) return Math.round((piso + (1 - piso) * i) * 1e6) / 1e6;
+  return Math.round((1 + rajada * (i - 1)) * 1e6) / 1e6;
 }
 /* Abrigo da Chuva (ciclo 176): durante a Chuva de Cristais, a vida do
    Vale se esconde — as borboletas descem e batem a asa devagar, os
@@ -11356,7 +11371,7 @@ function animate(t){
 
   updateParticles(dt);
   updateShardsEm(dt);
-  animarCeu(dt);
+  animarCeu(dt, tempoBorboletasEm); // as nuvens derivam no ritmo do vento, no mesmo relógio interno das borboletas (ciclo 190)
   animarLagoa(dt);
   updateTargetPanel();
   updateDetector(dt);
