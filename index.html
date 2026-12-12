@@ -1280,6 +1280,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 189, data: '2026-12-12', titulo: 'Folhas Pousando na Chuva: a folha molhada deita no chão', onde: 'No Vale, durante a Chuva de Cristais — as folhas derrubadas para perto do chão agora pousam deitadas e param de tombar e girar enquanto chove, e voltam a cair balançando quando a chuva passa; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 188, data: '2026-12-12', titulo: 'Abelha de Frente para o Néctar: pousada, ela encara o centro da flor', onde: 'No Vale — ao pousar numa flor, cada abelha vira de frente para o centro da cabecinha colorida enquanto colhe o néctar, e volta a encarar o voo ao decolar; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 187, data: '2026-12-12', titulo: 'Assobio Fino da Rajada: o filtro do vento afina', onde: 'No Vale — quando a rajada de vento aperta, o assobio do vento fica mais fino e focado, e na calmaria ele volta a soar largo e distante; é só o som do mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 186, data: '2026-12-12', titulo: 'Pétalas na Rajada: as flores soltam cor no vento', onde: 'No Vale — quando a rajada de vento aperta, pétalas coloridas se soltam das flores e voam girando na direção do vento, sumindo quando ele acalma; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
@@ -9028,7 +9029,7 @@ function renderMenu(b){
     '<p>🐦 <b>Pássaros do Vale</b>: 6 pássaros circulam bem alto sobre o Vale, batendo as asas e planando em turnos, inclinando nas curvas — é só vida no mundo!</p>' +
     '<p>🦋 <b>Fuga com Memória</b>: borboletas, vagalumes e peixes que fugiram de você não voltam de uma vez — o susto demora alguns segundos para passar e eles retornam devagar!</p>' +
     '<p>💥 <b>Susto da Explosão</b>: a dinamite espanta a vida do Vale — borboletas, vagalumes e peixes num raio de 16 m fogem do ponto da explosão e voltam aos poucos!</p>' +
-    '<p>🐦 <b>Pássaros Espantados</b>: o estrondo também espanta o céu — os pássaros sobem, fogem da explosão batendo as asas sem planar e voltam aos poucos! 🍃 <b>Folhas ao Vento</b>: folhas verdes e douradas caem devagar pelo Vale, balançando e girando levadas pelo vento! 🌬️ <b>Rajadas de Vento</b>: o vento tem calmaria e rajada — quando a rajada passa, as folhas caem mais de lado e as borboletas são empurradas juntas! 🐦 <b>Vento nos Pássaros</b>: a rajada também chega ao céu — os pássaros são empurrados na mesma direção, sobem um pouco e planam mais, batendo menos a asa! 🌳 <b>Árvores ao Vento</b>: as copas do Vale balançam devagar e, quando a rajada passa, inclinam juntas na direção do vento! ☔ <b>Abrigo da Chuva</b>: quando chove cristais no Vale, as borboletas descem, os pássaros baixam do céu e os peixes mergulham — e todo mundo volta aos poucos quando ela passa! 🍃 <b>Folhas na Chuva</b>: quando chove cristais, as folhas são derrubadas para perto do chão e só voltam a cair quando a chuva passa! 🌬️ <b>Vento que se Ouve</b>: no Vale, o som do vento acompanha a rajada — baixinho na calmaria e mais forte quando ela passa empurrando as folhas! 🎐 <b>Vento que Assobia</b>: quando a rajada passa pelo Vale, o vento afina e assobia junto com as folhas; na calmaria, volta a soar grave e distante! 🌿 <b>Arbustos ao Vento</b>: os arbustos do Vale tremem o tempo todo e, quando a rajada passa, inclinam juntos na direção do vento! 🌾 <b>Grama Alta ao Vento</b>: tufos de grama alta ondulam pelo Vale e, quando a rajada passa, deitam juntos como uma onda verde pelo chão! 🌸 <b>Flores ao Vento</b>: flores coloridas acenam pelo Vale e, quando a rajada passa, inclinam juntas na direção do vento! 🐝 <b>Abelhas nas Flores</b>: abelhas amarelas orbitam as flores do Vale, subindo e descendo com a asinha batendo rápido! 🐝 <b>Abelhas Trocam de Flor</b>: de tempos em tempos cada abelha deixa a flor dela e voa em arco para outra, fazendo a ronda pelo Vale! 🐝 <b>Abelha Pousa na Flor</b>: depois de chegar numa flor, cada abelha pousa na cabecinha colorida e fica colhendo néctar com a asinha quase parada, antes de decolar para a próxima! 🌸 <b>Pétalas na Rajada</b>: quando a rajada de vento aperta, pétalas coloridas se soltam das flores e voam girando na direção do vento! 🎐 <b>Assobio Fino da Rajada</b>: quando a rajada aperta, o assobio do vento fica mais fino e focado, e na calmaria volta a soar largo e distante! 🐝 <b>Abelha de Frente para o Néctar</b>: ao pousar numa flor, cada abelha vira de frente para o centro da cabecinha colorida enquanto colhe o néctar!</p>' +
+    '<p>🐦 <b>Pássaros Espantados</b>: o estrondo também espanta o céu — os pássaros sobem, fogem da explosão batendo as asas sem planar e voltam aos poucos! 🍃 <b>Folhas ao Vento</b>: folhas verdes e douradas caem devagar pelo Vale, balançando e girando levadas pelo vento! 🌬️ <b>Rajadas de Vento</b>: o vento tem calmaria e rajada — quando a rajada passa, as folhas caem mais de lado e as borboletas são empurradas juntas! 🐦 <b>Vento nos Pássaros</b>: a rajada também chega ao céu — os pássaros são empurrados na mesma direção, sobem um pouco e planam mais, batendo menos a asa! 🌳 <b>Árvores ao Vento</b>: as copas do Vale balançam devagar e, quando a rajada passa, inclinam juntas na direção do vento! ☔ <b>Abrigo da Chuva</b>: quando chove cristais no Vale, as borboletas descem, os pássaros baixam do céu e os peixes mergulham — e todo mundo volta aos poucos quando ela passa! 🍃 <b>Folhas na Chuva</b>: quando chove cristais, as folhas são derrubadas para perto do chão e só voltam a cair quando a chuva passa! 🌬️ <b>Vento que se Ouve</b>: no Vale, o som do vento acompanha a rajada — baixinho na calmaria e mais forte quando ela passa empurrando as folhas! 🎐 <b>Vento que Assobia</b>: quando a rajada passa pelo Vale, o vento afina e assobia junto com as folhas; na calmaria, volta a soar grave e distante! 🌿 <b>Arbustos ao Vento</b>: os arbustos do Vale tremem o tempo todo e, quando a rajada passa, inclinam juntos na direção do vento! 🌾 <b>Grama Alta ao Vento</b>: tufos de grama alta ondulam pelo Vale e, quando a rajada passa, deitam juntos como uma onda verde pelo chão! 🌸 <b>Flores ao Vento</b>: flores coloridas acenam pelo Vale e, quando a rajada passa, inclinam juntas na direção do vento! 🐝 <b>Abelhas nas Flores</b>: abelhas amarelas orbitam as flores do Vale, subindo e descendo com a asinha batendo rápido! 🐝 <b>Abelhas Trocam de Flor</b>: de tempos em tempos cada abelha deixa a flor dela e voa em arco para outra, fazendo a ronda pelo Vale! 🐝 <b>Abelha Pousa na Flor</b>: depois de chegar numa flor, cada abelha pousa na cabecinha colorida e fica colhendo néctar com a asinha quase parada, antes de decolar para a próxima! 🌸 <b>Pétalas na Rajada</b>: quando a rajada de vento aperta, pétalas coloridas se soltam das flores e voam girando na direção do vento! 🎐 <b>Assobio Fino da Rajada</b>: quando a rajada aperta, o assobio do vento fica mais fino e focado, e na calmaria volta a soar largo e distante! 🐝 <b>Abelha de Frente para o Néctar</b>: ao pousar numa flor, cada abelha vira de frente para o centro da cabecinha colorida enquanto colhe o néctar! 🍃 <b>Folhas Pousando na Chuva</b>: quando chove cristais, as folhas pousam deitadas no chão e param de tombar até a chuva passar! </p>' +
     '<p>⛑️ <b>Equipamento no boneco</b>: o seu equipamento aparece no boneco — compre Capacete, Botas e Luvas na Loja e veja mudar na hora: o capacete troca de cor e a lâmpada cresce a cada nível, as botas vão do couro ao gelo, e as luvas aparecem a partir do Nv. 2. 🔨 <b>O Ferrão observa o seu trabalho</b>: chegue na Bancada de Lapidação e ele vira para olhar, inclinado para frente.</p>' +
     '<p>🧨 <b>Dinamite</b>: compre bastões na <b>Loja</b> (200 🪙 cada, máx. 9) e plante com o botão 🧨 do HUD perto de uma rocha — o pavio queima 1,5 s e a explosão dá 250 de dano em tudo num raio de 4 m, sem crítico e sem ponto fraco; o Guardião Ancestral não sente nada e a trava da picareta continua valendo.</p>' +
     '<p>🧭 <b>Expedições com cota</b>: o Bento encomenda fragmentos no painel de venda — aceite, colete a cota dentro do tempo e volte à barraca para receber o prêmio em moedas e XP; só contam os fragmentos coletados depois de aceitar, e uma expedição por vez.</p>' +
@@ -10148,7 +10149,7 @@ function qFiltroVentoEm(intensidade){
    pássaros baixam do céu e os peixes mergulham; quando a chuva passa,
    todo mundo volta aos poucos (a volta é mais lenta que a fuga). Só
    vida no mundo: nada muda em preço, XP, dano ou HP. */
-const ABRIGO_CHUVA_EM = { subida: 0.35, descida: 0.18, descidaBorboleta: 0.5, asaBorboleta: 0.35, descidaPassaro: 3.5, asaPassaro: 0.25, mergulhoPeixe: 0.05, caudaPeixe: 0.3, quedaFolha: 0.85, encolheFolha: 0.85 };
+const ABRIGO_CHUVA_EM = { subida: 0.35, descida: 0.18, descidaBorboleta: 0.5, asaBorboleta: 0.35, descidaPassaro: 3.5, asaPassaro: 0.25, mergulhoPeixe: 0.05, caudaPeixe: 0.3, quedaFolha: 0.85, encolheFolha: 0.85, pousoFolha: 1 };
 function passoAbrigoChuvaEm(atual, ativo, dt){
   const sobe = (typeof ABRIGO_CHUVA_EM !== 'undefined' && ABRIGO_CHUVA_EM && typeof ABRIGO_CHUVA_EM.subida === 'number' && isFinite(ABRIGO_CHUVA_EM.subida) && ABRIGO_CHUVA_EM.subida > 0) ? ABRIGO_CHUVA_EM.subida : 0.35;
   const desce = (typeof ABRIGO_CHUVA_EM !== 'undefined' && ABRIGO_CHUVA_EM && typeof ABRIGO_CHUVA_EM.descida === 'number' && isFinite(ABRIGO_CHUVA_EM.descida) && ABRIGO_CHUVA_EM.descida > 0) ? ABRIGO_CHUVA_EM.descida : 0.18;
@@ -10165,6 +10166,28 @@ function folhaNaChuvaEm(abrigo){
   const encolhe = (typeof ABRIGO_CHUVA_EM !== 'undefined' && ABRIGO_CHUVA_EM && typeof ABRIGO_CHUVA_EM.encolheFolha === 'number' && isFinite(ABRIGO_CHUVA_EM.encolheFolha)) ? ABRIGO_CHUVA_EM.encolheFolha : 0.85;
   const a = (typeof abrigo === 'number' && isFinite(abrigo)) ? Math.min(1, Math.max(0, abrigo)) : 0;
   return { fatorAltura: 1 - queda * a, fatorEscala: 1 - encolhe * a };
+}
+/* Folhas Pousando na Chuva (ciclo 189, item 44, fatia 44as): a folha
+   molhada deita no chão — conforme o abrigo da chuva cresce, a rotação
+   da queda assenta deitada (x = -π/2), o tombo some (z = 0) e o giro
+   para na direção da fase, pelo caminho curto; sem chuva, a rotação é
+   exatamente a da queda. Função pura: só lê ABRIGO_CHUVA_EM. */
+function rotacaoFolhaPousadaEm(rot, fase, abrigo){
+  const pouso = (typeof ABRIGO_CHUVA_EM !== 'undefined' && ABRIGO_CHUVA_EM && typeof ABRIGO_CHUVA_EM.pousoFolha === 'number' && isFinite(ABRIGO_CHUVA_EM.pousoFolha)) ? Math.min(1, Math.max(0, ABRIGO_CHUVA_EM.pousoFolha)) : 1;
+  const rx = (rot && typeof rot.x === 'number' && isFinite(rot.x)) ? rot.x : 0;
+  const ry = (rot && typeof rot.y === 'number' && isFinite(rot.y)) ? rot.y : 0;
+  const rz = (rot && typeof rot.z === 'number' && isFinite(rot.z)) ? rot.z : 0;
+  const f = (typeof fase === 'number' && isFinite(fase)) ? fase : 0;
+  const a = (typeof abrigo === 'number' && isFinite(abrigo)) ? Math.min(1, Math.max(0, abrigo)) : 0;
+  const peso = a * a * (3 - 2 * a) * pouso; // smoothstep do abrigo: assenta sem tranco
+  let deltaY = (f - ry) % (Math.PI * 2); // giro pelo caminho curto até a direção da fase
+  if (deltaY > Math.PI) deltaY -= Math.PI * 2;
+  if (deltaY < -Math.PI) deltaY += Math.PI * 2;
+  return {
+    x: rx + (-Math.PI / 2 - rx) * peso,
+    y: ry + deltaY * peso,
+    z: rz * (1 - peso)
+  };
 }
 /* Árvores ao Vento (ciclo 175): a inclinação de uma copa do Vale — balanço
    lento o tempo todo (mais forte conforme o vento) e, na rajada, inclinação
@@ -10409,8 +10432,9 @@ function atualizarFolhasEm(t){
     const folha = folhasEm[i];
     const pos = posicaoFolhaEm(folha.ancora, folha.fase, tempo);
     const rot = rotacaoFolhaEm(tempo, folha.fase);
+    const rotPousada = rotacaoFolhaPousadaEm(rot, folha.fase, abrigoChuvaEm); // Folhas Pousando na Chuva (ciclo 189): na chuva, deita no chão e para de tombar
     folha.mesh.position.set(pos.x, pos.y * chuvaFolha.fatorAltura, pos.z);
-    folha.mesh.rotation.set(rot.x, rot.y, rot.z);
+    folha.mesh.rotation.set(rotPousada.x, rotPousada.y, rotPousada.z);
     const escala = (0.25 + 0.75 * Math.sin(pos.progresso * Math.PI)) * chuvaFolha.fatorEscala; // encolhe nas pontas da queda para o recomeço não pular; na chuva, encolhe mais (ciclo 177)
     folha.mesh.scale.set(escala, escala, escala);
   }
