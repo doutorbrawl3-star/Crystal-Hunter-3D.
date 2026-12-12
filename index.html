@@ -1280,6 +1280,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 175, data: '2026-12-12', titulo: 'Árvores ao Vento: as copas balançam na rajada', onde: 'No Vale — as árvores balançam devagar o tempo todo e, quando a rajada de vento passa, inclinam juntas na mesma direção das folhas, das borboletas e dos pássaros; as árvores das regiões escuras continuam paradas; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 174, data: '2026-12-12', titulo: 'Vento nos Pássaros: a rajada também chega ao céu', onde: 'No céu do Vale — quando a rajada de vento passa, os pássaros são empurrados na mesma direção das folhas e das borboletas, sobem um pouco e planam mais, batendo menos a asa; na calmaria o voo é o de sempre; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 173, data: '2026-12-12', titulo: 'Rajadas de Vento: o Vale inteiro sente o mesmo vento', onde: 'No Vale — o vento agora tem calmaria e rajada num ciclo de 18 s: quando a rajada passa, as folhas caem mais de lado e tombam mais, e as borboletas são empurradas juntas na mesma direção; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 172, data: '2026-12-12', titulo: 'Folhas ao Vento: o Vale respira', onde: 'No Vale — 18 folhas verdes e douradas caem devagar das copas, balançando e girando levadas pelo vento até o chão, e o ciclo recomeça; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
@@ -3083,12 +3084,19 @@ function contarMeshesArvoreEm(silhueta){
   return r ? r.partes.length : 3;
 }
 
-// constrói UMA árvore em (x, z). O ramo 'pinheiro' (e receita desconhecida)
-// é o código original do laço do Vale, byte a byte; os demais ramos montam
-// a árvore a partir da receita fixa de SILHUETAS_ARVORE_EM.
+/* Árvores ao Vento (ciclo 175): só as árvores do Vale (comSombra !== false)
+   entram nesta lista e balançam; as das regiões escuras continuam paradas. */
+let arvoresBalancoEm = [];
+
+// constrói UMA árvore em (x, z): um grupo externo guarda posição/escala e
+// recebe a inclinação do vento; o grupo interno tem as partes e o giro em y
+// sorteado (assim a inclinação é sempre para +x no mundo). O ramo 'pinheiro'
+// (e receita desconhecida) monta as partes originais do laço do Vale; os
+// demais ramos montam a árvore a partir da receita de SILHUETAS_ARVORE_EM.
 function construirArvoreEm(x, z, silhueta, escala, comSombra){
   const receita = receitaArvoreEm(silhueta);
   if (silhueta === 'pinheiro' || !receita){
+    const grupo = new THREE.Group();
     const t = new THREE.Group();
     const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.32, .45, 2.4, 7), trunkM);
     trunk.position.y = 1.2; trunk.castShadow = true; t.add(trunk);
@@ -3096,10 +3104,12 @@ function construirArvoreEm(x, z, silhueta, escala, comSombra){
     c1.position.y = 4; c1.castShadow = true; t.add(c1);
     const c2 = new THREE.Mesh(new THREE.ConeGeometry(rand(1.1,1.6), rand(2,3), 8), leafM);
     c2.position.y = 5.8; t.add(c2);
-    t.position.set(x, 0, z); t.rotation.y = rand(0, 3); scene.add(t);
+    grupo.position.set(x, 0, z); t.rotation.y = rand(0, 3); grupo.add(t); scene.add(grupo);
+    if (comSombra !== false) arvoresBalancoEm.push({ grupo: grupo, fase: arvoresBalancoEm.length * 2.399963 });
     addObstacle(x, z, .8);
     return;
   }
+  const grupo = new THREE.Group();
   const t = new THREE.Group();
   receita.partes.forEach(p => {
     let geo;
@@ -3114,9 +3124,11 @@ function construirArvoreEm(x, z, silhueta, escala, comSombra){
     m.castShadow = (comSombra !== false);
     t.add(m);
   });
-  t.position.set(x, 0, z); t.rotation.y = rand(0, 3);
-  t.scale.setScalar(escala || 1);
-  scene.add(t);
+  grupo.position.set(x, 0, z); t.rotation.y = rand(0, 3);
+  grupo.scale.setScalar(escala || 1);
+  grupo.add(t);
+  scene.add(grupo);
+  if (comSombra !== false) arvoresBalancoEm.push({ grupo: grupo, fase: arvoresBalancoEm.length * 2.399963 });
   addObstacle(x, z, .8);
 }
 
@@ -8831,7 +8843,7 @@ function renderMenu(b){
     '<p>🐦 <b>Pássaros do Vale</b>: 6 pássaros circulam bem alto sobre o Vale, batendo as asas e planando em turnos, inclinando nas curvas — é só vida no mundo!</p>' +
     '<p>🦋 <b>Fuga com Memória</b>: borboletas, vagalumes e peixes que fugiram de você não voltam de uma vez — o susto demora alguns segundos para passar e eles retornam devagar!</p>' +
     '<p>💥 <b>Susto da Explosão</b>: a dinamite espanta a vida do Vale — borboletas, vagalumes e peixes num raio de 16 m fogem do ponto da explosão e voltam aos poucos!</p>' +
-    '<p>🐦 <b>Pássaros Espantados</b>: o estrondo também espanta o céu — os pássaros sobem, fogem da explosão batendo as asas sem planar e voltam aos poucos! 🍃 <b>Folhas ao Vento</b>: folhas verdes e douradas caem devagar pelo Vale, balançando e girando levadas pelo vento! 🌬️ <b>Rajadas de Vento</b>: o vento tem calmaria e rajada — quando a rajada passa, as folhas caem mais de lado e as borboletas são empurradas juntas! 🐦 <b>Vento nos Pássaros</b>: a rajada também chega ao céu — os pássaros são empurrados na mesma direção, sobem um pouco e planam mais, batendo menos a asa!</p>' +
+    '<p>🐦 <b>Pássaros Espantados</b>: o estrondo também espanta o céu — os pássaros sobem, fogem da explosão batendo as asas sem planar e voltam aos poucos! 🍃 <b>Folhas ao Vento</b>: folhas verdes e douradas caem devagar pelo Vale, balançando e girando levadas pelo vento! 🌬️ <b>Rajadas de Vento</b>: o vento tem calmaria e rajada — quando a rajada passa, as folhas caem mais de lado e as borboletas são empurradas juntas! 🐦 <b>Vento nos Pássaros</b>: a rajada também chega ao céu — os pássaros são empurrados na mesma direção, sobem um pouco e planam mais, batendo menos a asa! 🌳 <b>Árvores ao Vento</b>: as copas do Vale balançam devagar e, quando a rajada passa, inclinam juntas na direção do vento!</p>' +
     '<p>⛑️ <b>Equipamento no boneco</b>: o seu equipamento aparece no boneco — compre Capacete, Botas e Luvas na Loja e veja mudar na hora: o capacete troca de cor e a lâmpada cresce a cada nível, as botas vão do couro ao gelo, e as luvas aparecem a partir do Nv. 2. 🔨 <b>O Ferrão observa o seu trabalho</b>: chegue na Bancada de Lapidação e ele vira para olhar, inclinado para frente.</p>' +
     '<p>🧨 <b>Dinamite</b>: compre bastões na <b>Loja</b> (200 🪙 cada, máx. 9) e plante com o botão 🧨 do HUD perto de uma rocha — o pavio queima 1,5 s e a explosão dá 250 de dano em tudo num raio de 4 m, sem crítico e sem ponto fraco; o Guardião Ancestral não sente nada e a trava da picareta continua valendo.</p>' +
     '<p>🧭 <b>Expedições com cota</b>: o Bento encomenda fragmentos no painel de venda — aceite, colete a cota dentro do tempo e volte à barraca para receber o prêmio em moedas e XP; só contam os fragmentos coletados depois de aceitar, e uma expedição por vez.</p>' +
@@ -9901,12 +9913,29 @@ const FOLHAS_EM = { quantidade: 18, periodo: 14, alturaTopo: 5.5, raioBalanco: 1
    calmaria e rajada num ciclo de 18 s — as folhas caem mais de lado e
    tombam mais, e as borboletas são empurradas juntas na mesma direção.
    Só vida no mundo: nada muda em preço, XP, dano ou HP. */
-const VENTO_EM = { periodoRajada: 18, forcaMin: 0.4, forcaMax: 1.8, empurraoBorboleta: 0.8, empurraoPassaro: 2.4, subidaPassaro: 0.9 };
+const VENTO_EM = { periodoRajada: 18, forcaMin: 0.4, forcaMax: 1.8, empurraoBorboleta: 0.8, empurraoPassaro: 2.4, subidaPassaro: 0.9, balancoArvoreAmp: 0.02, inclinacaoArvoreRajada: 0.04 };
 function intensidadeVentoEm(t){
   const tempo = (typeof t === 'number' && isFinite(t)) ? t : 0;
   const onda = 0.5 + 0.5 * Math.sin(tempo * Math.PI * 2 / VENTO_EM.periodoRajada - Math.PI / 2);
   const rajada = onda * onda * (3 - 2 * onda);
   return VENTO_EM.forcaMin + (VENTO_EM.forcaMax - VENTO_EM.forcaMin) * rajada;
+}
+/* Árvores ao Vento (ciclo 175): a inclinação de uma copa do Vale — balanço
+   lento o tempo todo (mais forte conforme o vento) e, na rajada, inclinação
+   extra para +x, a mesma direção das folhas, das borboletas e dos pássaros.
+   Função pura: só lê VENTO_EM e intensidadeVentoEm. */
+function balancoArvoreEm(fase, t){
+  const f = (typeof fase === 'number' && isFinite(fase)) ? fase : 0;
+  const tempo = (typeof t === 'number' && isFinite(t)) ? t : 0;
+  const ampBase = (typeof VENTO_EM !== 'undefined' && VENTO_EM && typeof VENTO_EM.balancoArvoreAmp === 'number' && isFinite(VENTO_EM.balancoArvoreAmp)) ? VENTO_EM.balancoArvoreAmp : 0.02;
+  const incl = (typeof VENTO_EM !== 'undefined' && VENTO_EM && typeof VENTO_EM.inclinacaoArvoreRajada === 'number' && isFinite(VENTO_EM.inclinacaoArvoreRajada)) ? VENTO_EM.inclinacaoArvoreRajada : 0.04;
+  const vento = intensidadeVentoEm(tempo);
+  const rajada = Math.max(0, vento - 1);
+  const amp = ampBase * (0.4 + 0.6 * vento);
+  return {
+    x: Math.sin(tempo * 0.83 + f * 1.7) * amp * 0.4,
+    z: -incl * rajada - Math.sin(tempo * 1.1 + f) * amp
+  };
 }
 function posicaoFolhaEm(ancora, fase, t){
   const ax = (ancora && typeof ancora[0] === 'number' && isFinite(ancora[0])) ? ancora[0] : 0;
@@ -9968,6 +9997,15 @@ function atualizarFolhasEm(t){
     folha.mesh.rotation.set(rot.x, rot.y, rot.z);
     const escala = 0.25 + 0.75 * Math.sin(pos.progresso * Math.PI); // encolhe nas pontas da queda para o recomeço não pular
     folha.mesh.scale.set(escala, escala, escala);
+  }
+}
+function atualizarArvoresEm(t){
+  const tempo = (typeof t === 'number' && isFinite(t)) ? t : tempoBorboletasEm; // mesmo relógio interno das borboletas: congela na pausa e no hit-stop
+  for (let i = 0; i < arvoresBalancoEm.length; i++){
+    const a = arvoresBalancoEm[i];
+    const inc = balancoArvoreEm(a.fase, tempo);
+    a.grupo.rotation.x = inc.x;
+    a.grupo.rotation.z = inc.z;
   }
 }
 
@@ -10458,6 +10496,7 @@ function animate(t){
   atualizarPeixes(tempoBorboletasEm); // os peixes nadam na lagoa no mesmo relógio interno das borboletas (ciclo 167)
   atualizarPassaros(tempoBorboletasEm); // os pássaros circulam no céu do Vale no mesmo relógio interno das borboletas (ciclo 168)
   atualizarFolhasEm(tempoBorboletasEm); // as folhas caem pelo Vale no mesmo relógio interno das borboletas (ciclo 172)
+  atualizarArvoresEm(tempoBorboletasEm); // as copas do Vale balançam e inclinam na rajada, no mesmo relógio interno das borboletas (ciclo 175)
   atualizarPulsoCristais(dt); // os cristais dos depósitos respiram com o dt do jogo: congelam no hit-stop e na pausa
   atualizarCanteiroVisualEm(Date.now()); // o cristal do canteiro cresce em tempo real e pulsa quando está pronto (ciclo 114)
   atualizarCristalarioEm(dt); // a cópia do cristalário cresce em tempo real, gira devagar e pulsa quando está pronta (ciclo 124)
