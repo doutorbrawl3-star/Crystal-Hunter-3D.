@@ -1280,6 +1280,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 179, data: '2026-12-12', titulo: 'Vento que Assobia: a rajada do Vale abre o filtro do vento', onde: 'No Vale — quando a rajada passa, o som do vento não só sobe: ele afina e assobia junto com as folhas e as copas, e na calmaria volta a soar grave e distante; nas regiões escuras o ar continua como sempre; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 178, data: '2026-12-12', titulo: 'Vento que se Ouve: a rajada do Vale também chega ao ouvido', onde: 'No Vale — o som do vento acompanha a rajada que empurra as folhas, as borboletas e as copas: na calmaria ele fica baixinho e, quando a rajada passa, sobe junto; nas regiões escuras o ar continua como sempre; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 177, data: '2026-12-12', titulo: 'Folhas na Chuva: os cristais derrubam as folhas do Vale', onde: 'No Vale, durante a Chuva de Cristais — as folhas que caíam ao vento são derrubadas para perto do chão e encolhem enquanto chove, e voltam a cair devagar quando a chuva passa; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 176, data: '2026-12-12', titulo: 'Abrigo da Chuva: a vida do Vale se esconde dos cristais', onde: 'No Vale, durante a Chuva de Cristais — as borboletas descem para perto do chão e batem a asa devagar, os pássaros baixam do céu e os peixes mergulham na lagoa; quando a chuva passa, todo mundo volta aos poucos; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
@@ -1645,7 +1646,7 @@ function iniciarAmbiente(){
     const fF = AC.createBiquadFilter(); fF.type = 'lowpass'; fF.frequency.value = 140;
     const gF = AC.createGain(); gF.gain.value = 0;
     srcF.connect(fF); fF.connect(gF); gF.connect(AC.destination); srcF.start();
-    amb.vento = gV; amb.fundo = gF; amb.lfo = lfo; amb.iniciado = true;
+    amb.vento = gV; amb.fundo = gF; amb.lfo = lfo; amb.filtroVento = fV; amb.iniciado = true;
   }catch(e){ /* se a criação falhar, o jogo segue com os efeitos de sempre */ }
 }
 /* Evento curto e baixo da zona. O registro (ultimoEvento/totalEventos)
@@ -1688,8 +1689,10 @@ function atualizarAmbiente(dt){
     if (Math.abs(alvo - amb.ganhos[key]) < .001) amb.ganhos[key] = alvo;
   }
   amb.fatorVentoSom = zona === 'vale' ? fatorSomVentoEm(intensidadeVentoEm(tempoBorboletasEm)) : 1;
+  amb.filtroVentoHz = zona === 'vale' ? frequenciaFiltroVentoEm(intensidadeVentoEm(tempoBorboletasEm)) : 400;
   if (amb.iniciado){
     if (amb.vento) amb.vento.gain.value = amb.ganhos.vento * .25 * amb.fatorVentoSom;
+    if (amb.filtroVento) amb.filtroVento.frequency.value = amb.filtroVentoHz;
     if (amb.fundo) amb.fundo.gain.value = amb.ganhos.fundo * .25;
   }
   for (const ev of cfg.eventos){
@@ -8849,7 +8852,7 @@ function renderMenu(b){
     '<p>🐦 <b>Pássaros do Vale</b>: 6 pássaros circulam bem alto sobre o Vale, batendo as asas e planando em turnos, inclinando nas curvas — é só vida no mundo!</p>' +
     '<p>🦋 <b>Fuga com Memória</b>: borboletas, vagalumes e peixes que fugiram de você não voltam de uma vez — o susto demora alguns segundos para passar e eles retornam devagar!</p>' +
     '<p>💥 <b>Susto da Explosão</b>: a dinamite espanta a vida do Vale — borboletas, vagalumes e peixes num raio de 16 m fogem do ponto da explosão e voltam aos poucos!</p>' +
-    '<p>🐦 <b>Pássaros Espantados</b>: o estrondo também espanta o céu — os pássaros sobem, fogem da explosão batendo as asas sem planar e voltam aos poucos! 🍃 <b>Folhas ao Vento</b>: folhas verdes e douradas caem devagar pelo Vale, balançando e girando levadas pelo vento! 🌬️ <b>Rajadas de Vento</b>: o vento tem calmaria e rajada — quando a rajada passa, as folhas caem mais de lado e as borboletas são empurradas juntas! 🐦 <b>Vento nos Pássaros</b>: a rajada também chega ao céu — os pássaros são empurrados na mesma direção, sobem um pouco e planam mais, batendo menos a asa! 🌳 <b>Árvores ao Vento</b>: as copas do Vale balançam devagar e, quando a rajada passa, inclinam juntas na direção do vento! ☔ <b>Abrigo da Chuva</b>: quando chove cristais no Vale, as borboletas descem, os pássaros baixam do céu e os peixes mergulham — e todo mundo volta aos poucos quando ela passa! 🍃 <b>Folhas na Chuva</b>: quando chove cristais, as folhas são derrubadas para perto do chão e só voltam a cair quando a chuva passa! 🌬️ <b>Vento que se Ouve</b>: no Vale, o som do vento acompanha a rajada — baixinho na calmaria e mais forte quando ela passa empurrando as folhas!</p>' +
+    '<p>🐦 <b>Pássaros Espantados</b>: o estrondo também espanta o céu — os pássaros sobem, fogem da explosão batendo as asas sem planar e voltam aos poucos! 🍃 <b>Folhas ao Vento</b>: folhas verdes e douradas caem devagar pelo Vale, balançando e girando levadas pelo vento! 🌬️ <b>Rajadas de Vento</b>: o vento tem calmaria e rajada — quando a rajada passa, as folhas caem mais de lado e as borboletas são empurradas juntas! 🐦 <b>Vento nos Pássaros</b>: a rajada também chega ao céu — os pássaros são empurrados na mesma direção, sobem um pouco e planam mais, batendo menos a asa! 🌳 <b>Árvores ao Vento</b>: as copas do Vale balançam devagar e, quando a rajada passa, inclinam juntas na direção do vento! ☔ <b>Abrigo da Chuva</b>: quando chove cristais no Vale, as borboletas descem, os pássaros baixam do céu e os peixes mergulham — e todo mundo volta aos poucos quando ela passa! 🍃 <b>Folhas na Chuva</b>: quando chove cristais, as folhas são derrubadas para perto do chão e só voltam a cair quando a chuva passa! 🌬️ <b>Vento que se Ouve</b>: no Vale, o som do vento acompanha a rajada — baixinho na calmaria e mais forte quando ela passa empurrando as folhas! 🎐 <b>Vento que Assobia</b>: quando a rajada passa pelo Vale, o vento afina e assobia junto com as folhas; na calmaria, volta a soar grave e distante!</p>' +
     '<p>⛑️ <b>Equipamento no boneco</b>: o seu equipamento aparece no boneco — compre Capacete, Botas e Luvas na Loja e veja mudar na hora: o capacete troca de cor e a lâmpada cresce a cada nível, as botas vão do couro ao gelo, e as luvas aparecem a partir do Nv. 2. 🔨 <b>O Ferrão observa o seu trabalho</b>: chegue na Bancada de Lapidação e ele vira para olhar, inclinado para frente.</p>' +
     '<p>🧨 <b>Dinamite</b>: compre bastões na <b>Loja</b> (200 🪙 cada, máx. 9) e plante com o botão 🧨 do HUD perto de uma rocha — o pavio queima 1,5 s e a explosão dá 250 de dano em tudo num raio de 4 m, sem crítico e sem ponto fraco; o Guardião Ancestral não sente nada e a trava da picareta continua valendo.</p>' +
     '<p>🧭 <b>Expedições com cota</b>: o Bento encomenda fragmentos no painel de venda — aceite, colete a cota dentro do tempo e volte à barraca para receber o prêmio em moedas e XP; só contam os fragmentos coletados depois de aceitar, e uma expedição por vez.</p>' +
@@ -9919,7 +9922,7 @@ const FOLHAS_EM = { quantidade: 18, periodo: 14, alturaTopo: 5.5, raioBalanco: 1
    calmaria e rajada num ciclo de 18 s — as folhas caem mais de lado e
    tombam mais, e as borboletas são empurradas juntas na mesma direção.
    Só vida no mundo: nada muda em preço, XP, dano ou HP. */
-const VENTO_EM = { periodoRajada: 18, forcaMin: 0.4, forcaMax: 1.8, empurraoBorboleta: 0.8, empurraoPassaro: 2.4, subidaPassaro: 0.9, balancoArvoreAmp: 0.02, inclinacaoArvoreRajada: 0.04, somVentoPiso: 0.7, somVentoRajada: 0.75 };
+const VENTO_EM = { periodoRajada: 18, forcaMin: 0.4, forcaMax: 1.8, empurraoBorboleta: 0.8, empurraoPassaro: 2.4, subidaPassaro: 0.9, balancoArvoreAmp: 0.02, inclinacaoArvoreRajada: 0.04, somVentoPiso: 0.7, somVentoRajada: 0.75, filtroVentoBase: 400, filtroVentoCalmaria: 0.3, filtroVentoRajada: 0.75 };
 function intensidadeVentoEm(t){
   const tempo = (typeof t === 'number' && isFinite(t)) ? t : 0;
   const onda = 0.5 + 0.5 * Math.sin(tempo * Math.PI * 2 / VENTO_EM.periodoRajada - Math.PI / 2);
@@ -9935,6 +9938,18 @@ function fatorSomVentoEm(intensidade){
   const i = (typeof intensidade === 'number' && isFinite(intensidade)) ? Math.min(1.8, Math.max(0, intensidade)) : 1;
   if (i <= 1) return piso + (1 - piso) * i;
   return 1 + rajada * (i - 1);
+}
+/* Vento que Assobia (ciclo 179): o centro do filtro passa-banda do vento
+   também acompanha a rajada — 328 Hz na calmaria, 400 Hz no vento normal
+   (o som de sempre) e 640 Hz no pico, com o LFO de ±180 Hz por cima.
+   Função pura: só lê VENTO_EM. */
+function frequenciaFiltroVentoEm(intensidade){
+  const base = (typeof VENTO_EM !== 'undefined' && VENTO_EM && typeof VENTO_EM.filtroVentoBase === 'number' && isFinite(VENTO_EM.filtroVentoBase)) ? VENTO_EM.filtroVentoBase : 400;
+  const calmaria = (typeof VENTO_EM !== 'undefined' && VENTO_EM && typeof VENTO_EM.filtroVentoCalmaria === 'number' && isFinite(VENTO_EM.filtroVentoCalmaria)) ? VENTO_EM.filtroVentoCalmaria : 0.3;
+  const rajada = (typeof VENTO_EM !== 'undefined' && VENTO_EM && typeof VENTO_EM.filtroVentoRajada === 'number' && isFinite(VENTO_EM.filtroVentoRajada)) ? VENTO_EM.filtroVentoRajada : 0.75;
+  const i = (typeof intensidade === 'number' && isFinite(intensidade)) ? Math.min(1.8, Math.max(0, intensidade)) : 1;
+  if (i <= 1) return base * (1 - calmaria * (1 - i));
+  return base * (1 + rajada * (i - 1));
 }
 /* Abrigo da Chuva (ciclo 176): durante a Chuva de Cristais, a vida do
    Vale se esconde — as borboletas descem e batem a asa devagar, os
