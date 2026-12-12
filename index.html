@@ -1280,6 +1280,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 184, data: '2026-12-12', titulo: 'Abelhas Trocam de Flor: as polinizadoras fazem a ronda', onde: 'No Vale — as 8 abelhas não orbitam mais a mesma flor para sempre: ficam um tempo em cada flor e depois voam em arco para outra, fazendo a ronda pelas flores coloridas; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 183, data: '2026-12-12', titulo: 'Abelhas nas Flores: o Vale ganhou polinizadoras', onde: 'No Vale — 8 abelhas amarelas com listras orbitam as flores coloridas, subindo e descendo com a asinha batendo rápido; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 182, data: '2026-12-12', titulo: 'Flores ao Vento: flores coloridas acenam pelo Vale', onde: 'No Vale — 28 flores coloridas (rosa, amarelo, violeta e branco) acenam o tempo todo e, quando a rajada passa, inclinam juntas na direção do vento com a cabecinha atrasada, como quem acena; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 181, data: '2026-12-12', titulo: 'Grama Alta ao Vento: tufos de grama ondulam pelo Vale', onde: 'No Vale — 36 tufos de grama alta balançam o tempo todo e, quando a rajada passa, deitam juntos na direção do vento como uma onda verde pelo chão; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
@@ -4327,7 +4328,7 @@ function buildWorld(){
     abelhasAsasMeshEm.frustumCulled = false;
     for (let i = 0; i < 8 && floresEm.length > 0; i++){
       const flor = floresEm[(i*3) % floresEm.length]; // âncoras espaçadas de 3 em 3: nenhuma abelha divide a flor com a vizinha
-      abelhasEm.push({ flor: flor, fase: i * 2.399963 }); // ângulo áureo: nenhuma abelha orbita em sincronia com outra
+      abelhasEm.push({ flor: flor, fase: i * 2.399963, indice: i }); // ângulo áureo: nenhuma abelha orbita em sincronia com outra; indice guia a ronda entre flores (ciclo 184)
     }
     abelhasCorposMeshEm.count = abelhasEm.length;
     abelhasListrasMeshEm.count = abelhasEm.length;
@@ -9017,7 +9018,7 @@ function renderMenu(b){
     '<p>🐦 <b>Pássaros do Vale</b>: 6 pássaros circulam bem alto sobre o Vale, batendo as asas e planando em turnos, inclinando nas curvas — é só vida no mundo!</p>' +
     '<p>🦋 <b>Fuga com Memória</b>: borboletas, vagalumes e peixes que fugiram de você não voltam de uma vez — o susto demora alguns segundos para passar e eles retornam devagar!</p>' +
     '<p>💥 <b>Susto da Explosão</b>: a dinamite espanta a vida do Vale — borboletas, vagalumes e peixes num raio de 16 m fogem do ponto da explosão e voltam aos poucos!</p>' +
-    '<p>🐦 <b>Pássaros Espantados</b>: o estrondo também espanta o céu — os pássaros sobem, fogem da explosão batendo as asas sem planar e voltam aos poucos! 🍃 <b>Folhas ao Vento</b>: folhas verdes e douradas caem devagar pelo Vale, balançando e girando levadas pelo vento! 🌬️ <b>Rajadas de Vento</b>: o vento tem calmaria e rajada — quando a rajada passa, as folhas caem mais de lado e as borboletas são empurradas juntas! 🐦 <b>Vento nos Pássaros</b>: a rajada também chega ao céu — os pássaros são empurrados na mesma direção, sobem um pouco e planam mais, batendo menos a asa! 🌳 <b>Árvores ao Vento</b>: as copas do Vale balançam devagar e, quando a rajada passa, inclinam juntas na direção do vento! ☔ <b>Abrigo da Chuva</b>: quando chove cristais no Vale, as borboletas descem, os pássaros baixam do céu e os peixes mergulham — e todo mundo volta aos poucos quando ela passa! 🍃 <b>Folhas na Chuva</b>: quando chove cristais, as folhas são derrubadas para perto do chão e só voltam a cair quando a chuva passa! 🌬️ <b>Vento que se Ouve</b>: no Vale, o som do vento acompanha a rajada — baixinho na calmaria e mais forte quando ela passa empurrando as folhas! 🎐 <b>Vento que Assobia</b>: quando a rajada passa pelo Vale, o vento afina e assobia junto com as folhas; na calmaria, volta a soar grave e distante! 🌿 <b>Arbustos ao Vento</b>: os arbustos do Vale tremem o tempo todo e, quando a rajada passa, inclinam juntos na direção do vento! 🌾 <b>Grama Alta ao Vento</b>: tufos de grama alta ondulam pelo Vale e, quando a rajada passa, deitam juntos como uma onda verde pelo chão! 🌸 <b>Flores ao Vento</b>: flores coloridas acenam pelo Vale e, quando a rajada passa, inclinam juntas na direção do vento! 🐝 <b>Abelhas nas Flores</b>: abelhas amarelas orbitam as flores do Vale, subindo e descendo com a asinha batendo rápido!</p>' +
+    '<p>🐦 <b>Pássaros Espantados</b>: o estrondo também espanta o céu — os pássaros sobem, fogem da explosão batendo as asas sem planar e voltam aos poucos! 🍃 <b>Folhas ao Vento</b>: folhas verdes e douradas caem devagar pelo Vale, balançando e girando levadas pelo vento! 🌬️ <b>Rajadas de Vento</b>: o vento tem calmaria e rajada — quando a rajada passa, as folhas caem mais de lado e as borboletas são empurradas juntas! 🐦 <b>Vento nos Pássaros</b>: a rajada também chega ao céu — os pássaros são empurrados na mesma direção, sobem um pouco e planam mais, batendo menos a asa! 🌳 <b>Árvores ao Vento</b>: as copas do Vale balançam devagar e, quando a rajada passa, inclinam juntas na direção do vento! ☔ <b>Abrigo da Chuva</b>: quando chove cristais no Vale, as borboletas descem, os pássaros baixam do céu e os peixes mergulham — e todo mundo volta aos poucos quando ela passa! 🍃 <b>Folhas na Chuva</b>: quando chove cristais, as folhas são derrubadas para perto do chão e só voltam a cair quando a chuva passa! 🌬️ <b>Vento que se Ouve</b>: no Vale, o som do vento acompanha a rajada — baixinho na calmaria e mais forte quando ela passa empurrando as folhas! 🎐 <b>Vento que Assobia</b>: quando a rajada passa pelo Vale, o vento afina e assobia junto com as folhas; na calmaria, volta a soar grave e distante! 🌿 <b>Arbustos ao Vento</b>: os arbustos do Vale tremem o tempo todo e, quando a rajada passa, inclinam juntos na direção do vento! 🌾 <b>Grama Alta ao Vento</b>: tufos de grama alta ondulam pelo Vale e, quando a rajada passa, deitam juntos como uma onda verde pelo chão! 🌸 <b>Flores ao Vento</b>: flores coloridas acenam pelo Vale e, quando a rajada passa, inclinam juntas na direção do vento! 🐝 <b>Abelhas nas Flores</b>: abelhas amarelas orbitam as flores do Vale, subindo e descendo com a asinha batendo rápido! 🐝 <b>Abelhas Trocam de Flor</b>: de tempos em tempos cada abelha deixa a flor dela e voa em arco para outra, fazendo a ronda pelo Vale!</p>' +
     '<p>⛑️ <b>Equipamento no boneco</b>: o seu equipamento aparece no boneco — compre Capacete, Botas e Luvas na Loja e veja mudar na hora: o capacete troca de cor e a lâmpada cresce a cada nível, as botas vão do couro ao gelo, e as luvas aparecem a partir do Nv. 2. 🔨 <b>O Ferrão observa o seu trabalho</b>: chegue na Bancada de Lapidação e ele vira para olhar, inclinado para frente.</p>' +
     '<p>🧨 <b>Dinamite</b>: compre bastões na <b>Loja</b> (200 🪙 cada, máx. 9) e plante com o botão 🧨 do HUD perto de uma rocha — o pavio queima 1,5 s e a explosão dá 250 de dano em tudo num raio de 4 m, sem crítico e sem ponto fraco; o Guardião Ancestral não sente nada e a trava da picareta continua valendo.</p>' +
     '<p>🧭 <b>Expedições com cota</b>: o Bento encomenda fragmentos no painel de venda — aceite, colete a cota dentro do tempo e volte à barraca para receber o prêmio em moedas e XP; só contam os fragmentos coletados depois de aceitar, e uma expedição por vez.</p>' +
@@ -10091,7 +10092,7 @@ const VENTO_EM = { periodoRajada: 18, forcaMin: 0.4, forcaMax: 1.8, empurraoBorb
 /* Abelhas nas Flores (ciclo 183): 8 abelhas amarelas com listras orbitam
    as flores coloridas do Vale, subindo e descendo com a asinha batendo
    rápido. Só vida no mundo: nada muda em preço, XP, dano ou HP. */
-const ABELHAS_EM = { quantidade: 8, velocidadeOrbita: 0.9, raioBase: 0.55, alturaHover: 0.35, batidaAsa: 28 };
+const ABELHAS_EM = { quantidade: 8, velocidadeOrbita: 0.9, raioBase: 0.55, alturaHover: 0.35, batidaAsa: 28, tempoNaFlor: 14, tempoTroca: 4, passoFlor: 11, alturaArco: 0.9 };
 function intensidadeVentoEm(t){
   const tempo = (typeof t === 'number' && isFinite(t)) ? t : 0;
   const onda = 0.5 + 0.5 * Math.sin(tempo * Math.PI * 2 / VENTO_EM.periodoRajada - Math.PI / 2);
@@ -10229,6 +10230,31 @@ function vooAbelhaEm(fase, t){
     asa: Math.sin(tempo * batida + f * 5) * 0.7
   };
 }
+/* Abelhas Trocam de Flor (ciclo 184): a ronda de uma abelha pelas flores
+   do Vale — fica tempoNaFlor orbitando a flor dela e depois voa
+   tempoTroca até outra flor, 11 flores adiante na lista, sem teleporte.
+   Função pura: só lê ABELHAS_EM; índice, tempo e total inválidos caem
+   para valores seguros. Nunca NaN, nunca lança. */
+function trocaAbelhaEm(indice, t, totalFlores){
+  const tempoNaFlor = (typeof ABELHAS_EM !== 'undefined' && ABELHAS_EM && typeof ABELHAS_EM.tempoNaFlor === 'number' && isFinite(ABELHAS_EM.tempoNaFlor) && ABELHAS_EM.tempoNaFlor > 0) ? ABELHAS_EM.tempoNaFlor : 14;
+  const tempoTroca = (typeof ABELHAS_EM !== 'undefined' && ABELHAS_EM && typeof ABELHAS_EM.tempoTroca === 'number' && isFinite(ABELHAS_EM.tempoTroca) && ABELHAS_EM.tempoTroca > 0) ? ABELHAS_EM.tempoTroca : 4;
+  const passoFlor = (typeof ABELHAS_EM !== 'undefined' && ABELHAS_EM && typeof ABELHAS_EM.passoFlor === 'number' && isFinite(ABELHAS_EM.passoFlor)) ? ABELHAS_EM.passoFlor : 11;
+  const idx = (typeof indice === 'number' && isFinite(indice) && indice > 0) ? Math.floor(indice) : 0;
+  const total = (typeof totalFlores === 'number' && isFinite(totalFlores) && totalFlores >= 1) ? Math.floor(totalFlores) : 1;
+  const tempo = (typeof t === 'number' && isFinite(t) && t > 0) ? t : 0;
+  const periodo = tempoNaFlor + tempoTroca;
+  const relogio = tempo + idx * 2.7; // cada abelha sai em um momento: nenhuma troca em sincronia com outra
+  const volta = Math.floor(relogio / periodo);
+  const local = relogio - volta * periodo;
+  const de = ((idx * 3 + volta * passoFlor) % total + total) % total;
+  const para = ((idx * 3 + (volta + 1) * passoFlor) % total + total) % total;
+  let progresso = 0;
+  if (local > tempoNaFlor){
+    const u = Math.min(1, (local - tempoNaFlor) / tempoTroca);
+    progresso = u * u * (3 - 2 * u); // smoothstep: sai devagar, acelera no meio e pousa devagar
+  }
+  return { de: de, para: para, progresso: progresso, viajando: progresso > 0 && progresso < 1 };
+}
 function posicaoFolhaEm(ancora, fase, t){
   const ax = (ancora && typeof ancora[0] === 'number' && isFinite(ancora[0])) ? ancora[0] : 0;
   const az = (ancora && typeof ancora[1] === 'number' && isFinite(ancora[1])) ? ancora[1] : 0;
@@ -10364,27 +10390,45 @@ function atualizarAbelhasEm(t){
     const abelha = abelhasEm[i];
     const flor = abelha.flor;
     if (!flor) continue;
+    // Abelhas Trocam de Flor (ciclo 184): a âncora viaja da flor atual
+    // para a próxima da ronda; no fim da viagem o destino é a nova flor
+    const tr = trocaAbelhaEm(abelha.indice, tempo, floresEm.length);
+    const florDe = floresEm[tr.de] || flor;
+    const florPara = floresEm[tr.para] || flor;
+    const p = tr.progresso;
+    const arco = Math.sin(Math.PI * p) * ((typeof ABELHAS_EM !== 'undefined' && ABELHAS_EM && ABELHAS_EM.alturaArco) || 0.9);
+    const ancoraX = florDe.x + (florPara.x - florDe.x) * p;
+    const ancoraZ = florDe.z + (florPara.z - florDe.z) * p;
+    const ancoraAltura = florDe.altura + (florPara.altura - florDe.altura) * p;
     const v = vooAbelhaEm(abelha.fase, tempo);
-    const x = flor.x + v.dx;
-    const y = flor.altura + v.dy;
-    const z = flor.z + v.dz;
+    const x = ancoraX + v.dx;
+    const y = ancoraAltura + v.dy + arco;
+    const z = ancoraZ + v.dz;
+    let giro = v.giro;
+    if (p > 0 && p < 1){
+      const giroViagem = Math.atan2(-(florPara.z - florDe.z), florPara.x - florDe.x);
+      let diferenca = giroViagem - giro;
+      diferenca = Math.atan2(Math.sin(diferenca), Math.cos(diferenca)); // caminho angular mais curto
+      giro = giro + diferenca * Math.sin(Math.PI * p);
+    }
+    const asa = v.asa * (1 + 0.3 * Math.sin(Math.PI * p)); // na viagem a asinha bate mais forte
     dummy.position.set(x, y, z);
-    dummy.rotation.set(0, v.giro, 0);
+    dummy.rotation.set(0, giro, 0);
     dummy.scale.set(1.35, 0.95, 0.95); // corpinho alongado na direção do voo
     dummy.updateMatrix();
     abelhasCorposMeshEm.setMatrixAt(i, dummy.matrix);
     dummy.position.set(x, y, z);
-    dummy.rotation.set(0, v.giro, 0);
+    dummy.rotation.set(0, giro, 0);
     dummy.scale.set(0.45, 0.98, 0.98); // a listra escura abraça o meio do corpinho
     dummy.updateMatrix();
     abelhasListrasMeshEm.setMatrixAt(i, dummy.matrix);
     dummy.position.set(x, y + 0.09, z + 0.08);
-    dummy.rotation.set(-Math.PI/2 + (0.5 + v.asa), v.giro, 0);
+    dummy.rotation.set(-Math.PI/2 + (0.5 + asa), giro, 0);
     dummy.scale.set(1, 1.5, 1);
     dummy.updateMatrix();
     abelhasAsasMeshEm.setMatrixAt(i * 2, dummy.matrix);
     dummy.position.set(x, y + 0.09, z - 0.08);
-    dummy.rotation.set(-Math.PI/2 - (0.5 + v.asa), v.giro, 0);
+    dummy.rotation.set(-Math.PI/2 - (0.5 + asa), giro, 0);
     dummy.scale.set(1, 1.5, 1);
     dummy.updateMatrix();
     abelhasAsasMeshEm.setMatrixAt(i * 2 + 1, dummy.matrix);
