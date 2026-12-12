@@ -1280,6 +1280,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 164, data: '2026-12-12', titulo: 'Borboletas de Cristal: o Vale ganhou vida', onde: 'No Vale — 10 borboletas com asas nas cores dos 10 minerais voam pela praça, pela lagoa e pelos arredores, batendo as asas; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 163, data: '2026-12-11', titulo: 'Pólvora Forte: o raio da dinamite cresce a cada nível', onde: 'Na Loja, na praça — compre a Pólvora Forte (5 níveis, 150 a 4500 🪙): cada nível soma +0,5 m no raio da explosão da dinamite (4 m sem pólvora, 6,5 m no máximo); o raio de agora aparece no toast da compra, no plantio e no Quadro; a Lenda do Vale agora pede 66 missões' },
   { ciclo: 162, data: '2026-12-11', titulo: 'Combo Lendário: os marcos do combo vão até ×45 e a quebra paga até +45%', onde: 'Minerando sem parar — os marcos do combo agora anunciam ×25, ×30, ×35, ×40 e ×45 (antes paravam no ×20); sem Braseiro, o toast avisa que o bônus está no teto de +20% e que o Braseiro do Combo sobe esse teto; combo 30 desbloqueia a conquista nova e combo 45 completa a missão Combo lendário no Quadro (1000 🪙 + 150 XP); a Lenda do Vale agora pede 65 missões' },
   { ciclo: 161, data: '2026-12-11', titulo: 'Braseiro do Combo: o teto do bônus do combo de mineração sobe a cada nível', onde: 'Na Loja, na praça — compre o Braseiro do Combo (5 níveis, 150 a 4500 🪙): cada nível soma +5 pontos percentuais no teto do bônus do combo de mineração (+20% sem braseiro, +45% no máximo); o teto de agora aparece no toast da compra e no Quadro; a Lenda do Vale agora pede 64 missões' },
@@ -8812,6 +8813,7 @@ function renderMenu(b){
     '<p>🗿 O Guardião Ancestral dorme na Mina Ancestral: mine para despertar — ele se regenera enquanto você não bate, então não pare; quebrá-lo paga 1.500 🪙 e 250 XP, e ele volta em 10 minutos. ❄️ O Golem de Gelo dorme na Caverna Congelada: a mesma luta, com o prêmio de 900 🪙 e 150 XP — ele também volta em 10 minutos. 🔥 A Sentinela de Magma dorme na Mina Vulcânica: a mesma luta, com o prêmio de 1.200 🪙 e 200 XP — ela também volta em 10 minutos. 🌑 O Guardião do Abismo dorme no Abismo Cristalino: a mesma luta, com o prêmio de 1.350 🪙 e 225 XP — ele também volta em 10 minutos. 🏆 Derrote os 3 chefes e complete a missão Trio de Guardiões no Quadro de Missões. Derrote os 4 e complete a missão Quarteto de Guardiões — o feito final dos guardiões. 🗺️ Com o Detector Absoluto (Nv. 13) o painel mostra 9 depósitos de uma só vez — ver os 9 completa a missão Cartógrafo do Vale no Quadro (800 🪙 + 150 XP) e desbloqueia a conquista! 🔭 Com o Detector Infinito (Nv. 14) o painel mostra 10 depósitos de uma só vez — ver os 10 completa a missão Cartógrafo dos Dez no Quadro (900 🪙 + 175 XP) e desbloqueia a conquista!</p>' +
     '<p>🪨 <b>Geodos</b>: algumas rochas escondem um geodo fechado — colete o fragmento cinza (ele não ocupa espaço na mochila) e abra na <b>Bancada de Lapidação</b> 💎 para revelar o mineral dentro: pode ser qualquer um que a sua picareta já quebra.</p>' +
     '<p>🐣 <b>Mascote de cristal</b>: o primeiro geodo que você abrir na Bancada choca um mascote com a cor e o brilho do mineral revelado — ele fica para sempre, flutuando atrás de você pelo Vale. Ele junta os fragmentos parados a até 3 m dele (a coleta continua sendo ao passar por cima) e, enquanto estiver com você, a luz do seu capacete alcança +4 m.</p>' +
+    '<p>🦋 <b>Borboletas de cristal</b>: 10 borboletas com asas nas cores dos 10 minerais voam pelo Vale, batendo as asas — é só vida no mundo, pode admirar à vontade.</p>' +
     '<p>⛑️ <b>Equipamento no boneco</b>: o seu equipamento aparece no boneco — compre Capacete, Botas e Luvas na Loja e veja mudar na hora: o capacete troca de cor e a lâmpada cresce a cada nível, as botas vão do couro ao gelo, e as luvas aparecem a partir do Nv. 2. 🔨 <b>O Ferrão observa o seu trabalho</b>: chegue na Bancada de Lapidação e ele vira para olhar, inclinado para frente.</p>' +
     '<p>🧨 <b>Dinamite</b>: compre bastões na <b>Loja</b> (200 🪙 cada, máx. 9) e plante com o botão 🧨 do HUD perto de uma rocha — o pavio queima 1,5 s e a explosão dá 250 de dano em tudo num raio de 4 m, sem crítico e sem ponto fraco; o Guardião Ancestral não sente nada e a trava da picareta continua valendo.</p>' +
     '<p>🧭 <b>Expedições com cota</b>: o Bento encomenda fragmentos no painel de venda — aceite, colete a cota dentro do tempo e volte à barraca para receber o prêmio em moedas e XP; só contam os fragmentos coletados depois de aceitar, e uma expedição por vez.</p>' +
@@ -9432,6 +9434,83 @@ function atualizarPoeira(dt){
   poeira.geometry.setDrawRange(0, qtd);
 }
 
+/* ---------------- Borboletas de Cristal (ciclo 164) ----------------
+   10 borboletas com asas nas cores dos 10 minerais voando pelo Vale
+   (praça, lagoa e arredores), asas batendo, em curva suave ao redor de
+   âncoras fixas. Só vida no mundo: sem missão/conquista, sem economia,
+   sem campo no save, sem luz nova, sem colisão/interação. Geometrias e
+   materiais compartilhados (1 corpo, 2 asas, 1 material por cor) para
+   não pesar no Android. */
+const BORBOLETAS_EM = { quantidade: 10, raioVoo: 3.2, alturaBase: 1.6, alturaAmp: 0.45, velocidade: 0.55, batidaHz: 9, asaAmp: 0.85, tamanhoAsa: 0.34, ancoras: [[0,14],[-27,24],[-20,18],[24,20],[-8,26],[10,26],[-28,8],[28,2],[-16,-6],[16,-12]], cores: [0xdfe9f2,0x9b59d0,0x2f6fe0,0xe02040,0x9fdcf0,0xff5a1c,0x2fd6c8,0xf2d06b,0xffc21c,0x6a35a8] };
+function posicaoBorboletaEm(ancora, fase, t){
+  const ax = (ancora && typeof ancora[0] === 'number' && isFinite(ancora[0])) ? ancora[0] : 0;
+  const az = (ancora && typeof ancora[1] === 'number' && isFinite(ancora[1])) ? ancora[1] : 0;
+  const f = (typeof fase === 'number' && isFinite(fase)) ? fase : 0;
+  const tempo = (typeof t === 'number' && isFinite(t)) ? t : 0;
+  const B = BORBOLETAS_EM;
+  return {
+    x: ax + Math.sin(tempo * B.velocidade + f) * B.raioVoo,
+    y: B.alturaBase + Math.sin(tempo * 1.9 + f * 2.3) * B.alturaAmp,
+    z: az + Math.sin(tempo * B.velocidade * 0.83 + f * 1.7) * B.raioVoo * 0.8
+  };
+}
+function anguloAsaBorboletaEm(t, fase){
+  const tempo = (typeof t === 'number' && isFinite(t)) ? t : 0;
+  const f = (typeof fase === 'number' && isFinite(fase)) ? fase : 0;
+  return Math.sin(tempo * BORBOLETAS_EM.batidaHz * Math.PI * 2 + f) * BORBOLETAS_EM.asaAmp;
+}
+let borboletasEm = [], tempoBorboletasEm = 0;
+function criarBorboletas(){
+  const B = BORBOLETAS_EM;
+  const corpoGeo = new THREE.CylinderGeometry(0.035, 0.05, 0.36, 6);
+  const cabecaGeo = new THREE.SphereGeometry(0.055, 8, 6);
+  const asaGeoE = new THREE.PlaneGeometry(B.tamanhoAsa, B.tamanhoAsa * 0.72);
+  asaGeoE.translate(B.tamanhoAsa / 2 + 0.02, 0, 0); // pivô na borda junto ao corpo
+  const asaGeoD = new THREE.PlaneGeometry(B.tamanhoAsa, B.tamanhoAsa * 0.72);
+  asaGeoD.translate(-(B.tamanhoAsa / 2 + 0.02), 0, 0);
+  const corpoMat = new THREE.MeshStandardMaterial({ color: 0x2a2138, roughness: 0.8 });
+  borboletasEm = [];
+  for (let i = 0; i < B.quantidade; i++){
+    const cor = B.cores[i % B.cores.length];
+    const asaMat = new THREE.MeshStandardMaterial({ color: cor, emissive: cor, emissiveIntensity: 0.75, roughness: 0.4, side: THREE.DoubleSide });
+    const grupo = new THREE.Group();
+    const corpo = new THREE.Mesh(corpoGeo, corpoMat);
+    corpo.rotation.x = Math.PI / 2; // corpo deitado, apontando para a frente (+z)
+    grupo.add(corpo);
+    const cabeca = new THREE.Mesh(cabecaGeo, corpoMat);
+    cabeca.position.z = 0.2;
+    grupo.add(cabeca);
+    const pivoE = new THREE.Group(), pivoD = new THREE.Group();
+    const asaE = new THREE.Mesh(asaGeoE, asaMat);
+    asaE.rotation.x = -Math.PI / 2; // asa deitada (plano XZ), estendida para +x
+    pivoE.add(asaE);
+    const asaD = new THREE.Mesh(asaGeoD, asaMat);
+    asaD.rotation.x = -Math.PI / 2; // asa deitada, estendida para -x
+    pivoD.add(asaD);
+    grupo.add(pivoE);
+    grupo.add(pivoD);
+    const fase = i * 2.399963; // ângulo de ouro: nenhuma voa em sincronia com outra
+    const ancora = B.ancoras[i % B.ancoras.length];
+    const p = posicaoBorboletaEm(ancora, fase, 0);
+    grupo.position.set(p.x, p.y, p.z);
+    scene.add(grupo);
+    borboletasEm.push({ grupo: grupo, pivoE: pivoE, pivoD: pivoD, ancora: ancora, fase: fase });
+  }
+}
+function atualizarBorboletas(dt){
+  tempoBorboletasEm += (typeof dt === 'number' && isFinite(dt)) ? dt : 0; // anda com o dt do jogo: congela na pausa e no hit-stop, como a poeira
+  for (let i = 0; i < borboletasEm.length; i++){
+    const b = borboletasEm[i];
+    const p = posicaoBorboletaEm(b.ancora, b.fase, tempoBorboletasEm);
+    const pFrente = posicaoBorboletaEm(b.ancora, b.fase, tempoBorboletasEm + 0.08);
+    b.grupo.position.set(p.x, p.y, p.z);
+    b.grupo.rotation.y = Math.atan2(pFrente.x - p.x, pFrente.z - p.z); // orientada na direção do voo
+    const ang = anguloAsaBorboletaEm(tempoBorboletasEm, b.fase);
+    b.pivoE.rotation.z = ang;
+    b.pivoD.rotation.z = -ang;
+  }
+}
+
 /* ---------------- Guia de volta à barraca (ciclo 54) ----------------
    Com a mochila a 90% ou mais, um farol âmbar acende sobre a barraca do
    Bento e um chip no HUD aponta o caminho com seta e distância — quem
@@ -9914,6 +9993,7 @@ function animate(t){
   resolverColisaoEm();
   atualizarEscuridao(dt); // a escuridão da zona acompanha a posição já resolvida do quadro
   atualizarPoeira(dt); // a poeira das zonas escuras brilha no feixe do capacete: lê a escuridão já fresca deste quadro
+  atualizarBorboletas(dt); // as borboletas de cristal voam e batem as asas com o dt do jogo (ciclo 164)
   atualizarPulsoCristais(dt); // os cristais dos depósitos respiram com o dt do jogo: congelam no hit-stop e na pausa
   atualizarCanteiroVisualEm(Date.now()); // o cristal do canteiro cresce em tempo real e pulsa quando está pronto (ciclo 114)
   atualizarCristalarioEm(dt); // a cópia do cristalário cresce em tempo real, gira devagar e pulsa quando está pronta (ciclo 124)
@@ -10260,6 +10340,7 @@ buildPlayer();
 atualizarMochilaCostasEm(); // a mochila nasce com o enchimento do save (ciclo 110)
 progressoAberturaEm(35, 'Construindo o Vale dos Cristais…');
 criarPoeira();
+criarBorboletas(); // as 10 borboletas de cristal nascem no boot, voando pelo Vale (ciclo 164)
 camera.position.set(player.position.x, 6, player.position.z + 13);
 camera.lookAt(player.position.x, 2, player.position.z);
 spawnDeposits();
