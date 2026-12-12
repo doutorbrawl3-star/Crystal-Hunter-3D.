@@ -1280,6 +1280,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 169, data: '2026-12-12', titulo: 'Fuga com Memória: o susto demora a passar', onde: 'Na praça, nas regiões escuras e na lagoa — borboletas, vagalumes e peixes que fugiram de você não voltam de uma vez: o susto demora alguns segundos para passar e eles retornam devagar; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 168, data: '2026-12-12', titulo: 'Pássaros do Vale: o céu ganhou moradores', onde: 'No céu do Vale — 6 pássaros circulam bem alto sobre a praça, a lagoa e os arredores, batendo as asas e planando em turnos, inclinando nas curvas; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 167, data: '2026-12-12', titulo: 'Peixes da Lagoa: a água do Vale ganhou moradores', onde: 'Na lagoa do Vale — 8 peixes nadam batendo a cauda e fogem da margem quando você chega perto, sem nunca sair da água; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 166, data: '2026-12-12', titulo: 'Vida que Reage: borboletas e vagalumes fogem de você', onde: 'No Vale e nas 4 regiões escuras — chegue perto de uma borboleta ou de um vagalume e ele desvia e sobe, fugindo de você; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
@@ -8822,6 +8823,7 @@ function renderMenu(b){
     '<p>🦋 <b>Vida que Reage</b>: chegue perto de uma borboleta ou de um vagalume e ele desvia e sobe, fugindo de você — a borboleta bate a asa mais forte e o vagalume brilha maior!</p>' +
     '<p>🐟 <b>Peixes da Lagoa</b>: 8 peixes nadam na lagoa batendo a cauda e fogem da margem quando você chega perto, sem nunca sair da água — é só vida no mundo!</p>' +
     '<p>🐦 <b>Pássaros do Vale</b>: 6 pássaros circulam bem alto sobre o Vale, batendo as asas e planando em turnos, inclinando nas curvas — é só vida no mundo!</p>' +
+    '<p>🦋 <b>Fuga com Memória</b>: borboletas, vagalumes e peixes que fugiram de você não voltam de uma vez — o susto demora alguns segundos para passar e eles retornam devagar!</p>' +
     '<p>⛑️ <b>Equipamento no boneco</b>: o seu equipamento aparece no boneco — compre Capacete, Botas e Luvas na Loja e veja mudar na hora: o capacete troca de cor e a lâmpada cresce a cada nível, as botas vão do couro ao gelo, e as luvas aparecem a partir do Nv. 2. 🔨 <b>O Ferrão observa o seu trabalho</b>: chegue na Bancada de Lapidação e ele vira para olhar, inclinado para frente.</p>' +
     '<p>🧨 <b>Dinamite</b>: compre bastões na <b>Loja</b> (200 🪙 cada, máx. 9) e plante com o botão 🧨 do HUD perto de uma rocha — o pavio queima 1,5 s e a explosão dá 250 de dano em tudo num raio de 4 m, sem crítico e sem ponto fraco; o Guardião Ancestral não sente nada e a trava da picareta continua valendo.</p>' +
     '<p>🧭 <b>Expedições com cota</b>: o Bento encomenda fragmentos no painel de venda — aceite, colete a cota dentro do tempo e volte à barraca para receber o prêmio em moedas e XP; só contam os fragmentos coletados depois de aceitar, e uma expedição por vez.</p>' +
@@ -9467,7 +9469,7 @@ function anguloAsaBorboletaEm(t, fase){
   const f = (typeof fase === 'number' && isFinite(fase)) ? fase : 0;
   return Math.sin(tempo * BORBOLETAS_EM.batidaHz * Math.PI * 2 + f) * BORBOLETAS_EM.asaAmp;
 }
-let borboletasEm = [], tempoBorboletasEm = 0;
+let borboletasEm = [], tempoBorboletasEm = 0, ultimoTempoBorboletasEm = 0; // último tempo do sistema, para o dt da Fuga com Memória (ciclo 169)
 function criarBorboletas(){
   const B = BORBOLETAS_EM;
   const corpoGeo = new THREE.CylinderGeometry(0.035, 0.05, 0.36, 6);
@@ -9502,19 +9504,23 @@ function criarBorboletas(){
     const p = posicaoBorboletaEm(ancora, fase, 0);
     grupo.position.set(p.x, p.y, p.z);
     scene.add(grupo);
-    borboletasEm.push({ grupo: grupo, pivoE: pivoE, pivoD: pivoD, ancora: ancora, fase: fase });
+    borboletasEm.push({ grupo: grupo, pivoE: pivoE, pivoD: pivoD, ancora: ancora, fase: fase, susto: 0 }); // susto: memória da fuga (ciclo 169)
   }
 }
 function atualizarBorboletas(dt){
   tempoBorboletasEm += (typeof dt === 'number' && isFinite(dt)) ? dt : 0; // anda com o dt do jogo: congela na pausa e no hit-stop, como a poeira
+  const dtQuadro = tempoBorboletasEm - ultimoTempoBorboletasEm; // dt real do quadro, para a Fuga com Memória (ciclo 169)
+  ultimoTempoBorboletasEm = tempoBorboletasEm;
   const jx = (typeof player !== 'undefined' && player && player.position) ? player.position.x : 1e9; // sem jogador ainda, sem fuga (ciclo 166)
   const jz = (typeof player !== 'undefined' && player && player.position) ? player.position.z : 1e9;
   for (let i = 0; i < borboletasEm.length; i++){
     const b = borboletasEm[i];
     const p = posicaoBorboletaEm(b.ancora, b.fase, tempoBorboletasEm);
-    const fuga = fugaVidaEm(p.x, p.z, jx, jz); // desvia e sobe fugindo do jogador ao chegar perto (ciclo 166)
+    const alvo = fugaVidaEm(p.x, p.z, jx, jz).intensidade; // intensidade da fuga sem memória: o alvo do susto (ciclo 169)
+    b.susto = memoriaFugaEm(b.susto, alvo, dtQuadro); // o susto sobe rápido e desce devagar (ciclo 169)
+    const fuga = fugaVidaEm(p.x, p.z, jx, jz, b.susto); // desvia e sobe fugindo do jogador ao chegar perto (ciclo 166); com memória, o susto demora a passar (ciclo 169)
     const pFrente = posicaoBorboletaEm(b.ancora, b.fase, tempoBorboletasEm + 0.05);
-    const fugaFrente = fugaVidaEm(pFrente.x, pFrente.z, jx, jz);
+    const fugaFrente = fugaVidaEm(pFrente.x, pFrente.z, jx, jz, b.susto);
     b.grupo.position.set(p.x + fuga.x, p.y + fuga.y, p.z + fuga.z);
     b.grupo.rotation.y = Math.atan2((pFrente.x + fugaFrente.x) - (p.x + fuga.x), (pFrente.z + fugaFrente.z) - (p.z + fuga.z)); // orientada na direção do voo, já com a fuga
     const ang = anguloAsaBorboletaEm(tempoBorboletasEm, b.fase) * (1 + VIDA_REATIVA_EM.asaExtra * fuga.intensidade); // fugindo, bate a asa mais forte
@@ -9532,26 +9538,43 @@ function atualizarBorboletas(dt){
    sem colisão/interação. Geometria compartilhada e 1 material por cor
    para não pesar no Android; o pulso é só escala, nenhuma luz nova. */
 const VAGALUMES_EM = { quantidade: 24, porRegiao: 6, raioVoo: 2.4, alturaBase: 1.3, alturaAmp: 0.5, velocidade: 0.4, pulsoHz: 0.7, tamanho: 0.09, ancoras: [[-62,-42],[-54,-41],[-58,-33],[-64,-35],[-52,-36],[-59,-44],[60,22],[68,23],[64,31],[59,28],[69,29],[63,20],[-34,58],[-26,59],[-30,67],[-35,64],[-25,65],[-31,56],[48,54],[56,55],[52,63],[47,60],[57,61],[51,52]], cores: [0x9fdcf0,0x9fdcf0,0x9fdcf0,0x9fdcf0,0x9fdcf0,0x9fdcf0,0xff5a1c,0xff5a1c,0xff5a1c,0xff5a1c,0xff5a1c,0xff5a1c,0x2fd6c8,0x2fd6c8,0x2fd6c8,0x2fd6c8,0x2fd6c8,0x2fd6c8,0xf2d06b,0xf2d06b,0xf2d06b,0xf2d06b,0xf2d06b,0xf2d06b] };
-const VIDA_REATIVA_EM = { raioFuga: 3.5, forcaFuga: 2.2, subidaFuga: 0.9, asaExtra: 0.5, brilhoExtra: 0.4 };
+const VIDA_REATIVA_EM = { raioFuga: 3.5, forcaFuga: 2.2, subidaFuga: 0.9, asaExtra: 0.5, brilhoExtra: 0.4, sustoSobe: 6, sustoDesce: 0.35 };
 /* Vida que Reage (ciclo 166): borboletas e vagalumes desviam e sobem
    fugindo do jogador ao chegar perto. Só vida no mundo: sem
    missão/conquista, sem economia, sem campo no save, sem luz nova,
    sem colisão/interação. */
-function fugaVidaEm(x, z, jx, jz) {
+function fugaVidaEm(x, z, jx, jz, memoria) {
   const R = VIDA_REATIVA_EM || {};
   const raio = (typeof R.raioFuga === 'number' && isFinite(R.raioFuga) && R.raioFuga > 0) ? R.raioFuga : 3.5;
   const forca = (typeof R.forcaFuga === 'number' && isFinite(R.forcaFuga)) ? R.forcaFuga : 2.2;
   const subida = (typeof R.subidaFuga === 'number' && isFinite(R.subidaFuga)) ? R.subidaFuga : 0.9;
   const num = (v) => (typeof v === 'number' && isFinite(v)) ? v : 0;
+  const piso = (typeof memoria === 'number' && isFinite(memoria)) ? Math.min(1, Math.max(0, memoria)) : 0; // Fuga com Memória (ciclo 169): piso da intensidade
   const dx = num(x) - num(jx);
   const dz = num(z) - num(jz);
   const d = Math.sqrt(dx * dx + dz * dz);
-  if (!(d < raio)) return { x: 0, y: 0, z: 0, intensidade: 0 };
-  const u = 1 - d / raio;
-  const intensidade = u * u;
-  const ux = d > 1e-9 ? dx / d : 1;
-  const uz = d > 1e-9 ? dz / d : 0;
+  if (!(d < raio) && piso <= 0) return { x: 0, y: 0, z: 0, intensidade: 0 };
+  const u = d < raio ? 1 - d / raio : 0;
+  const intensidade = Math.max(u * u, piso); // com memória, o desvio continua mesmo fora do raio, até o susto passar (ciclo 169)
+  const ux = (d > 1e-9 && isFinite(d)) ? dx / d : 1;
+  const uz = (d > 1e-9 && isFinite(d)) ? dz / d : 0;
   return { x: ux * forca * intensidade, y: subida * intensidade, z: uz * forca * intensidade, intensidade: intensidade };
+}
+/* Fuga com Memória (ciclo 169): o susto de um bicho sobe rápido até o
+   alvo (sustoSobe/s) e desce devagar quando o alvo cai
+   (sustoDesce/s) — quem fugiu não volta de uma vez. Função pura:
+   entradas inválidas caem para 0, atual/alvo limitados a [0,1] e dt
+   a [0, 0.1]; nunca NaN, nunca lança. Só vida no mundo. */
+function memoriaFugaEm(atual, alvo, dt) {
+  const R = (typeof VIDA_REATIVA_EM !== 'undefined' && VIDA_REATIVA_EM) ? VIDA_REATIVA_EM : {};
+  const sobe = (typeof R.sustoSobe === 'number' && isFinite(R.sustoSobe)) ? R.sustoSobe : 6;
+  const desce = (typeof R.sustoDesce === 'number' && isFinite(R.sustoDesce)) ? R.sustoDesce : 0.35;
+  const num = (v) => (typeof v === 'number' && isFinite(v)) ? v : 0;
+  const a = Math.min(1, Math.max(0, num(atual)));
+  const b = Math.min(1, Math.max(0, num(alvo)));
+  const passo = Math.min(0.1, Math.max(0, num(dt)));
+  const valor = b > a ? Math.min(b, a + sobe * passo) : Math.max(b, a - desce * passo);
+  return Math.min(1, Math.max(0, Math.round(valor * 1e12) / 1e12)); // arredonda a poeira de float: 0,6 sai 0,6
 }
 function posicaoVagalumeEm(ancora, fase, t){
   const ax = (ancora && typeof ancora[0] === 'number' && isFinite(ancora[0])) ? ancora[0] : 0;
@@ -9576,7 +9599,7 @@ function brilhoVagalumeEm(t, fase){
   const pulsoHz = (typeof V.pulsoHz === 'number' && isFinite(V.pulsoHz)) ? V.pulsoHz : 0.7;
   return 0.15 + 0.85 * (0.5 + 0.5 * Math.sin(tempo * pulsoHz * Math.PI * 2 + f));
 }
-let vagalumesEm = [];
+let vagalumesEm = [], ultimoTempoVagalumesEm = 0; // último tempo do sistema, para o dt da Fuga com Memória (ciclo 169)
 function criarVagalumes(){
   const V = VAGALUMES_EM;
   const geo = new THREE.SphereGeometry(V.tamanho, 10, 8);
@@ -9589,18 +9612,22 @@ function criarVagalumes(){
     const fase = i * 2.399963; // ângulo de ouro: nenhum pulsa em sincronia com outro
     const ancora = V.ancoras[i % V.ancoras.length];
     scene.add(malha);
-    vagalumesEm.push({ malha: malha, ancora: ancora, fase: fase });
+    vagalumesEm.push({ malha: malha, ancora: ancora, fase: fase, susto: 0 }); // susto: memória da fuga (ciclo 169)
   }
   atualizarVagalumes(0); // já nascem posicionados e no tamanho do pulso em t=0
 }
 function atualizarVagalumes(t){
   const tempo = (typeof t === 'number' && isFinite(t)) ? t : tempoBorboletasEm; // mesmo relógio interno das borboletas: congela na pausa e no hit-stop
+  const dtQuadro = tempo - ultimoTempoVagalumesEm; // dt real do quadro, para a Fuga com Memória (ciclo 169)
+  ultimoTempoVagalumesEm = tempo;
   const jx = (typeof player !== 'undefined' && player && player.position) ? player.position.x : 1e9; // sem jogador ainda, sem fuga (ciclo 166)
   const jz = (typeof player !== 'undefined' && player && player.position) ? player.position.z : 1e9;
   for (let i = 0; i < vagalumesEm.length; i++){
     const v = vagalumesEm[i];
     const p = posicaoVagalumeEm(v.ancora, v.fase, tempo);
-    const fuga = fugaVidaEm(p.x, p.z, jx, jz); // desvia e sobe fugindo do jogador ao chegar perto (ciclo 166)
+    const alvo = fugaVidaEm(p.x, p.z, jx, jz).intensidade; // intensidade da fuga sem memória: o alvo do susto (ciclo 169)
+    v.susto = memoriaFugaEm(v.susto, alvo, dtQuadro); // o susto sobe rápido e desce devagar (ciclo 169)
+    const fuga = fugaVidaEm(p.x, p.z, jx, jz, v.susto); // desvia e sobe fugindo do jogador ao chegar perto (ciclo 166); com memória, o susto demora a passar (ciclo 169)
     v.malha.position.set(p.x + fuga.x, p.y + fuga.y, p.z + fuga.z);
     const escala = (0.6 + brilhoVagalumeEm(tempo, v.fase) * 0.9) * (1 + VIDA_REATIVA_EM.brilhoExtra * fuga.intensidade); // o pulso é só escala: nenhuma luz nova; fugindo, brilha maior
     v.malha.scale.set(escala, escala, escala);
@@ -9615,7 +9642,7 @@ function atualizarVagalumes(t){
    save, sem luz nova, sem colisão/interação. Geometrias
    compartilhadas e 1 material por cor para não pesar no Android. */
 const PEIXES_EM = { quantidade: 8, raioNado: 1.5, velocidade: 0.35, altura: 0.07, tamanho: 0.42, caudaHz: 3, caudaAmp: 0.5, raioMax: 5.6, ancoras: [[-2.6,-1.2],[2.2,-2.4],[0.4,0.6],[-1.8,2.6],[3,1.4],[-3.4,0.8],[1.2,-0.8],[-0.6,-3]], cores: [0xbfe3f2,0x9b59d0,0x2f6fe0,0xe02040,0x9fdcf0,0xffc21c,0x2fd6c8,0xf2d06b] };
-function posicaoPeixeEm(ancora, fase, t, jx, jz){
+function posicaoPeixeEm(ancora, fase, t, jx, jz, memoria){
   const ax = (ancora && typeof ancora[0] === 'number' && isFinite(ancora[0])) ? ancora[0] : 0;
   const az = (ancora && typeof ancora[1] === 'number' && isFinite(ancora[1])) ? ancora[1] : 0;
   const f = (typeof fase === 'number' && isFinite(fase)) ? fase : 0;
@@ -9630,7 +9657,7 @@ function posicaoPeixeEm(ancora, fase, t, jx, jz){
   const cz = (typeof L.z === 'number' && isFinite(L.z)) ? L.z : 30;
   let x = cx + ax + Math.sin(tempo * velocidade + f) * raioNado;
   let z = cz + az + Math.sin(tempo * velocidade * 0.81 + f * 1.6) * raioNado * 0.8;
-  const fuga = fugaVidaEm(x, z, jx, jz); // foge da margem reusando a Vida que Reage (ciclo 166), sem a subida: peixe não voa
+  const fuga = fugaVidaEm(x, z, jx, jz, memoria); // foge da margem reusando a Vida que Reage (ciclo 166), sem a subida: peixe não voa; com memória, o susto demora a passar (ciclo 169)
   x += fuga.x;
   z += fuga.z;
   const dx = x - cx, dz = z - cz;
@@ -9646,7 +9673,7 @@ function anguloCaudaPeixeEm(t, fase){
   const caudaAmp = (typeof P.caudaAmp === 'number' && isFinite(P.caudaAmp)) ? P.caudaAmp : 0.5;
   return Math.sin(tempo * caudaHz * Math.PI * 2 + f) * caudaAmp;
 }
-let peixesEm = [];
+let peixesEm = [], ultimoTempoPeixesEm = 0; // último tempo do sistema, para o dt da Fuga com Memória (ciclo 169)
 function criarPeixes(){
   const P = PEIXES_EM;
   const corpoGeo = new THREE.SphereGeometry(0.5, 10, 8);
@@ -9676,18 +9703,22 @@ function criarPeixes(){
     const fase = i * 2.399963; // ângulo de ouro: nenhum nada em sincronia com outro
     const ancora = P.ancoras[i % P.ancoras.length];
     scene.add(grupo);
-    peixesEm.push({ grupo: grupo, cauda: cauda, ancora: ancora, fase: fase });
+    peixesEm.push({ grupo: grupo, cauda: cauda, ancora: ancora, fase: fase, susto: 0 }); // susto: memória da fuga (ciclo 169)
   }
   atualizarPeixes(0); // já nascem posicionados nadando na lagoa em t=0
 }
 function atualizarPeixes(t){
   const tempo = (typeof t === 'number' && isFinite(t)) ? t : tempoBorboletasEm; // mesmo relógio interno das borboletas: congela na pausa e no hit-stop
+  const dtQuadro = tempo - ultimoTempoPeixesEm; // dt real do quadro, para a Fuga com Memória (ciclo 169)
+  ultimoTempoPeixesEm = tempo;
   const jx = (typeof player !== 'undefined' && player && player.position) ? player.position.x : 1e9; // sem jogador ainda, sem fuga
   const jz = (typeof player !== 'undefined' && player && player.position) ? player.position.z : 1e9;
   for (let i = 0; i < peixesEm.length; i++){
     const peixe = peixesEm[i];
-    const pos = posicaoPeixeEm(peixe.ancora, peixe.fase, tempo, jx, jz);
-    const posFrente = posicaoPeixeEm(peixe.ancora, peixe.fase, tempo + 0.05, jx, jz);
+    const alvo = posicaoPeixeEm(peixe.ancora, peixe.fase, tempo, jx, jz).intensidade; // intensidade da fuga sem memória: o alvo do susto (ciclo 169)
+    peixe.susto = memoriaFugaEm(peixe.susto, alvo, dtQuadro); // o susto sobe rápido e desce devagar (ciclo 169)
+    const pos = posicaoPeixeEm(peixe.ancora, peixe.fase, tempo, jx, jz, peixe.susto);
+    const posFrente = posicaoPeixeEm(peixe.ancora, peixe.fase, tempo + 0.05, jx, jz, peixe.susto);
     peixe.grupo.position.set(pos.x, pos.y, pos.z);
     peixe.grupo.rotation.y = Math.atan2(posFrente.x - pos.x, posFrente.z - pos.z); // rumo pela derivada, já com a fuga e a trava da água
     peixe.cauda.rotation.y = anguloCaudaPeixeEm(tempo, peixe.fase) * (1 + 0.8 * pos.intensidade); // fugindo, a cauda bate até 80% mais forte
