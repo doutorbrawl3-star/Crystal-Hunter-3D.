@@ -1280,6 +1280,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 181, data: '2026-12-12', titulo: 'Grama Alta ao Vento: tufos de grama ondulam pelo Vale', onde: 'No Vale — 36 tufos de grama alta balançam o tempo todo e, quando a rajada passa, deitam juntos na direção do vento como uma onda verde pelo chão; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 180, data: '2026-12-12', titulo: 'Arbustos ao Vento: a vegetação baixa do Vale treme na rajada', onde: 'No Vale — os arbustos balançam e tremem o tempo todo, mais rápido que as copas das árvores, e quando a rajada passa inclinam juntos na direção do vento e achatam um pouco; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 179, data: '2026-12-12', titulo: 'Vento que Assobia: a rajada do Vale abre o filtro do vento', onde: 'No Vale — quando a rajada passa, o som do vento não só sobe: ele afina e assobia junto com as folhas e as copas, e na calmaria volta a soar grave e distante; nas regiões escuras o ar continua como sempre; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 178, data: '2026-12-12', titulo: 'Vento que se Ouve: a rajada do Vale também chega ao ouvido', onde: 'No Vale — o som do vento acompanha a rajada que empurra as folhas, as borboletas e as copas: na calmaria ele fica baixinho e, quando a rajada passa, sobe junto; nas regiões escuras o ar continua como sempre; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
@@ -3096,6 +3097,9 @@ function contarMeshesArvoreEm(silhueta){
    entram nesta lista e balançam; as das regiões escuras continuam paradas. */
 let arvoresBalancoEm = [];
 let arbustosBalancoEm = []; // Arbustos ao Vento (ciclo 180): os arbustos do Vale que tremem e inclinam na rajada
+let gramaAltaEm = []; // Grama Alta ao Vento (ciclo 181): os 36 tufos de grama alta do Vale que ondulam e deitam na rajada
+let gramaAltaMeshEm = null; // único InstancedMesh com as 108 lâminas dos tufos (1 draw call, barato no Android)
+let gramaDummyEm = null; // Object3D reaproveitado para montar as matrizes das lâminas a cada quadro
 
 // constrói UMA árvore em (x, z): um grupo externo guarda posição/escala e
 // recebe a inclinação do vento; o grupo interno tem as partes e o giro em y
@@ -4194,6 +4198,51 @@ function buildWorld(){
     scene.add(grupoArb);
     arbustosBalancoEm.push({ grupo: grupoArb, fase: arbustosBalancoEm.length * 2.399963 });
   }
+  // grama alta do Vale (ciclo 181): 36 tufos × 3 lâminas num único InstancedMesh
+  // (1 draw call), sem colisor e sem sombra nova; ondula e deita na rajada
+  gramaAltaEm = [];
+  {
+    const geoGrama = new THREE.ConeGeometry(0.13, 0.85, 5);
+    geoGrama.translate(0, 0.425, 0); // pivô no chão: inclinar deita a ponta sem afundar a base
+    gramaAltaMeshEm = new THREE.InstancedMesh(geoGrama, mat(0x6fae4a), 36 * 3); // verde claro no tom das folhas
+    gramaAltaMeshEm.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    gramaAltaMeshEm.frustumCulled = false; // as instâncias vivem espalhadas pelo Vale, longe da origem
+    let tentativasGrama = 0;
+    while (gramaAltaEm.length < 36 && tentativasGrama < 600){
+      tentativasGrama++;
+      const a = rand(0, Math.PI*2), d = rand(12, WORLD_R-4);
+      const x = Math.cos(a)*d, z = Math.sin(a)*d;
+      if (Math.hypot(x, z-4) < 10) continue; // nem na praça
+      if (Math.hypot(x - LAGOA.x, z - LAGOA.z) < LAGOA.raio + 1.5) continue; // nem dentro da lagoa
+      if (Math.hypot(x-MINE_CENTER.x, z-MINE_CENTER.z) < MINE_R+4) continue;
+      if (Math.hypot(x+70, z+46) < 13.5) continue; // nem dentro do oco de gelo
+      if (Math.hypot(x-74, z-30) < 13.5) continue; // nem dentro do oco vulcânico
+      if (Math.hypot(x+30, z-66) < 8.5) continue; // nem dentro do oco do abismo
+      if (Math.hypot(x-57, z-62) < 8.5) continue; // nem dentro do oco ancestral
+      if (VEIOS.some(v => Math.hypot(x-v.centro[0], z-v.centro[1]) < v.raioAnel + 1.5)) continue; // nem dentro do anel de um veio
+      if (BAUS.some(b => Math.hypot(x-b.x, z-b.z) < 3)) continue; // nem em cima de um baú escondido
+      if (Math.hypot(x - PLACA_CAVERNA.x, z - PLACA_CAVERNA.z) < 3) continue; // nem em cima da placa da caverna
+      if (NPCS.some(n => Math.hypot(x-n.x, z-n.z) < 4)) continue; // nem a menos de 4u de um morador
+      if (CANTEIRO_EM.vagas.some(v => Math.hypot(x-v[0], z-v[1]) < CANTEIRO_EM.excluir)) continue; // nem em cima do canteiro (ciclo 114)
+      const indice = gramaAltaEm.length;
+      const laminas = [];
+      for (let j = 0; j < 3; j++){
+        const ang = j * (Math.PI*2/3) + rand(-0.4, 0.4);
+        laminas.push({
+          indice: indice * 3 + j,
+          dx: Math.cos(ang) * rand(0.08, 0.22),
+          dz: Math.sin(ang) * rand(0.08, 0.22),
+          rotXBase: rand(-0.16, 0.16),
+          rotZBase: rand(-0.16, 0.16),
+          escala: rand(0.8, 1.25)
+        });
+      }
+      gramaAltaEm.push({ x: x, z: z, fase: indice * 2.399963, laminas: laminas }); // ângulo áureo: nenhum tufo ondula em sincronia com outro
+    }
+    gramaAltaMeshEm.count = gramaAltaEm.length * 3;
+    scene.add(gramaAltaMeshEm);
+  }
+  atualizarGramaEm(0); // os tufos já nascem em pé no Vale, no repouso do vento
   // lagoa decorativa — água viva: anéis de ondulação, brilho e respiração (ver animarLagoa)
   const pond = new THREE.Mesh(new THREE.CircleGeometry(LAGOA.raio, 24),
     new THREE.MeshStandardMaterial({ color:0x3f8fc9, roughness:.25, metalness:.3, transparent:true, opacity:LAGOA.opacidadeAgua }));
@@ -8874,7 +8923,7 @@ function renderMenu(b){
     '<p>🐦 <b>Pássaros do Vale</b>: 6 pássaros circulam bem alto sobre o Vale, batendo as asas e planando em turnos, inclinando nas curvas — é só vida no mundo!</p>' +
     '<p>🦋 <b>Fuga com Memória</b>: borboletas, vagalumes e peixes que fugiram de você não voltam de uma vez — o susto demora alguns segundos para passar e eles retornam devagar!</p>' +
     '<p>💥 <b>Susto da Explosão</b>: a dinamite espanta a vida do Vale — borboletas, vagalumes e peixes num raio de 16 m fogem do ponto da explosão e voltam aos poucos!</p>' +
-    '<p>🐦 <b>Pássaros Espantados</b>: o estrondo também espanta o céu — os pássaros sobem, fogem da explosão batendo as asas sem planar e voltam aos poucos! 🍃 <b>Folhas ao Vento</b>: folhas verdes e douradas caem devagar pelo Vale, balançando e girando levadas pelo vento! 🌬️ <b>Rajadas de Vento</b>: o vento tem calmaria e rajada — quando a rajada passa, as folhas caem mais de lado e as borboletas são empurradas juntas! 🐦 <b>Vento nos Pássaros</b>: a rajada também chega ao céu — os pássaros são empurrados na mesma direção, sobem um pouco e planam mais, batendo menos a asa! 🌳 <b>Árvores ao Vento</b>: as copas do Vale balançam devagar e, quando a rajada passa, inclinam juntas na direção do vento! ☔ <b>Abrigo da Chuva</b>: quando chove cristais no Vale, as borboletas descem, os pássaros baixam do céu e os peixes mergulham — e todo mundo volta aos poucos quando ela passa! 🍃 <b>Folhas na Chuva</b>: quando chove cristais, as folhas são derrubadas para perto do chão e só voltam a cair quando a chuva passa! 🌬️ <b>Vento que se Ouve</b>: no Vale, o som do vento acompanha a rajada — baixinho na calmaria e mais forte quando ela passa empurrando as folhas! 🎐 <b>Vento que Assobia</b>: quando a rajada passa pelo Vale, o vento afina e assobia junto com as folhas; na calmaria, volta a soar grave e distante! 🌿 <b>Arbustos ao Vento</b>: os arbustos do Vale tremem o tempo todo e, quando a rajada passa, inclinam juntos na direção do vento!</p>' +
+    '<p>🐦 <b>Pássaros Espantados</b>: o estrondo também espanta o céu — os pássaros sobem, fogem da explosão batendo as asas sem planar e voltam aos poucos! 🍃 <b>Folhas ao Vento</b>: folhas verdes e douradas caem devagar pelo Vale, balançando e girando levadas pelo vento! 🌬️ <b>Rajadas de Vento</b>: o vento tem calmaria e rajada — quando a rajada passa, as folhas caem mais de lado e as borboletas são empurradas juntas! 🐦 <b>Vento nos Pássaros</b>: a rajada também chega ao céu — os pássaros são empurrados na mesma direção, sobem um pouco e planam mais, batendo menos a asa! 🌳 <b>Árvores ao Vento</b>: as copas do Vale balançam devagar e, quando a rajada passa, inclinam juntas na direção do vento! ☔ <b>Abrigo da Chuva</b>: quando chove cristais no Vale, as borboletas descem, os pássaros baixam do céu e os peixes mergulham — e todo mundo volta aos poucos quando ela passa! 🍃 <b>Folhas na Chuva</b>: quando chove cristais, as folhas são derrubadas para perto do chão e só voltam a cair quando a chuva passa! 🌬️ <b>Vento que se Ouve</b>: no Vale, o som do vento acompanha a rajada — baixinho na calmaria e mais forte quando ela passa empurrando as folhas! 🎐 <b>Vento que Assobia</b>: quando a rajada passa pelo Vale, o vento afina e assobia junto com as folhas; na calmaria, volta a soar grave e distante! 🌿 <b>Arbustos ao Vento</b>: os arbustos do Vale tremem o tempo todo e, quando a rajada passa, inclinam juntos na direção do vento! 🌾 <b>Grama Alta ao Vento</b>: tufos de grama alta ondulam pelo Vale e, quando a rajada passa, deitam juntos como uma onda verde pelo chão!</p>' +
     '<p>⛑️ <b>Equipamento no boneco</b>: o seu equipamento aparece no boneco — compre Capacete, Botas e Luvas na Loja e veja mudar na hora: o capacete troca de cor e a lâmpada cresce a cada nível, as botas vão do couro ao gelo, e as luvas aparecem a partir do Nv. 2. 🔨 <b>O Ferrão observa o seu trabalho</b>: chegue na Bancada de Lapidação e ele vira para olhar, inclinado para frente.</p>' +
     '<p>🧨 <b>Dinamite</b>: compre bastões na <b>Loja</b> (200 🪙 cada, máx. 9) e plante com o botão 🧨 do HUD perto de uma rocha — o pavio queima 1,5 s e a explosão dá 250 de dano em tudo num raio de 4 m, sem crítico e sem ponto fraco; o Guardião Ancestral não sente nada e a trava da picareta continua valendo.</p>' +
     '<p>🧭 <b>Expedições com cota</b>: o Bento encomenda fragmentos no painel de venda — aceite, colete a cota dentro do tempo e volte à barraca para receber o prêmio em moedas e XP; só contam os fragmentos coletados depois de aceitar, e uma expedição por vez.</p>' +
@@ -9944,7 +9993,7 @@ const FOLHAS_EM = { quantidade: 18, periodo: 14, alturaTopo: 5.5, raioBalanco: 1
    calmaria e rajada num ciclo de 18 s — as folhas caem mais de lado e
    tombam mais, e as borboletas são empurradas juntas na mesma direção.
    Só vida no mundo: nada muda em preço, XP, dano ou HP. */
-const VENTO_EM = { periodoRajada: 18, forcaMin: 0.4, forcaMax: 1.8, empurraoBorboleta: 0.8, empurraoPassaro: 2.4, subidaPassaro: 0.9, balancoArvoreAmp: 0.02, inclinacaoArvoreRajada: 0.04, somVentoPiso: 0.7, somVentoRajada: 0.75, filtroVentoBase: 400, filtroVentoCalmaria: 0.3, filtroVentoRajada: 0.75, balancoArbustoAmp: 0.05, inclinacaoArbustoRajada: 0.09, achatamentoArbusto: 0.075 };
+const VENTO_EM = { periodoRajada: 18, forcaMin: 0.4, forcaMax: 1.8, empurraoBorboleta: 0.8, empurraoPassaro: 2.4, subidaPassaro: 0.9, balancoArvoreAmp: 0.02, inclinacaoArvoreRajada: 0.04, somVentoPiso: 0.7, somVentoRajada: 0.75, filtroVentoBase: 400, filtroVentoCalmaria: 0.3, filtroVentoRajada: 0.75, balancoArbustoAmp: 0.05, inclinacaoArbustoRajada: 0.09, achatamentoArbusto: 0.075, balancoGramaAmp: 0.08, inclinacaoGramaRajada: 0.22, achatamentoGrama: 0.05 };
 function intensidadeVentoEm(t){
   const tempo = (typeof t === 'number' && isFinite(t)) ? t : 0;
   const onda = 0.5 + 0.5 * Math.sin(tempo * Math.PI * 2 / VENTO_EM.periodoRajada - Math.PI / 2);
@@ -10027,6 +10076,21 @@ function balancoArbustoEm(fase, t){
   const amp = ampBase * (0.4 + 0.6 * vento);
   return { x: Math.sin(tempo * 2.3 + f * 1.7) * amp * 0.5, z: -incl * rajada - Math.sin(tempo * 2.9 + f) * amp, escalaY: 1 - achat * rajada + Math.sin(tempo * 3.7 + f) * 0.01 * (0.4 + 0.6 * vento) };
 }
+/* Grama Alta ao Vento (ciclo 181): os tufos de grama alta do Vale ondulam
+   mais rápido e mais soltos que os arbustos e, na rajada, deitam juntos na
+   direção do vento como uma onda verde pelo chão, achatando um pouco.
+   Função pura: só lê VENTO_EM e intensidadeVentoEm. */
+function balancoGramaEm(fase, t){
+  const f = (typeof fase === 'number' && isFinite(fase)) ? fase : 0;
+  const tempo = (typeof t === 'number' && isFinite(t)) ? t : 0;
+  const ampBase = (typeof VENTO_EM !== 'undefined' && VENTO_EM && typeof VENTO_EM.balancoGramaAmp === 'number' && isFinite(VENTO_EM.balancoGramaAmp)) ? VENTO_EM.balancoGramaAmp : 0.08;
+  const incl = (typeof VENTO_EM !== 'undefined' && VENTO_EM && typeof VENTO_EM.inclinacaoGramaRajada === 'number' && isFinite(VENTO_EM.inclinacaoGramaRajada)) ? VENTO_EM.inclinacaoGramaRajada : 0.22;
+  const achat = (typeof VENTO_EM !== 'undefined' && VENTO_EM && typeof VENTO_EM.achatamentoGrama === 'number' && isFinite(VENTO_EM.achatamentoGrama)) ? VENTO_EM.achatamentoGrama : 0.05;
+  const vento = intensidadeVentoEm(tempo);
+  const rajada = Math.max(0, vento - 1);
+  const amp = ampBase * (0.4 + 0.6 * vento);
+  return { x: Math.sin(tempo * 2.7 + f * 1.7) * amp * 0.5, z: -incl * rajada - Math.sin(tempo * 3.7 + f) * amp, escalaY: 1 - achat * rajada + Math.sin(tempo * 4.1 + f) * 0.012 * (0.4 + 0.6 * vento) };
+}
 function posicaoFolhaEm(ancora, fase, t){
   const ax = (ancora && typeof ancora[0] === 'number' && isFinite(ancora[0])) ? ancora[0] : 0;
   const az = (ancora && typeof ancora[1] === 'number' && isFinite(ancora[1])) ? ancora[1] : 0;
@@ -10108,6 +10172,25 @@ function atualizarArbustosEm(t){
     a.grupo.rotation.z = inc.z;
     a.grupo.scale.y = inc.escalaY;
   }
+}
+function atualizarGramaEm(t){
+  const tempo = (typeof t === 'number' && isFinite(t)) ? t : tempoBorboletasEm; // mesmo relógio interno das borboletas: congela na pausa e no hit-stop
+  if (!gramaAltaMeshEm) return;
+  if (!gramaDummyEm) gramaDummyEm = new THREE.Object3D();
+  const dummy = gramaDummyEm;
+  for (let i = 0; i < gramaAltaEm.length; i++){
+    const tufo = gramaAltaEm[i];
+    const inc = balancoGramaEm(tufo.fase, tempo);
+    for (let j = 0; j < tufo.laminas.length; j++){
+      const lamina = tufo.laminas[j];
+      dummy.position.set(tufo.x + lamina.dx, 0, tufo.z + lamina.dz);
+      dummy.rotation.set(lamina.rotXBase + inc.x, 0, lamina.rotZBase + inc.z);
+      dummy.scale.set(lamina.escala, lamina.escala * inc.escalaY, lamina.escala);
+      dummy.updateMatrix();
+      gramaAltaMeshEm.setMatrixAt(lamina.indice, dummy.matrix);
+    }
+  }
+  gramaAltaMeshEm.instanceMatrix.needsUpdate = true;
 }
 
 /* ---------------- Guia de volta à barraca (ciclo 54) ----------------
@@ -10599,6 +10682,7 @@ function animate(t){
   atualizarFolhasEm(tempoBorboletasEm); // as folhas caem pelo Vale no mesmo relógio interno das borboletas (ciclo 172)
   atualizarArvoresEm(tempoBorboletasEm); // as copas do Vale balançam e inclinam na rajada, no mesmo relógio interno das borboletas (ciclo 175)
   atualizarArbustosEm(tempoBorboletasEm); // os arbustos do Vale tremem e inclinam na rajada, no mesmo relógio interno das borboletas (ciclo 180)
+  atualizarGramaEm(tempoBorboletasEm); // os tufos de grama alta ondulam e deitam na rajada, no mesmo relógio interno das borboletas (ciclo 181)
   atualizarPulsoCristais(dt); // os cristais dos depósitos respiram com o dt do jogo: congelam no hit-stop e na pausa
   atualizarCanteiroVisualEm(Date.now()); // o cristal do canteiro cresce em tempo real e pulsa quando está pronto (ciclo 114)
   atualizarCristalarioEm(dt); // a cópia do cristalário cresce em tempo real, gira devagar e pulsa quando está pronta (ciclo 124)
