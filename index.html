@@ -1280,6 +1280,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 215, data: '2026-12-12', titulo: 'Pegadas no Chão: o minerador deixa rastro por onde passa', onde: 'Por todo o chão — ao andar, cada passo deixa uma pegada escura alternando o pé esquerdo e o direito, que vai apagando e some em alguns segundos; dá para ver o caminho que você fez; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 214, data: '2026-12-12', titulo: 'Coaxo do Sapo: a lagoa do Vale ganhou voz', onde: 'No Vale — de tempos em tempos, além do pássaro, da folha e da abelha, ouve-se o coaxo de um sapo da lagoa: dois pulsos graves e curtos, um atrás do outro, com a altura variando um pouquinho a cada vez; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 213, data: '2026-12-12', titulo: 'Peixe Curioso: um peixe da lagoa vem te olhar na margem', onde: 'Na lagoa do Vale — de tempos em tempos, se você estiver perto da margem sem assustar, um peixe deixa o vaivém dele e nada até perto de você, curioso, batendo a cauda um pouco mais forte, e depois volta para o lugar dele; assustado ou na chuva ele não se aproxima; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 212, data: '2026-12-12', titulo: 'Pouso do Pássaro: um pássaro do Vale desce e descansa numa copa', onde: 'No céu do Vale — de tempos em tempos, um pássaro deixa o círculo alto, desce até a copa da árvore dele e descansa alguns segundos com as asas fechadas, e depois volta a voar; assustado ou na chuva ele não pousa; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
@@ -9076,7 +9077,7 @@ function renderMenu(b){
     '<p>🐦 <b>Pássaros do Vale</b>: 6 pássaros circulam bem alto sobre o Vale, batendo as asas e planando em turnos, inclinando nas curvas — é só vida no mundo!</p>' +
     '<p>🦋 <b>Fuga com Memória</b>: borboletas, vagalumes e peixes que fugiram de você não voltam de uma vez — o susto demora alguns segundos para passar e eles retornam devagar!</p>' +
     '<p>💥 <b>Susto da Explosão</b>: a dinamite espanta a vida do Vale — borboletas, vagalumes e peixes num raio de 16 m fogem do ponto da explosão e voltam aos poucos!</p>' +
-    '<p>🐦 <b>Pássaros Espantados</b>: o estrondo também espanta o céu — os pássaros sobem, fogem da explosão batendo as asas sem planar e voltam aos poucos! 🍃 <b>Folhas ao Vento</b>: folhas verdes e douradas caem devagar pelo Vale, balançando e girando levadas pelo vento! 🌬️ <b>Rajadas de Vento</b>: o vento tem calmaria e rajada — quando a rajada passa, as folhas caem mais de lado e as borboletas são empurradas juntas! 🐦 <b>Vento nos Pássaros</b>: a rajada também chega ao céu — os pássaros são empurrados na mesma direção, sobem um pouco e planam mais, batendo menos a asa! 🌳 <b>Árvores ao Vento</b>: as copas do Vale balançam devagar e, quando a rajada passa, inclinam juntas na direção do vento! ☔ <b>Abrigo da Chuva</b>: quando chove cristais no Vale, as borboletas descem, os pássaros baixam do céu e os peixes mergulham — e todo mundo volta aos poucos quando ela passa! 🍃 <b>Folhas na Chuva</b>: quando chove cristais, as folhas são derrubadas para perto do chão e só voltam a cair quando a chuva passa! 🌬️ <b>Vento que se Ouve</b>: no Vale, o som do vento acompanha a rajada — baixinho na calmaria e mais forte quando ela passa empurrando as folhas! 🎐 <b>Vento que Assobia</b>: quando a rajada passa pelo Vale, o vento afina e assobia junto com as folhas; na calmaria, volta a soar grave e distante! 🌿 <b>Arbustos ao Vento</b>: os arbustos do Vale tremem o tempo todo e, quando a rajada passa, inclinam juntos na direção do vento! 🌾 <b>Grama Alta ao Vento</b>: tufos de grama alta ondulam pelo Vale e, quando a rajada passa, deitam juntos como uma onda verde pelo chão! 🌸 <b>Flores ao Vento</b>: flores coloridas acenam pelo Vale e, quando a rajada passa, inclinam juntas na direção do vento! 🐝 <b>Abelhas nas Flores</b>: abelhas amarelas orbitam as flores do Vale, subindo e descendo com a asinha batendo rápido! 🐝 <b>Abelhas Trocam de Flor</b>: de tempos em tempos cada abelha deixa a flor dela e voa em arco para outra, fazendo a ronda pelo Vale! 🐝 <b>Abelha Pousa na Flor</b>: depois de chegar numa flor, cada abelha pousa na cabecinha colorida e fica colhendo néctar com a asinha quase parada, antes de decolar para a próxima! 🌸 <b>Pétalas na Rajada</b>: quando a rajada de vento aperta, pétalas coloridas se soltam das flores e voam girando na direção do vento! 🎐 <b>Assobio Fino da Rajada</b>: quando a rajada aperta, o assobio do vento fica mais fino e focado, e na calmaria volta a soar largo e distante! 🐝 <b>Abelha de Frente para o Néctar</b>: ao pousar numa flor, cada abelha vira de frente para o centro da cabecinha colorida enquanto colhe o néctar! 🍃 <b>Folhas Pousando na Chuva</b>: quando chove cristais, as folhas pousam deitadas no chão e param de tombar até a chuva passar! ☁️ <b>Nuvens na Rajada</b>: as nuvens do céu derivam no ritmo do vento — quase paradas na calmaria e bem mais rápidas quando a rajada passa! 🌥️ <b>Sombras das Nuvens</b>: as nuvens projetam uma sombra macia que passeia pela grama do Vale, na direção contrária ao sol! 🦋 <b>Vida na Sombra</b>: quando a sombra de uma nuvem passa, as borboletas descem e batem a asa devagar e as flores fecham a cabecinha até o sol voltar! 🐝 <b>Abelhas na Sombra</b>: quando a sombra da nuvem passa pela flor, cada abelha desce um pouquinho, encolhe a órbita e bate a asinha mais devagar até o sol voltar! 🐦 <b>Pássaros na Sombra</b>: quando a sombra da nuvem passa embaixo de um pássaro, ele baixa um pouquinho e plana mais, batendo menos a asa, até o sol voltar! 🐟 <b>Peixes na Sombra</b>: quando a sombra da nuvem passa por cima da lagoa, os peixes mergulham um pouquinho e batem a cauda mais devagar até o sol voltar! 🌿 <b>Verde na Sombra</b>: quando a sombra da nuvem passa pelo chão, a grama alta e os arbustos balançam mais devagar e encolhem um pouquinho até o sol voltar! 🌳 <b>Copas na Sombra</b>: quando a sombra da nuvem passa por cima de uma árvore, a copa balança mais devagar e a árvore encolhe um pouquinho até o sol voltar! 🍃 <b>Folhas na Sombra</b>: quando a sombra da nuvem passa por cima de uma folha caindo, ela desce um pouquinho e tomba mais devagar até o sol voltar! 🌸 <b>Pétalas na Sombra</b>: quando a sombra da nuvem passa por cima de uma pétala voando na rajada, ela baixa o arco e tomba mais devagar até o sol voltar! ✨ <b>Vagalumes em Coro</b>: de tempos em tempos, os vagalumes de cada região escura entram em coro e pulsam todos juntos, depois cada um volta ao seu ritmo! 🦋 <b>Borboletas em Coro</b>: de tempos em tempos, as borboletas de cristal do Vale entram em coro e batem a asa todas juntas, depois cada uma volta ao seu ritmo! 🐦 <b>Pássaros em Coro</b>: de tempos em tempos, os pássaros do céu do Vale entram em coro e batem e planam todos juntos, depois cada um volta ao seu ritmo! 🐟 <b>Peixes em Coro</b>: de tempos em tempos, os peixes da lagoa entram em coro e batem a cauda todos juntos, depois cada um volta ao seu ritmo! 🐝 <b>Abelhas em Coro</b>: de tempos em tempos, as abelhas das flores entram em coro e batem a asinha todas juntas, depois cada uma volta ao seu ritmo! 🔊 <b>Zumbido da Ronda</b>: de tempos em tempos, ouve-se o zumbido de uma abelha da ronda passando pelo Vale, subindo e descendo como quem voa perto de você! 🦋 <b>Pouso da Borboleta</b>: de tempos em tempos, cada borboleta do Vale desce perto do chão e acalma a asa por alguns segundos, como quem pousa para descansar! 🐟 <b>Salto do Peixe</b>: de tempos em tempos, cada peixe da lagoa salta fora da água num arco, com o focinho para cima na subida e para baixo na descida! 🐝 <b>Abelha Curiosa</b>: de tempos em tempos, uma abelha da ronda desvia da flor e orbita você por alguns segundos, curiosa, antes de voltar para a ronda! 🐦 <b>Mergulho do Pássaro</b>: de tempos em tempos, um pássaro fecha um pouco as asas, desce em arco até perto das copas e sobe de volta para o céu! 🦋 <b>Borboleta Companheira</b>: de tempos em tempos, se você estiver perto, uma borboleta deixa o vaivém dela e vem voar em volta de você por alguns segundos! ✨ <b>Vagalume Companheiro</b>: de tempos em tempos, se você estiver perto, um vagalume do escuro deixa o vaivém dele e vem voar em volta de você por alguns segundos, brilhando um pouco mais! 🪶 <b>Pouso do Pássaro</b>: de tempos em tempos, um pássaro do Vale desce do céu, pousa numa copa e descansa alguns segundos com as asas fechadas antes de voltar a voar! 🐟 <b>Peixe Curioso</b>: de tempos em tempos, se você ficar parado perto da margem da lagoa sem assustar, um peixe nada até perto de você, curioso, e depois volta para o lugar dele! 🐸 <b>Coaxo do Sapo</b>: de tempos em tempos, ouve-se o coaxo de um sapo da lagoa do Vale — dois pulsos graves, um atrás do outro! </p>' +
+    '<p>🐦 <b>Pássaros Espantados</b>: o estrondo também espanta o céu — os pássaros sobem, fogem da explosão batendo as asas sem planar e voltam aos poucos! 🍃 <b>Folhas ao Vento</b>: folhas verdes e douradas caem devagar pelo Vale, balançando e girando levadas pelo vento! 🌬️ <b>Rajadas de Vento</b>: o vento tem calmaria e rajada — quando a rajada passa, as folhas caem mais de lado e as borboletas são empurradas juntas! 🐦 <b>Vento nos Pássaros</b>: a rajada também chega ao céu — os pássaros são empurrados na mesma direção, sobem um pouco e planam mais, batendo menos a asa! 🌳 <b>Árvores ao Vento</b>: as copas do Vale balançam devagar e, quando a rajada passa, inclinam juntas na direção do vento! ☔ <b>Abrigo da Chuva</b>: quando chove cristais no Vale, as borboletas descem, os pássaros baixam do céu e os peixes mergulham — e todo mundo volta aos poucos quando ela passa! 🍃 <b>Folhas na Chuva</b>: quando chove cristais, as folhas são derrubadas para perto do chão e só voltam a cair quando a chuva passa! 🌬️ <b>Vento que se Ouve</b>: no Vale, o som do vento acompanha a rajada — baixinho na calmaria e mais forte quando ela passa empurrando as folhas! 🎐 <b>Vento que Assobia</b>: quando a rajada passa pelo Vale, o vento afina e assobia junto com as folhas; na calmaria, volta a soar grave e distante! 🌿 <b>Arbustos ao Vento</b>: os arbustos do Vale tremem o tempo todo e, quando a rajada passa, inclinam juntos na direção do vento! 🌾 <b>Grama Alta ao Vento</b>: tufos de grama alta ondulam pelo Vale e, quando a rajada passa, deitam juntos como uma onda verde pelo chão! 🌸 <b>Flores ao Vento</b>: flores coloridas acenam pelo Vale e, quando a rajada passa, inclinam juntas na direção do vento! 🐝 <b>Abelhas nas Flores</b>: abelhas amarelas orbitam as flores do Vale, subindo e descendo com a asinha batendo rápido! 🐝 <b>Abelhas Trocam de Flor</b>: de tempos em tempos cada abelha deixa a flor dela e voa em arco para outra, fazendo a ronda pelo Vale! 🐝 <b>Abelha Pousa na Flor</b>: depois de chegar numa flor, cada abelha pousa na cabecinha colorida e fica colhendo néctar com a asinha quase parada, antes de decolar para a próxima! 🌸 <b>Pétalas na Rajada</b>: quando a rajada de vento aperta, pétalas coloridas se soltam das flores e voam girando na direção do vento! 🎐 <b>Assobio Fino da Rajada</b>: quando a rajada aperta, o assobio do vento fica mais fino e focado, e na calmaria volta a soar largo e distante! 🐝 <b>Abelha de Frente para o Néctar</b>: ao pousar numa flor, cada abelha vira de frente para o centro da cabecinha colorida enquanto colhe o néctar! 🍃 <b>Folhas Pousando na Chuva</b>: quando chove cristais, as folhas pousam deitadas no chão e param de tombar até a chuva passar! ☁️ <b>Nuvens na Rajada</b>: as nuvens do céu derivam no ritmo do vento — quase paradas na calmaria e bem mais rápidas quando a rajada passa! 🌥️ <b>Sombras das Nuvens</b>: as nuvens projetam uma sombra macia que passeia pela grama do Vale, na direção contrária ao sol! 🦋 <b>Vida na Sombra</b>: quando a sombra de uma nuvem passa, as borboletas descem e batem a asa devagar e as flores fecham a cabecinha até o sol voltar! 🐝 <b>Abelhas na Sombra</b>: quando a sombra da nuvem passa pela flor, cada abelha desce um pouquinho, encolhe a órbita e bate a asinha mais devagar até o sol voltar! 🐦 <b>Pássaros na Sombra</b>: quando a sombra da nuvem passa embaixo de um pássaro, ele baixa um pouquinho e plana mais, batendo menos a asa, até o sol voltar! 🐟 <b>Peixes na Sombra</b>: quando a sombra da nuvem passa por cima da lagoa, os peixes mergulham um pouquinho e batem a cauda mais devagar até o sol voltar! 🌿 <b>Verde na Sombra</b>: quando a sombra da nuvem passa pelo chão, a grama alta e os arbustos balançam mais devagar e encolhem um pouquinho até o sol voltar! 🌳 <b>Copas na Sombra</b>: quando a sombra da nuvem passa por cima de uma árvore, a copa balança mais devagar e a árvore encolhe um pouquinho até o sol voltar! 🍃 <b>Folhas na Sombra</b>: quando a sombra da nuvem passa por cima de uma folha caindo, ela desce um pouquinho e tomba mais devagar até o sol voltar! 🌸 <b>Pétalas na Sombra</b>: quando a sombra da nuvem passa por cima de uma pétala voando na rajada, ela baixa o arco e tomba mais devagar até o sol voltar! ✨ <b>Vagalumes em Coro</b>: de tempos em tempos, os vagalumes de cada região escura entram em coro e pulsam todos juntos, depois cada um volta ao seu ritmo! 🦋 <b>Borboletas em Coro</b>: de tempos em tempos, as borboletas de cristal do Vale entram em coro e batem a asa todas juntas, depois cada uma volta ao seu ritmo! 🐦 <b>Pássaros em Coro</b>: de tempos em tempos, os pássaros do céu do Vale entram em coro e batem e planam todos juntos, depois cada um volta ao seu ritmo! 🐟 <b>Peixes em Coro</b>: de tempos em tempos, os peixes da lagoa entram em coro e batem a cauda todos juntos, depois cada um volta ao seu ritmo! 🐝 <b>Abelhas em Coro</b>: de tempos em tempos, as abelhas das flores entram em coro e batem a asinha todas juntas, depois cada uma volta ao seu ritmo! 🔊 <b>Zumbido da Ronda</b>: de tempos em tempos, ouve-se o zumbido de uma abelha da ronda passando pelo Vale, subindo e descendo como quem voa perto de você! 🦋 <b>Pouso da Borboleta</b>: de tempos em tempos, cada borboleta do Vale desce perto do chão e acalma a asa por alguns segundos, como quem pousa para descansar! 🐟 <b>Salto do Peixe</b>: de tempos em tempos, cada peixe da lagoa salta fora da água num arco, com o focinho para cima na subida e para baixo na descida! 🐝 <b>Abelha Curiosa</b>: de tempos em tempos, uma abelha da ronda desvia da flor e orbita você por alguns segundos, curiosa, antes de voltar para a ronda! 🐦 <b>Mergulho do Pássaro</b>: de tempos em tempos, um pássaro fecha um pouco as asas, desce em arco até perto das copas e sobe de volta para o céu! 🦋 <b>Borboleta Companheira</b>: de tempos em tempos, se você estiver perto, uma borboleta deixa o vaivém dela e vem voar em volta de você por alguns segundos! ✨ <b>Vagalume Companheiro</b>: de tempos em tempos, se você estiver perto, um vagalume do escuro deixa o vaivém dele e vem voar em volta de você por alguns segundos, brilhando um pouco mais! 🪶 <b>Pouso do Pássaro</b>: de tempos em tempos, um pássaro do Vale desce do céu, pousa numa copa e descansa alguns segundos com as asas fechadas antes de voltar a voar! 🐟 <b>Peixe Curioso</b>: de tempos em tempos, se você ficar parado perto da margem da lagoa sem assustar, um peixe nada até perto de você, curioso, e depois volta para o lugar dele! 🐸 <b>Coaxo do Sapo</b>: de tempos em tempos, ouve-se o coaxo de um sapo da lagoa do Vale — dois pulsos graves, um atrás do outro! 👣 <b>Pegadas no Chão</b>: ao andar, cada passo deixa uma pegada no chão alternando o pé esquerdo e o direito, que apaga em alguns segundos — dá para ver o caminho que você fez! </p>' +
     '<p>⛑️ <b>Equipamento no boneco</b>: o seu equipamento aparece no boneco — compre Capacete, Botas e Luvas na Loja e veja mudar na hora: o capacete troca de cor e a lâmpada cresce a cada nível, as botas vão do couro ao gelo, e as luvas aparecem a partir do Nv. 2. 🔨 <b>O Ferrão observa o seu trabalho</b>: chegue na Bancada de Lapidação e ele vira para olhar, inclinado para frente.</p>' +
     '<p>🧨 <b>Dinamite</b>: compre bastões na <b>Loja</b> (200 🪙 cada, máx. 9) e plante com o botão 🧨 do HUD perto de uma rocha — o pavio queima 1,5 s e a explosão dá 250 de dano em tudo num raio de 4 m, sem crítico e sem ponto fraco; o Guardião Ancestral não sente nada e a trava da picareta continua valendo.</p>' +
     '<p>🧭 <b>Expedições com cota</b>: o Bento encomenda fragmentos no painel de venda — aceite, colete a cota dentro do tempo e volte à barraca para receber o prêmio em moedas e XP; só contam os fragmentos coletados depois de aceitar, e uma expedição por vez.</p>' +
@@ -10924,6 +10925,84 @@ function coaxoSapoEm(u){
     volume: campo('coaxoVolume', 0.09)
   };
 }
+/* Pegadas no Chão (ciclo 215, item 44, fatia 44bs): ao andar, cada
+   passo do minerador carimba uma elipse escura deitada no chão,
+   alternando o pé direito e o esquerdo; a pegada vai apagando (e
+   abrindo um pouquinho) até sumir. Só vida no mundo: sem missão/
+   conquista, sem economia, sem campo no save, sem luz nova, sem
+   colisão/interação. Função pura pegadaEm: lê PEGADAS_EM com
+   padrões quando os campos são inválidos; idade inválida/negativa
+   conta como 0; nunca NaN, nunca lança. */
+const PEGADAS_EM = { max: 40, passo: 0.55, lado: 0.16, vida: 6, opacidade: 0.28, largura: 0.16, comprimento: 0.30, altura: 0.02, cor: 0x3a2a1a };
+function pegadaEm(idade){
+  const P = (typeof PEGADAS_EM !== 'undefined' && PEGADAS_EM) ? PEGADAS_EM : {};
+  function campo(nome, padrao){ return (typeof P[nome] === 'number' && isFinite(P[nome]) && P[nome] > 0) ? P[nome] : padrao; }
+  const vida = campo('vida', 6);
+  const opacidadeBase = (typeof P.opacidade === 'number' && isFinite(P.opacidade) && P.opacidade >= 0) ? P.opacidade : 0.28;
+  const t = (typeof idade === 'number' && isFinite(idade) && idade > 0) ? idade : 0;
+  const u = Math.min(1, t / vida);
+  const resta = 1 - u;
+  return { opacidade: opacidadeBase * resta * resta, escala: 1 + 0.15 * u, visivel: u < 1 };
+}
+let pegadasEm = [], pegadaCursorEm = 0, pegadaDistanciaEm = 0, pegadaPeEm = 1;
+function criarPegadasEm(){
+  const P = PEGADAS_EM;
+  const geo = new THREE.CircleGeometry(0.5, 12); // compartilhada pelas 40 pegadas
+  pegadasEm = [];
+  for (let i = 0; i < P.max; i++){
+    const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: P.cor, transparent: true, opacity: 0, depthWrite: false }));
+    mesh.rotation.x = -Math.PI / 2; // elipse deitada no chão
+    mesh.visible = false;
+    scene.add(mesh);
+    pegadasEm.push({ mesh: mesh, idade: 0, visivel: false });
+  }
+  pegadaCursorEm = 0;
+  pegadaDistanciaEm = 0;
+  pegadaPeEm = 1;
+}
+function carimbarPegadaEm(dx, dz){
+  if (!pegadasEm.length) return;
+  const P = PEGADAS_EM;
+  const pegada = pegadasEm[pegadaCursorEm]; // índice circular: reusa sempre a mais velha do pool
+  pegadaCursorEm = (pegadaCursorEm + 1) % pegadasEm.length;
+  const estado = pegadaEm(0);
+  pegada.idade = 0;
+  pegada.visivel = true;
+  // deslocada para o lado da direção do movimento, alternando o pé (+1 direito, -1 esquerdo)
+  pegada.mesh.position.set(
+    player.position.x + (-dz) * P.lado * pegadaPeEm,
+    P.altura,
+    player.position.z + dx * P.lado * pegadaPeEm
+  );
+  pegadaPeEm = -pegadaPeEm;
+  pegada.mesh.rotation.set(-Math.PI / 2, 0, Math.atan2(-dx, -dz)); // comprimento orientado na direção do passo
+  pegada.mesh.scale.set(P.largura * estado.escala, P.comprimento * estado.escala, 1);
+  pegada.mesh.material.opacity = estado.opacidade;
+  pegada.mesh.visible = true;
+}
+function atualizarPegadasEm(dt, xAntes, zAntes){
+  const passo = (typeof dt === 'number' && isFinite(dt) && dt > 0) ? dt : 0; // dt do jogo: congela na pausa e no hit-stop, como o resto
+  for (let i = 0; i < pegadasEm.length; i++){
+    const pegada = pegadasEm[i];
+    if (!pegada.visivel) continue;
+    pegada.idade += passo;
+    const estado = pegadaEm(pegada.idade);
+    pegada.mesh.material.opacity = estado.opacidade;
+    pegada.mesh.scale.set(PEGADAS_EM.largura * estado.escala, PEGADAS_EM.comprimento * estado.escala, 1);
+    if (!estado.visivel){ pegada.visivel = false; pegada.mesh.visible = false; }
+  }
+  // acumula a distância realmente andada neste quadro (posição já
+  // depois dos limites do mundo e das colisões) e carimba a cada passo
+  const dx = player.position.x - xAntes, dz = player.position.z - zAntes;
+  const distancia = Math.hypot(dx, dz);
+  if (distancia > 0){
+    pegadaDistanciaEm += distancia;
+    while (pegadaDistanciaEm >= PEGADAS_EM.passo){
+      pegadaDistanciaEm -= PEGADAS_EM.passo;
+      carimbarPegadaEm(dx / distancia, dz / distancia);
+    }
+  }
+}
 /* Abelhas em Coro (ciclo 204, item 44, fatia 44bh): de tempos em
    tempos as 8 abelhas do Vale entram em coro — a fase efetiva da
    asinha de cada uma desliza em smoothstep até 0, a mesma para
@@ -11835,6 +11914,7 @@ function animate(t){
   atualizarBalcaoEm(dt); // o balcão do Bento: o cliente chega no tempo do jogo (ciclo 125)
 
   /* --- movimento --- */
+  const pegadaXAntes = player.position.x, pegadaZAntes = player.position.z; // Pegadas no Chão (ciclo 215): de onde o quadro partiu, para medir a distância realmente andada depois das colisões
   let ix = joy.x, iy = joy.y;
   if (keys.KeyA || keys.ArrowLeft) ix -= 1;
   if (keys.KeyD || keys.ArrowRight) ix += 1;
@@ -11867,6 +11947,7 @@ function animate(t){
   const dc = Math.hypot(player.position.x, player.position.z);
   if (dc > WORLD_R){ player.position.x *= WORLD_R/dc; player.position.z *= WORLD_R/dc; }
   resolverColisaoEm();
+  atualizarPegadasEm(dt, pegadaXAntes, pegadaZAntes); // as pegadas envelhecem e carimbam com o dt do jogo (ciclo 215)
   atualizarEscuridao(dt); // a escuridão da zona acompanha a posição já resolvida do quadro
   atualizarPoeira(dt); // a poeira das zonas escuras brilha no feixe do capacete: lê a escuridão já fresca deste quadro
   atualizarBorboletas(dt); // as borboletas de cristal voam e batem as asas com o dt do jogo (ciclo 164)
@@ -12231,6 +12312,7 @@ criarVagalumes(); // os 24 vagalumes das regiões nascem no boot, pulsando nas 4
 criarPeixes(); // os 8 peixes da lagoa nascem no boot, nadando na água do Vale (ciclo 167)
 criarPassaros(); // os 6 pássaros do céu nascem no boot, circulando sobre o Vale (ciclo 168)
 construirFolhasEm(); // as 18 folhas ao vento nascem no boot, caindo pelo Vale (ciclo 172)
+criarPegadasEm(); // o pool de 40 pegadas nasce no boot, invisível, esperando o minerador andar (ciclo 215)
 camera.position.set(player.position.x, 6, player.position.z + 13);
 camera.lookAt(player.position.x, 2, player.position.z);
 spawnDeposits();
