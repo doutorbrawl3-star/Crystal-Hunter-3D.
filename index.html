@@ -722,6 +722,7 @@ const UPGRADES = {
   lamina: { nome:'Lâmina de Cristal', icone:'⚔️', max:5, efeito:['Sem lâmina','Crítico ×2,5','Crítico ×3','Crítico ×3,5','Crítico ×4','Crítico ×4,5'], desc:l=>'Uma lâmina de cristal na picareta — cada nível soma +0,5× no dano do golpe crítico (×2 sem lâmina, ×4,5 no máximo).', custos:[150,400,1000,2200,4500] },
   ampulheta: { nome:'Ampulheta do Combo', icone:'⏳', max:5, efeito:['Sem ampulheta','Combo 6,5 s','Combo 7 s','Combo 7,5 s','Combo 8 s','Combo 8,5 s'], desc:l=>'Uma ampulheta de cristal — cada nível soma +0,5 s na janela do combo de mineração (6 s sem ampulheta, 8,5 s no máximo).', custos:[150,400,1000,2200,4500] },
   braseiro: { nome:'Braseiro do Combo', icone:'🔥', max:5, efeito:['Sem braseiro','Combo até +25%','Combo até +30%','Combo até +35%','Combo até +40%','Combo até +45%'], desc:l=>'Um braseiro de cristal — cada nível soma +5 pontos percentuais no teto do bônus do combo de mineração (+20% sem braseiro, +45% no máximo).', custos:[150,400,1000,2200,4500] },
+  polvora: { nome:'Pólvora Forte', icone:'🧨', max:6, efeito:['Sem pólvora forte — a dinamite explode num raio de 4 m, como sempre','Sem pólvora forte — a dinamite explode num raio de 4 m, como sempre','Raio da dinamite de 4,5 m — a explosão alcança mais rochas','Raio da dinamite de 5,0 m — a explosão alcança mais rochas','Raio da dinamite de 5,5 m — a explosão alcança mais rochas','Raio da dinamite de 6,0 m — a explosão alcança mais rochas','Raio da dinamite de 6,5 m — a explosão alcança mais rochas'], desc:l=>'Pólvora de cristal moído — cada nível soma +0,5 m no raio da explosão da dinamite.', custos:[150,400,1000,2200,4500] },
   broca: { nome:'Broca de Perfuração', icone:'🌀', max:12,
     efeito:['Sem broca','Perfura rochas secretas','Perfura + dano dobrado em rochas duras','Perfura + dano ×2,5 em rochas endurecidas','Perfura + dano ×3 em rochas endurecidas','Perfura + dano ×4 em rochas endurecidas','Perfura + dano ×5 em rochas endurecidas','Perfura + dano ×6 em rochas endurecidas','Perfura + dano ×7 em rochas endurecidas','Perfura + dano ×8 em rochas endurecidas','Perfura + dano ×9 em rochas endurecidas','Perfura + dano ×10 em rochas endurecidas','Perfura + dano ×11 em rochas endurecidas'],
     desc:l=>'Nível 1 libera os Cristais do Vazio da câmara secreta. Nível 2 dobra seu dano em rochas com 200+ de resistência. Nível 3 fura as rochas endurecidas: dano ×2,5 nelas. Nível 4 fura mais fundo: dano ×3 nas endurecidas. Nível 5 fura até o fundo: dano ×4 nas endurecidas. Nível 6 fura até o núcleo: dano ×5 nas endurecidas. Nível 7 fura até a alma: dano ×6 nas endurecidas. Nível 8 fura até o centro: dano ×7 nas endurecidas. Nível 9 fura até o núcleo do núcleo: dano ×8 nas endurecidas. Nível 10 fura até o âmago: dano ×9 nas endurecidas. Nível 11 fura até o cerne: dano ×10 nas endurecidas. Nível 12 fura até o coração da rocha: dano ×11 nas endurecidas.',
@@ -796,7 +797,7 @@ const MISSIONS = [
   { id:'m33', nome:'Em ritmo de picareta', desc:'Acerte 20 golpes seguidos sem deixar a janela do combo apagar — o combo some se você ficar sem golpear.', meta:20, tipo:'combo', recompensa:{moedas:350, xp:60} },
   { id:'m34', nome:'Ferramenta do vazio', desc:'Lapide a Picareta do Vazio (Nv. 10) na Bancada de Lapidação — a última picareta do Vale.', meta:10, tipo:'picareta', recompensa:{moedas:800, xp:150} },
   { id:'m35', nome:'Rocha revelada', desc:'Quebre 3 rochas reveladas pela chuva', meta:3, tipo:'revelado', recompensa:{moedas:350, xp:60} },
-  { id:'m36', nome:'Lenda do Vale', desc:'Complete as 65 missões do Quadro de Missões — o feito final do Vale.', meta:65, tipo:'missoes', recompensa:{moedas:1500, xp:300} },
+  { id:'m36', nome:'Lenda do Vale', desc:'Complete as 66 missões do Quadro de Missões — o feito final do Vale.', meta:66, tipo:'missoes', recompensa:{moedas:1500, xp:300} },
   { id:'m37', nome:'No ponto fraco', desc:'Acerte 25 golpes no ponto fraco da rocha — o brilho dourado na lateral dela marca o lado fraco; contorne a rocha e mine por ali.', meta:25, tipo:'pontofraco', recompensa:{moedas:400, xp:80} },
   { id:'m38', nome:'Despertar o Guardião', desc:'Derrote o Guardião Ancestral na Mina Ancestral — ele dorme até o primeiro golpe e se regenera enquanto você não bate; o ponto fraco dourado é o que mantém o seu dano acima da regeneração dele.', meta:1, tipo:'guardiao', mineral:'ancestral', recompensa:{moedas:500, xp:100} },
   { id:'m39', nome:'Colecionador do Vale', desc:'Doe 5 minerais diferentes para a Galeria do Nico, na praça — cada doação acende uma vitrine para sempre.', meta:5, tipo:'galeria', recompensa:{moedas:500, xp:100} },
@@ -826,7 +827,8 @@ const MISSIONS = [
   { id:'m63', nome:'Primeira lâmina', desc:'Compre a Lâmina de Cristal na Loja — cada nível soma +0,5× no dano do golpe crítico.', meta:1, tipo:'lamina', recompensa:{moedas:300, xp:60} },
   { id:'m64', nome:'Primeira ampulheta', desc:'Compre a Ampulheta do Combo na Loja — cada nível soma +0,5 s na janela do combo de mineração.', meta:1, tipo:'ampulheta', recompensa:{moedas:300, xp:60} },
   { id:'m65', nome:'Primeiro braseiro', desc:'Compre o Braseiro do Combo na Loja — cada nível soma +5 pontos percentuais no teto do bônus do combo de mineração.', meta:1, tipo:'braseiro', recompensa:{moedas:300, xp:60} },
-  { id:'m66', nome:'Combo lendário', desc:'Acerte 45 golpes seguidos sem deixar a janela do combo apagar — com Ampulheta e Braseiro no máximo, a quebra paga +45% em moedas.', meta:45, tipo:'combo', recompensa:{moedas:1000, xp:150} }
+  { id:'m66', nome:'Combo lendário', desc:'Acerte 45 golpes seguidos sem deixar a janela do combo apagar — com Ampulheta e Braseiro no máximo, a quebra paga +45% em moedas.', meta:45, tipo:'combo', recompensa:{moedas:1000, xp:150} },
+  { id:'m67', nome:'Primeira pólvora', desc:'Compre a Pólvora Forte na Loja — cada nível soma +0,5 m no raio da explosão da dinamite.', meta:2, tipo:'polvora', recompensa:{moedas:300, xp:60} }
 ];
 /* Metas diárias: todo dia o jogo sorteia 3 desafios desta tabela (sorteio
    determinístico pela data — ver sortearMetasDiarias) e eles aparecem no
@@ -852,7 +854,8 @@ const METAS_DIARIAS = [
 const ALTA_DO_DIA = { mult: 2, pool: ['quartzo', 'ametista', 'safira', 'rubi', 'gelo', 'magma', 'abismo', 'ancestral'] };
 /* Dinamite (ciclo 122): o primeiro consumível do jogo — compra na Loja por
    200 🪙 (máx. 9 no estoque), planta com o botão 🧨 do HUD e explode tudo
-   num raio de 4 m depois de 1,5 s de pavio. O Guardião Ancestral nem entra
+   num raio de 4 m depois de 1,5 s de pavio (a Pólvora Forte, ciclo 163,
+   soma +0,5 m por nível nesse raio — ver raioDinamiteEm). O Guardião Ancestral nem entra
    nos alvos e a trava da picareta/região/veio continua valendo:
    podeMinerarEm é o espelho puro das travas do strikeRock, sem toast. */
 const DINAMITE_EM = { preco:200, dano:250, raio:4, pavio:1.5, maximo:9 };
@@ -885,14 +888,15 @@ const EXPEDICAO_COTA_EM = [
 ];
 const EXPEDICAO_PREMIO_MULT_EM = 1.5;
 const EXPEDICAO_RAIO_ENTREGA_EM = 6;
-function alvosDinamiteEm(deps, x, z){
+function alvosDinamiteEm(deps, x, z, raio){
   if (!Array.isArray(deps)) return [];
   if (typeof x !== 'number' || !isFinite(x) || typeof z !== 'number' || !isFinite(z)) return [];
+  const r = (typeof raio === 'number' && isFinite(raio) && raio > 0) ? raio : DINAMITE_EM.raio; // raio de agora (ciclo 163): 4 m + bônus da Pólvora Forte; sem raio válido, o raio base de sempre
   return deps.filter(function(d){
     if (!d || typeof d !== 'object') return false;
     if (!d.alive || d.guardiao) return false;
     if (typeof d.x !== 'number' || !isFinite(d.x) || typeof d.z !== 'number' || !isFinite(d.z)) return false;
-    return Math.hypot(d.x - x, d.z - z) <= DINAMITE_EM.raio;
+    return Math.hypot(d.x - x, d.z - z) <= r;
   });
 }
 function podeMinerarEm(S, dep){
@@ -913,7 +917,7 @@ function podeMinerarEm(S, dep){
   if (M && picareta < (M.picaretaMin || 0)) return false;
   return true;
 }
-function elegiveisDinamiteEm(S, deps, x, z){ return alvosDinamiteEm(deps, x, z).filter(d => podeMinerarEm(S, d)); }
+function elegiveisDinamiteEm(S, deps, x, z){ return alvosDinamiteEm(deps, x, z, raioDinamiteEm(S)).filter(d => podeMinerarEm(S, d)); } // plantio e explosão usam o raio de agora (4 m + Pólvora Forte, ciclo 163); dano, pavio, trava da picareta e exclusão do Guardião não mudam
 function comprarDinamiteEm(S){
   if (!S || typeof S !== 'object') return { ok:false, motivo:'' };
   const estoque = (typeof S.dinamites === 'number' && isFinite(S.dinamites) && S.dinamites > 0) ? Math.floor(S.dinamites) : 0;
@@ -1239,7 +1243,7 @@ const ACHIEVEMENTS = [
   { id:'a33', icone:'💡', nome:'Luz nas profundezas', desc:'Quebre uma rocha no escuro de uma região.', tipo:'escuro', alvo:1 },
   { id:'a34', icone:'🔥', nome:'Em ritmo!', desc:'Acerte 10 golpes seguidos sem parar — o combo está no ar.', tipo:'combo', alvo:10 },
   { id:'a35', icone:'💧', nome:'Tesouro da chuva', desc:'Quebre uma rocha revelada pela chuva.', tipo:'revelado', alvo:1 },
-  { id:'a36', icone:'👑', nome:'Lenda do Vale', desc:'Complete as 65 missões do Quadro de Missões.', tipo:'missoes', alvo:65 },
+  { id:'a36', icone:'👑', nome:'Lenda do Vale', desc:'Complete as 66 missões do Quadro de Missões.', tipo:'missoes', alvo:66 },
   { id:'a37', icone:'🗿', nome:'Caçador de guardiões', desc:'Derrote o Guardião Ancestral na Mina Ancestral.', tipo:'guardiao', mineral:'ancestral', alvo:1 },
   { id:'a38', icone:'🏛️', nome:'Galeria completa', desc:'Doe os 10 minerais para a Galeria do Nico e acenda todas as vitrines.', tipo:'galeria', alvo:10 },
   { id:'a39', icone:'🐣', nome:'Primeiro mascote', desc:'Choque o seu mascote de cristal abrindo o primeiro geodo na Bancada de Lapidação.', tipo:'mascote', alvo:1 },
@@ -1268,13 +1272,15 @@ const ACHIEVEMENTS = [
   { id:'a62', icone:'⚔️', nome:'Primeira lâmina', desc:'Compre a sua primeira Lâmina de Cristal na Loja.', tipo:'lamina', alvo:1 },
   { id:'a63', icone:'⏳', nome:'Primeira ampulheta', desc:'Compre a sua primeira Ampulheta do Combo na Loja.', tipo:'ampulheta', alvo:1 },
   { id:'a64', icone:'🔥', nome:'Primeiro braseiro', desc:'Compre o seu primeiro Braseiro do Combo na Loja.', tipo:'braseiro', alvo:1 },
-  { id:'a65', icone:'🔥', nome:'Combo ×30', desc:'Acerte 30 golpes seguidos sem deixar a janela do combo apagar.', tipo:'combo', alvo:30 }
+  { id:'a65', icone:'🔥', nome:'Combo ×30', desc:'Acerte 30 golpes seguidos sem deixar a janela do combo apagar.', tipo:'combo', alvo:30 },
+  { id:'a66', icone:'🧨', nome:'Primeira pólvora', desc:'Compre a sua primeira Pólvora Forte na Loja — o raio da dinamite cresce.', tipo:'polvora', alvo:2 }
 ];
 
 /* Novidades: o que mudou em cada atualização, a mais nova primeiro.
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 163, data: '2026-12-11', titulo: 'Pólvora Forte: o raio da dinamite cresce a cada nível', onde: 'Na Loja, na praça — compre a Pólvora Forte (5 níveis, 150 a 4500 🪙): cada nível soma +0,5 m no raio da explosão da dinamite (4 m sem pólvora, 6,5 m no máximo); o raio de agora aparece no toast da compra, no plantio e no Quadro; a Lenda do Vale agora pede 66 missões' },
   { ciclo: 162, data: '2026-12-11', titulo: 'Combo Lendário: os marcos do combo vão até ×45 e a quebra paga até +45%', onde: 'Minerando sem parar — os marcos do combo agora anunciam ×25, ×30, ×35, ×40 e ×45 (antes paravam no ×20); sem Braseiro, o toast avisa que o bônus está no teto de +20% e que o Braseiro do Combo sobe esse teto; combo 30 desbloqueia a conquista nova e combo 45 completa a missão Combo lendário no Quadro (1000 🪙 + 150 XP); a Lenda do Vale agora pede 65 missões' },
   { ciclo: 161, data: '2026-12-11', titulo: 'Braseiro do Combo: o teto do bônus do combo de mineração sobe a cada nível', onde: 'Na Loja, na praça — compre o Braseiro do Combo (5 níveis, 150 a 4500 🪙): cada nível soma +5 pontos percentuais no teto do bônus do combo de mineração (+20% sem braseiro, +45% no máximo); o teto de agora aparece no toast da compra e no Quadro; a Lenda do Vale agora pede 64 missões' },
   { ciclo: 160, data: '2026-12-11', titulo: 'Ampulheta do Combo: a janela do combo de mineração fica maior a cada nível', onde: 'Na Loja, na praça — compre a Ampulheta do Combo (5 níveis, 150 a 4500 🪙): cada nível soma +0,5 s na janela do combo de mineração (6 s sem ampulheta, 8,5 s no máximo); a barrinha do chip do combo acompanha a janela nova, e o tempo de agora aparece no toast da compra e no Quadro; a Lenda do Vale agora pede 63 missões' },
@@ -1407,7 +1413,7 @@ function freshState(){
   return {
     moedas:0, xp:0, nivel:1,
     inv:{}, descoberto:{}, descobertoEm:{}, colecoes:{},
-    up:{ picareta:0, mochila:0, detector:0, capacete:0, botas:0, luvas:0, ima:0, amuleto:0, lupa:0, balanca:0, amostra:0, diario:0, mira:0, geodo:0, punho:0, semente:0, lamina:0, ampulheta:0, braseiro:0, broca:0 },
+    up:{ picareta:0, mochila:0, detector:0, capacete:0, botas:0, luvas:0, ima:0, amuleto:0, lupa:0, balanca:0, amostra:0, diario:0, mira:0, geodo:0, punho:0, semente:0, lamina:0, ampulheta:0, braseiro:0, polvora:1, broca:0 },
     missoesResgatadas:{}, conquistas:{},
     geodos:0, // geodos fechados esperando abertura na Bancada (ciclo 118) — não ocupam espaço na mochila
     dinamites:0, // bastões de dinamite no estoque (ciclo 122) — compra na Loja, planta com o botão 🧨 do HUD
@@ -1899,6 +1905,7 @@ function refreshHUD(){
   if (S.up.lamina >= 1) unlockAch('a62');
   if (S.up.ampulheta >= 1) unlockAch('a63');
   if (S.up.braseiro >= 1) unlockAch('a64');
+  if (S.up.polvora >= 2) unlockAch('a66'); // a conquista da 1ª pólvora (ciclo 163): a trilha nasce no Nv. 1 (sem pólvora forte), então a primeira compra é o Nv. 2
   if ((S.stats.maiorCombo||0) >= 30) unlockAch('a65');
   if ((S.stats.lanternasPlantadas||0) >= 1) unlockAch('a61'); // a conquista da 1ª lanterna (ciclo 156), no mesmo desenho da a40
   $('misbdg').style.display = anyMission ? 'flex' : 'none';
@@ -1932,7 +1939,7 @@ function unlockAch(id){
   if (a) toast('🏆 Conquista: '+a.nome, true);
   saveAuto();
 }
-function metaLendaEm(){ const m36 = MISSIONS.find(function(m){ return m.id==='m36'; }); return (m36 && typeof m36.meta === 'number') ? m36.meta : 45; } // ciclo 135: o alvo da Lenda vem da tabela (m36.meta) — o literal 45 do refreshHUD divergiria quando a m47 entrasse; o fallback 45 é só para o caso de a tabela não ter a m36
+function metaLendaEm(){ const m36 = MISSIONS.find(function(m){ return m.id==='m36'; }); return (m36 && typeof m36.meta === 'number') ? m36.meta : 66; } // ciclo 135: o alvo da Lenda vem da tabela (m36.meta) — o literal do refreshHUD divergiria quando uma missão nova entrasse; o fallback 66 (ciclo 163) é só para o caso de a tabela não ter a m36
 function missoesConcluidasEm(){ return MISSIONS.filter(function(m){ return m.id !== 'm36' && missionProgress(m) >= m.meta; }).length; }
 function chefesDerrotadosEm(){ return ((S.guardiao&&S.guardiao.derrotas>0)?1:0)+((S.guardiaoGelo&&S.guardiaoGelo.derrotas>0)?1:0)+((S.guardiaoMagma&&S.guardiaoMagma.derrotas>0)?1:0); }
 function quartetoDerrotadosEm(){ return chefesDerrotadosEm()+((S.guardiaoAbismo&&S.guardiaoAbismo.derrotas>0)?1:0); } // o Trio (chefesDerrotadosEm) conta só os 3 chefes originais; o Quarteto soma o Guardião do Abismo
@@ -1982,6 +1989,7 @@ function missionProgress(m){
   if (m.tipo==='lamina') return S.up.lamina;
   if (m.tipo==='ampulheta') return S.up.ampulheta;
   if (m.tipo==='braseiro') return S.up.braseiro;
+  if (m.tipo==='polvora') return S.up.polvora >= 2 ? S.up.polvora : 0; // pólvora (ciclo 163): a trilha nasce no Nv. 1 (sem pólvora forte), então a missão m67 só conta da primeira compra (Nv. 2) — pelo nível atual, como o braseiro
   if (m.tipo==='catalogo') return Object.keys(S.descoberto).length;
   if (m.tipo==='galeria') return Object.keys(S.galeria||{}).length; // nº atual de minerais doados à Galeria do Nico (ciclo 118)
   if (m.tipo==='mascote') return S.mascote ? 1 : 0; // mascote de cristal (ciclo 119): quem já tem o mascote nasce com a missão m40 concluída
@@ -6433,7 +6441,8 @@ function strikeRock(dep){
 /* ---------------- Dinamite (ciclo 122) ----------------
    O bastão é um grupo reutilizável (sem luz nova): nasce invisível, aparece
    onde o jogador planta, a faísca pisca cada vez mais rápido e, ao fim do
-   pavio, a explosão aplica o dano em tudo num raio de 4 m DO BASTÃO —
+   pavio, a explosão aplica o dano em tudo no raio de agora DO BASTÃO
+   (4 m + Pólvora Forte, ciclo 163) —
    reusando o flash reutilizável, o tremor e o hit-stop da quebra. */
 let dinamiteAtivaEm = null, bastaoDinamiteEm = null, faiscaDinamiteEm = null;
 function atualizarBotaoDinamiteEm(){
@@ -6475,7 +6484,7 @@ function plantarDinamite(){
   bastaoDinamiteEm.visible = true;
   dinamiteAtivaEm = { x: player.position.x, z: player.position.z, tempo: DINAMITE_EM.pavio };
   noiseBurst(1.2, .12, 4000); // o chiado do pavio queimando
-  toast('🧨 Dinamite acesa! Afaste-se!');
+  toast('🧨 Dinamite acesa! Afaste-se! (raio de ' + raioDinamiteEm(S).toFixed(1).replace('.', ',') + ' m)');
   unlockAch('a40'); // a conquista da 1ª explosão destrava no plantio (o consumo já contou em S.stats.dinamitesUsadas)
   atualizarBotaoDinamiteEm();
   refreshHUD();
@@ -6504,7 +6513,8 @@ function explodirDinamite(){
     if (dep.nucleo && !dep.nucleoRevelado && dep.hp > 0 && dep.hp <= dep.maxHp / 3) revealNucleo(dep);
     if (dep.hp <= 0){ quebradas++; breakRock(dep); }
   }
-  burst(new THREE.Vector3(x, 1.2, z), 0xff7b1c, 18);
+  const bonusPolvora = bonusPolvoraEm(S); // a explosão visual cresce com a Pólvora Forte (ciclo 163): mais partículas e alcance, proporcional ao bônus — sem luz nova
+  burst(new THREE.Vector3(x, 1.2, z), 0xff7b1c, 18 + Math.round(bonusPolvora * 8), 2.4 + bonusPolvora * 0.8, 1 + bonusPolvora * 0.15);
   if (flashLight){
     flashLight.position.set(x, 1.5, z);
     flashLight.color.setHex(0xff7b1c);
@@ -7583,7 +7593,7 @@ function renderShop(b){
          '<br/>' + u.desc(lvl) + '</div>';
     if (maxed) h += '<button class="buybtn" disabled>NÍVEL MÁXIMO ✓</button>';
     else {
-      const cost = u.custos[lvl], afford = S.moedas >= cost;
+      const cost = custoUpgradeEm(key, lvl), afford = S.moedas >= cost;
       h += '<button class="buybtn" data-buy="' + key + '" ' + (afford ? '' : 'disabled') + '>Comprar por 🪙 ' + cost + (afford ? '' : ' (moedas insuficientes)') + '</button>';
     }
     h += '</div>';
@@ -7618,7 +7628,7 @@ function buyUpgrade(key){
   if (key === 'picareta'){ toast('Picaretas se fabricam na Bancada de Lapidação 💎 — a Loja não vende mais picaretas.'); sndDeny(); return; }
   const u = UPGRADES[key], lvl = S.up[key];
   if (lvl >= u.max) return;
-  const cost = u.custos[lvl];
+  const cost = custoUpgradeEm(key, lvl);
   if (S.moedas < cost){ sndDeny(); return; }
   S.moedas -= cost; S.up[key]++;
   atualizarMochilaCostasEm(); // comprar Mochila muda a capacidade — a fração (e o enchimento) muda junto (ciclo 110)
@@ -7630,7 +7640,7 @@ function buyUpgrade(key){
   if (key === 'capacete'){ lamp.intensity = LANTERNA[S.up.capacete] * .09; aplicarFeixeCapacete(); } // o feixe cresce junto com a luz
   if (key === 'picareta'){ aplicarVisualPicareta(); if (S.up.picareta >= 5) unlockAch('a15'); }
   if (key === 'detector' && S.up.detector >= 4) unlockAch('a23');
-  sndBuy(); toast(key === 'picareta' ? '✅ ' + PICARETAS[S.up.picareta].nome + ' equipada! ' + u.efeito[S.up.picareta] : '✅ ' + u.nome + ' agora: ' + u.efeito[S.up[key]] + (key === 'amostra' ? ' · 🧺 Amostra +' + bonusAmostraEm() + '%' : key === 'diario' ? ' · 📓 XP +' + bonusDiarioEm() + '%' : key === 'mira' ? ' · 🎯 Ponto fraco +' + bonusMiraEm() + '°' : key === 'geodo' ? ' · ⚒️ Geodo +' + bonusGeodoEm() + ' p.p.' : '') + (key === 'punho' ? ' · 💪 Carga ' + tempoCargaCheiaEm().toFixed(1).replace('.', ',') + ' s' : '') + (key === 'semente' ? ' · 🌱 Renascimento ' + tempoRespawnEm() + ' s' : '') + (key === 'lamina' ? ' · ⚔️ Crítico ×' + multCriticoEm().toFixed(1).replace('.', ',') : '') + (key === 'ampulheta' ? ' · ⏳ Combo ' + janelaComboEm().toFixed(1).replace('.', ',') + ' s' : '') + (key === 'braseiro' ? ' · 🔥 Combo até +' + tetoComboEm() + '%' : ''), true); // comprar o Saco de Amostras (ciclo 149) ou o Diário de Campo (ciclo 150) mostra o bônus no toast, como o da balança mostra o bônus da venda
+  sndBuy(); toast(key === 'picareta' ? '✅ ' + PICARETAS[S.up.picareta].nome + ' equipada! ' + u.efeito[S.up.picareta] : '✅ ' + u.nome + ' agora: ' + u.efeito[S.up[key]] + (key === 'amostra' ? ' · 🧺 Amostra +' + bonusAmostraEm() + '%' : key === 'diario' ? ' · 📓 XP +' + bonusDiarioEm() + '%' : key === 'mira' ? ' · 🎯 Ponto fraco +' + bonusMiraEm() + '°' : key === 'geodo' ? ' · ⚒️ Geodo +' + bonusGeodoEm() + ' p.p.' : '') + (key === 'punho' ? ' · 💪 Carga ' + tempoCargaCheiaEm().toFixed(1).replace('.', ',') + ' s' : '') + (key === 'semente' ? ' · 🌱 Renascimento ' + tempoRespawnEm() + ' s' : '') + (key === 'lamina' ? ' · ⚔️ Crítico ×' + multCriticoEm().toFixed(1).replace('.', ',') : '') + (key === 'ampulheta' ? ' · ⏳ Combo ' + janelaComboEm().toFixed(1).replace('.', ',') + ' s' : '') + (key === 'braseiro' ? ' · 🔥 Combo até +' + tetoComboEm() + '%' : '') + (key === 'polvora' ? ' · 🧨 Raio ' + raioDinamiteEm(S).toFixed(1).replace('.', ',') + ' m' : ''), true); // comprar o Saco de Amostras (ciclo 149) ou o Diário de Campo (ciclo 150) mostra o bônus no toast, como o da balança mostra o bônus da venda
   refreshHUD(); renderPanel();
   saveAuto();
 }
@@ -8141,6 +8151,18 @@ function janelaComboEm(){ return (600 + Math.round(bonusAmpulhetaEm() * 100)) / 
 const BRASEIRO_EM = [0, 5, 10, 15, 20, 25];
 function bonusBraseiroEm(){ const up = (S && S.up) || {}; const n = up.braseiro; if (typeof n !== 'number' || !isFinite(n) || n < 0 || n > 5) return 0; return BRASEIRO_EM[Math.floor(n)]; }
 function tetoComboEm(){ return 20 + bonusBraseiroEm(); }
+/* Pólvora Forte (ciclo 163): a trilha nasce no Nv. 1 (sem pólvora forte,
+   como a mão nua das Luvas nos arquivos) e vai até o Nv. 6 — cada nível
+   comprado soma +0,5 m no raio da explosão da dinamite (4 m sem pólvora,
+   6,5 m no máximo). As puras recebem o estado: nível inválido/ausente
+   vale 0 e raioDinamiteEm sem estado vale os 4 m de sempre. */
+const POLVORA_EM = [0, 0, 0.5, 1, 1.5, 2, 2.5];
+function bonusPolvoraEm(estado){ const up = (estado && estado.up) || {}; const n = up.polvora; if (typeof n !== 'number' || !isFinite(n) || n < 0 || n > 6) return 0; return POLVORA_EM[Math.floor(n)]; }
+function raioDinamiteEm(estado){ return (400 + Math.round(bonusPolvoraEm(estado) * 100)) / 100; }
+/* Custo do próximo nível de uma trilha: quase toda trilha nasce no nível 0
+   (sem) e guarda o custo em custos[lvl]; a Pólvora Forte nasce no Nv. 1,
+   então o custo dela é custos[lvl - 1] (150 no Nv. 1 → 2, como nos arquivos). */
+function custoUpgradeEm(key, lvl){ const u = UPGRADES[key]; if (!u || typeof lvl !== 'number' || !isFinite(lvl)) return Infinity; return key === 'polvora' ? u.custos[lvl - 1] : u.custos[lvl]; }
 /* Marco do combo (ciclo 162): o toast mostra o bônus de agora,
    min(marco, teto do braseiro), nunca promete o que a quebra não pagaria. */
 function bonusMarcoComboEm(marco){ const m = (typeof marco === 'number' && isFinite(marco) && marco > 0) ? Math.floor(marco) : 0; if (m <= 0) return 0; return Math.min(m, tetoComboEm()); }
@@ -8589,6 +8611,7 @@ const ESTATISTICAS_DETALHES = [
   { campo:'multCritico', icone:'⚔️', rotulo:'Lâmina de Cristal' },
   { campo:'janelaCombo', icone:'⏳', rotulo:'Ampulheta do Combo' },
   { campo:'tetoCombo', icone:'🔥', rotulo:'Braseiro do Combo' },
+  { campo:'raioDinamite', icone:'🧨', rotulo:'Pólvora Forte' },
   { campo:'lanternasPlantadas', icone:'🔦', rotulo:'Lanternas plantadas' }
 ];
 const SESSAO_LINHAS = [ { campo:'coletados', icone:'💎', rotulo:'Fragmentos coletados' }, { campo:'vendidos', icone:'🪙', rotulo:'Minerais vendidos' }, { campo:'rochas', icone:'⛏️', rotulo:'Rochas quebradas' }, { campo:'xp', icone:'⭐', rotulo:'XP ganho' } ];
@@ -8622,6 +8645,7 @@ function linhasEstatisticas(){
     else if (d.campo === 'multCritico') texto = '×' + multCriticoEm().toFixed(1).replace('.', ',');
     else if (d.campo === 'janelaCombo') texto = janelaComboEm().toFixed(1).replace('.', ',') + ' s';
     else if (d.campo === 'tetoCombo') texto = '+' + tetoComboEm() + '%';
+    else if (d.campo === 'raioDinamite') texto = raioDinamiteEm(S).toFixed(1).replace('.', ',') + ' m';
     else texto = formatarNumero(st[d.campo] || 0);
     return { icone:d.icone, rotulo:d.rotulo, texto:texto };
   };
@@ -8797,7 +8821,7 @@ function renderMenu(b){
     '<p>🎓 <b>Novo por aqui?</b> O tutorial guia os primeiros passos. 🎁 Baús escondidos guardam tesouros — procure entre as pedras. 🗣️ Os moradores do Vale têm missões — fale com eles! 💎 Complete coleções no catálogo para ganhar prêmios. 🌋 Eventos agitam o vale — chuva, abalos, veios raros e sinais misteriosos!</p>' +
     '<p>💧 Quando a chuva passa, ela revela uma rocha rara — o detector aponta o caminho!</p>' +
     '<p>✨ Cristal Brilhante: um em cada cem fragmentos nasce brilhando em dourado — colete e venda na barraca do Bento por 3× o valor do mineral (com o dobro da alta do dia por cima)! 💎 Cristalário: na praça, no canto sudoeste — insira 1 fragmento e ele se replica sozinho, mesmo com o jogo fechado (Quartzo 10 min, Vazio 90 min); colha a cópia e o ciclo recomeça com o mesmo mineral, ou retire a semente quando quiser trocar.</p>' +
-    '<p>🏷️ <b>Preço Perfeito</b>: na barraca do Bento, ponha fragmentos no balcão com o preço que você escolher (0,5× a 2× o valor base) — os clientes da praça passam e compram se acharem justo; 1,3× é o ponto doce: mais moedas por fragmento, sem pressa; preço alto demais espanta, baixo demais vende rápido e barato. A venda no balcão não paga XP nem os +10% da barraca.</p> 🧑 <b>Minerador remodelado</b>: o minerador agora tem rosto (olhos e boca), ombreiras de couro, peitoral, joelheiras, braçadeiras e a picareta com um cristal cravado na lâmina; as poses, o equipamento e a mochila continuam iguais!</p> 💥 <b>As rachaduras brilham</b> — quando a rocha racha, as marcas brilham na cor do mineral: 1 rachadura com brilho fraco, 3 com brilho forte quando falta pouco para quebrar; dá para ver de longe o quanto falta para a rocha cair! 🍀 <b>Amuleto da Sorte</b>: compre na <b>Loja</b> — um cristal da sorte no peito, +2% de sorte por nível (até +26%): mais golpes críticos, mais drops raros e eventos raros mais frequentes; o pingente muda de cor por nível e a sorte total aparece no chip 🍀 do HUD e no Quadro! ⚖️ <b>Balança de Ouro</b>: compre na <b>Loja</b> — cada nível soma +5% no valor da venda na barraca do Bento (até +25%): a balança dourada aparece no balcão dele e o bônus aparece no painel de venda e no Quadro! 🔍 <b>Lupa de Lapidação</b>: compre na <b>Loja</b> — cada nível soma +5% de chance de refinar a qualidade da picareta um degrau ao concluir a lapidação na Bancada (até +25%; Comum vira Boa, Boa vira Perfeita, e o racho nunca refina); a lupa dourada aparece sobre a Bancada e o bônus aparece no painel dela e no Quadro! 🧺 <b>Saco de Amostras</b>: compre na <b>Loja</b> — cada nível soma +10% de chance de +1 fragmento a cada rocha quebrada (até +50%); o saco de couro aparece no cinto do minerador e o bônus aparece no toast da quebra e no Quadro! 🎯 <b>Mira de Cristal</b>: compre na <b>Loja</b> — cada nível alarga em 4° o setor do ponto fraco da rocha (até +20°): o octaedro dourado cresce junto e o golpe no lado fraco dá o dobro do dano (×4 com crítico)! ⚒️ <b>Cinzel de Geodo</b>: compre na <b>Loja</b> — cada nível soma +2 p.p. na chance de um geodo fechado cair na quebra (até +10 p.p.): o Quartzo vai de 6% a 16% e o Vazio de 20% a 30%! ⚡ <b>Golpe Carregado</b>: segure MINERAR — a barra dourada sobre o botão enche em 1,2 s e o próximo golpe sai carregado, com o dobro do dano (×4 com crítico, ×8 com crítico no ponto fraco)! 💪 Punho de Aço: compre na Loja — cada nível tira 0,1 s do tempo para carregar o golpe (até 0,7 s): a barra dourada enche mais rápido e o golpe carregado chega antes! 🌱 <b>Semente de Cristal</b>: compre na <b>Loja</b> — cada nível tira 5 s do tempo para as rochas renascerem (45 s sem semente, 20 s no máximo): o vale se enche de novo enquanto você minera! 🔦 <b>Lanterna</b>: compre na <b>Loja</b> — um farol que fica aceso para sempre e marca o lugar: toque no botão 🔦 do HUD para plantar um aos seus pés (até 6 no Vale, com 3 m entre elas) e encontre o caminho de volta nas regiões escuras! ⚔️ <b>Lâmina de Cristal</b>: compre na <b>Loja</b> — cada nível soma +0,5× no dano do golpe crítico (×2 sem lâmina, ×4,5 no máximo): o número dourado do crítico cresce junto! ⏳ <b>Ampulheta do Combo</b>: compre na <b>Loja</b> — cada nível soma +0,5 s na janela do combo de mineração (6 s sem ampulheta, 8,5 s no máximo): mais tempo para chegar à próxima rocha sem perder a sequência! 🔥 <b>Braseiro do Combo</b>: compre na <b>Loja</b> — cada nível soma +5 pontos percentuais no teto do bônus do combo de mineração (+20% sem braseiro, +45% no máximo): sequências longas pagam mais na quebra! 🛒 A <b>Loja</b> tem níveis novos no topo: Mochila Nv. 15 (360 espaços), Detector Nv. 14 — o Infinito, que mostra o 10º depósito mais próximo no painel —, Capacete Nv. 13 (luz de 78u), Botas Nv. 14 (×3,50), Luvas Nv. 14 (golpes 70% mais rápidos), Ímã Nv. 14 (33u), Amuleto Nv. 13 (+26% de sorte) e Broca Nv. 12 (dano ×11 em rochas endurecidas); os topos novos são dourados no boneco!' +
+    '<p>🏷️ <b>Preço Perfeito</b>: na barraca do Bento, ponha fragmentos no balcão com o preço que você escolher (0,5× a 2× o valor base) — os clientes da praça passam e compram se acharem justo; 1,3× é o ponto doce: mais moedas por fragmento, sem pressa; preço alto demais espanta, baixo demais vende rápido e barato. A venda no balcão não paga XP nem os +10% da barraca.</p> 🧑 <b>Minerador remodelado</b>: o minerador agora tem rosto (olhos e boca), ombreiras de couro, peitoral, joelheiras, braçadeiras e a picareta com um cristal cravado na lâmina; as poses, o equipamento e a mochila continuam iguais!</p> 💥 <b>As rachaduras brilham</b> — quando a rocha racha, as marcas brilham na cor do mineral: 1 rachadura com brilho fraco, 3 com brilho forte quando falta pouco para quebrar; dá para ver de longe o quanto falta para a rocha cair! 🍀 <b>Amuleto da Sorte</b>: compre na <b>Loja</b> — um cristal da sorte no peito, +2% de sorte por nível (até +26%): mais golpes críticos, mais drops raros e eventos raros mais frequentes; o pingente muda de cor por nível e a sorte total aparece no chip 🍀 do HUD e no Quadro! ⚖️ <b>Balança de Ouro</b>: compre na <b>Loja</b> — cada nível soma +5% no valor da venda na barraca do Bento (até +25%): a balança dourada aparece no balcão dele e o bônus aparece no painel de venda e no Quadro! 🔍 <b>Lupa de Lapidação</b>: compre na <b>Loja</b> — cada nível soma +5% de chance de refinar a qualidade da picareta um degrau ao concluir a lapidação na Bancada (até +25%; Comum vira Boa, Boa vira Perfeita, e o racho nunca refina); a lupa dourada aparece sobre a Bancada e o bônus aparece no painel dela e no Quadro! 🧺 <b>Saco de Amostras</b>: compre na <b>Loja</b> — cada nível soma +10% de chance de +1 fragmento a cada rocha quebrada (até +50%); o saco de couro aparece no cinto do minerador e o bônus aparece no toast da quebra e no Quadro! 🎯 <b>Mira de Cristal</b>: compre na <b>Loja</b> — cada nível alarga em 4° o setor do ponto fraco da rocha (até +20°): o octaedro dourado cresce junto e o golpe no lado fraco dá o dobro do dano (×4 com crítico)! ⚒️ <b>Cinzel de Geodo</b>: compre na <b>Loja</b> — cada nível soma +2 p.p. na chance de um geodo fechado cair na quebra (até +10 p.p.): o Quartzo vai de 6% a 16% e o Vazio de 20% a 30%! ⚡ <b>Golpe Carregado</b>: segure MINERAR — a barra dourada sobre o botão enche em 1,2 s e o próximo golpe sai carregado, com o dobro do dano (×4 com crítico, ×8 com crítico no ponto fraco)! 💪 Punho de Aço: compre na Loja — cada nível tira 0,1 s do tempo para carregar o golpe (até 0,7 s): a barra dourada enche mais rápido e o golpe carregado chega antes! 🌱 <b>Semente de Cristal</b>: compre na <b>Loja</b> — cada nível tira 5 s do tempo para as rochas renascerem (45 s sem semente, 20 s no máximo): o vale se enche de novo enquanto você minera! 🔦 <b>Lanterna</b>: compre na <b>Loja</b> — um farol que fica aceso para sempre e marca o lugar: toque no botão 🔦 do HUD para plantar um aos seus pés (até 6 no Vale, com 3 m entre elas) e encontre o caminho de volta nas regiões escuras! ⚔️ <b>Lâmina de Cristal</b>: compre na <b>Loja</b> — cada nível soma +0,5× no dano do golpe crítico (×2 sem lâmina, ×4,5 no máximo): o número dourado do crítico cresce junto! ⏳ <b>Ampulheta do Combo</b>: compre na <b>Loja</b> — cada nível soma +0,5 s na janela do combo de mineração (6 s sem ampulheta, 8,5 s no máximo): mais tempo para chegar à próxima rocha sem perder a sequência! 🔥 <b>Braseiro do Combo</b>: compre na <b>Loja</b> — cada nível soma +5 pontos percentuais no teto do bônus do combo de mineração (+20% sem braseiro, +45% no máximo): sequências longas pagam mais na quebra! 🧨 <b>Pólvora Forte</b>: compre na <b>Loja</b> — cada nível soma +0,5 m no raio da explosão da dinamite (4 m sem pólvora, 6,5 m no máximo): a explosão alcança mais rochas de uma vez! 🛒 A <b>Loja</b> tem níveis novos no topo: Mochila Nv. 15 (360 espaços), Detector Nv. 14 — o Infinito, que mostra o 10º depósito mais próximo no painel —, Capacete Nv. 13 (luz de 78u), Botas Nv. 14 (×3,50), Luvas Nv. 14 (golpes 70% mais rápidos), Ímã Nv. 14 (33u), Amuleto Nv. 13 (+26% de sorte) e Broca Nv. 12 (dano ×11 em rochas endurecidas); os topos novos são dourados no boneco!' +
     '<div class="secttl">📊 Estatísticas</div>' +
     '<p>🪨 Rochas quebradas: <b>' + S.stats.rochas + '</b> · 💎 Fragmentos coletados: <b>' + S.stats.coletados + '</b> · 🪙 Moedas ganhas vendendo: <b>' + S.stats.vendidoMoedas + '</b></p>' +
     '<p>🌋 Rochas de abalo quebradas: <b>' + (S.stats.abaloQuebradas||0) + '</b> · 🌟 Veios raros completos: <b>' + (S.stats.veiosRarosCompletos||0) + '</b> · 🗺️ Expedições completas: <b>' + (S.stats.expedicoesCompletas||0) + '</b></p>' +
@@ -8880,6 +8904,8 @@ function applyLoadedState(e){
   const base = freshState();
   S = Object.assign(base, e);
   S.inv = e.inv||{}; S.up = Object.assign(freshState().up, e.up||{});
+  // Pólvora Forte (ciclo 163): a trilha nasce no Nv. 1 (sem pólvora forte) e vai até o Nv. 6 — save antigo sem o campo já nasce no Nv. 1 pela fusão acima (e a missão m67 zerada); valor inválido volta ao Nv. 1 e acima do máximo crava no 6, sem quebrar o resto
+  S.up.polvora = (typeof S.up.polvora === 'number' && isFinite(S.up.polvora)) ? Math.min(6, Math.max(1, Math.floor(S.up.polvora))) : 1;
   S.stats = Object.assign(freshState().stats, e.stats||{});
   S.baus = e.baus || {}; // save antigo sem baús: todos nascem fechados
   S.segredos = (e.segredos && typeof e.segredos === 'object' && !Array.isArray(e.segredos)) ? e.segredos : {}; // save antigo (ou valor inválido) sem segredos: nenhum mestre nasce quebrado
