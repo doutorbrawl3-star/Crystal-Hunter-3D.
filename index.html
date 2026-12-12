@@ -1280,6 +1280,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 166, data: '2026-12-12', titulo: 'Vida que Reage: borboletas e vagalumes fogem de você', onde: 'No Vale e nas 4 regiões escuras — chegue perto de uma borboleta ou de um vagalume e ele desvia e sobe, fugindo de você; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 165, data: '2026-12-12', titulo: 'Vagalumes das Regiões: o escuro ganhou vida', onde: 'Nas 4 regiões escuras — 24 vagalumes (6 por região) flutuam pulsando com o brilho na cor do mineral de cada lugar; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 164, data: '2026-12-12', titulo: 'Borboletas de Cristal: o Vale ganhou vida', onde: 'No Vale — 10 borboletas com asas nas cores dos 10 minerais voam pela praça, pela lagoa e pelos arredores, batendo as asas; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 163, data: '2026-12-11', titulo: 'Pólvora Forte: o raio da dinamite cresce a cada nível', onde: 'Na Loja, na praça — compre a Pólvora Forte (5 níveis, 150 a 4500 🪙): cada nível soma +0,5 m no raio da explosão da dinamite (4 m sem pólvora, 6,5 m no máximo); o raio de agora aparece no toast da compra, no plantio e no Quadro; a Lenda do Vale agora pede 66 missões' },
@@ -8816,6 +8817,7 @@ function renderMenu(b){
     '<p>🐣 <b>Mascote de cristal</b>: o primeiro geodo que você abrir na Bancada choca um mascote com a cor e o brilho do mineral revelado — ele fica para sempre, flutuando atrás de você pelo Vale. Ele junta os fragmentos parados a até 3 m dele (a coleta continua sendo ao passar por cima) e, enquanto estiver com você, a luz do seu capacete alcança +4 m.</p>' +
     '<p>🦋 <b>Borboletas de cristal</b>: 10 borboletas com asas nas cores dos 10 minerais voam pelo Vale, batendo as asas — é só vida no mundo, pode admirar à vontade.</p>' +
     '<p>✨ <b>Vagalumes das Regiões</b>: 24 vagalumes (6 por região) flutuam pulsando nas 4 regiões escuras, com o brilho na cor do mineral de cada lugar — é só vida no mundo, nada muda em preço, XP, dano ou HP!</p>' +
+    '<p>🦋 <b>Vida que Reage</b>: chegue perto de uma borboleta ou de um vagalume e ele desvia e sobe, fugindo de você — a borboleta bate a asa mais forte e o vagalume brilha maior!</p>' +
     '<p>⛑️ <b>Equipamento no boneco</b>: o seu equipamento aparece no boneco — compre Capacete, Botas e Luvas na Loja e veja mudar na hora: o capacete troca de cor e a lâmpada cresce a cada nível, as botas vão do couro ao gelo, e as luvas aparecem a partir do Nv. 2. 🔨 <b>O Ferrão observa o seu trabalho</b>: chegue na Bancada de Lapidação e ele vira para olhar, inclinado para frente.</p>' +
     '<p>🧨 <b>Dinamite</b>: compre bastões na <b>Loja</b> (200 🪙 cada, máx. 9) e plante com o botão 🧨 do HUD perto de uma rocha — o pavio queima 1,5 s e a explosão dá 250 de dano em tudo num raio de 4 m, sem crítico e sem ponto fraco; o Guardião Ancestral não sente nada e a trava da picareta continua valendo.</p>' +
     '<p>🧭 <b>Expedições com cota</b>: o Bento encomenda fragmentos no painel de venda — aceite, colete a cota dentro do tempo e volte à barraca para receber o prêmio em moedas e XP; só contam os fragmentos coletados depois de aceitar, e uma expedição por vez.</p>' +
@@ -9501,13 +9503,17 @@ function criarBorboletas(){
 }
 function atualizarBorboletas(dt){
   tempoBorboletasEm += (typeof dt === 'number' && isFinite(dt)) ? dt : 0; // anda com o dt do jogo: congela na pausa e no hit-stop, como a poeira
+  const jx = (typeof player !== 'undefined' && player && player.position) ? player.position.x : 1e9; // sem jogador ainda, sem fuga (ciclo 166)
+  const jz = (typeof player !== 'undefined' && player && player.position) ? player.position.z : 1e9;
   for (let i = 0; i < borboletasEm.length; i++){
     const b = borboletasEm[i];
     const p = posicaoBorboletaEm(b.ancora, b.fase, tempoBorboletasEm);
-    const pFrente = posicaoBorboletaEm(b.ancora, b.fase, tempoBorboletasEm + 0.08);
-    b.grupo.position.set(p.x, p.y, p.z);
-    b.grupo.rotation.y = Math.atan2(pFrente.x - p.x, pFrente.z - p.z); // orientada na direção do voo
-    const ang = anguloAsaBorboletaEm(tempoBorboletasEm, b.fase);
+    const fuga = fugaVidaEm(p.x, p.z, jx, jz); // desvia e sobe fugindo do jogador ao chegar perto (ciclo 166)
+    const pFrente = posicaoBorboletaEm(b.ancora, b.fase, tempoBorboletasEm + 0.05);
+    const fugaFrente = fugaVidaEm(pFrente.x, pFrente.z, jx, jz);
+    b.grupo.position.set(p.x + fuga.x, p.y + fuga.y, p.z + fuga.z);
+    b.grupo.rotation.y = Math.atan2((pFrente.x + fugaFrente.x) - (p.x + fuga.x), (pFrente.z + fugaFrente.z) - (p.z + fuga.z)); // orientada na direção do voo, já com a fuga
+    const ang = anguloAsaBorboletaEm(tempoBorboletasEm, b.fase) * (1 + VIDA_REATIVA_EM.asaExtra * fuga.intensidade); // fugindo, bate a asa mais forte
     b.pivoE.rotation.z = ang;
     b.pivoD.rotation.z = -ang;
   }
@@ -9522,6 +9528,27 @@ function atualizarBorboletas(dt){
    sem colisão/interação. Geometria compartilhada e 1 material por cor
    para não pesar no Android; o pulso é só escala, nenhuma luz nova. */
 const VAGALUMES_EM = { quantidade: 24, porRegiao: 6, raioVoo: 2.4, alturaBase: 1.3, alturaAmp: 0.5, velocidade: 0.4, pulsoHz: 0.7, tamanho: 0.09, ancoras: [[-62,-42],[-54,-41],[-58,-33],[-64,-35],[-52,-36],[-59,-44],[60,22],[68,23],[64,31],[59,28],[69,29],[63,20],[-34,58],[-26,59],[-30,67],[-35,64],[-25,65],[-31,56],[48,54],[56,55],[52,63],[47,60],[57,61],[51,52]], cores: [0x9fdcf0,0x9fdcf0,0x9fdcf0,0x9fdcf0,0x9fdcf0,0x9fdcf0,0xff5a1c,0xff5a1c,0xff5a1c,0xff5a1c,0xff5a1c,0xff5a1c,0x2fd6c8,0x2fd6c8,0x2fd6c8,0x2fd6c8,0x2fd6c8,0x2fd6c8,0xf2d06b,0xf2d06b,0xf2d06b,0xf2d06b,0xf2d06b,0xf2d06b] };
+const VIDA_REATIVA_EM = { raioFuga: 3.5, forcaFuga: 2.2, subidaFuga: 0.9, asaExtra: 0.5, brilhoExtra: 0.4 };
+/* Vida que Reage (ciclo 166): borboletas e vagalumes desviam e sobem
+   fugindo do jogador ao chegar perto. Só vida no mundo: sem
+   missão/conquista, sem economia, sem campo no save, sem luz nova,
+   sem colisão/interação. */
+function fugaVidaEm(x, z, jx, jz) {
+  const R = VIDA_REATIVA_EM || {};
+  const raio = (typeof R.raioFuga === 'number' && isFinite(R.raioFuga) && R.raioFuga > 0) ? R.raioFuga : 3.5;
+  const forca = (typeof R.forcaFuga === 'number' && isFinite(R.forcaFuga)) ? R.forcaFuga : 2.2;
+  const subida = (typeof R.subidaFuga === 'number' && isFinite(R.subidaFuga)) ? R.subidaFuga : 0.9;
+  const num = (v) => (typeof v === 'number' && isFinite(v)) ? v : 0;
+  const dx = num(x) - num(jx);
+  const dz = num(z) - num(jz);
+  const d = Math.sqrt(dx * dx + dz * dz);
+  if (!(d < raio)) return { x: 0, y: 0, z: 0, intensidade: 0 };
+  const u = 1 - d / raio;
+  const intensidade = u * u;
+  const ux = d > 1e-9 ? dx / d : 1;
+  const uz = d > 1e-9 ? dz / d : 0;
+  return { x: ux * forca * intensidade, y: subida * intensidade, z: uz * forca * intensidade, intensidade: intensidade };
+}
 function posicaoVagalumeEm(ancora, fase, t){
   const ax = (ancora && typeof ancora[0] === 'number' && isFinite(ancora[0])) ? ancora[0] : 0;
   const az = (ancora && typeof ancora[1] === 'number' && isFinite(ancora[1])) ? ancora[1] : 0;
@@ -9564,11 +9591,14 @@ function criarVagalumes(){
 }
 function atualizarVagalumes(t){
   const tempo = (typeof t === 'number' && isFinite(t)) ? t : tempoBorboletasEm; // mesmo relógio interno das borboletas: congela na pausa e no hit-stop
+  const jx = (typeof player !== 'undefined' && player && player.position) ? player.position.x : 1e9; // sem jogador ainda, sem fuga (ciclo 166)
+  const jz = (typeof player !== 'undefined' && player && player.position) ? player.position.z : 1e9;
   for (let i = 0; i < vagalumesEm.length; i++){
     const v = vagalumesEm[i];
     const p = posicaoVagalumeEm(v.ancora, v.fase, tempo);
-    v.malha.position.set(p.x, p.y, p.z);
-    const escala = 0.6 + brilhoVagalumeEm(tempo, v.fase) * 0.9; // o pulso é só escala: nenhuma luz nova
+    const fuga = fugaVidaEm(p.x, p.z, jx, jz); // desvia e sobe fugindo do jogador ao chegar perto (ciclo 166)
+    v.malha.position.set(p.x + fuga.x, p.y + fuga.y, p.z + fuga.z);
+    const escala = (0.6 + brilhoVagalumeEm(tempo, v.fase) * 0.9) * (1 + VIDA_REATIVA_EM.brilhoExtra * fuga.intensidade); // o pulso é só escala: nenhuma luz nova; fugindo, brilha maior
     v.malha.scale.set(escala, escala, escala);
   }
 }
