@@ -1280,6 +1280,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 186, data: '2026-12-12', titulo: 'Pétalas na Rajada: as flores soltam cor no vento', onde: 'No Vale — quando a rajada de vento aperta, pétalas coloridas se soltam das flores e voam girando na direção do vento, sumindo quando ele acalma; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 185, data: '2026-12-12', titulo: 'Abelha Pousa na Flor: hora do néctar', onde: 'No Vale — depois de chegar numa flor, cada abelha desce devagar, pousa na cabecinha colorida e fica colhendo néctar com a asinha quase parada, antes de decolar para a próxima flor da ronda; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 184, data: '2026-12-12', titulo: 'Abelhas Trocam de Flor: as polinizadoras fazem a ronda', onde: 'No Vale — as 8 abelhas não orbitam mais a mesma flor para sempre: ficam um tempo em cada flor e depois voam em arco para outra, fazendo a ronda pelas flores coloridas; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 183, data: '2026-12-12', titulo: 'Abelhas nas Flores: o Vale ganhou polinizadoras', onde: 'No Vale — 8 abelhas amarelas com listras orbitam as flores coloridas, subindo e descendo com a asinha batendo rápido; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
@@ -3113,6 +3114,9 @@ let abelhasCorposMeshEm = null; // único InstancedMesh com os 8 corpinhos amare
 let abelhasListrasMeshEm = null; // único InstancedMesh com as 8 listras escuras das abelhas (1 draw call)
 let abelhasAsasMeshEm = null; // único InstancedMesh com as 16 asinhas translúcidas das abelhas (1 draw call)
 let abelhaDummyEm = null; // Object3D reaproveitado para montar as matrizes das abelhas a cada quadro
+let petalasEm = []; // Pétalas na Rajada (ciclo 186): as 24 pétalas que se soltam das flores quando a rajada aperta
+let petalasMeshEm = []; // 1 InstancedMesh de pétalas por cor de flor (rosa, amarelo, violeta, branco)
+let petalaDummyEm = null; // Object3D reaproveitado para montar as matrizes das pétalas a cada quadro
 
 // constrói UMA árvore em (x, z): um grupo externo guarda posição/escala e
 // recebe a inclinação do vento; o grupo interno tem as partes e o giro em y
@@ -4339,6 +4343,7 @@ function buildWorld(){
     scene.add(abelhasAsasMeshEm);
   }
   atualizarAbelhasEm(0); // as abelhas já nascem orbitando as flores, no repouso do relógio
+  construirPetalasEm(); // pétalas nas flores do Vale (ciclo 186): só aparecem voando quando a rajada aperta
   // lagoa decorativa — água viva: anéis de ondulação, brilho e respiração (ver animarLagoa)
   const pond = new THREE.Mesh(new THREE.CircleGeometry(LAGOA.raio, 24),
     new THREE.MeshStandardMaterial({ color:0x3f8fc9, roughness:.25, metalness:.3, transparent:true, opacity:LAGOA.opacidadeAgua }));
@@ -9019,7 +9024,7 @@ function renderMenu(b){
     '<p>🐦 <b>Pássaros do Vale</b>: 6 pássaros circulam bem alto sobre o Vale, batendo as asas e planando em turnos, inclinando nas curvas — é só vida no mundo!</p>' +
     '<p>🦋 <b>Fuga com Memória</b>: borboletas, vagalumes e peixes que fugiram de você não voltam de uma vez — o susto demora alguns segundos para passar e eles retornam devagar!</p>' +
     '<p>💥 <b>Susto da Explosão</b>: a dinamite espanta a vida do Vale — borboletas, vagalumes e peixes num raio de 16 m fogem do ponto da explosão e voltam aos poucos!</p>' +
-    '<p>🐦 <b>Pássaros Espantados</b>: o estrondo também espanta o céu — os pássaros sobem, fogem da explosão batendo as asas sem planar e voltam aos poucos! 🍃 <b>Folhas ao Vento</b>: folhas verdes e douradas caem devagar pelo Vale, balançando e girando levadas pelo vento! 🌬️ <b>Rajadas de Vento</b>: o vento tem calmaria e rajada — quando a rajada passa, as folhas caem mais de lado e as borboletas são empurradas juntas! 🐦 <b>Vento nos Pássaros</b>: a rajada também chega ao céu — os pássaros são empurrados na mesma direção, sobem um pouco e planam mais, batendo menos a asa! 🌳 <b>Árvores ao Vento</b>: as copas do Vale balançam devagar e, quando a rajada passa, inclinam juntas na direção do vento! ☔ <b>Abrigo da Chuva</b>: quando chove cristais no Vale, as borboletas descem, os pássaros baixam do céu e os peixes mergulham — e todo mundo volta aos poucos quando ela passa! 🍃 <b>Folhas na Chuva</b>: quando chove cristais, as folhas são derrubadas para perto do chão e só voltam a cair quando a chuva passa! 🌬️ <b>Vento que se Ouve</b>: no Vale, o som do vento acompanha a rajada — baixinho na calmaria e mais forte quando ela passa empurrando as folhas! 🎐 <b>Vento que Assobia</b>: quando a rajada passa pelo Vale, o vento afina e assobia junto com as folhas; na calmaria, volta a soar grave e distante! 🌿 <b>Arbustos ao Vento</b>: os arbustos do Vale tremem o tempo todo e, quando a rajada passa, inclinam juntos na direção do vento! 🌾 <b>Grama Alta ao Vento</b>: tufos de grama alta ondulam pelo Vale e, quando a rajada passa, deitam juntos como uma onda verde pelo chão! 🌸 <b>Flores ao Vento</b>: flores coloridas acenam pelo Vale e, quando a rajada passa, inclinam juntas na direção do vento! 🐝 <b>Abelhas nas Flores</b>: abelhas amarelas orbitam as flores do Vale, subindo e descendo com a asinha batendo rápido! 🐝 <b>Abelhas Trocam de Flor</b>: de tempos em tempos cada abelha deixa a flor dela e voa em arco para outra, fazendo a ronda pelo Vale! 🐝 <b>Abelha Pousa na Flor</b>: depois de chegar numa flor, cada abelha pousa na cabecinha colorida e fica colhendo néctar com a asinha quase parada, antes de decolar para a próxima!</p>' +
+    '<p>🐦 <b>Pássaros Espantados</b>: o estrondo também espanta o céu — os pássaros sobem, fogem da explosão batendo as asas sem planar e voltam aos poucos! 🍃 <b>Folhas ao Vento</b>: folhas verdes e douradas caem devagar pelo Vale, balançando e girando levadas pelo vento! 🌬️ <b>Rajadas de Vento</b>: o vento tem calmaria e rajada — quando a rajada passa, as folhas caem mais de lado e as borboletas são empurradas juntas! 🐦 <b>Vento nos Pássaros</b>: a rajada também chega ao céu — os pássaros são empurrados na mesma direção, sobem um pouco e planam mais, batendo menos a asa! 🌳 <b>Árvores ao Vento</b>: as copas do Vale balançam devagar e, quando a rajada passa, inclinam juntas na direção do vento! ☔ <b>Abrigo da Chuva</b>: quando chove cristais no Vale, as borboletas descem, os pássaros baixam do céu e os peixes mergulham — e todo mundo volta aos poucos quando ela passa! 🍃 <b>Folhas na Chuva</b>: quando chove cristais, as folhas são derrubadas para perto do chão e só voltam a cair quando a chuva passa! 🌬️ <b>Vento que se Ouve</b>: no Vale, o som do vento acompanha a rajada — baixinho na calmaria e mais forte quando ela passa empurrando as folhas! 🎐 <b>Vento que Assobia</b>: quando a rajada passa pelo Vale, o vento afina e assobia junto com as folhas; na calmaria, volta a soar grave e distante! 🌿 <b>Arbustos ao Vento</b>: os arbustos do Vale tremem o tempo todo e, quando a rajada passa, inclinam juntos na direção do vento! 🌾 <b>Grama Alta ao Vento</b>: tufos de grama alta ondulam pelo Vale e, quando a rajada passa, deitam juntos como uma onda verde pelo chão! 🌸 <b>Flores ao Vento</b>: flores coloridas acenam pelo Vale e, quando a rajada passa, inclinam juntas na direção do vento! 🐝 <b>Abelhas nas Flores</b>: abelhas amarelas orbitam as flores do Vale, subindo e descendo com a asinha batendo rápido! 🐝 <b>Abelhas Trocam de Flor</b>: de tempos em tempos cada abelha deixa a flor dela e voa em arco para outra, fazendo a ronda pelo Vale! 🐝 <b>Abelha Pousa na Flor</b>: depois de chegar numa flor, cada abelha pousa na cabecinha colorida e fica colhendo néctar com a asinha quase parada, antes de decolar para a próxima! 🌸 <b>Pétalas na Rajada</b>: quando a rajada de vento aperta, pétalas coloridas se soltam das flores e voam girando na direção do vento!</p>' +
     '<p>⛑️ <b>Equipamento no boneco</b>: o seu equipamento aparece no boneco — compre Capacete, Botas e Luvas na Loja e veja mudar na hora: o capacete troca de cor e a lâmpada cresce a cada nível, as botas vão do couro ao gelo, e as luvas aparecem a partir do Nv. 2. 🔨 <b>O Ferrão observa o seu trabalho</b>: chegue na Bancada de Lapidação e ele vira para olhar, inclinado para frente.</p>' +
     '<p>🧨 <b>Dinamite</b>: compre bastões na <b>Loja</b> (200 🪙 cada, máx. 9) e plante com o botão 🧨 do HUD perto de uma rocha — o pavio queima 1,5 s e a explosão dá 250 de dano em tudo num raio de 4 m, sem crítico e sem ponto fraco; o Guardião Ancestral não sente nada e a trava da picareta continua valendo.</p>' +
     '<p>🧭 <b>Expedições com cota</b>: o Bento encomenda fragmentos no painel de venda — aceite, colete a cota dentro do tempo e volte à barraca para receber o prêmio em moedas e XP; só contam os fragmentos coletados depois de aceitar, e uma expedição por vez.</p>' +
@@ -10089,7 +10094,7 @@ const FOLHAS_EM = { quantidade: 18, periodo: 14, alturaTopo: 5.5, raioBalanco: 1
    calmaria e rajada num ciclo de 18 s — as folhas caem mais de lado e
    tombam mais, e as borboletas são empurradas juntas na mesma direção.
    Só vida no mundo: nada muda em preço, XP, dano ou HP. */
-const VENTO_EM = { periodoRajada: 18, forcaMin: 0.4, forcaMax: 1.8, empurraoBorboleta: 0.8, empurraoPassaro: 2.4, subidaPassaro: 0.9, balancoArvoreAmp: 0.02, inclinacaoArvoreRajada: 0.04, somVentoPiso: 0.7, somVentoRajada: 0.75, filtroVentoBase: 400, filtroVentoCalmaria: 0.3, filtroVentoRajada: 0.75, balancoArbustoAmp: 0.05, inclinacaoArbustoRajada: 0.09, achatamentoArbusto: 0.075, balancoGramaAmp: 0.08, inclinacaoGramaRajada: 0.22, achatamentoGrama: 0.05, balancoFlorAmp: 0.05, inclinacaoFlorRajada: 0.15, acenoFlor: 0.07 };
+const VENTO_EM = { periodoRajada: 18, forcaMin: 0.4, forcaMax: 1.8, empurraoBorboleta: 0.8, empurraoPassaro: 2.4, subidaPassaro: 0.9, balancoArvoreAmp: 0.02, inclinacaoArvoreRajada: 0.04, somVentoPiso: 0.7, somVentoRajada: 0.75, filtroVentoBase: 400, filtroVentoCalmaria: 0.3, filtroVentoRajada: 0.75, balancoArbustoAmp: 0.05, inclinacaoArbustoRajada: 0.09, achatamentoArbusto: 0.075, balancoGramaAmp: 0.08, inclinacaoGramaRajada: 0.22, achatamentoGrama: 0.05, balancoFlorAmp: 0.05, inclinacaoFlorRajada: 0.15, acenoFlor: 0.07, quantidadePetalas: 24, periodoPetala: 9, distanciaPetala: 6, subidaPetala: 1.2, limiarPetala: 1.15 };
 /* Abelhas nas Flores (ciclo 183): 8 abelhas amarelas com listras orbitam
    as flores coloridas do Vale, subindo e descendo com a asinha batendo
    rápido. Só vida no mundo: nada muda em preço, XP, dano ou HP. */
@@ -10291,6 +10296,34 @@ function pousoAbelhaEm(indice, t){
   }
   return { peso: peso, descida: descidaPouso * peso, raioFator: 1 - encolheOrbitaPouso * peso, asaFator: 1 - freioAsaPouso * peso, balancoFator: 1 - 0.85 * peso };
 }
+/* Pétalas na Rajada (ciclo 186): quando a rajada de vento aperta, uma
+   pétala se solta da flor e voa girando na direção do vento, subindo e
+   descendo até sumir quando ele acalma. Função pura: só lê VENTO_EM e
+   intensidadeVentoEm; fase e tempo inválidos caem para 0. Nunca NaN,
+   nunca lança. */
+function petalaNaRajadaEm(fase, t){
+  const f = (typeof fase === 'number' && isFinite(fase)) ? fase : 0;
+  const tempo = (typeof t === 'number' && isFinite(t)) ? t : 0;
+  const periodo = (typeof VENTO_EM !== 'undefined' && VENTO_EM && typeof VENTO_EM.periodoPetala === 'number' && isFinite(VENTO_EM.periodoPetala) && VENTO_EM.periodoPetala > 0) ? VENTO_EM.periodoPetala : 9;
+  const distancia = (typeof VENTO_EM !== 'undefined' && VENTO_EM && typeof VENTO_EM.distanciaPetala === 'number' && isFinite(VENTO_EM.distanciaPetala)) ? VENTO_EM.distanciaPetala : 6;
+  const subida = (typeof VENTO_EM !== 'undefined' && VENTO_EM && typeof VENTO_EM.subidaPetala === 'number' && isFinite(VENTO_EM.subidaPetala)) ? VENTO_EM.subidaPetala : 1.2;
+  const limiar = (typeof VENTO_EM !== 'undefined' && VENTO_EM && typeof VENTO_EM.limiarPetala === 'number' && isFinite(VENTO_EM.limiarPetala)) ? VENTO_EM.limiarPetala : 1.15;
+  const vento = intensidadeVentoEm(tempo);
+  const uForca = Math.min(1, Math.max(0, (vento - limiar) / (1.8 - limiar)));
+  const forca = uForca * uForca * (3 - 2 * uForca); // smoothstep: a pétala só se solta quando a rajada aperta
+  const bruto = tempo / periodo + f / (Math.PI * 2);
+  const u = bruto - Math.floor(bruto); // progresso do voo embrulhado em [0,1)
+  return {
+    dx: distancia * u,
+    dy: Math.sin(Math.PI * u) * subida - 0.35 * u,
+    dz: Math.sin(tempo * 2.1 + f * 1.7) * 0.45 * u,
+    giro: tempo * 3 + f,
+    tombo: Math.sin(tempo * 4.3 + f) * 0.9,
+    escala: Math.sin(Math.PI * u) * forca,
+    forca: forca,
+    progresso: u
+  };
+}
 function posicaoFolhaEm(ancora, fase, t){
   const ax = (ancora && typeof ancora[0] === 'number' && isFinite(ancora[0])) ? ancora[0] : 0;
   const az = (ancora && typeof ancora[1] === 'number' && isFinite(ancora[1])) ? ancora[1] : 0;
@@ -10476,6 +10509,53 @@ function atualizarAbelhasEm(t){
   abelhasCorposMeshEm.instanceMatrix.needsUpdate = true;
   abelhasListrasMeshEm.instanceMatrix.needsUpdate = true;
   abelhasAsasMeshEm.instanceMatrix.needsUpdate = true;
+}
+
+/* Pétalas na Rajada (ciclo 186): 24 pétalas nas 4 cores das flores do
+   Vale, cada uma morando numa flor existente — fora da rajada ficam
+   invisíveis (escala mínima) e, quando ela aperta, voam girando na
+   direção do vento. 1 InstancedMesh por cor, sem colisor, sem
+   interação e sem luz nova. */
+function construirPetalasEm(){
+  petalasEm = [];
+  petalasMeshEm = [];
+  if (!floresEm.length) return;
+  const quantidade = (typeof VENTO_EM !== 'undefined' && VENTO_EM && typeof VENTO_EM.quantidadePetalas === 'number' && isFinite(VENTO_EM.quantidadePetalas) && VENTO_EM.quantidadePetalas > 0) ? Math.floor(VENTO_EM.quantidadePetalas) : 24;
+  const coresFlor = [0xff6fa5, 0xffd93b, 0x9b6bff, 0xffffff]; // rosa, amarelo, violeta, branco: as mesmas das cabecinhas
+  const geoPetala = new THREE.PlaneGeometry(0.14, 0.09);
+  const porCor = Math.ceil(quantidade / coresFlor.length);
+  petalasMeshEm = coresFlor.map(cor => {
+    const mesh = new THREE.InstancedMesh(geoPetala, new THREE.MeshLambertMaterial({ color: cor, emissive: cor, emissiveIntensity: 0.35, side: THREE.DoubleSide }), porCor); // frente-e-verso, emissive leve na própria cor
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    mesh.frustumCulled = false; // as instâncias vivem espalhadas pelo Vale, longe da origem
+    return mesh;
+  });
+  const contagemCor = [0, 0, 0, 0];
+  for (let i = 0; i < quantidade; i++){
+    const flor = floresEm[(i * 5) % floresEm.length]; // âncoras espaçadas de 5 em 5 pelas flores existentes
+    petalasEm.push({ flor: flor, fase: i * 2.399963, cor: flor.cor, indiceCor: contagemCor[flor.cor]++ }); // ângulo áureo: nenhuma pétala voa em sincronia com outra
+  }
+  petalasMeshEm.forEach((mesh, cor) => { mesh.count = contagemCor[cor]; scene.add(mesh); });
+  atualizarPetalasEm(0); // já nascem nas flores, invisíveis na calmaria
+}
+function atualizarPetalasEm(t){
+  const tempo = (typeof t === 'number' && isFinite(t)) ? t : tempoBorboletasEm; // mesmo relógio interno das borboletas: congela na pausa e no hit-stop
+  if (!petalasMeshEm.length) return;
+  if (!petalaDummyEm) petalaDummyEm = new THREE.Object3D();
+  const dummy = petalaDummyEm;
+  for (let i = 0; i < petalasEm.length; i++){
+    const petala = petalasEm[i];
+    const flor = petala.flor;
+    if (!flor) continue;
+    const p = petalaNaRajadaEm(petala.fase, tempo);
+    dummy.position.set(flor.x + p.dx, flor.altura + p.dy, flor.z + p.dz);
+    dummy.rotation.set(p.tombo, p.giro, p.tombo * 0.6);
+    const escala = Math.max(0.001, p.escala); // fora da rajada a pétala é invisível
+    dummy.scale.set(escala, escala, escala);
+    dummy.updateMatrix();
+    petalasMeshEm[petala.cor].setMatrixAt(petala.indiceCor, dummy.matrix);
+  }
+  for (let c = 0; c < petalasMeshEm.length; c++) petalasMeshEm[c].instanceMatrix.needsUpdate = true;
 }
 
 /* ---------------- Guia de volta à barraca (ciclo 54) ----------------
@@ -10970,6 +11050,7 @@ function animate(t){
   atualizarGramaEm(tempoBorboletasEm); // os tufos de grama alta ondulam e deitam na rajada, no mesmo relógio interno das borboletas (ciclo 181)
   atualizarFloresEm(tempoBorboletasEm); // as flores coloridas acenam e inclinam na rajada, no mesmo relógio interno das borboletas (ciclo 182)
   atualizarAbelhasEm(tempoBorboletasEm); // as abelhas orbitam as flores coloridas, no mesmo relógio interno das borboletas (ciclo 183)
+  atualizarPetalasEm(tempoBorboletasEm); // as pétalas se soltam das flores na rajada, no mesmo relógio interno das borboletas (ciclo 186)
   atualizarPulsoCristais(dt); // os cristais dos depósitos respiram com o dt do jogo: congelam no hit-stop e na pausa
   atualizarCanteiroVisualEm(Date.now()); // o cristal do canteiro cresce em tempo real e pulsa quando está pronto (ciclo 114)
   atualizarCristalarioEm(dt); // a cópia do cristalário cresce em tempo real, gira devagar e pulsa quando está pronta (ciclo 124)
