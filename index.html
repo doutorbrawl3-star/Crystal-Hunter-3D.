@@ -1280,6 +1280,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 165, data: '2026-12-12', titulo: 'Vagalumes das Regiões: o escuro ganhou vida', onde: 'Nas 4 regiões escuras — 24 vagalumes (6 por região) flutuam pulsando com o brilho na cor do mineral de cada lugar; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 164, data: '2026-12-12', titulo: 'Borboletas de Cristal: o Vale ganhou vida', onde: 'No Vale — 10 borboletas com asas nas cores dos 10 minerais voam pela praça, pela lagoa e pelos arredores, batendo as asas; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 163, data: '2026-12-11', titulo: 'Pólvora Forte: o raio da dinamite cresce a cada nível', onde: 'Na Loja, na praça — compre a Pólvora Forte (5 níveis, 150 a 4500 🪙): cada nível soma +0,5 m no raio da explosão da dinamite (4 m sem pólvora, 6,5 m no máximo); o raio de agora aparece no toast da compra, no plantio e no Quadro; a Lenda do Vale agora pede 66 missões' },
   { ciclo: 162, data: '2026-12-11', titulo: 'Combo Lendário: os marcos do combo vão até ×45 e a quebra paga até +45%', onde: 'Minerando sem parar — os marcos do combo agora anunciam ×25, ×30, ×35, ×40 e ×45 (antes paravam no ×20); sem Braseiro, o toast avisa que o bônus está no teto de +20% e que o Braseiro do Combo sobe esse teto; combo 30 desbloqueia a conquista nova e combo 45 completa a missão Combo lendário no Quadro (1000 🪙 + 150 XP); a Lenda do Vale agora pede 65 missões' },
@@ -8814,6 +8815,7 @@ function renderMenu(b){
     '<p>🪨 <b>Geodos</b>: algumas rochas escondem um geodo fechado — colete o fragmento cinza (ele não ocupa espaço na mochila) e abra na <b>Bancada de Lapidação</b> 💎 para revelar o mineral dentro: pode ser qualquer um que a sua picareta já quebra.</p>' +
     '<p>🐣 <b>Mascote de cristal</b>: o primeiro geodo que você abrir na Bancada choca um mascote com a cor e o brilho do mineral revelado — ele fica para sempre, flutuando atrás de você pelo Vale. Ele junta os fragmentos parados a até 3 m dele (a coleta continua sendo ao passar por cima) e, enquanto estiver com você, a luz do seu capacete alcança +4 m.</p>' +
     '<p>🦋 <b>Borboletas de cristal</b>: 10 borboletas com asas nas cores dos 10 minerais voam pelo Vale, batendo as asas — é só vida no mundo, pode admirar à vontade.</p>' +
+    '<p>✨ <b>Vagalumes das Regiões</b>: 24 vagalumes (6 por região) flutuam pulsando nas 4 regiões escuras, com o brilho na cor do mineral de cada lugar — é só vida no mundo, nada muda em preço, XP, dano ou HP!</p>' +
     '<p>⛑️ <b>Equipamento no boneco</b>: o seu equipamento aparece no boneco — compre Capacete, Botas e Luvas na Loja e veja mudar na hora: o capacete troca de cor e a lâmpada cresce a cada nível, as botas vão do couro ao gelo, e as luvas aparecem a partir do Nv. 2. 🔨 <b>O Ferrão observa o seu trabalho</b>: chegue na Bancada de Lapidação e ele vira para olhar, inclinado para frente.</p>' +
     '<p>🧨 <b>Dinamite</b>: compre bastões na <b>Loja</b> (200 🪙 cada, máx. 9) e plante com o botão 🧨 do HUD perto de uma rocha — o pavio queima 1,5 s e a explosão dá 250 de dano em tudo num raio de 4 m, sem crítico e sem ponto fraco; o Guardião Ancestral não sente nada e a trava da picareta continua valendo.</p>' +
     '<p>🧭 <b>Expedições com cota</b>: o Bento encomenda fragmentos no painel de venda — aceite, colete a cota dentro do tempo e volte à barraca para receber o prêmio em moedas e XP; só contam os fragmentos coletados depois de aceitar, e uma expedição por vez.</p>' +
@@ -9511,6 +9513,66 @@ function atualizarBorboletas(dt){
   }
 }
 
+/* ---------------- Vagalumes das Regiões (ciclo 165) ----------------
+   24 vagalumes (6 por região) flutuando e pulsando nas 4 regiões
+   escuras, com o brilho na cor do mineral de cada lugar (Caverna
+   Congelada, Mina Vulcânica, Abismo Cristalino e Mina Ancestral), em
+   curva suave ao redor de âncoras fixas. Só vida no mundo: sem
+   missão/conquista, sem economia, sem campo no save, sem luz nova,
+   sem colisão/interação. Geometria compartilhada e 1 material por cor
+   para não pesar no Android; o pulso é só escala, nenhuma luz nova. */
+const VAGALUMES_EM = { quantidade: 24, porRegiao: 6, raioVoo: 2.4, alturaBase: 1.3, alturaAmp: 0.5, velocidade: 0.4, pulsoHz: 0.7, tamanho: 0.09, ancoras: [[-62,-42],[-54,-41],[-58,-33],[-64,-35],[-52,-36],[-59,-44],[60,22],[68,23],[64,31],[59,28],[69,29],[63,20],[-34,58],[-26,59],[-30,67],[-35,64],[-25,65],[-31,56],[48,54],[56,55],[52,63],[47,60],[57,61],[51,52]], cores: [0x9fdcf0,0x9fdcf0,0x9fdcf0,0x9fdcf0,0x9fdcf0,0x9fdcf0,0xff5a1c,0xff5a1c,0xff5a1c,0xff5a1c,0xff5a1c,0xff5a1c,0x2fd6c8,0x2fd6c8,0x2fd6c8,0x2fd6c8,0x2fd6c8,0x2fd6c8,0xf2d06b,0xf2d06b,0xf2d06b,0xf2d06b,0xf2d06b,0xf2d06b] };
+function posicaoVagalumeEm(ancora, fase, t){
+  const ax = (ancora && typeof ancora[0] === 'number' && isFinite(ancora[0])) ? ancora[0] : 0;
+  const az = (ancora && typeof ancora[1] === 'number' && isFinite(ancora[1])) ? ancora[1] : 0;
+  const f = (typeof fase === 'number' && isFinite(fase)) ? fase : 0;
+  const tempo = (typeof t === 'number' && isFinite(t)) ? t : 0;
+  const V = (typeof VAGALUMES_EM !== 'undefined' && VAGALUMES_EM) ? VAGALUMES_EM : {};
+  const raioVoo = (typeof V.raioVoo === 'number' && isFinite(V.raioVoo)) ? V.raioVoo : 2.4;
+  const alturaBase = (typeof V.alturaBase === 'number' && isFinite(V.alturaBase)) ? V.alturaBase : 1.3;
+  const alturaAmp = (typeof V.alturaAmp === 'number' && isFinite(V.alturaAmp)) ? V.alturaAmp : 0.5;
+  const velocidade = (typeof V.velocidade === 'number' && isFinite(V.velocidade)) ? V.velocidade : 0.4;
+  return {
+    x: ax + Math.sin(tempo * velocidade + f) * raioVoo,
+    y: alturaBase + Math.sin(tempo * 1.6 + f * 2.1) * alturaAmp,
+    z: az + Math.sin(tempo * velocidade * 0.79 + f * 1.9) * raioVoo * 0.8
+  };
+}
+function brilhoVagalumeEm(t, fase){
+  const tempo = (typeof t === 'number' && isFinite(t)) ? t : 0;
+  const f = (typeof fase === 'number' && isFinite(fase)) ? fase : 0;
+  const V = (typeof VAGALUMES_EM !== 'undefined' && VAGALUMES_EM) ? VAGALUMES_EM : {};
+  const pulsoHz = (typeof V.pulsoHz === 'number' && isFinite(V.pulsoHz)) ? V.pulsoHz : 0.7;
+  return 0.15 + 0.85 * (0.5 + 0.5 * Math.sin(tempo * pulsoHz * Math.PI * 2 + f));
+}
+let vagalumesEm = [];
+function criarVagalumes(){
+  const V = VAGALUMES_EM;
+  const geo = new THREE.SphereGeometry(V.tamanho, 10, 8);
+  const materiais = {};
+  vagalumesEm = [];
+  for (let i = 0; i < V.quantidade; i++){
+    const cor = V.cores[i % V.cores.length];
+    if (!materiais[cor]) materiais[cor] = new THREE.MeshBasicMaterial({ color: cor, transparent: true, opacity: 0.9 });
+    const malha = new THREE.Mesh(geo, materiais[cor]);
+    const fase = i * 2.399963; // ângulo de ouro: nenhum pulsa em sincronia com outro
+    const ancora = V.ancoras[i % V.ancoras.length];
+    scene.add(malha);
+    vagalumesEm.push({ malha: malha, ancora: ancora, fase: fase });
+  }
+  atualizarVagalumes(0); // já nascem posicionados e no tamanho do pulso em t=0
+}
+function atualizarVagalumes(t){
+  const tempo = (typeof t === 'number' && isFinite(t)) ? t : tempoBorboletasEm; // mesmo relógio interno das borboletas: congela na pausa e no hit-stop
+  for (let i = 0; i < vagalumesEm.length; i++){
+    const v = vagalumesEm[i];
+    const p = posicaoVagalumeEm(v.ancora, v.fase, tempo);
+    v.malha.position.set(p.x, p.y, p.z);
+    const escala = 0.6 + brilhoVagalumeEm(tempo, v.fase) * 0.9; // o pulso é só escala: nenhuma luz nova
+    v.malha.scale.set(escala, escala, escala);
+  }
+}
+
 /* ---------------- Guia de volta à barraca (ciclo 54) ----------------
    Com a mochila a 90% ou mais, um farol âmbar acende sobre a barraca do
    Bento e um chip no HUD aponta o caminho com seta e distância — quem
@@ -9994,6 +10056,7 @@ function animate(t){
   atualizarEscuridao(dt); // a escuridão da zona acompanha a posição já resolvida do quadro
   atualizarPoeira(dt); // a poeira das zonas escuras brilha no feixe do capacete: lê a escuridão já fresca deste quadro
   atualizarBorboletas(dt); // as borboletas de cristal voam e batem as asas com o dt do jogo (ciclo 164)
+  atualizarVagalumes(tempoBorboletasEm); // os vagalumes flutuam e pulsam no mesmo relógio interno das borboletas (ciclo 165)
   atualizarPulsoCristais(dt); // os cristais dos depósitos respiram com o dt do jogo: congelam no hit-stop e na pausa
   atualizarCanteiroVisualEm(Date.now()); // o cristal do canteiro cresce em tempo real e pulsa quando está pronto (ciclo 114)
   atualizarCristalarioEm(dt); // a cópia do cristalário cresce em tempo real, gira devagar e pulsa quando está pronta (ciclo 124)
@@ -10341,6 +10404,7 @@ atualizarMochilaCostasEm(); // a mochila nasce com o enchimento do save (ciclo 1
 progressoAberturaEm(35, 'Construindo o Vale dos Cristais…');
 criarPoeira();
 criarBorboletas(); // as 10 borboletas de cristal nascem no boot, voando pelo Vale (ciclo 164)
+criarVagalumes(); // os 24 vagalumes das regiões nascem no boot, pulsando nas 4 regiões escuras (ciclo 165)
 camera.position.set(player.position.x, 6, player.position.z + 13);
 camera.lookAt(player.position.x, 2, player.position.z);
 spawnDeposits();
