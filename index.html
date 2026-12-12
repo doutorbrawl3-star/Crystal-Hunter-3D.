@@ -1280,6 +1280,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 192, data: '2026-12-12', titulo: 'Vida na Sombra: a vida sente a sombra da nuvem', onde: 'No Vale — quando a sombra de uma nuvem passa, as borboletas descem e batem a asa devagar e as flores fecham a cabecinha como botão até o sol voltar; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 191, data: '2026-12-12', titulo: 'Sombras das Nuvens: a sombra passeia pelo Vale', onde: 'No chão do Vale — as 8 nuvens agora projetam uma sombra macia e escura que passeia pela grama na direção contrária ao sol, sumindo aos poucos quando a nuvem sai para longe; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 190, data: '2026-12-12', titulo: 'Nuvens na Rajada: o céu inteiro corre com o vento', onde: 'No céu do Vale — as 8 nuvens agora derivam no ritmo do vento: quase paradas na calmaria, no passo de sempre com vento normal e bem mais rápidas quando a rajada passa empurrando folhas e copas; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 189, data: '2026-12-12', titulo: 'Folhas Pousando na Chuva: a folha molhada deita no chão', onde: 'No Vale, durante a Chuva de Cristais — as folhas derrubadas para perto do chão agora pousam deitadas e param de tombar e girar enquanto chove, e voltam a cair balançando quando a chuva passa; é só vida no mundo: nada muda em preço, XP, dano ou HP' },
@@ -9051,7 +9052,7 @@ function renderMenu(b){
     '<p>🐦 <b>Pássaros do Vale</b>: 6 pássaros circulam bem alto sobre o Vale, batendo as asas e planando em turnos, inclinando nas curvas — é só vida no mundo!</p>' +
     '<p>🦋 <b>Fuga com Memória</b>: borboletas, vagalumes e peixes que fugiram de você não voltam de uma vez — o susto demora alguns segundos para passar e eles retornam devagar!</p>' +
     '<p>💥 <b>Susto da Explosão</b>: a dinamite espanta a vida do Vale — borboletas, vagalumes e peixes num raio de 16 m fogem do ponto da explosão e voltam aos poucos!</p>' +
-    '<p>🐦 <b>Pássaros Espantados</b>: o estrondo também espanta o céu — os pássaros sobem, fogem da explosão batendo as asas sem planar e voltam aos poucos! 🍃 <b>Folhas ao Vento</b>: folhas verdes e douradas caem devagar pelo Vale, balançando e girando levadas pelo vento! 🌬️ <b>Rajadas de Vento</b>: o vento tem calmaria e rajada — quando a rajada passa, as folhas caem mais de lado e as borboletas são empurradas juntas! 🐦 <b>Vento nos Pássaros</b>: a rajada também chega ao céu — os pássaros são empurrados na mesma direção, sobem um pouco e planam mais, batendo menos a asa! 🌳 <b>Árvores ao Vento</b>: as copas do Vale balançam devagar e, quando a rajada passa, inclinam juntas na direção do vento! ☔ <b>Abrigo da Chuva</b>: quando chove cristais no Vale, as borboletas descem, os pássaros baixam do céu e os peixes mergulham — e todo mundo volta aos poucos quando ela passa! 🍃 <b>Folhas na Chuva</b>: quando chove cristais, as folhas são derrubadas para perto do chão e só voltam a cair quando a chuva passa! 🌬️ <b>Vento que se Ouve</b>: no Vale, o som do vento acompanha a rajada — baixinho na calmaria e mais forte quando ela passa empurrando as folhas! 🎐 <b>Vento que Assobia</b>: quando a rajada passa pelo Vale, o vento afina e assobia junto com as folhas; na calmaria, volta a soar grave e distante! 🌿 <b>Arbustos ao Vento</b>: os arbustos do Vale tremem o tempo todo e, quando a rajada passa, inclinam juntos na direção do vento! 🌾 <b>Grama Alta ao Vento</b>: tufos de grama alta ondulam pelo Vale e, quando a rajada passa, deitam juntos como uma onda verde pelo chão! 🌸 <b>Flores ao Vento</b>: flores coloridas acenam pelo Vale e, quando a rajada passa, inclinam juntas na direção do vento! 🐝 <b>Abelhas nas Flores</b>: abelhas amarelas orbitam as flores do Vale, subindo e descendo com a asinha batendo rápido! 🐝 <b>Abelhas Trocam de Flor</b>: de tempos em tempos cada abelha deixa a flor dela e voa em arco para outra, fazendo a ronda pelo Vale! 🐝 <b>Abelha Pousa na Flor</b>: depois de chegar numa flor, cada abelha pousa na cabecinha colorida e fica colhendo néctar com a asinha quase parada, antes de decolar para a próxima! 🌸 <b>Pétalas na Rajada</b>: quando a rajada de vento aperta, pétalas coloridas se soltam das flores e voam girando na direção do vento! 🎐 <b>Assobio Fino da Rajada</b>: quando a rajada aperta, o assobio do vento fica mais fino e focado, e na calmaria volta a soar largo e distante! 🐝 <b>Abelha de Frente para o Néctar</b>: ao pousar numa flor, cada abelha vira de frente para o centro da cabecinha colorida enquanto colhe o néctar! 🍃 <b>Folhas Pousando na Chuva</b>: quando chove cristais, as folhas pousam deitadas no chão e param de tombar até a chuva passar! ☁️ <b>Nuvens na Rajada</b>: as nuvens do céu derivam no ritmo do vento — quase paradas na calmaria e bem mais rápidas quando a rajada passa! 🌥️ <b>Sombras das Nuvens</b>: as nuvens projetam uma sombra macia que passeia pela grama do Vale, na direção contrária ao sol! </p>' +
+    '<p>🐦 <b>Pássaros Espantados</b>: o estrondo também espanta o céu — os pássaros sobem, fogem da explosão batendo as asas sem planar e voltam aos poucos! 🍃 <b>Folhas ao Vento</b>: folhas verdes e douradas caem devagar pelo Vale, balançando e girando levadas pelo vento! 🌬️ <b>Rajadas de Vento</b>: o vento tem calmaria e rajada — quando a rajada passa, as folhas caem mais de lado e as borboletas são empurradas juntas! 🐦 <b>Vento nos Pássaros</b>: a rajada também chega ao céu — os pássaros são empurrados na mesma direção, sobem um pouco e planam mais, batendo menos a asa! 🌳 <b>Árvores ao Vento</b>: as copas do Vale balançam devagar e, quando a rajada passa, inclinam juntas na direção do vento! ☔ <b>Abrigo da Chuva</b>: quando chove cristais no Vale, as borboletas descem, os pássaros baixam do céu e os peixes mergulham — e todo mundo volta aos poucos quando ela passa! 🍃 <b>Folhas na Chuva</b>: quando chove cristais, as folhas são derrubadas para perto do chão e só voltam a cair quando a chuva passa! 🌬️ <b>Vento que se Ouve</b>: no Vale, o som do vento acompanha a rajada — baixinho na calmaria e mais forte quando ela passa empurrando as folhas! 🎐 <b>Vento que Assobia</b>: quando a rajada passa pelo Vale, o vento afina e assobia junto com as folhas; na calmaria, volta a soar grave e distante! 🌿 <b>Arbustos ao Vento</b>: os arbustos do Vale tremem o tempo todo e, quando a rajada passa, inclinam juntos na direção do vento! 🌾 <b>Grama Alta ao Vento</b>: tufos de grama alta ondulam pelo Vale e, quando a rajada passa, deitam juntos como uma onda verde pelo chão! 🌸 <b>Flores ao Vento</b>: flores coloridas acenam pelo Vale e, quando a rajada passa, inclinam juntas na direção do vento! 🐝 <b>Abelhas nas Flores</b>: abelhas amarelas orbitam as flores do Vale, subindo e descendo com a asinha batendo rápido! 🐝 <b>Abelhas Trocam de Flor</b>: de tempos em tempos cada abelha deixa a flor dela e voa em arco para outra, fazendo a ronda pelo Vale! 🐝 <b>Abelha Pousa na Flor</b>: depois de chegar numa flor, cada abelha pousa na cabecinha colorida e fica colhendo néctar com a asinha quase parada, antes de decolar para a próxima! 🌸 <b>Pétalas na Rajada</b>: quando a rajada de vento aperta, pétalas coloridas se soltam das flores e voam girando na direção do vento! 🎐 <b>Assobio Fino da Rajada</b>: quando a rajada aperta, o assobio do vento fica mais fino e focado, e na calmaria volta a soar largo e distante! 🐝 <b>Abelha de Frente para o Néctar</b>: ao pousar numa flor, cada abelha vira de frente para o centro da cabecinha colorida enquanto colhe o néctar! 🍃 <b>Folhas Pousando na Chuva</b>: quando chove cristais, as folhas pousam deitadas no chão e param de tombar até a chuva passar! ☁️ <b>Nuvens na Rajada</b>: as nuvens do céu derivam no ritmo do vento — quase paradas na calmaria e bem mais rápidas quando a rajada passa! 🌥️ <b>Sombras das Nuvens</b>: as nuvens projetam uma sombra macia que passeia pela grama do Vale, na direção contrária ao sol! 🦋 <b>Vida na Sombra</b>: quando a sombra de uma nuvem passa, as borboletas descem e batem a asa devagar e as flores fecham a cabecinha até o sol voltar! </p>' +
     '<p>⛑️ <b>Equipamento no boneco</b>: o seu equipamento aparece no boneco — compre Capacete, Botas e Luvas na Loja e veja mudar na hora: o capacete troca de cor e a lâmpada cresce a cada nível, as botas vão do couro ao gelo, e as luvas aparecem a partir do Nv. 2. 🔨 <b>O Ferrão observa o seu trabalho</b>: chegue na Bancada de Lapidação e ele vira para olhar, inclinado para frente.</p>' +
     '<p>🧨 <b>Dinamite</b>: compre bastões na <b>Loja</b> (200 🪙 cada, máx. 9) e plante com o botão 🧨 do HUD perto de uma rocha — o pavio queima 1,5 s e a explosão dá 250 de dano em tudo num raio de 4 m, sem crítico e sem ponto fraco; o Guardião Ancestral não sente nada e a trava da picareta continua valendo.</p>' +
     '<p>🧭 <b>Expedições com cota</b>: o Bento encomenda fragmentos no painel de venda — aceite, colete a cota dentro do tempo e volte à barraca para receber o prêmio em moedas e XP; só contam os fragmentos coletados depois de aceitar, e uma expedição por vez.</p>' +
@@ -9741,6 +9742,7 @@ function atualizarBorboletas(dt){
   ultimoTempoBorboletasEm = tempoBorboletasEm;
   const jx = (typeof player !== 'undefined' && player && player.position) ? player.position.x : 1e9; // sem jogador ainda, sem fuga (ciclo 166)
   const jz = (typeof player !== 'undefined' && player && player.position) ? player.position.z : 1e9;
+  const sombras192 = sombrasAtuaisEm(); // Vida na Sombra (ciclo 192): as sombras das nuvens agora no chão
   for (let i = 0; i < borboletasEm.length; i++){
     const b = borboletasEm[i];
     const p = posicaoBorboletaEm(b.ancora, b.fase, tempoBorboletasEm);
@@ -9748,11 +9750,12 @@ function atualizarBorboletas(dt){
     b.susto = memoriaFugaEm(b.susto, alvo, dtQuadro); // o susto sobe rápido e desce devagar (ciclo 169)
     const origem = origemFugaEm(b, alvo, jx, jz); // Susto da Explosão (ciclo 170): foge do estrondo enquanto o susto dele manda, senão do jogador
     const fuga = fugaVidaEm(p.x, p.z, origem.x, origem.z, b.susto); // desvia e sobe fugindo do jogador ao chegar perto (ciclo 166); com memória, o susto demora a passar (ciclo 169)
+    const sombra192 = sombraNoPontoEm(p.x + fuga.x, p.z + fuga.z, sombras192); // Vida na Sombra (ciclo 192): quanta sombra de nuvem cai nela agora
     const pFrente = posicaoBorboletaEm(b.ancora, b.fase, tempoBorboletasEm + 0.05);
     const fugaFrente = fugaVidaEm(pFrente.x, pFrente.z, origem.x, origem.z, b.susto);
-    b.grupo.position.set(p.x + fuga.x, (p.y + fuga.y) * (1 - ABRIGO_CHUVA_EM.descidaBorboleta * abrigoChuvaEm), p.z + fuga.z); // Abrigo da Chuva (ciclo 176): na chuva, desce para perto do chão
+    b.grupo.position.set(p.x + fuga.x, (p.y + fuga.y) * (1 - ABRIGO_CHUVA_EM.descidaBorboleta * abrigoChuvaEm) * (1 - VENTO_EM.sombraVidaDescidaBorboleta * sombra192), p.z + fuga.z); // Abrigo da Chuva (ciclo 176): na chuva, desce para perto do chão; Vida na Sombra (ciclo 192): na sombra da nuvem, desce também
     b.grupo.rotation.y = Math.atan2((pFrente.x + fugaFrente.x) - (p.x + fuga.x), (pFrente.z + fugaFrente.z) - (p.z + fuga.z)); // orientada na direção do voo, já com a fuga
-    const ang = anguloAsaBorboletaEm(tempoBorboletasEm, b.fase) * (1 + VIDA_REATIVA_EM.asaExtra * fuga.intensidade) * (1 - ABRIGO_CHUVA_EM.asaBorboleta * abrigoChuvaEm); // fugindo, bate a asa mais forte; na chuva, bate devagar (ciclo 176)
+    const ang = anguloAsaBorboletaEm(tempoBorboletasEm, b.fase) * (1 + VIDA_REATIVA_EM.asaExtra * fuga.intensidade) * (1 - ABRIGO_CHUVA_EM.asaBorboleta * abrigoChuvaEm) * (1 - VENTO_EM.sombraVidaAsaBorboleta * sombra192); // fugindo, bate a asa mais forte; na chuva, bate devagar (ciclo 176); na sombra da nuvem, devagar também (ciclo 192)
     b.pivoE.rotation.z = ang;
     b.pivoD.rotation.z = -ang;
   }
@@ -10124,8 +10127,10 @@ const FOLHAS_EM = { quantidade: 18, periodo: 14, alturaTopo: 5.5, raioBalanco: 1
    Sombras das Nuvens (ciclo 191): cada nuvem projeta uma sombra macia
    no chão do Vale, deslocada na direção contrária ao sol; opacidade
    cheia perto do centro e some aos poucos até o raio de sumiço.
+   Vida na Sombra (ciclo 192): quando a sombra passa, as borboletas
+   descem e batem a asa devagar e as flores fecham a cabecinha.
    Só vida no mundo: nada muda em preço, XP, dano ou HP. */
-const VENTO_EM = { periodoRajada: 18, forcaMin: 0.4, forcaMax: 1.8, empurraoBorboleta: 0.8, empurraoPassaro: 2.4, subidaPassaro: 0.9, balancoArvoreAmp: 0.02, inclinacaoArvoreRajada: 0.04, somVentoPiso: 0.7, somVentoRajada: 0.75, filtroVentoBase: 400, filtroVentoCalmaria: 0.3, filtroVentoRajada: 0.75, qFiltroBase: 0.8, qFiltroCalmaria: 0.5, qFiltroRajada: 1, balancoArbustoAmp: 0.05, inclinacaoArbustoRajada: 0.09, achatamentoArbusto: 0.075, balancoGramaAmp: 0.08, inclinacaoGramaRajada: 0.22, achatamentoGrama: 0.05, balancoFlorAmp: 0.05, inclinacaoFlorRajada: 0.15, acenoFlor: 0.07, quantidadePetalas: 24, periodoPetala: 9, distanciaPetala: 6, subidaPetala: 1.2, limiarPetala: 1.15, derivaNuvemPiso: 0.4, derivaNuvemRajada: 0.9, sombraNuvemOpacidade: 0.22, sombraNuvemRaioCheio: 70, sombraNuvemRaioSome: 115, sombraNuvemDeslocX: 0.6, sombraNuvemDeslocZ: 0.4 };
+const VENTO_EM = { periodoRajada: 18, forcaMin: 0.4, forcaMax: 1.8, empurraoBorboleta: 0.8, empurraoPassaro: 2.4, subidaPassaro: 0.9, balancoArvoreAmp: 0.02, inclinacaoArvoreRajada: 0.04, somVentoPiso: 0.7, somVentoRajada: 0.75, filtroVentoBase: 400, filtroVentoCalmaria: 0.3, filtroVentoRajada: 0.75, qFiltroBase: 0.8, qFiltroCalmaria: 0.5, qFiltroRajada: 1, balancoArbustoAmp: 0.05, inclinacaoArbustoRajada: 0.09, achatamentoArbusto: 0.075, balancoGramaAmp: 0.08, inclinacaoGramaRajada: 0.22, achatamentoGrama: 0.05, balancoFlorAmp: 0.05, inclinacaoFlorRajada: 0.15, acenoFlor: 0.07, quantidadePetalas: 24, periodoPetala: 9, distanciaPetala: 6, subidaPetala: 1.2, limiarPetala: 1.15, derivaNuvemPiso: 0.4, derivaNuvemRajada: 0.9, sombraNuvemOpacidade: 0.22, sombraNuvemRaioCheio: 70, sombraNuvemRaioSome: 115, sombraNuvemDeslocX: 0.6, sombraNuvemDeslocZ: 0.4, sombraVidaRaio: 8, sombraVidaDescidaBorboleta: 0.35, sombraVidaAsaBorboleta: 0.4, sombraVidaFechaFlor: 0.45 };
 /* Abelhas nas Flores (ciclo 183): 8 abelhas amarelas com listras orbitam
    as flores coloridas do Vale, subindo e descendo com a asinha batendo
    rápido. Só vida no mundo: nada muda em preço, XP, dano ou HP. */
@@ -10205,6 +10210,47 @@ function sombraNuvemEm(x, y, z){
   }
   const arredondar = v => Math.round(v * 1e6) / 1e6;
   return { x: arredondar(sx), z: arredondar(sz), opacidade: arredondar(opacidadeCheia * forca), escala: arredondar(0.8 + 0.01 * altura) };
+}
+/* Vida na Sombra (ciclo 192, item 44, fatia 44av): quanta sombra de
+   nuvem cai num ponto do chão — 1 no centro da sombra cheia, caindo
+   com o quadrado da distância normalizada pela elipse da sombra
+   (raio 8 vezes a escala, achatada em 0,72 no z) e pesando pela
+   opacidade da sombra. Vale a maior força entre as sombras, nunca a
+   soma. Função pura: só lê VENTO_EM. */
+function sombraNoPontoEm(x, z, sombras){
+  if (typeof x !== 'number' || !isFinite(x) || typeof z !== 'number' || !isFinite(z)) return 0;
+  if (!sombras || typeof sombras.length !== 'number') return 0;
+  const raio = (typeof VENTO_EM !== 'undefined' && VENTO_EM && typeof VENTO_EM.sombraVidaRaio === 'number' && isFinite(VENTO_EM.sombraVidaRaio) && VENTO_EM.sombraVidaRaio > 0) ? VENTO_EM.sombraVidaRaio : 8;
+  const opacidadeCheia = (typeof VENTO_EM !== 'undefined' && VENTO_EM && typeof VENTO_EM.sombraNuvemOpacidade === 'number' && isFinite(VENTO_EM.sombraNuvemOpacidade) && VENTO_EM.sombraNuvemOpacidade > 0) ? VENTO_EM.sombraNuvemOpacidade : 0.22;
+  let maior = 0;
+  for (let i = 0; i < sombras.length; i++){
+    const s = sombras[i];
+    if (!s || typeof s.x !== 'number' || !isFinite(s.x) || typeof s.z !== 'number' || !isFinite(s.z)) continue;
+    if (typeof s.escala !== 'number' || !isFinite(s.escala) || s.escala <= 0) continue;
+    if (typeof s.opacidade !== 'number' || !isFinite(s.opacidade) || s.opacidade <= 0) continue;
+    const rx = raio * s.escala;
+    const dx = (x - s.x) / rx;
+    const dz = (z - s.z) / (rx * 0.72);
+    const d2 = dx * dx + dz * dz;
+    if (d2 >= 1) continue;
+    const u = 1 - d2;
+    const peso = Math.min(1, s.opacidade / opacidadeCheia);
+    const forca = u * u * peso;
+    if (forca > maior) maior = forca;
+  }
+  return Math.min(1, maior);
+}
+/* Vida na Sombra (ciclo 192): as sombras das nuvens como estão agora
+   no chão, no formato que sombraNoPontoEm entende. */
+function sombrasAtuaisEm(){
+  const lista = [];
+  if (typeof nuvens === 'undefined' || !nuvens || typeof nuvens.length !== 'number') return lista;
+  for (let i = 0; i < nuvens.length; i++){
+    const n = nuvens[i];
+    if (!n || !n.sombra || !n.sombra.position || !n.sombra.scale || !n.sombra.material) continue;
+    lista.push({ x: n.sombra.position.x, z: n.sombra.position.z, escala: n.sombra.scale.x, opacidade: n.sombra.material.opacity });
+  }
+  return lista;
 }
 /* Abrigo da Chuva (ciclo 176): durante a Chuva de Cristais, a vida do
    Vale se esconde — as borboletas descem e batem a asa devagar, os
@@ -10544,6 +10590,7 @@ function atualizarFloresEm(t){
   if (!floresHastesMeshEm) return;
   if (!florDummyEm) florDummyEm = new THREE.Object3D();
   const dummy = florDummyEm;
+  const sombras192 = sombrasAtuaisEm(); // Vida na Sombra (ciclo 192): as sombras das nuvens agora no chão
   for (let i = 0; i < floresEm.length; i++){
     const flor = floresEm[i];
     const inc = balancoFlorEm(flor.fase, tempo);
@@ -10557,7 +10604,8 @@ function atualizarFloresEm(t){
     const topoZ = flor.z + Math.sin(inc.x) * flor.altura;
     dummy.position.set(topoX, topoY, topoZ);
     dummy.rotation.set(inc.x + inc.aceno, 0, inc.z + inc.aceno);
-    dummy.scale.set(flor.escala, flor.escala * 0.55, flor.escala);
+    const fecha192 = 1 - VENTO_EM.sombraVidaFechaFlor * sombraNoPontoEm(flor.x, flor.z, sombras192); // Vida na Sombra (ciclo 192): na sombra, a cabecinha fecha como botão e cresce para cima
+    dummy.scale.set(flor.escala * fecha192, flor.escala * 0.55 * (2 - fecha192), flor.escala * fecha192);
     dummy.updateMatrix();
     floresCabecasMeshEm[flor.cor].setMatrixAt(flor.indiceCor, dummy.matrix);
   }
