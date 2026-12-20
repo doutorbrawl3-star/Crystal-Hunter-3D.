@@ -549,7 +549,7 @@
       <div id="startcard">
         <div class="gemcluster" aria-hidden="true"><i class="gc-b"></i><i class="gc-c"></i><i class="gc-v"></i></div>
         <h1>CRYSTAL <span>HUNTER</span> 3D</h1>
-        <p class="sub">Explore o <b>Vale dos Cristais</b>, quebre rochas com sua picareta, recolha minerais raros, venda tudo na barraca e compre equipamentos para descer cada vez mais fundo na mina.</p>
+        <p class="sub">Explore o <b>Vale dos Cristais</b>, quebre rochas com sua picareta, recolha minerais raros, venda tudo na barraca e compre equipamentos para descer cada vez mais fundo na mina. A sudoeste, o Jardim Aurora guarda o Cristal Aurora, o mineral mais valioso do Vale — o portão abre no Nv. 12 com a Broca Nv. 3.</p>
         <div class="howto">
           🕹️ <b>Joystick</b> (canto esquerdo) para andar — empurre até o fim para correr<br/>
           👆 <b>Arraste a tela</b> para girar a câmera<br/>
@@ -583,7 +583,8 @@
 /* Escada de picareta (campo picaretaMin, índice 0..5 — igual a S.up.picareta):
    quartzo 0, ametista 0 — quebram com qualquer picareta (o novato começa minerando);
    safira 1, gelo 1 — pedem a Picareta de Quartzo; rubi 2, magma 2 — pedem a de Ametista;
-   solar 3, abismo 3 — pedem a de Safira; vazio 4, ancestral 4 — pedem a de Rubi.
+   solar 3, abismo 3 — pedem a de Safira; vazio 4, ancestral 4 — pedem a de Rubi;
+   aurora 9 — pede a Picareta Ancestral (a picareta da própria Aurora vem depois).
    A picareta é a segunda trava: os minerais de região já têm trava de nível/Broca.
    O núcleo escondido NÃO é travado (o fragmento é bônus de uma rocha já quebrável). */
 const MINERALS = {
@@ -596,7 +597,8 @@ const MINERALS = {
   abismo:   { nome:'Cristal do Abismo', raridade:'Abissal', cor:0x2fd6c8, css:'#2ee6d6', valor:230, hp:1284, xp:130, picaretaMin:3, fragmentos:4, brilho:0x0fa8a0, regiao:'Abismo Cristalino — abre no Nv. 8', desc:'Verde-água e misterioso, cresce nas profundezas ao sul, onde a luz quase não chega.' },
   solar:    { nome:'Cristal Solar',  raridade:'Lendário', cor:0xf5b921, css:'#f5b921', valor:250, hp:450, xp:80, picaretaMin:3, brilho:0xff7b00, regiao:'Fundo da mina (raro)', desc:'Raro como um dia sem nuvens: aparece no fundo da mina, dourado e quente como o sol do meio-dia.' },
   ancestral:{ nome:'Cristal Ancestral', raridade:'Ancestral', cor:0xf2d06b, css:'#f0d060', valor:300, hp:1698, xp:150, picaretaMin:4, fragmentos:5, brilho:0xd9a520, probabilidade:0, regiao:'Mina Ancestral — abre no Nv. 10 com a Broca Nv. 2', desc:'Dourado antigo, guardado na Mina Ancestral. Dizem que os primeiros mineradores do Vale o deixaram lá.' },
-  vazio:    { nome:'Cristal do Vazio', raridade:'Secreto', cor:0x6a35a8, css:'#8b52d6', valor:600, hp:2154, xp:160, picaretaMin:4, brilho:0x8b52d6, regiao:'Câmara secreta da mina — precisa da Broca', desc:'Roxo escuro, quase preto, com um brilho que parece engolir a luz. O mineral mais raro — e o mais valioso do Vale.' }
+  vazio:    { nome:'Cristal do Vazio', raridade:'Secreto', cor:0x6a35a8, css:'#8b52d6', valor:600, hp:2154, xp:160, picaretaMin:4, brilho:0x8b52d6, regiao:'Câmara secreta da mina — precisa da Broca', desc:'Roxo escuro, quase preto, com um brilho que parece engolir a luz. O mineral mais raro — e o mais valioso do Vale.' },
+  aurora:   { nome:'Cristal Aurora', raridade:'Aurora', cor:0xff8fd0, css:'#ff8fd0', valor:800, hp:2400, xp:190, picaretaMin:9, fragmentos:5, brilho:0xff4fa3, probabilidade:0, regiao:'Jardim Aurora — abre no Nv. 12 com a Broca Nv. 3', desc:'Rosa como o céu do amanhecer, só nasce no Jardim Aurora, a sudoeste. É o mineral mais valioso do Vale — acima até do Cristal do Vazio.' }
 };
 /* Timbre do golpe da picareta por mineral: freq = tom base, tipo = onda,
    corte = passa-baixa do ruído de impacto. Cada material "soa" diferente. */
@@ -610,7 +612,8 @@ const SOM_GOLPE = {
   abismo:   { freq:300,  tipo:'sine',     corte:700 },
   solar:    { freq:980,  tipo:'sine',     corte:1600 },
   ancestral:{ freq:740,  tipo:'triangle', corte:1200 },
-  vazio:    { freq:160,  tipo:'square',   corte:400 }
+  vazio:    { freq:160,  tipo:'square',   corte:400 },
+  aurora:   { freq:1320, tipo:'sine',     corte:2200 }
 };
 /* Ambiente sonoro vivo por zona: cada zona tem o seu "ar" — duas camas
    contínuas de ruído filtrado (vento = passa-banda, fundo = grave
@@ -623,7 +626,8 @@ const AMBIENTE = {
   congelada: { vento: .08, fundo: .08, eventos: [{ tipo:'gotejo', base:9 }, { tipo:'rajada', base:18 }] },
   vulcanica: { vento: .02, fundo: .14, eventos: [{ tipo:'borbulho', base:6 }, { tipo:'pedra', base:40 }] },
   abismo:    { vento: .06, fundo: .12, eventos: [{ tipo:'sussurro', base:11 }, { tipo:'gotejo', base:16 }] },
-  ancestral: { vento: .03, fundo: .13, eventos: [{ tipo:'sussurro', base:9 }, { tipo:'gotejo', base:12 }] }
+  ancestral: { vento: .03, fundo: .13, eventos: [{ tipo:'sussurro', base:9 }, { tipo:'gotejo', base:12 }] },
+  aurora:    { vento: .07, fundo: .06, eventos: [{ tipo:'passaro', base:16 }, { tipo:'sussurro', base:13 }] }
 };
 const AMBIENTE_CONFIG = { crossfade: 1.5, aleatoriedade: .7, volumeMaxEvento: .25 };
 const MIN_KEYS = Object.keys(MINERALS);
@@ -751,7 +755,7 @@ const MOCH_CAP   = [10,16,24,36,50,70,95,120,150,180,210,240,270,300,330,360];
 const DET_ALCANCE= [18,28,42,60,85,115,150,180,210,240,270,300,330,360,390];
 /* Cor de cada raridade no painel do detector (Nv. 2+): a palavra da raridade
    aparece pintada com a cor dela. */
-const COR_RARIDADE = { Comum:'#cfd8dc', Incomum:'#69d67a', Raro:'#4fa8ff', 'Épico':'#c86bff', 'Lendário':'#ffc21c', 'Gélido':'#7fe3ff', 'Ígneo':'#ff8c42', Abissal:'#2ee6d6', Ancestral:'#f0d060', Secreto:'#ff5fa2' };
+const COR_RARIDADE = { Comum:'#cfd8dc', Incomum:'#69d67a', Raro:'#4fa8ff', 'Épico':'#c86bff', 'Lendário':'#ffc21c', 'Gélido':'#7fe3ff', 'Ígneo':'#ff8c42', Abissal:'#2ee6d6', Ancestral:'#f0d060', Secreto:'#ff5fa2', Aurora:'#ff8fd0' };
 const BOTAS_MULT = [1,1.12,1.25,1.40,1.55,1.70,1.90,2.10,2.30,2.50,2.70,2.90,3.1,3.3,3.5];
 const LANTERNA   = [0,14,26,42,56,70,84,98,112,126,140,154,168,182]; // intensidade do spotlight
 /* Feixe visível do capacete: o comprimento por nível acompanha o alcance
@@ -909,6 +913,7 @@ function podeMinerarEm(S, dep){
   if (dep.mineral === 'magma' && (nivel < 6 || broca < 1)) return false;
   if (dep.mineral === 'abismo' && nivel < 8) return false;
   if (dep.mineral === 'ancestral' && (nivel < 10 || broca < 2)) return false;
+  if (dep.mineral === 'aurora' && (nivel < 12 || broca < 3)) return false;
   if (dep.veio){
     const v = VEIOS.find(x => x.id === dep.veio);
     if (v && picareta + 1 < v.picaretaMin) return false;
@@ -1280,6 +1285,7 @@ const ACHIEVEMENTS = [
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 262, data: '2026-12-20', titulo: 'Região nova: o Jardim Aurora abriu a sudoeste', onde: 'A sudoeste do Vale, além do portão novo — o Jardim Aurora é a 5ª região: chão roxo de amanhecer, cristais rosas e o Cristal Aurora, o mineral mais valioso do jogo (800 🪙, acima do Cristal do Vazio). Abre no Nível 12 com a Broca Nv. 3 e quebra com a Picareta Ancestral; a picareta da própria Aurora vem na próxima fatia' },
   { ciclo: 259, data: '2026-12-12', titulo: 'Sorriso do jogador: a boca comemora junto', onde: 'No rosto do minerador — a boca dele agora sorri: um sorrisinho a cada fragmento coletado e um sorrisão aberto na comemoração, junto dos braços no alto. É só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 258, data: '2026-12-12', titulo: 'Bochechas do morador: a cor da alegria', onde: 'Perto de qualquer morador do Vale — cada um ganhou duas bochechinhas rosadas ao lado da boca: quase invisíveis de longe, corando um pouquinho quando você chega perto e corando forte no cumprimento, junto do sorrisão e do aceno. É só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 257, data: '2026-12-12', titulo: 'Sobrancelhas do morador: a expressão completa', onde: 'Perto de qualquer morador do Vale — cada um ganhou duas sobrancelhinhas acima dos olhinhos: retas de longe, subindo um pouquinho quando você chega perto e subindo inclinadas no cumprimento, junto do sorrisão e do aceno. É só vida no mundo: nada muda em preço, XP, dano ou HP' },
@@ -1548,7 +1554,7 @@ const capacidade = () => MOCH_CAP[S.up.mochila];
    de dano (aplicado depois do bônus de nível e da dobra da broca). Os
    índices 4 e 5 dividem os nativos do topo (Ancestral e Vazio) — a
    Picareta Solar no topo repete a afinidade do degrau anterior. */
-const AFINIDADE = {0:['quartzo','ametista'], 1:['safira','gelo'], 2:['rubi','magma'], 3:['abismo','solar'], 4:['ancestral','vazio'], 5:['ancestral','vazio'], 6:['ancestral','vazio'], 7:['ancestral','vazio'], 8:['ancestral','vazio'], 9:['ancestral','vazio'], 10:['ancestral','vazio']};
+const AFINIDADE = {0:['quartzo','ametista'], 1:['safira','gelo'], 2:['rubi','magma'], 3:['abismo','solar'], 4:['ancestral','vazio'], 5:['ancestral','vazio'], 6:['ancestral','vazio'], 7:['ancestral','vazio'], 8:['ancestral','vazio'], 9:['ancestral','vazio','aurora'], 10:['ancestral','vazio','aurora']};
 const AFINIDADE_MULT = 1.25;
 function temAfinidade(idx, mineral){
   const lista = AFINIDADE[idx];
@@ -1831,7 +1837,8 @@ const MUSICA = {
   congelada: { raiz: 293.66, escala: [0,3,5,7,10], tipo: 'sine', intervalo: 9, volume: 0.08, frase: 4, pausa: 16 },
   vulcanica: { raiz: 164.81, escala: [0,3,5,7,10], tipo: 'triangle', intervalo: 7, volume: 0.09, frase: 4, pausa: 14 },
   abismo: { raiz: 196.00, escala: [0,3,5,7,10], tipo: 'sine', intervalo: 10, volume: 0.08, frase: 3, pausa: 18 },
-  ancestral: { raiz: 329.63, escala: [0,2,4,7,9], tipo: 'triangle', intervalo: 5, volume: 0.10, frase: 5, pausa: 12 }
+  ancestral: { raiz: 329.63, escala: [0,2,4,7,9], tipo: 'triangle', intervalo: 5, volume: 0.10, frase: 5, pausa: 12 },
+  aurora: { raiz: 392.00, escala: [0,2,4,7,9], tipo: 'sine', intervalo: 6, volume: 0.10, frase: 5, pausa: 11 }
 };
 const MUSICA_CONFIG = { crossfade: 1.5, aleatoriedade: 0.3, duracaoNota: 2.5, volumeMax: 0.12, oitavaAlta: 0.3 };
 /* A frequência da nota: raiz × 2^(semitons/12), com o grau na escala
@@ -2046,6 +2053,7 @@ function gainXP(n){
     if (S.nivel >= 6 && S.up.broca >= 1) openVolcanicGate(true); // a Mina Vulcânica se abre no Nv. 6 com a Broca
     if (S.nivel === 8) openAbyssGate(true); // o Abismo Cristalino se abre no Nv. 8
     if (S.nivel >= 10 && S.up.broca >= 2) openAncestralGate(true); // a Mina Ancestral se abre no Nv. 10 com a Broca Nv. 2
+    if (S.nivel >= 12 && S.up.broca >= 3) openAuroraGate(true); // o Jardim Aurora se abre no Nv. 12 com a Broca Nv. 3
     if (S.nivel >= 5) unlockAch('a5');
     saveAuto();
   }
@@ -2359,7 +2367,8 @@ const ZONAS_ESCURAS = [
   { nome:'Caverna Congelada', x:-70, z:-46, r:12, escuro:.35 },
   { nome:'Mina Vulcânica',    x:74,  z:30,  r:10, escuro:.45 },
   { nome:'Abismo Cristalino', x:-30, z:66,  r:6,  escuro:.55 },
-  { nome:'Mina Ancestral',    x:57,  z:62,  r:6,  escuro:.65 }
+  { nome:'Mina Ancestral',    x:57,  z:62,  r:6,  escuro:.65 },
+  { nome:'Jardim Aurora',     x:-56, z:50,  r:6,  escuro:.45 }
 ];
 const FOG_CLARA = new THREE.Color(0xe3d2ab);  // névoa do vale claro
 const FOG_ESCURA = new THREE.Color(0x232c3d); // índigo profundo das regiões escuras
@@ -2565,7 +2574,7 @@ const CRISTALARIO_EM = {
   raio: 3.2,           // proximidade do botão de contexto, como o canteiro
   colisor: 1.2,        // colisor circular na lista de obstáculos da praça
   excluir: 4,          // nada nasce a menos de 4u (rochas aleatórias e eventos), como o canteiro
-  tempoMin: { quartzo: 10, ametista: 15, safira: 20, rubi: 30, gelo: 30, magma: 40, abismo: 50, ancestral: 60, solar: 60, vazio: 90 }, // minutos reais por cópia, por mineral
+  tempoMin: { quartzo: 10, ametista: 15, safira: 20, rubi: 30, gelo: 30, magma: 40, abismo: 50, ancestral: 60, solar: 60, vazio: 90, aurora: 100 }, // minutos reais por cópia, por mineral
   escalaMin: 0.25, escalaMax: 1.15
 };
 function cristalarioValidoEm(c){
@@ -3176,6 +3185,7 @@ function renderGaleria(b){
     }
   }
   for (const k of ORDEM_MIN){
+    if (k === 'aurora') continue; // a Galeria tem 10 vitrines: a do Cristal Aurora vem numa fatia futura
     const M = MINERALS[k], doado = !!S.galeria[k], qtd = S.inv[k]||0;
     h += '<div class="invrow"><span class="dot" style="background:' + (doado ? M.css : '#5a5f66') + ';color:' + (doado ? M.css : '#5a5f66') + '"></span>' +
          '<span class="nm">' + M.nome + '<small>' + (doado ? 'Vitrine acesa 🏛️' : 'Você tem ' + qtd + ' fragmento' + (qtd === 1 ? '' : 's')) + '</small></span>';
@@ -3195,6 +3205,8 @@ function textSign(texto, corFundo, corTexto, w){
   g.fillStyle = corFundo; g.fillRect(0,0,512,128);
   g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 8; g.strokeRect(6,6,500,116);
   g.fillStyle = corTexto; g.font = '700 56px Rubik, sans-serif';
+  const larguraTexto = g.measureText(texto).width;
+  if (larguraTexto > 480) g.font = '700 ' + Math.max(20, Math.floor(56 * 480 / larguraTexto)) + 'px Rubik, sans-serif'; // placa longa (Jardim Aurora) encolhe para caber
   g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillText(texto, 256, 68);
   const tex = new THREE.CanvasTexture(c);
@@ -3447,6 +3459,14 @@ const CHAO_EM = {
       acento: { qtd: 24, raioMin: 0.08, raioMax: 0.25, alfa: 0.5, cor: '#f2d06b' },
       clareiraCentro: { raio: 2.5, alfa: 0.14 },
       anelBorda: { de: 0.85, cor: '#000000', alfa: 0.25 }
+    },
+    aurora: {
+      tamanho: 256, base: '#3a2a44',
+      manchas: { qtd: 12, raioMin: 0.8, raioMax: 2, alfaMin: 0.12, alfaMax: 0.25, tons: ['#2e2138', '#463356'] },
+      pontos: { qtd: 150, raioMin: 0.1, raioMax: 0.35, alfaMin: 0.08, alfaMax: 0.16, tons: ['#2e2138', '#463356'] },
+      acento: { qtd: 24, raioMin: 0.08, raioMax: 0.25, alfa: 0.5, cor: '#ff8fd0' },
+      clareiraCentro: { raio: 2.5, alfa: 0.14 },
+      anelBorda: { de: 0.85, cor: '#000000', alfa: 0.25 }
     }
   }
 };
@@ -3527,6 +3547,7 @@ function zonasEvitarValeEm(){
     { x: 74, z: 30, raio: 10 + 2 },
     { x: -30, z: 66, raio: 6 + 2 },
     { x: 57, z: 62, raio: 6 + 2 },
+    { x: -56, z: 50, raio: 6 + 2 },
     { x: 38, z: -44, raio: 12 },
     { x: 38, z: -56, raio: 12 },
     { x: 38, z: -66, raio: 10 }
@@ -3596,7 +3617,8 @@ function trilhasValeEm(){
     { id: 'congelada', destino: { x: -70, z: -46 }, raioRegiao: 12 },
     { id: 'vulcanica', destino: { x: 74, z: 30 }, raioRegiao: 10 },
     { id: 'abismo', destino: { x: -30, z: 66 }, raioRegiao: 6 },
-    { id: 'ancestral', destino: { x: 57, z: 62 }, raioRegiao: 6 }
+    { id: 'ancestral', destino: { x: 57, z: 62 }, raioRegiao: 6 },
+    { id: 'aurora', destino: { x: -56, z: 50 }, raioRegiao: 6 }
   ];
   var lista = [];
   simples.forEach(function(d){
@@ -4107,6 +4129,44 @@ function buildWorld(){
     coroaRegiao(CX, CZ, 6, anMat, mat(0x6b5a33, { roughness:.9 }), 'ancestral');
   })();
 
+  /* ----- Jardim Aurora: jardim roxo de amanhecer a sudoeste, além do portão (centro em (-56,50)) ----- */
+  (function auroraHollow(){
+    const CX = -56, CZ = 50;
+    // disco roxo-amanhecer no chão
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(6, 36), materialDiscoRegiaoEm('aurora', 4, CX, CZ, 6, mat(0x3a2a44, { roughness:1 })));
+    disc.rotation.x = -Math.PI/2; disc.position.set(CX, .04, CZ); disc.receiveShadow = true; scene.add(disc);
+    // brilho rosa do jardim — a única PointLight nova desta região
+    const glow = new THREE.PointLight(0xff8fd0, .7, 18);
+    glow.position.set(CX, 3, CZ); scene.add(glow);
+    // seis cristais rosas decorativos na borda do disco
+    const auMat = new THREE.MeshStandardMaterial({ color:0xff8fd0, roughness:.2, metalness:.1, emissive:0xff4fa3, emissiveIntensity:.6 });
+    for (let i = 0; i < 6; i++){
+      const a = i/6 * Math.PI*2 + .5;
+      const raioBorda = rand(.4,.62);
+      const c = new THREE.Mesh(new THREE.OctahedronGeometry(raioBorda), auMat);
+      c.scale.y = rand(1.7, 2.4);
+      c.position.set(CX + Math.cos(a)*5.2, .45, CZ + Math.sin(a)*5.2);
+      c.rotation.y = rand(0, 3); scene.add(c);
+      criarCristalVivoDecorativoEm(c, raioBorda, 'aurora', 'borda', c.position.x, c.position.z);
+      adicionarSombraBordaEm('cristal', c.position.x, c.position.z); // Sombra da Borda (ciclo 252)
+    }
+    // pedras roxas marcando a borda do jardim
+    for (let i = 0; i < 5; i++){
+      const a = i/5 * Math.PI*2 + .15;
+      const r = new THREE.Mesh(new THREE.DodecahedronGeometry(rand(.65,1.15), 0), mat(0x4a2e44, { roughness:.9 }));
+      r.position.set(CX + Math.cos(a)*6.6, .32, CZ + Math.sin(a)*6.6);
+      r.rotation.set(rand(0,3), rand(0,3), 0); r.castShadow = true; scene.add(r);
+      adicionarSombraBordaEm('pedra', r.position.x, r.position.z); // Sombra da Borda (ciclo 252)
+    }
+    // poças de luz rosa no chão do jardim (só visual: sem luz e sem colisor)
+    [[CX-2.5, CZ+1.5],[CX+3, CZ-2]].forEach(p=>{
+      const pool = new THREE.Mesh(new THREE.CircleGeometry(rand(1,1.4), 20),
+        new THREE.MeshBasicMaterial({ color:0xff8fd0 }));
+      pool.rotation.x = -Math.PI/2; pool.position.set(p[0], .06, p[1]); scene.add(pool);
+    });
+    coroaRegiao(CX, CZ, 6, auMat, mat(0x4a2e44, { roughness:.9 }), 'aurora');
+  })();
+
   construirArvoresRegiaoEm(); // árvores das regiões, cada uma com a silhueta da sua zona (ciclo 72)
 
   /* ----- Sombra da Praça (ciclo 247): elipse macia no chão das
@@ -4382,7 +4442,8 @@ function buildWorld(){
     { nome:'Caverna Congelada', x:-58, z:-38, req:'Nível 4' },
     { nome:'Mina Vulcânica', x:64, z:26, req:'Nível 6 + Broca' },
     { nome:'Abismo Cristalino', x:-30, z:62, req:'Nível 8' },
-    { nome:'Mina Ancestral', x:52, z:58, req:'Nível 10 + Broca Nv. 2' }
+    { nome:'Mina Ancestral', x:52, z:58, req:'Nível 10 + Broca Nv. 2' },
+    { nome:'Jardim Aurora', x:-50, z:44, req:'Nível 12 + Broca Nv. 3', placa:'🔒 JARDIM AURORA — NÍVEL 12 + BROCA Nv. 3' }
   ];
   gates.forEach(gt=>{
     const g = new THREE.Group();
@@ -4397,7 +4458,7 @@ function buildWorld(){
       bar.position.set(0, 1.1+i*1.5, 0); g.add(bar);
       gt.bars.push(bar);
     }
-    const sign = textSign('🔒 '+gt.nome.toUpperCase(), '#26313a', '#ffd98a', 7.4);
+    const sign = textSign(gt.placa || ('🔒 '+gt.nome.toUpperCase()), '#26313a', '#ffd98a', 7.4);
     sign.position.set(0, 5.6, 0); g.add(sign);
     gt.signMesh = sign; gt.grupo = g; gt.open = false;
     g.position.set(gt.x, 0, gt.z);
@@ -4409,6 +4470,7 @@ function buildWorld(){
     if (gt.nome === 'Mina Vulcânica') volcanicGate = gt;
     if (gt.nome === 'Abismo Cristalino') abyssGate = gt;
     if (gt.nome === 'Mina Ancestral') ancestralGate = gt;
+    if (gt.nome === 'Jardim Aurora') auroraGate = gt;
     lockedGates.push(gt);
   });
   construirPlacaCaverna(); // placa da boca da caverna (ciclo 55): a única zona sem portão ganha a sua placa
@@ -4422,6 +4484,7 @@ function buildWorld(){
     if (Math.hypot(x-74, z-30) < 14) continue; // nada nasce dentro do oco vulcânico
     if (Math.hypot(x+30, z-66) < 9) continue; // nada nasce dentro do oco do abismo
     if (Math.hypot(x-57, z-62) < 9) continue; // nada nasce dentro do oco ancestral
+    if (Math.hypot(x+56, z-50) < 11) continue; // nada nasce dentro do Jardim Aurora
     if (Math.hypot(x, z-4) < 10) continue;
     if (Math.hypot(x - PLACA_CAVERNA.x, z - PLACA_CAVERNA.z) < 3) continue; // nem em cima da placa da caverna
     if (NPCS.some(n => Math.hypot(x-n.x, z-n.z) < 4)) continue; // nem a menos de 4u de um morador
@@ -4436,6 +4499,7 @@ function buildWorld(){
     if (Math.hypot(x-74, z-30) < 13.5) continue; // nem dentro do oco vulcânico
     if (Math.hypot(x+30, z-66) < 8.5) continue; // nem dentro do oco do abismo
     if (Math.hypot(x-57, z-62) < 8.5) continue; // nem dentro do oco ancestral
+    if (Math.hypot(x+56, z-50) < 10) continue; // nem dentro do Jardim Aurora
     if (Math.hypot(x - PLACA_CAVERNA.x, z - PLACA_CAVERNA.z) < 3) continue; // nem em cima da placa da caverna
     if (NPCS.some(n => Math.hypot(x-n.x, z-n.z) < 4)) continue; // nem a menos de 4u de um morador
     if (CANTEIRO_EM.vagas.some(v => Math.hypot(x-v[0], z-v[1]) < CANTEIRO_EM.excluir)) continue; // nem em cima do canteiro (ciclo 114)
@@ -4451,6 +4515,7 @@ function buildWorld(){
     if (Math.hypot(x-74, z-30) < 13.5) continue; // nem dentro do oco vulcânico
     if (Math.hypot(x+30, z-66) < 8.5) continue; // nem dentro do oco do abismo
     if (Math.hypot(x-57, z-62) < 8.5) continue; // nem dentro do oco ancestral
+    if (Math.hypot(x+56, z-50) < 10) continue; // nem dentro do Jardim Aurora
     if (Math.hypot(x - PLACA_CAVERNA.x, z - PLACA_CAVERNA.z) < 3) continue; // nem em cima da placa da caverna
     if (NPCS.some(n => Math.hypot(x-n.x, z-n.z) < 4)) continue; // nem a menos de 4u de um morador
     if (CANTEIRO_EM.vagas.some(v => Math.hypot(x-v[0], z-v[1]) < CANTEIRO_EM.excluir)) continue; // nem em cima do canteiro (ciclo 114)
@@ -4483,6 +4548,7 @@ function buildWorld(){
       if (Math.hypot(x-74, z-30) < 13.5) continue; // nem dentro do oco vulcânico
       if (Math.hypot(x+30, z-66) < 8.5) continue; // nem dentro do oco do abismo
       if (Math.hypot(x-57, z-62) < 8.5) continue; // nem dentro do oco ancestral
+    if (Math.hypot(x+56, z-50) < 10) continue; // nem dentro do Jardim Aurora
       if (VEIOS.some(v => Math.hypot(x-v.centro[0], z-v.centro[1]) < v.raioAnel + 1.5)) continue; // nem dentro do anel de um veio
       if (BAUS.some(b => Math.hypot(x-b.x, z-b.z) < 3)) continue; // nem em cima de um baú escondido
       if (Math.hypot(x - PLACA_CAVERNA.x, z - PLACA_CAVERNA.z) < 3) continue; // nem em cima da placa da caverna
@@ -4538,6 +4604,7 @@ function buildWorld(){
       if (Math.hypot(x-74, z-30) < 13.5) continue; // nem dentro do oco vulcânico
       if (Math.hypot(x+30, z-66) < 8.5) continue; // nem dentro do oco do abismo
       if (Math.hypot(x-57, z-62) < 8.5) continue; // nem dentro do oco ancestral
+    if (Math.hypot(x+56, z-50) < 10) continue; // nem dentro do Jardim Aurora
       if (VEIOS.some(v => Math.hypot(x-v.centro[0], z-v.centro[1]) < v.raioAnel + 1.5)) continue; // nem dentro do anel de um veio
       if (BAUS.some(b => Math.hypot(x-b.x, z-b.z) < 3)) continue; // nem em cima de um baú escondido
       if (Math.hypot(x - PLACA_CAVERNA.x, z - PLACA_CAVERNA.z) < 3) continue; // nem em cima da placa da caverna
@@ -4786,6 +4853,7 @@ let frozenGate = null;
 let volcanicGate = null;
 let abyssGate = null;
 let ancestralGate = null;
+let auroraGate = null;
 /* Abre o portão da Caverna Congelada (Nv. 4): as barras somem, a placa troca
    para a versão aberta e o obstáculo sai da lista — o jogador passa pelo
    portão. announce=true mostra o toast de abertura (o som de nível já toca
@@ -4852,6 +4920,24 @@ function openAncestralGate(announce){
   const oi = obstacles.indexOf(gt.obs);
   if (oi >= 0) obstacles.splice(oi, 1);
   if (announce) toast('🏺 A Mina Ancestral se abriu! O Cristal Ancestral espera a sudeste.', true);
+}
+/* Abre o portão do Jardim Aurora (Nv. 12 + Broca Nv. 3): mesmo padrão dos
+   outros portões — as barras somem, a placa troca para a versão aberta
+   (rosa de amanhecer) e o obstáculo sai da lista. A condição é DUPLA, por
+   isso a abertura é checada em gainXP (subida de nível), em buyUpgrade
+   (compra da Broca Nv. 3) e no carregamento de save; com announce=false
+   abre em silêncio. */
+function openAuroraGate(announce){
+  const gt = auroraGate;
+  if (!gt || gt.open) return;
+  gt.open = true;
+  gt.bars.forEach(b => { b.visible = false; });
+  const ns = textSign('🌸 JARDIM AURORA', '#33182a', '#ffb3dd', 7.4);
+  ns.position.copy(gt.signMesh.position);
+  gt.grupo.remove(gt.signMesh); gt.grupo.add(ns); gt.signMesh = ns;
+  const oi = obstacles.indexOf(gt.obs);
+  if (oi >= 0) obstacles.splice(oi, 1);
+  if (announce) toast('🌸 O Jardim Aurora se abriu! O Cristal Aurora espera a sudoeste.', true);
 }
 
 /* ---------------- Personagem ---------------- */
@@ -5484,7 +5570,8 @@ const ROCK_ID = {
   abismo: { forma:'cilindro', tamanho:1.15, escalaY:1.10, topo:0.90, corBase:0x1f3a44, cristal:0.69, cristal2:0.37, emissiva:0.70, rachZ:0.56, pulso:{ periodo:2.8, amp:0.28 } },
   ancestral: { forma:'piramide', tamanho:1.18, escalaY:1.15, topo:0.55, corBase:0x6b5a33, cristal:0.72, cristal2:0.38, emissiva:0.70, rachZ:0.44, pulso:{ periodo:3.2, amp:0.32 } },
   solar: { forma:'icosaedro', tamanho:1.20, escalaY:1.30, topo:1.00, detalhe:1, corBase:0x8a7a44, cristal:0.70, cristal2:0.38, emissiva:0.75, rachZ:0.96, pulso:{ periodo:3.0, amp:0.30 } },
-  vazio: { forma:'octaedro', tamanho:1.20, escalaY:0.90, topo:1.00, corBase:0x2e2440, cristal:0.70, cristal2:0.38, emissiva:0.80, rachZ:0.90, pulso:{ periodo:3.6, amp:0.35 } }
+  vazio: { forma:'octaedro', tamanho:1.20, escalaY:0.90, topo:1.00, corBase:0x2e2440, cristal:0.70, cristal2:0.38, emissiva:0.80, rachZ:0.90, pulso:{ periodo:3.6, amp:0.35 } },
+  aurora: { forma:'cone', tamanho:1.15, escalaY:1.30, topo:0.85, corBase:0x4a2e44, cristal:0.72, cristal2:0.38, emissiva:0.85, rachZ:0.44, pulso:{ periodo:3.4, amp:0.34 } }
 };
 function rockGeometry(id){
   if (id.forma === 'esfera') return new THREE.SphereGeometry(id.tamanho, 12, 8);
@@ -5623,7 +5710,7 @@ function fasePulso(x, z){
    gigantes, mestres, veios, rochas em camadas e rochas temporárias de
    evento NUNCA endurecem. O sorteio usa fasePulso(x, z): a mesma rocha
    é sempre a mesma, inclusive depois do respawn. */
-const CHANCE_ENDURECIDA_EM = { quartzo: 0, ametista: 0.15, safira: 0.20, rubi: 0.25, gelo: 0.25, magma: 0.30, abismo: 0.30, ancestral: 0.35, solar: 0.35, vazio: 0.40 };
+const CHANCE_ENDURECIDA_EM = { quartzo: 0, ametista: 0.15, safira: 0.20, rubi: 0.25, gelo: 0.25, magma: 0.30, abismo: 0.30, ancestral: 0.35, solar: 0.35, vazio: 0.40, aurora: 0.40 };
 function ehEndurecidaEm(mineralKey, x, z, zone, giant, veio, mestre, camada, temporario){
   if (giant || mestre || veio || camada || temporario) return false;
   const chance = CHANCE_ENDURECIDA_EM[mineralKey];
@@ -6413,6 +6500,10 @@ function spawnDeposits(){
   makeDeposit('ancestral', 57, 60, 'ancestral');
   makeDeposit('ancestral', 60, 63, 'ancestral');
   makeDeposit('ancestral', 54, 63, 'ancestral');
+  // depósitos do Cristal Aurora: fixos dentro do disco do Jardim Aurora, como os do Ancestral
+  makeDeposit('aurora', -56, 48, 'aurora');
+  makeDeposit('aurora', -58, 52, 'aurora');
+  makeDeposit('aurora', -53, 51, 'aurora');
   // o Guardião Ancestral: o chefe da Mina Ancestral, no fundo do oco (58, 67) — escala de gigante (1,9), farol dourado e HP ×3 da tabela GUARDIAO_EM
   guardiaoDep = makeDeposit(GUARDIAO_EM.mineral, GUARDIAO_EM.x, GUARDIAO_EM.z, 'ancestral', false, null, null, null, false, GUARDIAO_EM.id);
   // o Golem de Gelo (ciclo 134): o 2º chefe, no fundo da Caverna Congelada (-68, -46) — o mesmo desenho do Guardião (escala 1,9, farol dourado, HP ×3 da tabela GUARDIOES_EM)
@@ -6518,7 +6609,7 @@ const fragGeo = new THREE.OctahedronGeometry(.3);
    rocha, por mineral DELA — sorteio independente do drop de sorte (os
    dois podem cair na mesma quebra). O geodo é um octaedro cinza maior
    que o fragmento comum e usa o mesmo pipeline de fragmentos. */
-const GEODO_CHANCE = { quartzo:.06, ametista:.08, safira:.10, rubi:.12, gelo:.12, magma:.14, abismo:.14, solar:.16, ancestral:.16, vazio:.20 };
+const GEODO_CHANCE = { quartzo:.06, ametista:.08, safira:.10, rubi:.12, gelo:.12, magma:.14, abismo:.14, solar:.16, ancestral:.16, vazio:.20, aurora:.22 };
 const geodoGeo = new THREE.OctahedronGeometry(.4);
 let ultimoExtraAmostra = 0; // Saco de Amostras (ciclo 149): o extra sorteado na última spawnFragments, para o toast da quebra ler
 function spawnFragments(dep){
@@ -6574,7 +6665,7 @@ function spawnGeodo(dep){
   fragments.push({ mesh:m, geodo:true, mineral:null, t: rand(0, 6), dieAt: performance.now() + 150000,
     flying:true, vx: Math.cos(a)*hs, vy: rand(2.2, 4.2), vz: Math.sin(a)*hs, spin: rand(6, 11) });
 }
-const ORDEM_MIN = ['quartzo','ametista','safira','rubi','gelo','magma','abismo','solar','ancestral','vazio'];
+const ORDEM_MIN = ['quartzo','ametista','safira','rubi','gelo','magma','abismo','solar','ancestral','vazio','aurora'];
 function tierDescoberta(k){ const i = ORDEM_MIN.indexOf(k); return i < 0 ? 0 : i < 3 ? 0 : i < 6 ? 1 : i < 9 ? 2 : 3; }
 const CEL_DESC = [ {notas:3, part:12, dur:2400}, {notas:4, part:16, dur:2800}, {notas:5, part:22, dur:3200}, {notas:6, part:30, dur:3800} ];
 let timerBannerDesc = null;
@@ -6771,6 +6862,7 @@ function lugarLivreEvento(x, z){
   for (const v of GALERIA_EM.posicoes) if (Math.hypot(x - v[0], z - v[1]) < 2) return false; // nem em cima das vitrines da Galeria (ciclo 118)
   if (Math.hypot(x - SPAWN_POS.x, z - SPAWN_POS.z) < 6) return false;
   for (const g of lockedGates) if (Math.hypot(x - g.pos.x, z - g.pos.z) < 7) return false;
+  if (Math.hypot(x + 56, z - 50) < 10) return false; // nada nasce dentro do Jardim Aurora
   for (const v of VEIOS) if (Math.hypot(x - v.centro[0], z - v.centro[1]) < 8) return false;
   for (const b of BAUS) if (Math.hypot(x - b.x, z - b.z) < 4) return false;
   for (const n of NPCS) if (Math.hypot(x - n.x, z - n.z) < 4) return false;
@@ -7070,6 +7162,7 @@ let lockHintAt = 0; // trava anti-spam da dica de mineração bloqueada (Gelo)
 let lockHintMagmaAt = 0; // trava anti-spam da dica de mineração bloqueada (Magma)
 let lockHintAbismoAt = 0; // trava anti-spam da dica de mineração bloqueada (Abismo)
 let lockHintAncestralAt = 0; // trava anti-spam da dica de mineração bloqueada (Ancestral)
+let lockHintAuroraAt = 0; // trava anti-spam da dica de mineração bloqueada (Aurora)
 let lockHintVeioAt = 0; // trava anti-spam da dica de mineração bloqueada (Veio)
 let lockHintPicaretaAt = 0; // trava anti-spam da dica de mineração bloqueada (picareta do mineral)
 let currentTarget = null;
@@ -7159,6 +7252,18 @@ function strikeRock(dep){
     if (agora - lockHintAncestralAt > 3000){
       lockHintAncestralAt = agora;
       toast('O Cristal Ancestral só pode ser minerado quando a Mina Ancestral se abrir (Nv. 10 + Broca Nv. 2).');
+      sndDeny();
+    }
+    tempoCargaEm = 0; return; // sem poder minerar a carga zera
+  }
+  if (dep.mineral === 'aurora' && (S.nivel < 12 || S.up.broca < 3)){
+    // trava de verdade do Jardim Aurora (o portão é só visual): sem o
+    // Nv. 12 E a Broca Nv. 3 a Aurora não quebra; a dica repete no
+    // máximo a cada 3 s
+    const agora = performance.now();
+    if (agora - lockHintAuroraAt > 3000){
+      lockHintAuroraAt = agora;
+      toast('O Cristal Aurora só pode ser minerado quando o Jardim Aurora se abrir (Nv. 12 + Broca Nv. 3).');
       sndDeny();
     }
     tempoCargaEm = 0; return; // sem poder minerar a carga zera
@@ -8448,6 +8553,7 @@ function buyUpgrade(key){
   atualizarLupaBancada(); // comprar a Lupa de Lapidação faz a lupa aparecer sobre a Bancada na hora (ciclo 148)
   if (key === 'broca' && S.nivel >= 6) openVolcanicGate(true); // Broca comprada já no Nv. 6+: a Mina Vulcânica se abre
   if (key === 'broca' && S.up.broca >= 2 && S.nivel >= 10) openAncestralGate(true); // Broca Nv. 2 comprada já no Nv. 10+: a Mina Ancestral se abre
+  if (key === 'broca' && S.up.broca >= 3 && S.nivel >= 12) openAuroraGate(true); // Broca Nv. 3 comprada já no Nv. 12+: o Jardim Aurora se abre
   if (key === 'capacete'){ lamp.intensity = LANTERNA[S.up.capacete] * .09; aplicarFeixeCapacete(); } // o feixe cresce junto com a luz
   if (key === 'picareta'){ aplicarVisualPicareta(); if (S.up.picareta >= 5) unlockAch('a15'); }
   if (key === 'detector' && S.up.detector >= 4) unlockAch('a23');
@@ -8999,7 +9105,7 @@ function qualidadeAtualEm(){
    da 1ª lapidação), Nv. 3 = 3 slots (a partir da 3ª). O nível nunca
    desce e o save antigo nasce no Nv. 1 com 0 lapidadas. As funções
    abaixo são puras e testáveis, com guardas de tipo: nunca lançam. */
-const TEMPERO = { quartzo: 1, ametista: 1, safira: 2, rubi: 2, gelo: 3, magma: 3, abismo: 4, ancestral: 4, solar: 4, vazio: 5 };
+const TEMPERO = { quartzo: 1, ametista: 1, safira: 2, rubi: 2, gelo: 3, magma: 3, abismo: 4, ancestral: 4, solar: 4, vazio: 5, aurora: 6 };
 /* O bônus de sorte de UM fragmento de tempero deste mineral (0 para
    mineral inválido, nulo ou não-string — nunca lança). */
 function sorteTemperoEm(mineralId){
@@ -9708,7 +9814,7 @@ function renderCatalog(b){
          '<div class="crar">' + (found ? M.raridade : 'Não descoberto') + '</div>' + extra + '</div>';
   }
   h += '</div>' +
-       '<p style="color:var(--muted);font-size:13px;line-height:1.5;margin:12px 2px 0">❄️ O <b style="color:var(--txt)">Cristal de Gelo</b> só aparece na Caverna Congelada, que se abre no <b style="color:var(--txt)">Nv. 4</b>. 🌋 O <b style="color:var(--txt)">Cristal de Magma</b> só aparece na Mina Vulcânica, que se abre no <b style="color:var(--txt)">Nv. 6</b> com a Broca. 💠 O <b style="color:var(--txt)">Cristal do Abismo</b> só aparece no Abismo Cristalino, que se abre no <b style="color:var(--txt)">Nv. 8</b>. 🏺 O Cristal Ancestral (Ancestral) espera na Mina Ancestral, a sudeste — o portão abre no Nv. 10 com a Broca Nv. 2. 🌑 O Cristal do Vazio fica na câmara secreta da mina e precisa da Broca. ⛏️ Alguns minerais só quebram com a picareta certa — o detector e o painel da rocha avisam qual. 💎 Depósitos gigantes têm 3× a resistência e soltam o dobro de fragmentos — procure o feixe dourado no Vale. 🛡 Rochas endurecidas têm 2,5× a resistência: a pedra é mais escura e um fragmento de aço flutua sobre ela — quebram devagar, então às vezes vale mais procurar outra rocha do mesmo mineral.</p>' +
+       '<p style="color:var(--muted);font-size:13px;line-height:1.5;margin:12px 2px 0">❄️ O <b style="color:var(--txt)">Cristal de Gelo</b> só aparece na Caverna Congelada, que se abre no <b style="color:var(--txt)">Nv. 4</b>. 🌋 O <b style="color:var(--txt)">Cristal de Magma</b> só aparece na Mina Vulcânica, que se abre no <b style="color:var(--txt)">Nv. 6</b> com a Broca. 💠 O <b style="color:var(--txt)">Cristal do Abismo</b> só aparece no Abismo Cristalino, que se abre no <b style="color:var(--txt)">Nv. 8</b>. 🏺 O Cristal Ancestral (Ancestral) espera na Mina Ancestral, a sudeste — o portão abre no Nv. 10 com a Broca Nv. 2. 🌸 O Cristal Aurora espera no Jardim Aurora, a sudoeste — o portão abre no Nv. 12 com a Broca Nv. 3. 🌑 O Cristal do Vazio fica na câmara secreta da mina e precisa da Broca. ⛏️ Alguns minerais só quebram com a picareta certa — o detector e o painel da rocha avisam qual. 💎 Depósitos gigantes têm 3× a resistência e soltam o dobro de fragmentos — procure o feixe dourado no Vale. 🛡 Rochas endurecidas têm 2,5× a resistência: a pedra é mais escura e um fragmento de aço flutua sobre ela — quebram devagar, então às vezes vale mais procurar outra rocha do mesmo mineral.</p>' +
        '<div class="secttl">🏆 Coleções</div>';
   for (const c of COLECOES){
     const feitos = c.minerais.filter(k => S.descoberto[k]).length;
@@ -9755,7 +9861,7 @@ function renderMenu(b){
     '<p>🐦 <b>Pássaros do Vale</b>: 6 pássaros circulam bem alto sobre o Vale, batendo as asas e planando em turnos, inclinando nas curvas — é só vida no mundo!</p>' +
     '<p>🦋 <b>Fuga com Memória</b>: borboletas, vagalumes e peixes que fugiram de você não voltam de uma vez — o susto demora alguns segundos para passar e eles retornam devagar!</p>' +
     '<p>💥 <b>Susto da Explosão</b>: a dinamite espanta a vida do Vale — borboletas, vagalumes e peixes num raio de 16 m fogem do ponto da explosão e voltam aos poucos!</p>' +
-    '<p>🐦 <b>Pássaros Espantados</b>: o estrondo também espanta o céu — os pássaros sobem, fogem da explosão batendo as asas sem planar e voltam aos poucos! 🍃 <b>Folhas ao Vento</b>: folhas verdes e douradas caem devagar pelo Vale, balançando e girando levadas pelo vento! 🌬️ <b>Rajadas de Vento</b>: o vento tem calmaria e rajada — quando a rajada passa, as folhas caem mais de lado e as borboletas são empurradas juntas! 🐦 <b>Vento nos Pássaros</b>: a rajada também chega ao céu — os pássaros são empurrados na mesma direção, sobem um pouco e planam mais, batendo menos a asa! 🌳 <b>Árvores ao Vento</b>: as copas do Vale balançam devagar e, quando a rajada passa, inclinam juntas na direção do vento! ☔ <b>Abrigo da Chuva</b>: quando chove cristais no Vale, as borboletas descem, os pássaros baixam do céu e os peixes mergulham — e todo mundo volta aos poucos quando ela passa! 🍃 <b>Folhas na Chuva</b>: quando chove cristais, as folhas são derrubadas para perto do chão e só voltam a cair quando a chuva passa! 🌬️ <b>Vento que se Ouve</b>: no Vale, o som do vento acompanha a rajada — baixinho na calmaria e mais forte quando ela passa empurrando as folhas! 🎐 <b>Vento que Assobia</b>: quando a rajada passa pelo Vale, o vento afina e assobia junto com as folhas; na calmaria, volta a soar grave e distante! 🌿 <b>Arbustos ao Vento</b>: os arbustos do Vale tremem o tempo todo e, quando a rajada passa, inclinam juntos na direção do vento! 🌾 <b>Grama Alta ao Vento</b>: tufos de grama alta ondulam pelo Vale e, quando a rajada passa, deitam juntos como uma onda verde pelo chão! 🌸 <b>Flores ao Vento</b>: flores coloridas acenam pelo Vale e, quando a rajada passa, inclinam juntas na direção do vento! 🐝 <b>Abelhas nas Flores</b>: abelhas amarelas orbitam as flores do Vale, subindo e descendo com a asinha batendo rápido! 🐝 <b>Abelhas Trocam de Flor</b>: de tempos em tempos cada abelha deixa a flor dela e voa em arco para outra, fazendo a ronda pelo Vale! 🐝 <b>Abelha Pousa na Flor</b>: depois de chegar numa flor, cada abelha pousa na cabecinha colorida e fica colhendo néctar com a asinha quase parada, antes de decolar para a próxima! 🌸 <b>Pétalas na Rajada</b>: quando a rajada de vento aperta, pétalas coloridas se soltam das flores e voam girando na direção do vento! 🎐 <b>Assobio Fino da Rajada</b>: quando a rajada aperta, o assobio do vento fica mais fino e focado, e na calmaria volta a soar largo e distante! 🐝 <b>Abelha de Frente para o Néctar</b>: ao pousar numa flor, cada abelha vira de frente para o centro da cabecinha colorida enquanto colhe o néctar! 🍃 <b>Folhas Pousando na Chuva</b>: quando chove cristais, as folhas pousam deitadas no chão e param de tombar até a chuva passar! ☁️ <b>Nuvens na Rajada</b>: as nuvens do céu derivam no ritmo do vento — quase paradas na calmaria e bem mais rápidas quando a rajada passa! 🌥️ <b>Sombras das Nuvens</b>: as nuvens projetam uma sombra macia que passeia pela grama do Vale, na direção contrária ao sol! 🦋 <b>Vida na Sombra</b>: quando a sombra de uma nuvem passa, as borboletas descem e batem a asa devagar e as flores fecham a cabecinha até o sol voltar! 🐝 <b>Abelhas na Sombra</b>: quando a sombra da nuvem passa pela flor, cada abelha desce um pouquinho, encolhe a órbita e bate a asinha mais devagar até o sol voltar! 🐦 <b>Pássaros na Sombra</b>: quando a sombra da nuvem passa embaixo de um pássaro, ele baixa um pouquinho e plana mais, batendo menos a asa, até o sol voltar! 🐟 <b>Peixes na Sombra</b>: quando a sombra da nuvem passa por cima da lagoa, os peixes mergulham um pouquinho e batem a cauda mais devagar até o sol voltar! 🌿 <b>Verde na Sombra</b>: quando a sombra da nuvem passa pelo chão, a grama alta e os arbustos balançam mais devagar e encolhem um pouquinho até o sol voltar! 🌳 <b>Copas na Sombra</b>: quando a sombra da nuvem passa por cima de uma árvore, a copa balança mais devagar e a árvore encolhe um pouquinho até o sol voltar! 🍃 <b>Folhas na Sombra</b>: quando a sombra da nuvem passa por cima de uma folha caindo, ela desce um pouquinho e tomba mais devagar até o sol voltar! 🌸 <b>Pétalas na Sombra</b>: quando a sombra da nuvem passa por cima de uma pétala voando na rajada, ela baixa o arco e tomba mais devagar até o sol voltar! ✨ <b>Vagalumes em Coro</b>: de tempos em tempos, os vagalumes de cada região escura entram em coro e pulsam todos juntos, depois cada um volta ao seu ritmo! 🦋 <b>Borboletas em Coro</b>: de tempos em tempos, as borboletas de cristal do Vale entram em coro e batem a asa todas juntas, depois cada uma volta ao seu ritmo! 🐦 <b>Pássaros em Coro</b>: de tempos em tempos, os pássaros do céu do Vale entram em coro e batem e planam todos juntos, depois cada um volta ao seu ritmo! 🐟 <b>Peixes em Coro</b>: de tempos em tempos, os peixes da lagoa entram em coro e batem a cauda todos juntos, depois cada um volta ao seu ritmo! 🐝 <b>Abelhas em Coro</b>: de tempos em tempos, as abelhas das flores entram em coro e batem a asinha todas juntas, depois cada uma volta ao seu ritmo! 🔊 <b>Zumbido da Ronda</b>: de tempos em tempos, ouve-se o zumbido de uma abelha da ronda passando pelo Vale, subindo e descendo como quem voa perto de você! 🦋 <b>Pouso da Borboleta</b>: de tempos em tempos, cada borboleta do Vale desce perto do chão e acalma a asa por alguns segundos, como quem pousa para descansar! 🐟 <b>Salto do Peixe</b>: de tempos em tempos, cada peixe da lagoa salta fora da água num arco, com o focinho para cima na subida e para baixo na descida! 🐝 <b>Abelha Curiosa</b>: de tempos em tempos, uma abelha da ronda desvia da flor e orbita você por alguns segundos, curiosa, antes de voltar para a ronda! 🐦 <b>Mergulho do Pássaro</b>: de tempos em tempos, um pássaro fecha um pouco as asas, desce em arco até perto das copas e sobe de volta para o céu! 🦋 <b>Borboleta Companheira</b>: de tempos em tempos, se você estiver perto, uma borboleta deixa o vaivém dela e vem voar em volta de você por alguns segundos! ✨ <b>Vagalume Companheiro</b>: de tempos em tempos, se você estiver perto, um vagalume do escuro deixa o vaivém dele e vem voar em volta de você por alguns segundos, brilhando um pouco mais! 🪶 <b>Pouso do Pássaro</b>: de tempos em tempos, um pássaro do Vale desce do céu, pousa numa copa e descansa alguns segundos com as asas fechadas antes de voltar a voar! 🐟 <b>Peixe Curioso</b>: de tempos em tempos, se você ficar parado perto da margem da lagoa sem assustar, um peixe nada até perto de você, curioso, e depois volta para o lugar dele! 🐸 <b>Coaxo do Sapo</b>: de tempos em tempos, ouve-se o coaxo de um sapo da lagoa do Vale — dois pulsos graves, um atrás do outro! 👣 <b>Pegadas no Chão</b>: ao andar, cada passo deixa uma pegada no chão alternando o pé esquerdo e o direito, que apaga em alguns segundos — dá para ver o caminho que você fez! 👣 <b>Passos que se Ouvem</b>: cada passo faz um som macio e grave de terra, um pouquinho mais forte quando você corre! 👣 <b>Pegadas de Cada Chão</b>: o rastro muda de cor em cada região — azulado na neve, cinza quente na Vulcânica, violeta no Abismo e dourado na Ancestral! 👣 <b>Passos de Cada Chão</b>: cada região soa diferente ao andar — neve crocante na Congelada, cinza fofa na Vulcânica, cristal tilintante no Abismo e poeira abafada na Ancestral! 💨 <b>Poeira do Passo</b>: cada passo levanta uma nuvenzinha da cor do chão — neve branca na Congelada, cinza na Vulcânica e poeira dourada na Ancestral; correndo ela sobe maior! ❄️ <b>Bafo no Frio</b>: na Congelada o minerador solta uma nuvenzinha de vapor ao respirar — na caverna fraquinha, e no resto do Vale não aparece, porque lá não faz frio! 🍃 <b>Folhas do Passo</b>: andando no Vale, cada passo levanta uma folhinha do chão, que sobe girando e cai de volta — correndo ela sobe mais alto! ✨ <b>Fagulhas do Passo</b>: andando na Mina Vulcânica, cada passo levanta uma fagulhinha laranja da cinza quente, que sobe tremulando e apaga — correndo ela sobe mais alto! ✨ <b>Brilho do Passo</b>: andando no Abismo Cristalino, cada passo levanta um brilhinho violeta do chão de cristal, que flutua subindo, pulsa e apaga — correndo ele sobe mais alto! ✨ <b>Poeira Dourada do Passo</b>: andando na Mina Ancestral, cada passo levanta um grãozinho de poeira dourada do chão antigo, que sobe devagar, deriva para o lado e apaga — correndo ele sobe mais alto! 🐣 <b>Mascote Comemora</b>: cada vez que uma rocha quebra, o mascote de cristal dá um pulinho, gira uma volta inteira e cresce um pouquinho de alegria! 🔔 <b>Tinido do Mascote</b>: junto do pulinho, ele solta duas notinhas cristalinas — e o tom sobe conforme a raridade do mineral quebrado! ✨ <b>Brilho do Mascote</b>: ele também acende mais forte a cada quebra — quanto mais raro o mineral, mais forte o brilho — e volta ao normal sozinho! 💨 <b>Mascote Apressado</b>: se você correr e ele ficar pra trás, ele acelera pra te alcançar — pertinho, volta ao voo suave de sempre! 💨 <b>Inclinação do Mascote</b>: quando ele acelera pra te alcançar, ele tomba pra frente como quem faz força — e se endireita ao chegar pertinho! 👀 <b>Moradores Te Olham</b>: ao chegar perto de um morador do Vale, ele vira o corpo para você enquanto acena — de longe, volta a olhar ao redor! 👋 <b>Cumprimento do Morador</b>: ao chegar perto de um morador, ele te cumprimenta com duas notinhas — cada um com a sua voz, uma vez por visita! 🦘 <b>Pulinho do Morador</b>: junto das notinhas, ele dá um pulinho alegre quando você chega! 👋 <b>Aceno Duplo do Morador</b>: os dois braços sobem acenando alegres junto do cumprimento! 💨 <b>Poeira do Pouso do Morador</b>: ao pousar do pulinho, duas nuvenzinhas de poeira sobem dos pés dele! 💧 <b>Respingo do Peixe</b>: quando um peixe da lagoa salta, um anel claro nasce na água na saída e outro na entrada, expandindo e apagando! 🔊 <b>Som do Respingo</b>: a saída e a entrada do salto fazem um plip curtinho de água — pertinho da margem ouve-se bem, de longe some! 🌑 <b>Sombra do Pulinho</b>: cada morador tem uma sombrinha aos pés que encolhe e clareia no pico do pulinho do cumprimento e volta ao pousar! 👀 <b>Cabeça que acompanha</b>: cada morador ganhou olhinhos e a cabeça dele te segue com o olhar quando você passa perto — de longe ela balança olhando ao redor! 🌑 <b>Sombra do Mascote</b>: o cristalzinho ganhou uma sombrinha no chão que acompanha o voo — encolhe e clareia no pulinho da quebra e cresce quando ele desce no balanço! 😊 <b>Sorriso do Morador</b>: os moradores ganharam boca — sorrisinho quando você chega perto e um sorrisão no cumprimento, junto das notinhas e do aceno duplo! 🌑 <b>Sombra do Jogador</b>: o minerador ganhou uma sombrinha aos pés que acompanha o balanço do passo — encolhe e clareia quando o corpo sobe e cresce quando ele abaixa! 👁️ <b>Piscada do Morador</b>: os moradores do Vale agora piscam de tempos em tempos, cada um no seu ritmo! 🪨 <b>Sombra da Rocha</b>: cada pedra agora tem a sua sombrinha no chão — maior nas pedras grandes! 👁️ <b>Piscada do Jogador</b>: o minerador agora pisca de tempos em tempos, como gente de verdade! 🌳 <b>Sombra da Árvore</b>: cada árvore do Vale agora tem uma sombrinha macia no chão e não flutua mais! 🎁 <b>Sombra do Baú</b>: cada baú escondido agora tem uma sombrinha macia no chão, por baixo do anel dourado, e não flutua mais! 🏪 <b>Sombra da Praça</b>: as barracas de venda e da loja e a Bancada de Lapidação agora têm uma sombrinha macia e oval no chão e não flutuam mais! 🏛️ <b>Sombra das Estruturas</b>: os montinhos do Canteiro, a base do Cristalário e os pedestais da Galeria agora têm uma sombrinha macia no chão e não flutuam mais! 📜 <b>Sombra do Quadro e das Placas</b>: o Quadro de Missões, a placa da caverna, a placa da Galeria e os portões das regiões agora têm uma sombrinha macia no chão e os postes não flutuam mais! 🌑 <b>Sombra dos Arcos</b>: os pilares e o lintel do arco de entrada da caverna, o arco da câmara secreta e as tochas roxas agora têm uma sombrinha macia no chão e a pedra não flutua mais! 👑 <b>Sombra da Coroa</b>: os aglomerados de cristais e as estalagmites da coroa de cada região agora têm uma sombrinha macia no chão e não flutuam mais! 🪨 <b>Sombra da Borda</b>: os cristais e as pedras que marcam o limite de cada região agora têm uma sombrinha macia no chão e não flutuam mais! 👀 <b>Olhos do Mascote</b>: o cristalzinho ganhou dois olhinhos escuros com brilho, virados para você, e pisca de tempos em tempos no ritmo dele! 😊 <b>Boquinha do Mascote</b>: ele ganhou uma boquinha embaixo dos olhinhos — sorrisinho no voo e sorrisão aberto no pulinho de cada rocha quebrada! 🌸 <b>Bochechas do Mascote</b>: ele ganhou duas bochechinhas rosadas ao lado da boquinha — rosadinho leve no voo e corando forte no pulinho de cada rocha quebrada! 🤨 <b>Sobrancelhas do Mascote</b>: ele ganhou duas sobrancelhinhas acima dos olhinhos — quase retas no voo e subindo inclinadas no pulinho de cada rocha quebrada, carinha de uau! 🤨 <b>Sobrancelhas do Morador</b>: cada morador ganhou duas sobrancelhinhas acima dos olhinhos — retas de longe e subindo inclinadas no cumprimento, junto do sorrisão! 🌸 <b>Bochechas do Morador</b>: cada morador ganhou duas bochechinhas rosadas ao lado da boca — quase invisíveis de longe e corando forte no cumprimento! 😊 <b>Sorriso do Jogador</b>: a boca do minerador agora sorri — sorrisinho a cada fragmento coletado e sorrisão aberto na comemoração, junto dos braços no alto!</p>' +
+    '<p>🐦 <b>Pássaros Espantados</b>: o estrondo também espanta o céu — os pássaros sobem, fogem da explosão batendo as asas sem planar e voltam aos poucos! 🍃 <b>Folhas ao Vento</b>: folhas verdes e douradas caem devagar pelo Vale, balançando e girando levadas pelo vento! 🌬️ <b>Rajadas de Vento</b>: o vento tem calmaria e rajada — quando a rajada passa, as folhas caem mais de lado e as borboletas são empurradas juntas! 🐦 <b>Vento nos Pássaros</b>: a rajada também chega ao céu — os pássaros são empurrados na mesma direção, sobem um pouco e planam mais, batendo menos a asa! 🌳 <b>Árvores ao Vento</b>: as copas do Vale balançam devagar e, quando a rajada passa, inclinam juntas na direção do vento! ☔ <b>Abrigo da Chuva</b>: quando chove cristais no Vale, as borboletas descem, os pássaros baixam do céu e os peixes mergulham — e todo mundo volta aos poucos quando ela passa! 🍃 <b>Folhas na Chuva</b>: quando chove cristais, as folhas são derrubadas para perto do chão e só voltam a cair quando a chuva passa! 🌬️ <b>Vento que se Ouve</b>: no Vale, o som do vento acompanha a rajada — baixinho na calmaria e mais forte quando ela passa empurrando as folhas! 🎐 <b>Vento que Assobia</b>: quando a rajada passa pelo Vale, o vento afina e assobia junto com as folhas; na calmaria, volta a soar grave e distante! 🌿 <b>Arbustos ao Vento</b>: os arbustos do Vale tremem o tempo todo e, quando a rajada passa, inclinam juntos na direção do vento! 🌾 <b>Grama Alta ao Vento</b>: tufos de grama alta ondulam pelo Vale e, quando a rajada passa, deitam juntos como uma onda verde pelo chão! 🌸 <b>Flores ao Vento</b>: flores coloridas acenam pelo Vale e, quando a rajada passa, inclinam juntas na direção do vento! 🐝 <b>Abelhas nas Flores</b>: abelhas amarelas orbitam as flores do Vale, subindo e descendo com a asinha batendo rápido! 🐝 <b>Abelhas Trocam de Flor</b>: de tempos em tempos cada abelha deixa a flor dela e voa em arco para outra, fazendo a ronda pelo Vale! 🐝 <b>Abelha Pousa na Flor</b>: depois de chegar numa flor, cada abelha pousa na cabecinha colorida e fica colhendo néctar com a asinha quase parada, antes de decolar para a próxima! 🌸 <b>Pétalas na Rajada</b>: quando a rajada de vento aperta, pétalas coloridas se soltam das flores e voam girando na direção do vento! 🎐 <b>Assobio Fino da Rajada</b>: quando a rajada aperta, o assobio do vento fica mais fino e focado, e na calmaria volta a soar largo e distante! 🐝 <b>Abelha de Frente para o Néctar</b>: ao pousar numa flor, cada abelha vira de frente para o centro da cabecinha colorida enquanto colhe o néctar! 🍃 <b>Folhas Pousando na Chuva</b>: quando chove cristais, as folhas pousam deitadas no chão e param de tombar até a chuva passar! ☁️ <b>Nuvens na Rajada</b>: as nuvens do céu derivam no ritmo do vento — quase paradas na calmaria e bem mais rápidas quando a rajada passa! 🌥️ <b>Sombras das Nuvens</b>: as nuvens projetam uma sombra macia que passeia pela grama do Vale, na direção contrária ao sol! 🦋 <b>Vida na Sombra</b>: quando a sombra de uma nuvem passa, as borboletas descem e batem a asa devagar e as flores fecham a cabecinha até o sol voltar! 🐝 <b>Abelhas na Sombra</b>: quando a sombra da nuvem passa pela flor, cada abelha desce um pouquinho, encolhe a órbita e bate a asinha mais devagar até o sol voltar! 🐦 <b>Pássaros na Sombra</b>: quando a sombra da nuvem passa embaixo de um pássaro, ele baixa um pouquinho e plana mais, batendo menos a asa, até o sol voltar! 🐟 <b>Peixes na Sombra</b>: quando a sombra da nuvem passa por cima da lagoa, os peixes mergulham um pouquinho e batem a cauda mais devagar até o sol voltar! 🌿 <b>Verde na Sombra</b>: quando a sombra da nuvem passa pelo chão, a grama alta e os arbustos balançam mais devagar e encolhem um pouquinho até o sol voltar! 🌳 <b>Copas na Sombra</b>: quando a sombra da nuvem passa por cima de uma árvore, a copa balança mais devagar e a árvore encolhe um pouquinho até o sol voltar! 🍃 <b>Folhas na Sombra</b>: quando a sombra da nuvem passa por cima de uma folha caindo, ela desce um pouquinho e tomba mais devagar até o sol voltar! 🌸 <b>Pétalas na Sombra</b>: quando a sombra da nuvem passa por cima de uma pétala voando na rajada, ela baixa o arco e tomba mais devagar até o sol voltar! ✨ <b>Vagalumes em Coro</b>: de tempos em tempos, os vagalumes de cada região escura entram em coro e pulsam todos juntos, depois cada um volta ao seu ritmo! 🦋 <b>Borboletas em Coro</b>: de tempos em tempos, as borboletas de cristal do Vale entram em coro e batem a asa todas juntas, depois cada uma volta ao seu ritmo! 🐦 <b>Pássaros em Coro</b>: de tempos em tempos, os pássaros do céu do Vale entram em coro e batem e planam todos juntos, depois cada um volta ao seu ritmo! 🐟 <b>Peixes em Coro</b>: de tempos em tempos, os peixes da lagoa entram em coro e batem a cauda todos juntos, depois cada um volta ao seu ritmo! 🐝 <b>Abelhas em Coro</b>: de tempos em tempos, as abelhas das flores entram em coro e batem a asinha todas juntas, depois cada uma volta ao seu ritmo! 🔊 <b>Zumbido da Ronda</b>: de tempos em tempos, ouve-se o zumbido de uma abelha da ronda passando pelo Vale, subindo e descendo como quem voa perto de você! 🦋 <b>Pouso da Borboleta</b>: de tempos em tempos, cada borboleta do Vale desce perto do chão e acalma a asa por alguns segundos, como quem pousa para descansar! 🐟 <b>Salto do Peixe</b>: de tempos em tempos, cada peixe da lagoa salta fora da água num arco, com o focinho para cima na subida e para baixo na descida! 🐝 <b>Abelha Curiosa</b>: de tempos em tempos, uma abelha da ronda desvia da flor e orbita você por alguns segundos, curiosa, antes de voltar para a ronda! 🐦 <b>Mergulho do Pássaro</b>: de tempos em tempos, um pássaro fecha um pouco as asas, desce em arco até perto das copas e sobe de volta para o céu! 🦋 <b>Borboleta Companheira</b>: de tempos em tempos, se você estiver perto, uma borboleta deixa o vaivém dela e vem voar em volta de você por alguns segundos! ✨ <b>Vagalume Companheiro</b>: de tempos em tempos, se você estiver perto, um vagalume do escuro deixa o vaivém dele e vem voar em volta de você por alguns segundos, brilhando um pouco mais! 🪶 <b>Pouso do Pássaro</b>: de tempos em tempos, um pássaro do Vale desce do céu, pousa numa copa e descansa alguns segundos com as asas fechadas antes de voltar a voar! 🐟 <b>Peixe Curioso</b>: de tempos em tempos, se você ficar parado perto da margem da lagoa sem assustar, um peixe nada até perto de você, curioso, e depois volta para o lugar dele! 🐸 <b>Coaxo do Sapo</b>: de tempos em tempos, ouve-se o coaxo de um sapo da lagoa do Vale — dois pulsos graves, um atrás do outro! 👣 <b>Pegadas no Chão</b>: ao andar, cada passo deixa uma pegada no chão alternando o pé esquerdo e o direito, que apaga em alguns segundos — dá para ver o caminho que você fez! 👣 <b>Passos que se Ouvem</b>: cada passo faz um som macio e grave de terra, um pouquinho mais forte quando você corre! 👣 <b>Pegadas de Cada Chão</b>: o rastro muda de cor em cada região — azulado na neve, cinza quente na Vulcânica, violeta no Abismo e dourado na Ancestral! 👣 <b>Passos de Cada Chão</b>: cada região soa diferente ao andar — neve crocante na Congelada, cinza fofa na Vulcânica, cristal tilintante no Abismo e poeira abafada na Ancestral! 💨 <b>Poeira do Passo</b>: cada passo levanta uma nuvenzinha da cor do chão — neve branca na Congelada, cinza na Vulcânica e poeira dourada na Ancestral; correndo ela sobe maior! ❄️ <b>Bafo no Frio</b>: na Congelada o minerador solta uma nuvenzinha de vapor ao respirar — na caverna fraquinha, e no resto do Vale não aparece, porque lá não faz frio! 🍃 <b>Folhas do Passo</b>: andando no Vale, cada passo levanta uma folhinha do chão, que sobe girando e cai de volta — correndo ela sobe mais alto! ✨ <b>Fagulhas do Passo</b>: andando na Mina Vulcânica, cada passo levanta uma fagulhinha laranja da cinza quente, que sobe tremulando e apaga — correndo ela sobe mais alto! ✨ <b>Brilho do Passo</b>: andando no Abismo Cristalino, cada passo levanta um brilhinho violeta do chão de cristal, que flutua subindo, pulsa e apaga — correndo ele sobe mais alto! ✨ <b>Poeira Dourada do Passo</b>: andando na Mina Ancestral, cada passo levanta um grãozinho de poeira dourada do chão antigo, que sobe devagar, deriva para o lado e apaga — correndo ele sobe mais alto! 🐣 <b>Mascote Comemora</b>: cada vez que uma rocha quebra, o mascote de cristal dá um pulinho, gira uma volta inteira e cresce um pouquinho de alegria! 🔔 <b>Tinido do Mascote</b>: junto do pulinho, ele solta duas notinhas cristalinas — e o tom sobe conforme a raridade do mineral quebrado! ✨ <b>Brilho do Mascote</b>: ele também acende mais forte a cada quebra — quanto mais raro o mineral, mais forte o brilho — e volta ao normal sozinho! 💨 <b>Mascote Apressado</b>: se você correr e ele ficar pra trás, ele acelera pra te alcançar — pertinho, volta ao voo suave de sempre! 💨 <b>Inclinação do Mascote</b>: quando ele acelera pra te alcançar, ele tomba pra frente como quem faz força — e se endireita ao chegar pertinho! 👀 <b>Moradores Te Olham</b>: ao chegar perto de um morador do Vale, ele vira o corpo para você enquanto acena — de longe, volta a olhar ao redor! 👋 <b>Cumprimento do Morador</b>: ao chegar perto de um morador, ele te cumprimenta com duas notinhas — cada um com a sua voz, uma vez por visita! 🦘 <b>Pulinho do Morador</b>: junto das notinhas, ele dá um pulinho alegre quando você chega! 👋 <b>Aceno Duplo do Morador</b>: os dois braços sobem acenando alegres junto do cumprimento! 💨 <b>Poeira do Pouso do Morador</b>: ao pousar do pulinho, duas nuvenzinhas de poeira sobem dos pés dele! 💧 <b>Respingo do Peixe</b>: quando um peixe da lagoa salta, um anel claro nasce na água na saída e outro na entrada, expandindo e apagando! 🔊 <b>Som do Respingo</b>: a saída e a entrada do salto fazem um plip curtinho de água — pertinho da margem ouve-se bem, de longe some! 🌑 <b>Sombra do Pulinho</b>: cada morador tem uma sombrinha aos pés que encolhe e clareia no pico do pulinho do cumprimento e volta ao pousar! 👀 <b>Cabeça que acompanha</b>: cada morador ganhou olhinhos e a cabeça dele te segue com o olhar quando você passa perto — de longe ela balança olhando ao redor! 🌑 <b>Sombra do Mascote</b>: o cristalzinho ganhou uma sombrinha no chão que acompanha o voo — encolhe e clareia no pulinho da quebra e cresce quando ele desce no balanço! 😊 <b>Sorriso do Morador</b>: os moradores ganharam boca — sorrisinho quando você chega perto e um sorrisão no cumprimento, junto das notinhas e do aceno duplo! 🌑 <b>Sombra do Jogador</b>: o minerador ganhou uma sombrinha aos pés que acompanha o balanço do passo — encolhe e clareia quando o corpo sobe e cresce quando ele abaixa! 👁️ <b>Piscada do Morador</b>: os moradores do Vale agora piscam de tempos em tempos, cada um no seu ritmo! 🪨 <b>Sombra da Rocha</b>: cada pedra agora tem a sua sombrinha no chão — maior nas pedras grandes! 👁️ <b>Piscada do Jogador</b>: o minerador agora pisca de tempos em tempos, como gente de verdade! 🌳 <b>Sombra da Árvore</b>: cada árvore do Vale agora tem uma sombrinha macia no chão e não flutua mais! 🎁 <b>Sombra do Baú</b>: cada baú escondido agora tem uma sombrinha macia no chão, por baixo do anel dourado, e não flutua mais! 🏪 <b>Sombra da Praça</b>: as barracas de venda e da loja e a Bancada de Lapidação agora têm uma sombrinha macia e oval no chão e não flutuam mais! 🏛️ <b>Sombra das Estruturas</b>: os montinhos do Canteiro, a base do Cristalário e os pedestais da Galeria agora têm uma sombrinha macia no chão e não flutuam mais! 📜 <b>Sombra do Quadro e das Placas</b>: o Quadro de Missões, a placa da caverna, a placa da Galeria e os portões das regiões agora têm uma sombrinha macia no chão e os postes não flutuam mais! 🌑 <b>Sombra dos Arcos</b>: os pilares e o lintel do arco de entrada da caverna, o arco da câmara secreta e as tochas roxas agora têm uma sombrinha macia no chão e a pedra não flutua mais! 👑 <b>Sombra da Coroa</b>: os aglomerados de cristais e as estalagmites da coroa de cada região agora têm uma sombrinha macia no chão e não flutuam mais! 🪨 <b>Sombra da Borda</b>: os cristais e as pedras que marcam o limite de cada região agora têm uma sombrinha macia no chão e não flutuam mais! 👀 <b>Olhos do Mascote</b>: o cristalzinho ganhou dois olhinhos escuros com brilho, virados para você, e pisca de tempos em tempos no ritmo dele! 😊 <b>Boquinha do Mascote</b>: ele ganhou uma boquinha embaixo dos olhinhos — sorrisinho no voo e sorrisão aberto no pulinho de cada rocha quebrada! 🌸 <b>Bochechas do Mascote</b>: ele ganhou duas bochechinhas rosadas ao lado da boquinha — rosadinho leve no voo e corando forte no pulinho de cada rocha quebrada! 🤨 <b>Sobrancelhas do Mascote</b>: ele ganhou duas sobrancelhinhas acima dos olhinhos — quase retas no voo e subindo inclinadas no pulinho de cada rocha quebrada, carinha de uau! 🤨 <b>Sobrancelhas do Morador</b>: cada morador ganhou duas sobrancelhinhas acima dos olhinhos — retas de longe e subindo inclinadas no cumprimento, junto do sorrisão! 🌸 <b>Bochechas do Morador</b>: cada morador ganhou duas bochechinhas rosadas ao lado da boca — quase invisíveis de longe e corando forte no cumprimento! 😊 <b>Sorriso do Jogador</b>: a boca do minerador agora sorri — sorrisinho a cada fragmento coletado e sorrisão aberto na comemoração, junto dos braços no alto! 🌸 <b>Jardim Aurora</b>: a sudoeste do Vale abriu a 5ª região — chão roxo de amanhecer, cristais rosas e o Cristal Aurora (800 🪙, o mineral mais valioso do jogo); o portão abre no Nv. 12 com a Broca Nv. 3 e a rocha quebra com a Picareta Ancestral!</p>' +
     '<p>⛑️ <b>Equipamento no boneco</b>: o seu equipamento aparece no boneco — compre Capacete, Botas e Luvas na Loja e veja mudar na hora: o capacete troca de cor e a lâmpada cresce a cada nível, as botas vão do couro ao gelo, e as luvas aparecem a partir do Nv. 2. 🔨 <b>O Ferrão observa o seu trabalho</b>: chegue na Bancada de Lapidação e ele vira para olhar, inclinado para frente.</p>' +
     '<p>🧨 <b>Dinamite</b>: compre bastões na <b>Loja</b> (200 🪙 cada, máx. 9) e plante com o botão 🧨 do HUD perto de uma rocha — o pavio queima 1,5 s e a explosão dá 250 de dano em tudo num raio de 4 m, sem crítico e sem ponto fraco; o Guardião Ancestral não sente nada e a trava da picareta continua valendo.</p>' +
     '<p>🧭 <b>Expedições com cota</b>: o Bento encomenda fragmentos no painel de venda — aceite, colete a cota dentro do tempo e volte à barraca para receber o prêmio em moedas e XP; só contam os fragmentos coletados depois de aceitar, e uma expedição por vez.</p>' +
@@ -9998,6 +10104,7 @@ function importSave(file){
       if (S.nivel >= 6 && S.up.broca >= 1) openVolcanicGate(false); // save importado no Nv. 6 com a Broca: portão aberto, sem toast
       if (S.nivel >= 8) openAbyssGate(false); // save importado no Nv. 8+: portão aberto, sem toast
       if (S.nivel >= 10 && S.up.broca >= 2) openAncestralGate(false); // save importado no Nv. 10 com a Broca Nv. 2: portão aberto, sem toast
+      if (S.nivel >= 12 && S.up.broca >= 3) openAuroraGate(false); // save importado no Nv. 12 com a Broca Nv. 3: portão aberto, sem toast
       toast('✅ Progresso carregado! Nv. ' + S.nivel + ' · 🪙 ' + S.moedas, true);
       sndBuy(); closePanel(); hideStart(); started = true; maybeStartTutorial(); refreshHUD();
       saveAuto();
@@ -10251,7 +10358,8 @@ const GRADES_ZONA = {
   congelada: 'saturate(1.06) hue-rotate(-14deg) brightness(1.03)',
   vulcanica: 'sepia(0.18) saturate(1.25) hue-rotate(-12deg) brightness(1.02)',
   abismo: 'saturate(1.15) hue-rotate(18deg) brightness(0.99)',
-  ancestral: 'sepia(0.22) saturate(1.2) hue-rotate(-8deg) brightness(1.04)'
+  ancestral: 'sepia(0.22) saturate(1.2) hue-rotate(-8deg) brightness(1.04)',
+  aurora: 'saturate(1.18) hue-rotate(14deg) brightness(1.03)'
 };
 const POEIRA = {
   vale:      { quantidade: 0,  base: 0,    tamanho: 0,    deriva: 0 },
@@ -10259,7 +10367,8 @@ const POEIRA = {
   congelada: { quantidade: 40, base: 0.15, tamanho: 0.08, deriva: 0.30 },
   vulcanica: { quantidade: 48, base: 0.15, tamanho: 0.10, deriva: 0.35 },
   abismo:    { quantidade: 56, base: 0.18, tamanho: 0.09, deriva: 0.22 },
-  ancestral: { quantidade: 64, base: 0.20, tamanho: 0.10, deriva: 0.20 }
+  ancestral: { quantidade: 64, base: 0.20, tamanho: 0.10, deriva: 0.20 },
+  aurora:    { quantidade: 48, base: 0.16, tamanho: 0.09, deriva: 0.24 }
 };
 const POEIRA_CONFIG = { cor: 0xffe6a0, campoX: 26, campoY: 6, campoZ: 26, cintilacao: 0.3, periodo: 44, fadeBorda: 3, suspenderNivel: 2, escalaNivel1: 2 / 3 };
 /* Poeira luminosa no escuro (ciclo 53): cada zona escura tem o seu campo de
@@ -11694,7 +11803,7 @@ function coaxoSapoEm(u){
    colisão/interação. Função pura pegadaEm: lê PEGADAS_EM com
    padrões quando os campos são inválidos; idade inválida/negativa
    conta como 0; nunca NaN, nunca lança. */
-const PEGADAS_EM = { max: 40, passo: 0.55, lado: 0.16, vida: 6, opacidade: 0.28, largura: 0.16, comprimento: 0.30, altura: 0.02, cor: 0x3a2a1a, somVolumeBase: 0.04, somVolumeCorrida: 0.05, somCorteBase: 420, somCorteCorrida: 380, somDur: 0.09, somIntervalo: 0.22, coresPegada: { vale: { cor: 0x3a2a1a, forca: 1 }, congelada: { cor: 0x5a7a9a, forca: 1.15 }, vulcanica: { cor: 0x8a7a6a, forca: 1.3 }, abismo: { cor: 0x6a4a9a, forca: 1.3 }, ancestral: { cor: 0x9a7a3a, forca: 1.25 }, caverna: { cor: 0x4a4038, forca: 1.2 } }, sonsPegada: { vale: { corte: 1, volume: 1, dur: 1 }, congelada: { corte: 1.6, volume: 1.1, dur: 1.2 }, vulcanica: { corte: 0.8, volume: 0.9, dur: 1.3 }, abismo: { corte: 2.2, volume: 0.9, dur: 0.8 }, ancestral: { corte: 0.7, volume: 0.85, dur: 1.4 }, caverna: { corte: 1.3, volume: 1.05, dur: 0.7 } }, poeiraMax: 24, poeiraVida: 0.7, poeiraOpacidade: 0.22, poeiraTamanho: 0.22, poeiraSubida: 0.35, poeiraAltura: 0.12, poeirasPegada: { vale: { cor: 0x9a7a52, forca: 1 }, congelada: { cor: 0xdfeaf2, forca: 1.1 }, vulcanica: { cor: 0x9a8f85, forca: 1.3 }, abismo: { cor: 0x9a7ac8, forca: 0.8 }, ancestral: { cor: 0xc8a85a, forca: 1.2 }, caverna: { cor: 0x7a6f63, forca: 0.9 } }, bafoMax: 10, bafoVida: 1.2, bafoIntervalo: 2.4, bafoOpacidade: 0.28, bafoTamanho: 0.16, bafoAvanco: 0.55, bafoSubida: 0.25, bafoAltura: 1.45, bafosZona: { congelada: { forca: 1 }, caverna: { forca: 0.6 } }, /* Folhas do Passo (ciclo 221): cada passo no Vale levanta uma folhinha que sobe girando e cai em 1,1 s; só no Vale */ folhaMax: 18, folhaVida: 1.1, folhaOpacidade: 0.85, folhaTamanho: 0.14, folhaSubida: 0.45, folhaDesvio: 0.35, folhaGiro: 6.2832, folhaAltura: 0.08, folhasCores: [0x5a9a3a, 0x7ab84a, 0xc8a83a], folhasZona: { vale: { forca: 1 } }, /* Fagulhas do Passo (ciclo 222): cada passo na Vulcânica levanta uma fagulhinha laranja da cinza quente, que sobe tremulando, desvia para o lado, encolhe e apaga em 0,9 s; só na Vulcânica */ fagulhaMax: 18, fagulhaVida: 0.9, fagulhaOpacidade: 0.9, fagulhaTamanho: 0.06, fagulhaSubida: 0.5, fagulhaDesvio: 0.25, fagulhaAltura: 0.08, fagulhasCores: [0xff7a2a, 0xffb03a, 0xff4a1a], fagulhasZona: { vulcanica: { forca: 1 } }, /* Brilho do Passo (ciclo 223): cada passo no Abismo Cristalino levanta um brilhinho violeta do chão de cristal, que flutua subindo devagar, pulsa, desvia para o lado e apaga em 1,4 s; só no Abismo */ brilhoMax: 18, brilhoVida: 1.4, brilhoOpacidade: 0.85, brilhoTamanho: 0.05, brilhoSubida: 0.6, brilhoDesvio: 0.2, brilhoAltura: 0.1, brilhosCores: [0xb48cff, 0x7ae0ff, 0xff8ce8], brilhosZona: { abismo: { forca: 1 } }, /* Poeira Dourada do Passo (ciclo 224): cada passo na Mina Ancestral levanta um grãozinho de poeira dourada do chão antigo, que sobe em parábola baixa e lenta, deriva para o lado, cresce um pouco enquanto assenta e apaga em 1,6 s; só na Ancestral */ douradaMax: 18, douradaVida: 1.6, douradaOpacidade: 0.7, douradaTamanho: 0.045, douradaSubida: 0.4, douradaDesvio: 0.3, douradaAltura: 0.08, douradasCores: [0xf2d06b, 0xd9a520, 0xffe9a8], douradasZona: { ancestral: { forca: 1 } } };
+const PEGADAS_EM = { max: 40, passo: 0.55, lado: 0.16, vida: 6, opacidade: 0.28, largura: 0.16, comprimento: 0.30, altura: 0.02, cor: 0x3a2a1a, somVolumeBase: 0.04, somVolumeCorrida: 0.05, somCorteBase: 420, somCorteCorrida: 380, somDur: 0.09, somIntervalo: 0.22, coresPegada: { vale: { cor: 0x3a2a1a, forca: 1 }, congelada: { cor: 0x5a7a9a, forca: 1.15 }, vulcanica: { cor: 0x8a7a6a, forca: 1.3 }, abismo: { cor: 0x6a4a9a, forca: 1.3 }, ancestral: { cor: 0x9a7a3a, forca: 1.25 }, aurora: { cor: 0x8a4a6a, forca: 1.2 }, caverna: { cor: 0x4a4038, forca: 1.2 } }, sonsPegada: { vale: { corte: 1, volume: 1, dur: 1 }, congelada: { corte: 1.6, volume: 1.1, dur: 1.2 }, vulcanica: { corte: 0.8, volume: 0.9, dur: 1.3 }, abismo: { corte: 2.2, volume: 0.9, dur: 0.8 }, ancestral: { corte: 0.7, volume: 0.85, dur: 1.4 }, aurora: { corte: 1.4, volume: 0.95, dur: 1.1 }, caverna: { corte: 1.3, volume: 1.05, dur: 0.7 } }, poeiraMax: 24, poeiraVida: 0.7, poeiraOpacidade: 0.22, poeiraTamanho: 0.22, poeiraSubida: 0.35, poeiraAltura: 0.12, poeirasPegada: { vale: { cor: 0x9a7a52, forca: 1 }, congelada: { cor: 0xdfeaf2, forca: 1.1 }, vulcanica: { cor: 0x9a8f85, forca: 1.3 }, abismo: { cor: 0x9a7ac8, forca: 0.8 }, ancestral: { cor: 0xc8a85a, forca: 1.2 }, aurora: { cor: 0xd8a0c0, forca: 1.1 }, caverna: { cor: 0x7a6f63, forca: 0.9 } }, bafoMax: 10, bafoVida: 1.2, bafoIntervalo: 2.4, bafoOpacidade: 0.28, bafoTamanho: 0.16, bafoAvanco: 0.55, bafoSubida: 0.25, bafoAltura: 1.45, bafosZona: { congelada: { forca: 1 }, caverna: { forca: 0.6 } }, /* Folhas do Passo (ciclo 221): cada passo no Vale levanta uma folhinha que sobe girando e cai em 1,1 s; só no Vale */ folhaMax: 18, folhaVida: 1.1, folhaOpacidade: 0.85, folhaTamanho: 0.14, folhaSubida: 0.45, folhaDesvio: 0.35, folhaGiro: 6.2832, folhaAltura: 0.08, folhasCores: [0x5a9a3a, 0x7ab84a, 0xc8a83a], folhasZona: { vale: { forca: 1 } }, /* Fagulhas do Passo (ciclo 222): cada passo na Vulcânica levanta uma fagulhinha laranja da cinza quente, que sobe tremulando, desvia para o lado, encolhe e apaga em 0,9 s; só na Vulcânica */ fagulhaMax: 18, fagulhaVida: 0.9, fagulhaOpacidade: 0.9, fagulhaTamanho: 0.06, fagulhaSubida: 0.5, fagulhaDesvio: 0.25, fagulhaAltura: 0.08, fagulhasCores: [0xff7a2a, 0xffb03a, 0xff4a1a], fagulhasZona: { vulcanica: { forca: 1 } }, /* Brilho do Passo (ciclo 223): cada passo no Abismo Cristalino levanta um brilhinho violeta do chão de cristal, que flutua subindo devagar, pulsa, desvia para o lado e apaga em 1,4 s; só no Abismo */ brilhoMax: 18, brilhoVida: 1.4, brilhoOpacidade: 0.85, brilhoTamanho: 0.05, brilhoSubida: 0.6, brilhoDesvio: 0.2, brilhoAltura: 0.1, brilhosCores: [0xb48cff, 0x7ae0ff, 0xff8ce8], brilhosZona: { abismo: { forca: 1 } }, /* Poeira Dourada do Passo (ciclo 224): cada passo na Mina Ancestral levanta um grãozinho de poeira dourada do chão antigo, que sobe em parábola baixa e lenta, deriva para o lado, cresce um pouco enquanto assenta e apaga em 1,6 s; só na Ancestral */ douradaMax: 18, douradaVida: 1.6, douradaOpacidade: 0.7, douradaTamanho: 0.045, douradaSubida: 0.4, douradaDesvio: 0.3, douradaAltura: 0.08, douradasCores: [0xf2d06b, 0xd9a520, 0xffe9a8], douradasZona: { ancestral: { forca: 1 } } };
 function pegadaEm(idade){
   const P = (typeof PEGADAS_EM !== 'undefined' && PEGADAS_EM) ? PEGADAS_EM : {};
   function campo(nome, padrao){ return (typeof P[nome] === 'number' && isFinite(P[nome]) && P[nome] > 0) ? P[nome] : padrao; }
@@ -12932,7 +13041,7 @@ function atualizarGuiaBarraca(dt){
    O relógio tempoPlaca anda com o dt do jogo no animate, no mesmo padrão
    do tempoGuia do guia da barraca, e o debounce segura cartões repetidos
    quando o jogador fica cruzando a fronteira da zona. */
-const PLACAS_REGIAO = { vale: { nome: 'Vale dos Cristais', subtitulo: 'Quartzo · Ametista · Safira · Rubi', cor: '#f2b134' }, caverna: { nome: 'A Caverna', subtitulo: 'O Cristal do Vazio dorme no fundo', cor: '#b48ae0' }, congelada: { nome: 'Caverna Congelada', subtitulo: 'Cristal de Gelo · Nível 4', cor: '#bfefff' }, vulcanica: { nome: 'Mina Vulcânica', subtitulo: 'Cristal de Magma · Nível 6 + Broca', cor: '#ffb08a' }, abismo: { nome: 'Abismo Cristalino', subtitulo: 'Cristal do Abismo · Nível 8', cor: '#9ff5ea' }, ancestral: { nome: 'Mina Ancestral', subtitulo: 'Cristal Ancestral · Nível 10 + Broca Nv. 2', cor: '#f2d06b' } };
+const PLACAS_REGIAO = { vale: { nome: 'Vale dos Cristais', subtitulo: 'Quartzo · Ametista · Safira · Rubi', cor: '#f2b134' }, caverna: { nome: 'A Caverna', subtitulo: 'O Cristal do Vazio dorme no fundo', cor: '#b48ae0' }, congelada: { nome: 'Caverna Congelada', subtitulo: 'Cristal de Gelo · Nível 4', cor: '#bfefff' }, vulcanica: { nome: 'Mina Vulcânica', subtitulo: 'Cristal de Magma · Nível 6 + Broca', cor: '#ffb08a' }, abismo: { nome: 'Abismo Cristalino', subtitulo: 'Cristal do Abismo · Nível 8', cor: '#9ff5ea' }, ancestral: { nome: 'Mina Ancestral', subtitulo: 'Cristal Ancestral · Nível 10 + Broca Nv. 2', cor: '#f2d06b' }, aurora: { nome: 'Jardim Aurora', subtitulo: 'Cristal Aurora · Nível 12 + Broca Nv. 3', cor: '#ffb3dd' } };
 const PLACA_CONFIG = { duracao: 3.2, debounce: 4 };
 const PLACA_CAVERNA = { x: 5, z: -41, texto: '🌑 A CAVERNA', fundo: '#1a2230', textoCor: '#b48ae0', largura: 4.6, raioColisor: 1.0 };
 function placaRegiaoEm(idZona){
@@ -13111,7 +13220,7 @@ function zonaEscuraEm(x, z){
 /* Zona do ambiente sonoro na posição: a hospedada identifica as zonas
    escuras só pelo nome, então o mapa nome→id traduz para as chaves da
    tabela AMBIENTE; fora de qualquer zona escura, o ar é o do vale. */
-function zonaAmbienteEm(x, z){ const ze = zonaEscuraEm(x, z); if (!ze) return 'vale'; const mapa = {'Caverna Congelada':'congelada','Mina Vulcânica':'vulcanica','Abismo Cristalino':'abismo','Mina Ancestral':'ancestral','A caverna':'caverna'}; return mapa[ze.nome] || 'vale'; }
+function zonaAmbienteEm(x, z){ const ze = zonaEscuraEm(x, z); if (!ze) return 'vale'; const mapa = {'Caverna Congelada':'congelada','Mina Vulcânica':'vulcanica','Abismo Cristalino':'abismo','Mina Ancestral':'ancestral','Jardim Aurora':'aurora','A caverna':'caverna'}; return mapa[ze.nome] || 'vale'; }
 /* Próximo intervalo de um evento do ambiente: base × (1 ± aleatoriedade),
    com entradas inválidas caindo nos padrões seguros (base 7, aleat 0,7). */
 function proximoEventoAmbiente(base, aleat, rng){ const b = (typeof base === 'number' && isFinite(base) && base > 0) ? base : 7; const a = (typeof aleat === 'number' && isFinite(aleat) && aleat >= 0 && aleat <= 1) ? aleat : .7; let r = (typeof rng === 'function') ? rng() : Math.random(); if (typeof r !== 'number' || !isFinite(r)) r = .5; r = Math.max(0, Math.min(1, r)); return b * (1 + (r * 2 - 1) * a); }
@@ -14314,6 +14423,7 @@ if (S.nivel >= 4) openFrozenGate(false); // save já no Nv. 4+: o portão nasce 
 if (S.nivel >= 6 && S.up.broca >= 1) openVolcanicGate(false); // save já no Nv. 6 com a Broca: o portão nasce aberto, sem toast
 if (S.nivel >= 8) openAbyssGate(false); // save já no Nv. 8+: o portão nasce aberto, sem toast
 if (S.nivel >= 10 && S.up.broca >= 2) openAncestralGate(false); // save já no Nv. 10 com a Broca Nv. 2: o portão nasce aberto, sem toast
+if (S.nivel >= 12 && S.up.broca >= 3) openAuroraGate(false); // save já no Nv. 12 com a Broca Nv. 3: o portão nasce aberto, sem toast
 setupInput();
 refreshHUD();
 reiniciarMedicao();   // a medição (e o aquecimento de 3 s) começa no boot
