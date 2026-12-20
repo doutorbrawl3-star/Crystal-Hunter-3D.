@@ -313,8 +313,8 @@
       #temperoinfo{ font-size:13px; color:var(--muted); margin-top:6px; line-height:1.4; }
 
       /* ---------- Start / toast ---------- */
-      #start{ position:fixed; inset:0; z-index:30; background:linear-gradient(180deg, rgba(6,14,20,.55), rgba(6,14,20,.88)); display:flex; align-items:center; justify-content:center; padding:18px; }
-      #startcard{ max-width:520px; width:100%; text-align:center; }
+      #start{ position:fixed; inset:0; z-index:30; background:linear-gradient(180deg, rgba(6,14,20,.55), rgba(6,14,20,.88)); display:flex; align-items:center; justify-content:center; padding:18px; padding-bottom:max(18px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); overflow-y:auto; }
+      #startcard{ max-width:520px; width:100%; text-align:center; margin:auto; }
       #startcard .gemcluster{ display:flex; justify-content:center; align-items:flex-end; gap:9px; height:60px; }
       #startcard .gemcluster i{ display:block; clip-path:polygon(50% 0, 80% 16%, 92% 52%, 66% 100%, 34% 100%, 8% 52%, 20% 16%); animation:splashfloat 3.2s ease-in-out infinite; }
       #startcard .gemcluster .gc-c{ width:34px; height:56px; background:linear-gradient(160deg, #a9f4ff 0%, #4fd8f7 30%, #17a8dd 62%, #0a6ca6 100%); filter:drop-shadow(0 0 12px rgba(64,200,255,.6)); }
@@ -326,6 +326,18 @@
       #startcard .howto{ text-align:left; background:rgba(10,20,27,.8); border:1px solid var(--line); border-radius:16px; padding:13px 17px; margin:14px 0; font-size:14px; line-height:1.65; color:#d7e4e6; }
       #btnplay{ background:linear-gradient(180deg, #ffd76a 0%, #f2b134 55%, #dd9410 100%); color:#241a02; border:none; border-radius:99px; padding:15px 38px; font-size:18px; font-weight:800; font-family:'Chakra Petch',sans-serif; box-shadow:0 10px 26px rgba(0,0,0,.5), 0 0 24px rgba(242,177,52,.5); width:100%; }
       #btnload{ background:rgba(16,30,40,.55); color:var(--txt); border:1px solid var(--line); border-radius:99px; padding:12px 26px; font-size:15px; font-weight:600; width:100%; margin-top:10px; -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+      /* celular em pé: cartão inicial compacto para os botões caberem na tela */
+      @media (max-width: 480px){
+        #start{ padding:12px; padding-bottom:max(12px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+        #startcard .gemcluster{ height:40px; }
+        #startcard .gemcluster .gc-c{ width:24px; height:38px; }
+        #startcard .gemcluster .gc-b, #startcard .gemcluster .gc-v{ width:15px; height:25px; }
+        #startcard h1{ font-size:28px; margin:2px 0 2px; }
+        #startcard .sub{ font-size:13.5px; line-height:1.45; margin-bottom:4px; padding:8px 13px; }
+        #startcard .howto{ padding:9px 13px; margin:9px 0; font-size:13px; line-height:1.5; }
+        #btnplay{ padding:12px 30px; font-size:16px; }
+        #btnload{ padding:9px 22px; font-size:14px; margin-top:8px; }
+      }
       #toasts{ position:fixed; top:calc(70px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); z-index:40; display:flex; flex-direction:column; gap:7px; align-items:center; pointer-events:none; width:max-content; max-width:92vw; }
       .toast{ background:rgba(24,40,50,.82); border:1px solid var(--amber); color:var(--txt); border-radius:99px; padding:9px 18px; font-size:14.5px; font-weight:600; box-shadow:0 8px 22px rgba(0,0,0,.45); animation:feedin .25s; text-align:center; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); text-shadow: 0 1px 2px rgba(0,0,0,.55); }
       .toast.teal{ border-color:var(--teal); }
@@ -637,9 +649,9 @@ const MIN_KEYS = Object.keys(MINERALS);
    recebido). Ver verificarColecoes(). */
 const COLECOES = [
   { id:'vale',     nome:'Coleção do Vale',     minerais:['quartzo','ametista','safira','rubi'], moedas:300,  xp:60 },
-  { id:'regioes',  nome:'Coleção das Regiões', minerais:['gelo','magma','abismo','ancestral'], moedas:800,  xp:150 },
+  { id:'regioes',  nome:'Coleção das Regiões', minerais:['gelo','magma','abismo','ancestral','aurora'], moedas:1200,  xp:220 },
   { id:'lendaria', nome:'Coleção Lendária',    minerais:['solar','vazio'], moedas:1500, xp:300 },
-  { id:'completa', nome:'Coleção Completa',    minerais:['quartzo','ametista','safira','rubi','gelo','magma','abismo','solar','ancestral','vazio'], moedas:3000, xp:500 }
+  { id:'completa', nome:'Coleção Completa',    minerais:['quartzo','ametista','safira','rubi','gelo','magma','abismo','solar','ancestral','vazio','aurora'], moedas:4000, xp:650 }
 ];
 
 /* Veios minerais: formações em grupo de rochas do mesmo mineral, marcadas por
@@ -686,10 +698,10 @@ const SEGREDOS = [
 /* 11ª onda da Loja (ciclo 145, item 43 fatia 43l): um nível novo no topo de cada uma das 8 trilhas — Mochila Nv. 15, Detector Nv. 14 (Infinito, 390u, 10º depósito à vista), Capacete Nv. 13, Botas Nv. 14, Luvas Nv. 14, Ímã Nv. 14, Amuleto Nv. 13 e Broca Nv. 12 (dano ×11 nas endurecidas); topos dourados no boneco. */
 /* Rebalance de preços (ciclo 31, Super Missão 2 §14): só os custos mudaram — a renda cresceu (missões, coleções, metas, eventos, veios, baús, +10% na barraca) e cada melhoria custava menos de 2 min de mineração. Agora o 1º degrau custa ~1 min de renda do estágio e o último vira objetivo (~4 min). */
 const UPGRADES = {
-  picareta: { nome:'Picareta', icone:'⛏️', max:10,
-    efeito:['Dano 10 por golpe · 0,46 s por golpe','Dano 18 por golpe · 0,46 s por golpe · quebra Safira e Cristal de Gelo','Dano 30 por golpe · 0,43 s por golpe · quebra Rubi e Cristal de Magma','Dano 48 por golpe · 0,40 s por golpe · quebra Cristal Solar e Cristal do Abismo','Dano 75 por golpe · 0,37 s por golpe · quebra Cristal do Vazio e Cristal Ancestral','Dano 110 por golpe · 0,34 s por golpe','Dano 156 por golpe · 0,33 s por golpe','Dano 214 por golpe · 0,32 s por golpe','Dano 283 por golpe · 0,31 s por golpe','Dano 359 por golpe · 0,30 s por golpe','Dano 438 por golpe · 0,29 s por golpe'],
+  picareta: { nome:'Picareta', icone:'⛏️', max:11,
+    efeito:['Dano 10 por golpe · 0,46 s por golpe','Dano 18 por golpe · 0,46 s por golpe · quebra Safira e Cristal de Gelo','Dano 30 por golpe · 0,43 s por golpe · quebra Rubi e Cristal de Magma','Dano 48 por golpe · 0,40 s por golpe · quebra Cristal Solar e Cristal do Abismo','Dano 75 por golpe · 0,37 s por golpe · quebra Cristal do Vazio e Cristal Ancestral','Dano 110 por golpe · 0,34 s por golpe','Dano 156 por golpe · 0,33 s por golpe','Dano 214 por golpe · 0,32 s por golpe','Dano 283 por golpe · 0,31 s por golpe','Dano 359 por golpe · 0,30 s por golpe','Dano 438 por golpe · 0,29 s por golpe','Dano 535 por golpe · 0,28 s por golpe'],
     desc:'Fabricada na Bancada de Lapidação com fragmentos do mineral — a Loja não vende picaretas.',
-    custos:[50,150,300,600,1200,900,1400,2000,2800,4000] },
+    custos:[50,150,300,600,1200,900,1400,2000,2800,4000,6000] },
   mochila: { nome:'Mochila', icone:'🎒', max:15,
     efeito:['10 espaços','16 espaços','24 espaços','36 espaços','50 espaços','70 espaços','95 espaços','120 espaços','150 espaços','180 espaços','210 espaços','240 espaços','270 espaços','300 espaços','330 espaços','360 espaços'],
     desc:l=>'Mais espaço para carregar minerais antes de precisar vender.',
@@ -732,7 +744,7 @@ const UPGRADES = {
     desc:l=>'Nível 1 libera os Cristais do Vazio da câmara secreta. Nível 2 dobra seu dano em rochas com 200+ de resistência. Nível 3 fura as rochas endurecidas: dano ×2,5 nelas. Nível 4 fura mais fundo: dano ×3 nas endurecidas. Nível 5 fura até o fundo: dano ×4 nas endurecidas. Nível 6 fura até o núcleo: dano ×5 nas endurecidas. Nível 7 fura até a alma: dano ×6 nas endurecidas. Nível 8 fura até o centro: dano ×7 nas endurecidas. Nível 9 fura até o núcleo do núcleo: dano ×8 nas endurecidas. Nível 10 fura até o âmago: dano ×9 nas endurecidas. Nível 11 fura até o cerne: dano ×10 nas endurecidas. Nível 12 fura até o coração da rocha: dano ×11 nas endurecidas.',
     custos:[800,2000,4000,8000,16000,32000,64000,128000,256000,512000,1024000,2048000] }
 };
-const PIC_DANO   = [10,18,30,48,75,110,156,214,283,359,438];
+const PIC_DANO   = [10,18,30,48,75,110,156,214,283,359,438,535];
 const PICARETAS = [
   { nome:'Picareta de Madeira', tempo:.46, cor:0x9aa2ab, brilho:0x000000 },
   { nome:'Picareta de Quartzo', tempo:.46, cor:0xe9e6da, brilho:0x7fb2d9, fabrica:{ mineral:'quartzo', qtd:5 } },
@@ -744,7 +756,8 @@ const PICARETAS = [
   { nome:'Picareta de Magma', tempo:.32, cor:0xff5a1c, brilho:0xff7b00, fabrica:{ mineral:'magma', qtd:5 } },
   { nome:'Picareta do Abismo', tempo:.31, cor:0x2fd6c8, brilho:0x0fa8a0, fabrica:{ mineral:'abismo', qtd:5 } },
   { nome:'Picareta Ancestral', tempo:.30, cor:0xf2d06b, brilho:0xd9a520, fabrica:{ mineral:'ancestral', qtd:5 } },
-  { nome:'Picareta do Vazio', tempo:.29, cor:0x6a35a8, brilho:0x8b52d6, fabrica:{ mineral:'vazio', qtd:5 } }
+  { nome:'Picareta do Vazio', tempo:.29, cor:0x6a35a8, brilho:0x8b52d6, fabrica:{ mineral:'vazio', qtd:5 } },
+  { nome:'Picareta Aurora', tempo:.28, cor:0xff8fd0, brilho:0xff4fa3, fabrica:{ mineral:'aurora', qtd:5 } }
 ];
 const LUVAS_RITMO = [1, 0.95, 0.9, 0.85, 0.8, 0.75, 0.70, 0.65, 0.60, 0.55, 0.50, 0.45, 0.40, 0.35, 0.30];
 function multiplicadorLuvasEm(n){ if (typeof n !== 'number' || !isFinite(n)) return 1; var k = Math.floor(n); if (k < 0 || k > 14) return 1; return LUVAS_RITMO[k]; }
@@ -799,9 +812,9 @@ const MISSIONS = [
   { id:'m31', nome:'Caçador de novidades', desc:'Descubra 5 minerais diferentes no catálogo — cada primeiro fragmento conta.', meta:5, tipo:'catalogo', recompensa:{moedas:300, xp:60} },
   { id:'m32', nome:'Luz nas profundezas', desc:'Quebre 5 rochas dentro das regiões escuras — a luz do seu capacete revela os depósitos.', meta:5, tipo:'escuro', recompensa:{moedas:400, xp:80} },
   { id:'m33', nome:'Em ritmo de picareta', desc:'Acerte 20 golpes seguidos sem deixar a janela do combo apagar — o combo some se você ficar sem golpear.', meta:20, tipo:'combo', recompensa:{moedas:350, xp:60} },
-  { id:'m34', nome:'Ferramenta do vazio', desc:'Lapide a Picareta do Vazio (Nv. 10) na Bancada de Lapidação — a última picareta do Vale.', meta:10, tipo:'picareta', recompensa:{moedas:800, xp:150} },
+  { id:'m34', nome:'Ferramenta do vazio', desc:'Lapide a Picareta do Vazio (Nv. 10) na Bancada de Lapidação.', meta:10, tipo:'picareta', recompensa:{moedas:800, xp:150} },
   { id:'m35', nome:'Rocha revelada', desc:'Quebre 3 rochas reveladas pela chuva', meta:3, tipo:'revelado', recompensa:{moedas:350, xp:60} },
-  { id:'m36', nome:'Lenda do Vale', desc:'Complete as 66 missões do Quadro de Missões — o feito final do Vale.', meta:66, tipo:'missoes', recompensa:{moedas:1500, xp:300} },
+  { id:'m36', nome:'Lenda do Vale', desc:'Complete as 67 missões do Quadro de Missões — o feito final do Vale.', meta:67, tipo:'missoes', recompensa:{moedas:1500, xp:300} },
   { id:'m37', nome:'No ponto fraco', desc:'Acerte 25 golpes no ponto fraco da rocha — o brilho dourado na lateral dela marca o lado fraco; contorne a rocha e mine por ali.', meta:25, tipo:'pontofraco', recompensa:{moedas:400, xp:80} },
   { id:'m38', nome:'Despertar o Guardião', desc:'Derrote o Guardião Ancestral na Mina Ancestral — ele dorme até o primeiro golpe e se regenera enquanto você não bate; o ponto fraco dourado é o que mantém o seu dano acima da regeneração dele.', meta:1, tipo:'guardiao', mineral:'ancestral', recompensa:{moedas:500, xp:100} },
   { id:'m39', nome:'Colecionador do Vale', desc:'Doe 5 minerais diferentes para a Galeria do Nico, na praça — cada doação acende uma vitrine para sempre.', meta:5, tipo:'galeria', recompensa:{moedas:500, xp:100} },
@@ -832,7 +845,8 @@ const MISSIONS = [
   { id:'m64', nome:'Primeira ampulheta', desc:'Compre a Ampulheta do Combo na Loja — cada nível soma +0,5 s na janela do combo de mineração.', meta:1, tipo:'ampulheta', recompensa:{moedas:300, xp:60} },
   { id:'m65', nome:'Primeiro braseiro', desc:'Compre o Braseiro do Combo na Loja — cada nível soma +5 pontos percentuais no teto do bônus do combo de mineração.', meta:1, tipo:'braseiro', recompensa:{moedas:300, xp:60} },
   { id:'m66', nome:'Combo lendário', desc:'Acerte 45 golpes seguidos sem deixar a janela do combo apagar — com Ampulheta e Braseiro no máximo, a quebra paga +45% em moedas.', meta:45, tipo:'combo', recompensa:{moedas:1000, xp:150} },
-  { id:'m67', nome:'Primeira pólvora', desc:'Compre a Pólvora Forte na Loja — cada nível soma +0,5 m no raio da explosão da dinamite.', meta:2, tipo:'polvora', recompensa:{moedas:300, xp:60} }
+  { id:'m67', nome:'Primeira pólvora', desc:'Compre a Pólvora Forte na Loja — cada nível soma +0,5 m no raio da explosão da dinamite.', meta:2, tipo:'polvora', recompensa:{moedas:300, xp:60} },
+  { id:'m68', nome:'Ferramenta do amanhecer', desc:'Lapide a Picareta Aurora (Nv. 11) na Bancada de Lapidação — a lâmina rosa do amanhecer, a mais forte do Vale.', meta:11, tipo:'picareta', recompensa:{moedas:1200, xp:200} }
 ];
 /* Metas diárias: todo dia o jogo sorteia 3 desafios desta tabela (sorteio
    determinístico pela data — ver sortearMetasDiarias) e eles aparecem no
@@ -855,7 +869,7 @@ const METAS_DIARIAS = [
 ];
 /* Mineral em alta do dia: a cada dia um mineral do pool vale o DOBRO na
    venda (sorteio determinístico pela data — ver mineralEmAltaEm). */
-const ALTA_DO_DIA = { mult: 2, pool: ['quartzo', 'ametista', 'safira', 'rubi', 'gelo', 'magma', 'abismo', 'ancestral'] };
+const ALTA_DO_DIA = { mult: 2, pool: ['quartzo', 'ametista', 'safira', 'rubi', 'gelo', 'magma', 'abismo', 'ancestral', 'aurora'] };
 /* Dinamite (ciclo 122): o primeiro consumível do jogo — compra na Loja por
    200 🪙 (máx. 9 no estoque), planta com o botão 🧨 do HUD e explode tudo
    num raio de 4 m depois de 1,5 s de pavio (a Pólvora Forte, ciclo 163,
@@ -1248,9 +1262,9 @@ const ACHIEVEMENTS = [
   { id:'a33', icone:'💡', nome:'Luz nas profundezas', desc:'Quebre uma rocha no escuro de uma região.', tipo:'escuro', alvo:1 },
   { id:'a34', icone:'🔥', nome:'Em ritmo!', desc:'Acerte 10 golpes seguidos sem parar — o combo está no ar.', tipo:'combo', alvo:10 },
   { id:'a35', icone:'💧', nome:'Tesouro da chuva', desc:'Quebre uma rocha revelada pela chuva.', tipo:'revelado', alvo:1 },
-  { id:'a36', icone:'👑', nome:'Lenda do Vale', desc:'Complete as 66 missões do Quadro de Missões.', tipo:'missoes', alvo:66 },
+  { id:'a36', icone:'👑', nome:'Lenda do Vale', desc:'Complete as 67 missões do Quadro de Missões.', tipo:'missoes', alvo:67 },
   { id:'a37', icone:'🗿', nome:'Caçador de guardiões', desc:'Derrote o Guardião Ancestral na Mina Ancestral.', tipo:'guardiao', mineral:'ancestral', alvo:1 },
-  { id:'a38', icone:'🏛️', nome:'Galeria completa', desc:'Doe os 10 minerais para a Galeria do Nico e acenda todas as vitrines.', tipo:'galeria', alvo:10 },
+  { id:'a38', icone:'🏛️', nome:'Galeria completa', desc:'Doe os 11 minerais para a Galeria do Nico e acenda todas as vitrines.', tipo:'galeria', alvo:11 },
   { id:'a39', icone:'🐣', nome:'Primeiro mascote', desc:'Choque o seu mascote de cristal abrindo o primeiro geodo na Bancada de Lapidação.', tipo:'mascote', alvo:1 },
   { id:'a40', icone:'💥', nome:'Primeira explosão', desc:'Use a sua primeira dinamite — compre na Loja e plante perto de uma rocha.', tipo:'dinamite', alvo:1 },
   { id:'a41', icone:'🧭', nome:'Primeira expedição', desc:'Complete a sua primeira expedição com cota — aceite no painel do Bento, colete a cota e volte à barraca.', tipo:'expedicaoCota', alvo:1 },
@@ -1278,13 +1292,15 @@ const ACHIEVEMENTS = [
   { id:'a63', icone:'⏳', nome:'Primeira ampulheta', desc:'Compre a sua primeira Ampulheta do Combo na Loja.', tipo:'ampulheta', alvo:1 },
   { id:'a64', icone:'🔥', nome:'Primeiro braseiro', desc:'Compre o seu primeiro Braseiro do Combo na Loja.', tipo:'braseiro', alvo:1 },
   { id:'a65', icone:'🔥', nome:'Combo ×30', desc:'Acerte 30 golpes seguidos sem deixar a janela do combo apagar.', tipo:'combo', alvo:30 },
-  { id:'a66', icone:'🧨', nome:'Primeira pólvora', desc:'Compre a sua primeira Pólvora Forte na Loja — o raio da dinamite cresce.', tipo:'polvora', alvo:2 }
+  { id:'a66', icone:'🧨', nome:'Primeira pólvora', desc:'Compre a sua primeira Pólvora Forte na Loja — o raio da dinamite cresce.', tipo:'polvora', alvo:2 },
+  { id:'a67', icone:'🌸', nome:'Coração de aurora', desc:'Recolha um Cristal Aurora.', tipo:'mineral', mineral:'aurora', alvo:1 }
 ];
 
 /* Novidades: o que mudou em cada atualização, a mais nova primeiro.
    Aparece completo no menu inicial e com as 3 últimas no Quadro de
    Missões — para quem testa ver a diferença na hora, e onde olhar. */
 const NOVIDADES = [
+  { ciclo: 263, data: '2026-12-20', titulo: 'Picareta Aurora: a lâmina rosa do amanhecer', onde: 'Na Bancada de Lapidação, na praça — lapide a Picareta Aurora com 5 fragmentos de Cristal Aurora + 6000 🪙: dano 535 por golpe, a mais forte do Vale, com a missão Ferramenta do amanhecer no Quadro. A Aurora também entrou no mineral em alta do Bento, nas coleções e na 11ª vitrine da Galeria do Nico' },
   { ciclo: 262, data: '2026-12-20', titulo: 'Região nova: o Jardim Aurora abriu a sudoeste', onde: 'A sudoeste do Vale, além do portão novo — o Jardim Aurora é a 5ª região: chão roxo de amanhecer, cristais rosas e o Cristal Aurora, o mineral mais valioso do jogo (800 🪙, acima do Cristal do Vazio). Abre no Nível 12 com a Broca Nv. 3 e quebra com a Picareta Ancestral; a picareta da própria Aurora vem na próxima fatia' },
   { ciclo: 259, data: '2026-12-12', titulo: 'Sorriso do jogador: a boca comemora junto', onde: 'No rosto do minerador — a boca dele agora sorri: um sorrisinho a cada fragmento coletado e um sorrisão aberto na comemoração, junto dos braços no alto. É só vida no mundo: nada muda em preço, XP, dano ou HP' },
   { ciclo: 258, data: '2026-12-12', titulo: 'Bochechas do morador: a cor da alegria', onde: 'Perto de qualquer morador do Vale — cada um ganhou duas bochechinhas rosadas ao lado da boca: quase invisíveis de longe, corando um pouquinho quando você chega perto e corando forte no cumprimento, junto do sorrisão e do aceno. É só vida no mundo: nada muda em preço, XP, dano ou HP' },
@@ -1506,7 +1522,7 @@ const NPCS = [
       'Eu coleciono minerais! Traga Ametistas que eu pago bem — e olha o catálogo na mochila. 🔷',
       'Cada mineral tem sua história. O Solar só nasce no fundo da mina… ☀️',
       'Um dia completo minha coleção. Falta tão pouco — e você pode ajudar! ✨',
-      'A Galeria é minha! Doe um fragmento de cada mineral e as vitrines acendem — e tem marco com prêmio a cada 3, 6 e 10 doações! 🏛️'
+      'A Galeria é minha! Doe um fragmento de cada mineral e as vitrines acendem — e tem marco com prêmio a cada 3, 6, 10 e 11 doações! 🏛️'
     ] }
 ];
 
@@ -1523,7 +1539,7 @@ function freshState(){
     lanternasNoMundo:[], // faróis plantados no Vale (ciclo 156): lista de {x, z}, no máximo 6, acesos para sempre
     expedicao:null, // expedição com cota (ciclo 123): null = nenhuma; ativa = { mineral, cota, coletados, restante, ativa:true } — o relógio é do jogo, não real: fechar o jogo pausa a expedição, como o pavio da dinamite
     mascote:null, // mascote de cristal (ciclo 119): null = ainda não chocou; { mineral } = nasceu do 1º geodo aberto e fica para sempre
-    galeria:{}, marcosGaleria:{}, // Galeria do Colecionador (ciclo 118): mineral→true doado; marcos de 3/6/10 já pagos
+    galeria:{}, marcosGaleria:{}, // Galeria do Colecionador (ciclo 118): mineral→true doado; marcos de 3/6/10/11 já pagos
     lapidacao:null,
     picaretas:{}, // mapa nível → registro da lapidação de cada picareta fabricada (ciclo 93); S.lapidacao segue como espelho da picareta na mão
     estacao:{ lapidadas:0, nivel:1 }, // nível da Bancada de Lapidação (21d): sobe por picaretas lapidadas e libera slots de tempero
@@ -1554,7 +1570,7 @@ const capacidade = () => MOCH_CAP[S.up.mochila];
    de dano (aplicado depois do bônus de nível e da dobra da broca). Os
    índices 4 e 5 dividem os nativos do topo (Ancestral e Vazio) — a
    Picareta Solar no topo repete a afinidade do degrau anterior. */
-const AFINIDADE = {0:['quartzo','ametista'], 1:['safira','gelo'], 2:['rubi','magma'], 3:['abismo','solar'], 4:['ancestral','vazio'], 5:['ancestral','vazio'], 6:['ancestral','vazio'], 7:['ancestral','vazio'], 8:['ancestral','vazio'], 9:['ancestral','vazio','aurora'], 10:['ancestral','vazio','aurora']};
+const AFINIDADE = {0:['quartzo','ametista'], 1:['safira','gelo'], 2:['rubi','magma'], 3:['abismo','solar'], 4:['ancestral','vazio'], 5:['ancestral','vazio'], 6:['ancestral','vazio'], 7:['ancestral','vazio'], 8:['ancestral','vazio'], 9:['ancestral','vazio','aurora'], 10:['ancestral','vazio','aurora'], 11:['ancestral','vazio','aurora']};
 const AFINIDADE_MULT = 1.25;
 function temAfinidade(idx, mineral){
   const lista = AFINIDADE[idx];
@@ -2032,6 +2048,7 @@ function refreshHUD(){
   if (S.up.braseiro >= 1) unlockAch('a64');
   if (S.up.polvora >= 2) unlockAch('a66'); // a conquista da 1ª pólvora (ciclo 163): a trilha nasce no Nv. 1 (sem pólvora forte), então a primeira compra é o Nv. 2
   if ((S.stats.maiorCombo||0) >= 30) unlockAch('a65');
+  if ((S.stats.porMineral.aurora||0) >= 1) unlockAch('a67'); // a conquista do Cristal Aurora (ciclo 263): quem já recolheu um na fatia do Jardim Aurora a encontra marcada
   if ((S.stats.lanternasPlantadas||0) >= 1) unlockAch('a61'); // a conquista da 1ª lanterna (ciclo 156), no mesmo desenho da a40
   $('misbdg').style.display = anyMission ? 'flex' : 'none';
   const sesEm = sessaoAtualEm();
@@ -2065,7 +2082,7 @@ function unlockAch(id){
   if (a) toast('🏆 Conquista: '+a.nome, true);
   saveAuto();
 }
-function metaLendaEm(){ const m36 = MISSIONS.find(function(m){ return m.id==='m36'; }); return (m36 && typeof m36.meta === 'number') ? m36.meta : 66; } // ciclo 135: o alvo da Lenda vem da tabela (m36.meta) — o literal do refreshHUD divergiria quando uma missão nova entrasse; o fallback 66 (ciclo 163) é só para o caso de a tabela não ter a m36
+function metaLendaEm(){ const m36 = MISSIONS.find(function(m){ return m.id==='m36'; }); return (m36 && typeof m36.meta === 'number') ? m36.meta : 67; } // ciclo 135: o alvo da Lenda vem da tabela (m36.meta) — o literal do refreshHUD divergiria quando uma missão nova entrasse; o fallback 67 (ciclo 263) é só para o caso de a tabela não ter a m36
 function missoesConcluidasEm(){ return MISSIONS.filter(function(m){ return m.id !== 'm36' && missionProgress(m) >= m.meta; }).length; }
 function chefesDerrotadosEm(){ return ((S.guardiao&&S.guardiao.derrotas>0)?1:0)+((S.guardiaoGelo&&S.guardiaoGelo.derrotas>0)?1:0)+((S.guardiaoMagma&&S.guardiaoMagma.derrotas>0)?1:0); }
 function quartetoDerrotadosEm(){ return chefesDerrotadosEm()+((S.guardiaoAbismo&&S.guardiaoAbismo.derrotas>0)?1:0); } // o Trio (chefesDerrotadosEm) conta só os 3 chefes originais; o Quarteto soma o Guardião do Abismo
@@ -2270,7 +2287,7 @@ function textoMineralEmAltaEm(dataISO){
   return '🔥 Em alta hoje: ' + m.nome + ' — o Bento paga o DOBRO por ele! (2×)';
 }
 function proximoPassoEm(){
-  const colecao = Object.keys(S.descoberto).length + '/10';
+  const colecao = Object.keys(S.descoberto).length + '/11';
   if (S.stats.rochas === 0) return { texto:'Encontre uma rocha com cristais brilhando e segure o botão ⛏ MINERAR para quebrá-la.',
     detalhe:'Coleção 0/10 — a primeira rocha brilha a poucos passos do nascimento.' };
   if (invTotal() > 0 && S.stats.vendidoItens === 0){
@@ -2314,14 +2331,14 @@ function proximoPassoEm(){
   }
   if (!S.descoberto.solar) return { texto:'O Cristal Solar ☀️ é raro e aparece no fundo da mina — procure o brilho dourado.',
     detalhe:'Coleção ' + colecao + ' — o Solar vale ' + formatarNumero(MINERALS.solar.valor) + ' 🪙.' };
-  if (!S.descoberto.vazio) return { texto:'Explore a câmara secreta da mina em busca do Cristal do Vazio 🌑 — o mineral mais valioso do Vale.',
+  if (!S.descoberto.vazio) return { texto:'Explore a câmara secreta da mina em busca do Cristal do Vazio 🌑 — o mineral secreto da mina.',
     detalhe:'Coleção ' + colecao + ' — o Vazio vale ' + formatarNumero(MINERALS.vazio.valor) + ' 🪙.' };
-  if (Object.keys(S.galeria||{}).length < 10) return { texto:'Doe um fragmento de cada mineral para a Galeria do Nico 🏛️ — as vitrines da praça acendem e pagam marcos.',
-    detalhe:'Galeria ' + Object.keys(S.galeria||{}).length + '/10 — doe na praça, perto do Nico.' };
+  if (Object.keys(S.galeria||{}).length < 11) return { texto:'Doe um fragmento de cada mineral para a Galeria do Nico 🏛️ — as vitrines da praça acendem e pagam marcos.',
+    detalhe:'Galeria ' + Object.keys(S.galeria||{}).length + '/11 — doe na praça, perto do Nico.' };
   if (missoesConcluidasEm() < metaLendaEm()) return { texto:'Complete as missões do Quadro de Missões — a Lenda do Vale espera quem fizer as ' + metaLendaEm() + '. 👑',
     detalhe:'Missões ' + missoesConcluidasEm() + '/' + metaLendaEm() + ' — resgate as concluídas no Quadro.' };
   return { texto:'Lenda do Vale! Você completou as ' + metaLendaEm() + ' missões do Quadro. 👑',
-    detalhe:'Coleção 10/10 — todas as missões feitas. O Vale é seu, caçador. ⛏️' };
+    detalhe:'Coleção 11/11 — todas as missões feitas. O Vale é seu, caçador. ⛏️' };
 }
 /* O HTML do cartão do próximo passo — uma só função para o Quadro e o
    menu, para os dois nunca discordarem. Borda dourada e fundo levemente
@@ -2929,18 +2946,19 @@ const CANTEIRO_EM = {
 
 /* ============================================================
    GALERIA DO COLECIONADOR (ciclo 118)
-   Na praça, ao lado do Nico (o Colecionador, em -8, 16): 10
+   Na praça, ao lado do Nico (o Colecionador, em -8, 16): 11
    vitrines em duas fileiras de 5 pedestais, na ordem do
-   catálogo (ORDEM_MIN — Quartzo na 1ª, Vazio na última).
+   catálogo (ORDEM_MIN — Quartzo na 1ª, Aurora na 11ª, no fim
+   da segunda fileira em (-0.5, 22.5)).
    Doar 1 fragmento de um mineral acende a vitrine dele para
-   sempre (S.galeria) e os marcos de 3/6/10 doações pagam
+   sempre (S.galeria) e os marcos de 3/6/10/11 doações pagam
    moedas + XP uma única vez por save (S.marcosGaleria).
    Sem luz nova: a vitrine acende só pelo material emissivo.
    ============================================================ */
 const GALERIA_EM = {
-  posicoes: [[-20,13],[-18,13],[-16,13],[-14,13],[-12,13],[-20,19],[-18,19],[-16,19],[-14,19],[-12,19]], // (x, z) das 10 vitrines — duas fileiras de 5 a oeste do Nico
+  posicoes: [[-20,13],[-18,13],[-16,13],[-14,13],[-12,13],[-20,19],[-18,19],[-16,19],[-14,19],[-12,19],[-0.5,22.5]], // (x, z) das 11 vitrines — duas fileiras de 5 a oeste do Nico e a da Aurora (ciclo 263) no fim da segunda fileira
   raio: 3.2,           // proximidade do botão de contexto, como os pontos da praça
-  marcos: [[3, 200, 40], [6, 500, 100], [10, 1200, 250]] // [doações, moedas, xp] — pagos uma vez por save
+  marcos: [[3, 200, 40], [6, 500, 100], [10, 1200, 250], [11, 2000, 400]] // [doações, moedas, xp] — pagos uma vez por save
 };
 let galeriaVisuals = []; // { x, z, cristal, cmat } por vitrine, na ordem de ORDEM_MIN
 function totalGaleriaEm(){ return Object.keys(S.galeria || {}).length; }
@@ -3150,7 +3168,7 @@ function renderCanteiroEm(b){
 const rand = (a,b) => a + Math.random()*(b-a);
 /* ---------------- Galeria do Colecionador (ciclo 118) ----------------
    Doar consome 1 fragmento do mineral, acende a vitrine na hora e paga
-   os marcos de 3/6/10 doações uma única vez por save. Completar as 10
+   os marcos de 3/6/10/11 doações uma única vez por save. Completar as 11
    vitrines desbloqueia a conquista a38. */
 function doarGaleria(k){
   const M = MINERALS[k];
@@ -3169,23 +3187,22 @@ function doarGaleria(k){
       gainXP(mc[2]); // pelo caminho central: subir de nível abre os portões na hora
     }
   }
-  if (total >= 10) unlockAch('a38'); // a conquista destrava na doação que completa as 10 vitrines
+  if (total >= 11) unlockAch('a38'); // a conquista destrava na doação que completa as 11 vitrines
   if (marcoPago) toast('🏛️ Marco da Galeria: ' + marcoPago[0] + ' doações! +' + marcoPago[1] + ' 🪙 +' + marcoPago[2] + ' XP', true);
-  else toast('🏛️ Vitrine de ' + M.nome + ' acesa na Galeria! (' + total + '/10)');
+  else toast('🏛️ Vitrine de ' + M.nome + ' acesa na Galeria! (' + total + '/11)');
   sndCoin();
   refreshHUD(); renderPanel(); saveAuto();
 }
 function renderGaleria(b){
   const total = totalGaleriaEm();
-  let h = '<p style="font-size:14px;color:var(--muted);margin:2px 2px 8px">Galeria do Nico — ' + total + '/10 vitrines acesas.</p>';
-  if (total >= 10) h += '<p style="font-size:14px;margin:2px 2px 12px">Galeria completa! Todas as vitrines acesas.</p>';
+  let h = '<p style="font-size:14px;color:var(--muted);margin:2px 2px 8px">Galeria do Nico — ' + total + '/11 vitrines acesas.</p>';
+  if (total >= 11) h += '<p style="font-size:14px;margin:2px 2px 12px">Galeria completa! Todas as vitrines acesas.</p>';
   else {
     for (const mc of GALERIA_EM.marcos){
       if (total < mc[0]){ h += '<p style="font-size:14px;margin:2px 2px 12px">Próximo marco: ' + mc[0] + ' doações (+' + mc[1] + ' 🪙 +' + mc[2] + ' XP).</p>'; break; }
     }
   }
   for (const k of ORDEM_MIN){
-    if (k === 'aurora') continue; // a Galeria tem 10 vitrines: a do Cristal Aurora vem numa fatia futura
     const M = MINERALS[k], doado = !!S.galeria[k], qtd = S.inv[k]||0;
     h += '<div class="invrow"><span class="dot" style="background:' + (doado ? M.css : '#5a5f66') + ';color:' + (doado ? M.css : '#5a5f66') + '"></span>' +
          '<span class="nm">' + M.nome + '<small>' + (doado ? 'Vitrine acesa 🏛️' : 'Você tem ' + qtd + ' fragmento' + (qtd === 1 ? '' : 's')) + '</small></span>';
@@ -4408,8 +4425,9 @@ function buildWorld(){
     addObstacle(BOARD_POS.x, BOARD_POS.z, 1.6);
   })();
 
-  /* ----- galeria do colecionador (ciclo 118): 10 vitrines em duas
-     fileiras de 5 pedestais a oeste do Nico, um cristal em cima de
+  /* ----- galeria do colecionador (ciclo 118): 11 vitrines em duas
+     fileiras de 5 pedestais a oeste do Nico (a 11ª, da Aurora,
+     no fim da segunda fileira em (-0.5, 22.5)), um cristal em cima de
      cada uma e a placa 🏛️ GALERIA atrás — apagada nasce cinza e a
      doação acende na cor do mineral (atualizarGaleriaVisual).
      Nenhuma luz nova: só material emissivo ----- */
@@ -6734,6 +6752,7 @@ function collectFragment(f){
   if (k==='magma') unlockAch('a10');
   if (k==='abismo') unlockAch('a11');
   if (k==='ancestral') unlockAch('a12');
+  if (k==='aurora') unlockAch('a67');
   if (tutStep === 3 && tutPhase === 'coletar'){
     tutPhase = 'vender';
     tutShowCard('💰 Agora vá ao Ponto de Venda falar com o Bento (barraca amarela) para vender');
@@ -8570,10 +8589,10 @@ function buyUpgrade(key){
    vivem em S.picaretas (nível → registro); S.lapidacao segue como
    espelho do registro da picareta NA MÃO (null na Madeira). */
 /* A picareta de Madeira (nível 0) sempre conta como possuída; os tiers
-   1..10 contam quando há registro deles em S.picaretas. */
+   1..11 contam quando há registro deles em S.picaretas. */
 function temPicaretaEm(nivel){
   if (nivel === 0) return true;
-  if (typeof nivel !== 'number' || !isFinite(nivel) || nivel < 1 || nivel > 10) return false;
+  if (typeof nivel !== 'number' || !isFinite(nivel) || nivel < 1 || nivel > 11) return false;
   return !!(S && S.picaretas && typeof S.picaretas === 'object' && S.picaretas[nivel]);
 }
 /* O maior nível fabricado (0 = nenhuma além da Madeira). É ele que as
@@ -8581,13 +8600,13 @@ function temPicaretaEm(nivel){
    um tier menor. */
 function maiorPicaretaEm(){
   let maior = 0;
-  for (let n = 1; n <= 10; n++) if (temPicaretaEm(n)) maior = n;
+  for (let n = 1; n <= 11; n++) if (temPicaretaEm(n)) maior = n;
   return maior;
 }
 /* Os níveis fabricados, em ordem crescente (sem a Madeira). */
 function picaretasPossuidasEm(){
   const lista = [];
-  for (let n = 1; n <= 10; n++) if (temPicaretaEm(n)) lista.push(n);
+  for (let n = 1; n <= 11; n++) if (temPicaretaEm(n)) lista.push(n);
   return lista;
 }
 /* O registro da lapidação de um nível (null sem ele — Madeira inclusa). */
@@ -8617,11 +8636,11 @@ function equiparPicaretaEm(nivel){
 }
 /* A receita de lapidar um nível: sem argumento é a próxima da escada
    (S.up.picareta + 1, o comportamento de sempre); com argumento é a
-   receita daquele nível. Fora de 1..10 vale null. Picareta já fabricada
+   receita daquele nível. Fora de 1..11 vale null. Picareta já fabricada
    (jaTem) nunca pode: o motivo manda equipar na Bancada. */
 function receitaLapidarEm(nivelAlvo){
   const prox = (nivelAlvo === undefined || nivelAlvo === null) ? S.up.picareta + 1 : nivelAlvo;
-  if (typeof prox !== 'number' || !isFinite(prox) || prox < 1 || prox > 10) return null;
+  if (typeof prox !== 'number' || !isFinite(prox) || prox < 1 || prox > 11) return null;
   const p = PICARETAS[prox], f = p.fabrica;
   if (!f) return null;
   const moedas = UPGRADES.picareta.custos[prox - 1];
@@ -8633,10 +8652,10 @@ function receitaLapidarEm(nivelAlvo){
   else if (S.moedas < moedas) motivo = 'Faltam moedas: você tem 🪙 ' + S.moedas + ' de 🪙 ' + moedas + '.';
   return { nivel:prox, nome:p.nome, mineral:f.mineral, qtd:f.qtd, moedas:moedas, pode:!motivo, motivo:motivo, jaTem:false };
 }
-/* As receitas dos 10 tiers (1..10), na ordem da escada. */
+/* As receitas dos 11 tiers (1..11), na ordem da escada. */
 function receitasLapidarEm(){
   const lista = [];
-  for (let n = 1; n <= 10; n++) lista.push(receitaLapidarEm(n));
+  for (let n = 1; n <= 11; n++) lista.push(receitaLapidarEm(n));
   return lista;
 }
 /* Concluir a lapidação: SÓ aqui a receita é cobrada (revalidada na hora)
@@ -8774,7 +8793,7 @@ function renderLapidar(b){
   h += '<div class="shopitem bancada"><div class="shead"><span class="sic">🪨</span><span class="snm">Geodos fechados — ' + (S.geodos||0) + '</span></div>' +
        '<div class="sdesc">Rochas às vezes escondem um geodo fechado: colete o fragmento cinza e abra aqui para revelar o mineral dentro — sempre um que a sua picareta já quebra.' + mascoteLinha + '</div>' +
        '<button class="buybtn" data-abrir-geodo ' + ((S.geodos||0) > 0 ? '' : 'disabled') + '>🔨 ABRIR GEODO</button></div>';
-  // ciclo 93: a Bancada lista os 10 TIERS — lapide o que quiser e equipe
+  // ciclo 93: a Bancada lista os 11 TIERS — lapide o que quiser e equipe
   // qualquer picareta já fabricada; cada tier mostra o registro DELA
   // (brilho, qualidade, sorte e odds de eventos da sua lapidação).
   receitasLapidarEm().forEach(r => {
@@ -9861,11 +9880,11 @@ function renderMenu(b){
     '<p>🐦 <b>Pássaros do Vale</b>: 6 pássaros circulam bem alto sobre o Vale, batendo as asas e planando em turnos, inclinando nas curvas — é só vida no mundo!</p>' +
     '<p>🦋 <b>Fuga com Memória</b>: borboletas, vagalumes e peixes que fugiram de você não voltam de uma vez — o susto demora alguns segundos para passar e eles retornam devagar!</p>' +
     '<p>💥 <b>Susto da Explosão</b>: a dinamite espanta a vida do Vale — borboletas, vagalumes e peixes num raio de 16 m fogem do ponto da explosão e voltam aos poucos!</p>' +
-    '<p>🐦 <b>Pássaros Espantados</b>: o estrondo também espanta o céu — os pássaros sobem, fogem da explosão batendo as asas sem planar e voltam aos poucos! 🍃 <b>Folhas ao Vento</b>: folhas verdes e douradas caem devagar pelo Vale, balançando e girando levadas pelo vento! 🌬️ <b>Rajadas de Vento</b>: o vento tem calmaria e rajada — quando a rajada passa, as folhas caem mais de lado e as borboletas são empurradas juntas! 🐦 <b>Vento nos Pássaros</b>: a rajada também chega ao céu — os pássaros são empurrados na mesma direção, sobem um pouco e planam mais, batendo menos a asa! 🌳 <b>Árvores ao Vento</b>: as copas do Vale balançam devagar e, quando a rajada passa, inclinam juntas na direção do vento! ☔ <b>Abrigo da Chuva</b>: quando chove cristais no Vale, as borboletas descem, os pássaros baixam do céu e os peixes mergulham — e todo mundo volta aos poucos quando ela passa! 🍃 <b>Folhas na Chuva</b>: quando chove cristais, as folhas são derrubadas para perto do chão e só voltam a cair quando a chuva passa! 🌬️ <b>Vento que se Ouve</b>: no Vale, o som do vento acompanha a rajada — baixinho na calmaria e mais forte quando ela passa empurrando as folhas! 🎐 <b>Vento que Assobia</b>: quando a rajada passa pelo Vale, o vento afina e assobia junto com as folhas; na calmaria, volta a soar grave e distante! 🌿 <b>Arbustos ao Vento</b>: os arbustos do Vale tremem o tempo todo e, quando a rajada passa, inclinam juntos na direção do vento! 🌾 <b>Grama Alta ao Vento</b>: tufos de grama alta ondulam pelo Vale e, quando a rajada passa, deitam juntos como uma onda verde pelo chão! 🌸 <b>Flores ao Vento</b>: flores coloridas acenam pelo Vale e, quando a rajada passa, inclinam juntas na direção do vento! 🐝 <b>Abelhas nas Flores</b>: abelhas amarelas orbitam as flores do Vale, subindo e descendo com a asinha batendo rápido! 🐝 <b>Abelhas Trocam de Flor</b>: de tempos em tempos cada abelha deixa a flor dela e voa em arco para outra, fazendo a ronda pelo Vale! 🐝 <b>Abelha Pousa na Flor</b>: depois de chegar numa flor, cada abelha pousa na cabecinha colorida e fica colhendo néctar com a asinha quase parada, antes de decolar para a próxima! 🌸 <b>Pétalas na Rajada</b>: quando a rajada de vento aperta, pétalas coloridas se soltam das flores e voam girando na direção do vento! 🎐 <b>Assobio Fino da Rajada</b>: quando a rajada aperta, o assobio do vento fica mais fino e focado, e na calmaria volta a soar largo e distante! 🐝 <b>Abelha de Frente para o Néctar</b>: ao pousar numa flor, cada abelha vira de frente para o centro da cabecinha colorida enquanto colhe o néctar! 🍃 <b>Folhas Pousando na Chuva</b>: quando chove cristais, as folhas pousam deitadas no chão e param de tombar até a chuva passar! ☁️ <b>Nuvens na Rajada</b>: as nuvens do céu derivam no ritmo do vento — quase paradas na calmaria e bem mais rápidas quando a rajada passa! 🌥️ <b>Sombras das Nuvens</b>: as nuvens projetam uma sombra macia que passeia pela grama do Vale, na direção contrária ao sol! 🦋 <b>Vida na Sombra</b>: quando a sombra de uma nuvem passa, as borboletas descem e batem a asa devagar e as flores fecham a cabecinha até o sol voltar! 🐝 <b>Abelhas na Sombra</b>: quando a sombra da nuvem passa pela flor, cada abelha desce um pouquinho, encolhe a órbita e bate a asinha mais devagar até o sol voltar! 🐦 <b>Pássaros na Sombra</b>: quando a sombra da nuvem passa embaixo de um pássaro, ele baixa um pouquinho e plana mais, batendo menos a asa, até o sol voltar! 🐟 <b>Peixes na Sombra</b>: quando a sombra da nuvem passa por cima da lagoa, os peixes mergulham um pouquinho e batem a cauda mais devagar até o sol voltar! 🌿 <b>Verde na Sombra</b>: quando a sombra da nuvem passa pelo chão, a grama alta e os arbustos balançam mais devagar e encolhem um pouquinho até o sol voltar! 🌳 <b>Copas na Sombra</b>: quando a sombra da nuvem passa por cima de uma árvore, a copa balança mais devagar e a árvore encolhe um pouquinho até o sol voltar! 🍃 <b>Folhas na Sombra</b>: quando a sombra da nuvem passa por cima de uma folha caindo, ela desce um pouquinho e tomba mais devagar até o sol voltar! 🌸 <b>Pétalas na Sombra</b>: quando a sombra da nuvem passa por cima de uma pétala voando na rajada, ela baixa o arco e tomba mais devagar até o sol voltar! ✨ <b>Vagalumes em Coro</b>: de tempos em tempos, os vagalumes de cada região escura entram em coro e pulsam todos juntos, depois cada um volta ao seu ritmo! 🦋 <b>Borboletas em Coro</b>: de tempos em tempos, as borboletas de cristal do Vale entram em coro e batem a asa todas juntas, depois cada uma volta ao seu ritmo! 🐦 <b>Pássaros em Coro</b>: de tempos em tempos, os pássaros do céu do Vale entram em coro e batem e planam todos juntos, depois cada um volta ao seu ritmo! 🐟 <b>Peixes em Coro</b>: de tempos em tempos, os peixes da lagoa entram em coro e batem a cauda todos juntos, depois cada um volta ao seu ritmo! 🐝 <b>Abelhas em Coro</b>: de tempos em tempos, as abelhas das flores entram em coro e batem a asinha todas juntas, depois cada uma volta ao seu ritmo! 🔊 <b>Zumbido da Ronda</b>: de tempos em tempos, ouve-se o zumbido de uma abelha da ronda passando pelo Vale, subindo e descendo como quem voa perto de você! 🦋 <b>Pouso da Borboleta</b>: de tempos em tempos, cada borboleta do Vale desce perto do chão e acalma a asa por alguns segundos, como quem pousa para descansar! 🐟 <b>Salto do Peixe</b>: de tempos em tempos, cada peixe da lagoa salta fora da água num arco, com o focinho para cima na subida e para baixo na descida! 🐝 <b>Abelha Curiosa</b>: de tempos em tempos, uma abelha da ronda desvia da flor e orbita você por alguns segundos, curiosa, antes de voltar para a ronda! 🐦 <b>Mergulho do Pássaro</b>: de tempos em tempos, um pássaro fecha um pouco as asas, desce em arco até perto das copas e sobe de volta para o céu! 🦋 <b>Borboleta Companheira</b>: de tempos em tempos, se você estiver perto, uma borboleta deixa o vaivém dela e vem voar em volta de você por alguns segundos! ✨ <b>Vagalume Companheiro</b>: de tempos em tempos, se você estiver perto, um vagalume do escuro deixa o vaivém dele e vem voar em volta de você por alguns segundos, brilhando um pouco mais! 🪶 <b>Pouso do Pássaro</b>: de tempos em tempos, um pássaro do Vale desce do céu, pousa numa copa e descansa alguns segundos com as asas fechadas antes de voltar a voar! 🐟 <b>Peixe Curioso</b>: de tempos em tempos, se você ficar parado perto da margem da lagoa sem assustar, um peixe nada até perto de você, curioso, e depois volta para o lugar dele! 🐸 <b>Coaxo do Sapo</b>: de tempos em tempos, ouve-se o coaxo de um sapo da lagoa do Vale — dois pulsos graves, um atrás do outro! 👣 <b>Pegadas no Chão</b>: ao andar, cada passo deixa uma pegada no chão alternando o pé esquerdo e o direito, que apaga em alguns segundos — dá para ver o caminho que você fez! 👣 <b>Passos que se Ouvem</b>: cada passo faz um som macio e grave de terra, um pouquinho mais forte quando você corre! 👣 <b>Pegadas de Cada Chão</b>: o rastro muda de cor em cada região — azulado na neve, cinza quente na Vulcânica, violeta no Abismo e dourado na Ancestral! 👣 <b>Passos de Cada Chão</b>: cada região soa diferente ao andar — neve crocante na Congelada, cinza fofa na Vulcânica, cristal tilintante no Abismo e poeira abafada na Ancestral! 💨 <b>Poeira do Passo</b>: cada passo levanta uma nuvenzinha da cor do chão — neve branca na Congelada, cinza na Vulcânica e poeira dourada na Ancestral; correndo ela sobe maior! ❄️ <b>Bafo no Frio</b>: na Congelada o minerador solta uma nuvenzinha de vapor ao respirar — na caverna fraquinha, e no resto do Vale não aparece, porque lá não faz frio! 🍃 <b>Folhas do Passo</b>: andando no Vale, cada passo levanta uma folhinha do chão, que sobe girando e cai de volta — correndo ela sobe mais alto! ✨ <b>Fagulhas do Passo</b>: andando na Mina Vulcânica, cada passo levanta uma fagulhinha laranja da cinza quente, que sobe tremulando e apaga — correndo ela sobe mais alto! ✨ <b>Brilho do Passo</b>: andando no Abismo Cristalino, cada passo levanta um brilhinho violeta do chão de cristal, que flutua subindo, pulsa e apaga — correndo ele sobe mais alto! ✨ <b>Poeira Dourada do Passo</b>: andando na Mina Ancestral, cada passo levanta um grãozinho de poeira dourada do chão antigo, que sobe devagar, deriva para o lado e apaga — correndo ele sobe mais alto! 🐣 <b>Mascote Comemora</b>: cada vez que uma rocha quebra, o mascote de cristal dá um pulinho, gira uma volta inteira e cresce um pouquinho de alegria! 🔔 <b>Tinido do Mascote</b>: junto do pulinho, ele solta duas notinhas cristalinas — e o tom sobe conforme a raridade do mineral quebrado! ✨ <b>Brilho do Mascote</b>: ele também acende mais forte a cada quebra — quanto mais raro o mineral, mais forte o brilho — e volta ao normal sozinho! 💨 <b>Mascote Apressado</b>: se você correr e ele ficar pra trás, ele acelera pra te alcançar — pertinho, volta ao voo suave de sempre! 💨 <b>Inclinação do Mascote</b>: quando ele acelera pra te alcançar, ele tomba pra frente como quem faz força — e se endireita ao chegar pertinho! 👀 <b>Moradores Te Olham</b>: ao chegar perto de um morador do Vale, ele vira o corpo para você enquanto acena — de longe, volta a olhar ao redor! 👋 <b>Cumprimento do Morador</b>: ao chegar perto de um morador, ele te cumprimenta com duas notinhas — cada um com a sua voz, uma vez por visita! 🦘 <b>Pulinho do Morador</b>: junto das notinhas, ele dá um pulinho alegre quando você chega! 👋 <b>Aceno Duplo do Morador</b>: os dois braços sobem acenando alegres junto do cumprimento! 💨 <b>Poeira do Pouso do Morador</b>: ao pousar do pulinho, duas nuvenzinhas de poeira sobem dos pés dele! 💧 <b>Respingo do Peixe</b>: quando um peixe da lagoa salta, um anel claro nasce na água na saída e outro na entrada, expandindo e apagando! 🔊 <b>Som do Respingo</b>: a saída e a entrada do salto fazem um plip curtinho de água — pertinho da margem ouve-se bem, de longe some! 🌑 <b>Sombra do Pulinho</b>: cada morador tem uma sombrinha aos pés que encolhe e clareia no pico do pulinho do cumprimento e volta ao pousar! 👀 <b>Cabeça que acompanha</b>: cada morador ganhou olhinhos e a cabeça dele te segue com o olhar quando você passa perto — de longe ela balança olhando ao redor! 🌑 <b>Sombra do Mascote</b>: o cristalzinho ganhou uma sombrinha no chão que acompanha o voo — encolhe e clareia no pulinho da quebra e cresce quando ele desce no balanço! 😊 <b>Sorriso do Morador</b>: os moradores ganharam boca — sorrisinho quando você chega perto e um sorrisão no cumprimento, junto das notinhas e do aceno duplo! 🌑 <b>Sombra do Jogador</b>: o minerador ganhou uma sombrinha aos pés que acompanha o balanço do passo — encolhe e clareia quando o corpo sobe e cresce quando ele abaixa! 👁️ <b>Piscada do Morador</b>: os moradores do Vale agora piscam de tempos em tempos, cada um no seu ritmo! 🪨 <b>Sombra da Rocha</b>: cada pedra agora tem a sua sombrinha no chão — maior nas pedras grandes! 👁️ <b>Piscada do Jogador</b>: o minerador agora pisca de tempos em tempos, como gente de verdade! 🌳 <b>Sombra da Árvore</b>: cada árvore do Vale agora tem uma sombrinha macia no chão e não flutua mais! 🎁 <b>Sombra do Baú</b>: cada baú escondido agora tem uma sombrinha macia no chão, por baixo do anel dourado, e não flutua mais! 🏪 <b>Sombra da Praça</b>: as barracas de venda e da loja e a Bancada de Lapidação agora têm uma sombrinha macia e oval no chão e não flutuam mais! 🏛️ <b>Sombra das Estruturas</b>: os montinhos do Canteiro, a base do Cristalário e os pedestais da Galeria agora têm uma sombrinha macia no chão e não flutuam mais! 📜 <b>Sombra do Quadro e das Placas</b>: o Quadro de Missões, a placa da caverna, a placa da Galeria e os portões das regiões agora têm uma sombrinha macia no chão e os postes não flutuam mais! 🌑 <b>Sombra dos Arcos</b>: os pilares e o lintel do arco de entrada da caverna, o arco da câmara secreta e as tochas roxas agora têm uma sombrinha macia no chão e a pedra não flutua mais! 👑 <b>Sombra da Coroa</b>: os aglomerados de cristais e as estalagmites da coroa de cada região agora têm uma sombrinha macia no chão e não flutuam mais! 🪨 <b>Sombra da Borda</b>: os cristais e as pedras que marcam o limite de cada região agora têm uma sombrinha macia no chão e não flutuam mais! 👀 <b>Olhos do Mascote</b>: o cristalzinho ganhou dois olhinhos escuros com brilho, virados para você, e pisca de tempos em tempos no ritmo dele! 😊 <b>Boquinha do Mascote</b>: ele ganhou uma boquinha embaixo dos olhinhos — sorrisinho no voo e sorrisão aberto no pulinho de cada rocha quebrada! 🌸 <b>Bochechas do Mascote</b>: ele ganhou duas bochechinhas rosadas ao lado da boquinha — rosadinho leve no voo e corando forte no pulinho de cada rocha quebrada! 🤨 <b>Sobrancelhas do Mascote</b>: ele ganhou duas sobrancelhinhas acima dos olhinhos — quase retas no voo e subindo inclinadas no pulinho de cada rocha quebrada, carinha de uau! 🤨 <b>Sobrancelhas do Morador</b>: cada morador ganhou duas sobrancelhinhas acima dos olhinhos — retas de longe e subindo inclinadas no cumprimento, junto do sorrisão! 🌸 <b>Bochechas do Morador</b>: cada morador ganhou duas bochechinhas rosadas ao lado da boca — quase invisíveis de longe e corando forte no cumprimento! 😊 <b>Sorriso do Jogador</b>: a boca do minerador agora sorri — sorrisinho a cada fragmento coletado e sorrisão aberto na comemoração, junto dos braços no alto! 🌸 <b>Jardim Aurora</b>: a sudoeste do Vale abriu a 5ª região — chão roxo de amanhecer, cristais rosas e o Cristal Aurora (800 🪙, o mineral mais valioso do jogo); o portão abre no Nv. 12 com a Broca Nv. 3 e a rocha quebra com a Picareta Ancestral!</p>' +
+    '<p>🐦 <b>Pássaros Espantados</b>: o estrondo também espanta o céu — os pássaros sobem, fogem da explosão batendo as asas sem planar e voltam aos poucos! 🍃 <b>Folhas ao Vento</b>: folhas verdes e douradas caem devagar pelo Vale, balançando e girando levadas pelo vento! 🌬️ <b>Rajadas de Vento</b>: o vento tem calmaria e rajada — quando a rajada passa, as folhas caem mais de lado e as borboletas são empurradas juntas! 🐦 <b>Vento nos Pássaros</b>: a rajada também chega ao céu — os pássaros são empurrados na mesma direção, sobem um pouco e planam mais, batendo menos a asa! 🌳 <b>Árvores ao Vento</b>: as copas do Vale balançam devagar e, quando a rajada passa, inclinam juntas na direção do vento! ☔ <b>Abrigo da Chuva</b>: quando chove cristais no Vale, as borboletas descem, os pássaros baixam do céu e os peixes mergulham — e todo mundo volta aos poucos quando ela passa! 🍃 <b>Folhas na Chuva</b>: quando chove cristais, as folhas são derrubadas para perto do chão e só voltam a cair quando a chuva passa! 🌬️ <b>Vento que se Ouve</b>: no Vale, o som do vento acompanha a rajada — baixinho na calmaria e mais forte quando ela passa empurrando as folhas! 🎐 <b>Vento que Assobia</b>: quando a rajada passa pelo Vale, o vento afina e assobia junto com as folhas; na calmaria, volta a soar grave e distante! 🌿 <b>Arbustos ao Vento</b>: os arbustos do Vale tremem o tempo todo e, quando a rajada passa, inclinam juntos na direção do vento! 🌾 <b>Grama Alta ao Vento</b>: tufos de grama alta ondulam pelo Vale e, quando a rajada passa, deitam juntos como uma onda verde pelo chão! 🌸 <b>Flores ao Vento</b>: flores coloridas acenam pelo Vale e, quando a rajada passa, inclinam juntas na direção do vento! 🐝 <b>Abelhas nas Flores</b>: abelhas amarelas orbitam as flores do Vale, subindo e descendo com a asinha batendo rápido! 🐝 <b>Abelhas Trocam de Flor</b>: de tempos em tempos cada abelha deixa a flor dela e voa em arco para outra, fazendo a ronda pelo Vale! 🐝 <b>Abelha Pousa na Flor</b>: depois de chegar numa flor, cada abelha pousa na cabecinha colorida e fica colhendo néctar com a asinha quase parada, antes de decolar para a próxima! 🌸 <b>Pétalas na Rajada</b>: quando a rajada de vento aperta, pétalas coloridas se soltam das flores e voam girando na direção do vento! 🎐 <b>Assobio Fino da Rajada</b>: quando a rajada aperta, o assobio do vento fica mais fino e focado, e na calmaria volta a soar largo e distante! 🐝 <b>Abelha de Frente para o Néctar</b>: ao pousar numa flor, cada abelha vira de frente para o centro da cabecinha colorida enquanto colhe o néctar! 🍃 <b>Folhas Pousando na Chuva</b>: quando chove cristais, as folhas pousam deitadas no chão e param de tombar até a chuva passar! ☁️ <b>Nuvens na Rajada</b>: as nuvens do céu derivam no ritmo do vento — quase paradas na calmaria e bem mais rápidas quando a rajada passa! 🌥️ <b>Sombras das Nuvens</b>: as nuvens projetam uma sombra macia que passeia pela grama do Vale, na direção contrária ao sol! 🦋 <b>Vida na Sombra</b>: quando a sombra de uma nuvem passa, as borboletas descem e batem a asa devagar e as flores fecham a cabecinha até o sol voltar! 🐝 <b>Abelhas na Sombra</b>: quando a sombra da nuvem passa pela flor, cada abelha desce um pouquinho, encolhe a órbita e bate a asinha mais devagar até o sol voltar! 🐦 <b>Pássaros na Sombra</b>: quando a sombra da nuvem passa embaixo de um pássaro, ele baixa um pouquinho e plana mais, batendo menos a asa, até o sol voltar! 🐟 <b>Peixes na Sombra</b>: quando a sombra da nuvem passa por cima da lagoa, os peixes mergulham um pouquinho e batem a cauda mais devagar até o sol voltar! 🌿 <b>Verde na Sombra</b>: quando a sombra da nuvem passa pelo chão, a grama alta e os arbustos balançam mais devagar e encolhem um pouquinho até o sol voltar! 🌳 <b>Copas na Sombra</b>: quando a sombra da nuvem passa por cima de uma árvore, a copa balança mais devagar e a árvore encolhe um pouquinho até o sol voltar! 🍃 <b>Folhas na Sombra</b>: quando a sombra da nuvem passa por cima de uma folha caindo, ela desce um pouquinho e tomba mais devagar até o sol voltar! 🌸 <b>Pétalas na Sombra</b>: quando a sombra da nuvem passa por cima de uma pétala voando na rajada, ela baixa o arco e tomba mais devagar até o sol voltar! ✨ <b>Vagalumes em Coro</b>: de tempos em tempos, os vagalumes de cada região escura entram em coro e pulsam todos juntos, depois cada um volta ao seu ritmo! 🦋 <b>Borboletas em Coro</b>: de tempos em tempos, as borboletas de cristal do Vale entram em coro e batem a asa todas juntas, depois cada uma volta ao seu ritmo! 🐦 <b>Pássaros em Coro</b>: de tempos em tempos, os pássaros do céu do Vale entram em coro e batem e planam todos juntos, depois cada um volta ao seu ritmo! 🐟 <b>Peixes em Coro</b>: de tempos em tempos, os peixes da lagoa entram em coro e batem a cauda todos juntos, depois cada um volta ao seu ritmo! 🐝 <b>Abelhas em Coro</b>: de tempos em tempos, as abelhas das flores entram em coro e batem a asinha todas juntas, depois cada uma volta ao seu ritmo! 🔊 <b>Zumbido da Ronda</b>: de tempos em tempos, ouve-se o zumbido de uma abelha da ronda passando pelo Vale, subindo e descendo como quem voa perto de você! 🦋 <b>Pouso da Borboleta</b>: de tempos em tempos, cada borboleta do Vale desce perto do chão e acalma a asa por alguns segundos, como quem pousa para descansar! 🐟 <b>Salto do Peixe</b>: de tempos em tempos, cada peixe da lagoa salta fora da água num arco, com o focinho para cima na subida e para baixo na descida! 🐝 <b>Abelha Curiosa</b>: de tempos em tempos, uma abelha da ronda desvia da flor e orbita você por alguns segundos, curiosa, antes de voltar para a ronda! 🐦 <b>Mergulho do Pássaro</b>: de tempos em tempos, um pássaro fecha um pouco as asas, desce em arco até perto das copas e sobe de volta para o céu! 🦋 <b>Borboleta Companheira</b>: de tempos em tempos, se você estiver perto, uma borboleta deixa o vaivém dela e vem voar em volta de você por alguns segundos! ✨ <b>Vagalume Companheiro</b>: de tempos em tempos, se você estiver perto, um vagalume do escuro deixa o vaivém dele e vem voar em volta de você por alguns segundos, brilhando um pouco mais! 🪶 <b>Pouso do Pássaro</b>: de tempos em tempos, um pássaro do Vale desce do céu, pousa numa copa e descansa alguns segundos com as asas fechadas antes de voltar a voar! 🐟 <b>Peixe Curioso</b>: de tempos em tempos, se você ficar parado perto da margem da lagoa sem assustar, um peixe nada até perto de você, curioso, e depois volta para o lugar dele! 🐸 <b>Coaxo do Sapo</b>: de tempos em tempos, ouve-se o coaxo de um sapo da lagoa do Vale — dois pulsos graves, um atrás do outro! 👣 <b>Pegadas no Chão</b>: ao andar, cada passo deixa uma pegada no chão alternando o pé esquerdo e o direito, que apaga em alguns segundos — dá para ver o caminho que você fez! 👣 <b>Passos que se Ouvem</b>: cada passo faz um som macio e grave de terra, um pouquinho mais forte quando você corre! 👣 <b>Pegadas de Cada Chão</b>: o rastro muda de cor em cada região — azulado na neve, cinza quente na Vulcânica, violeta no Abismo e dourado na Ancestral! 👣 <b>Passos de Cada Chão</b>: cada região soa diferente ao andar — neve crocante na Congelada, cinza fofa na Vulcânica, cristal tilintante no Abismo e poeira abafada na Ancestral! 💨 <b>Poeira do Passo</b>: cada passo levanta uma nuvenzinha da cor do chão — neve branca na Congelada, cinza na Vulcânica e poeira dourada na Ancestral; correndo ela sobe maior! ❄️ <b>Bafo no Frio</b>: na Congelada o minerador solta uma nuvenzinha de vapor ao respirar — na caverna fraquinha, e no resto do Vale não aparece, porque lá não faz frio! 🍃 <b>Folhas do Passo</b>: andando no Vale, cada passo levanta uma folhinha do chão, que sobe girando e cai de volta — correndo ela sobe mais alto! ✨ <b>Fagulhas do Passo</b>: andando na Mina Vulcânica, cada passo levanta uma fagulhinha laranja da cinza quente, que sobe tremulando e apaga — correndo ela sobe mais alto! ✨ <b>Brilho do Passo</b>: andando no Abismo Cristalino, cada passo levanta um brilhinho violeta do chão de cristal, que flutua subindo, pulsa e apaga — correndo ele sobe mais alto! ✨ <b>Poeira Dourada do Passo</b>: andando na Mina Ancestral, cada passo levanta um grãozinho de poeira dourada do chão antigo, que sobe devagar, deriva para o lado e apaga — correndo ele sobe mais alto! 🐣 <b>Mascote Comemora</b>: cada vez que uma rocha quebra, o mascote de cristal dá um pulinho, gira uma volta inteira e cresce um pouquinho de alegria! 🔔 <b>Tinido do Mascote</b>: junto do pulinho, ele solta duas notinhas cristalinas — e o tom sobe conforme a raridade do mineral quebrado! ✨ <b>Brilho do Mascote</b>: ele também acende mais forte a cada quebra — quanto mais raro o mineral, mais forte o brilho — e volta ao normal sozinho! 💨 <b>Mascote Apressado</b>: se você correr e ele ficar pra trás, ele acelera pra te alcançar — pertinho, volta ao voo suave de sempre! 💨 <b>Inclinação do Mascote</b>: quando ele acelera pra te alcançar, ele tomba pra frente como quem faz força — e se endireita ao chegar pertinho! 👀 <b>Moradores Te Olham</b>: ao chegar perto de um morador do Vale, ele vira o corpo para você enquanto acena — de longe, volta a olhar ao redor! 👋 <b>Cumprimento do Morador</b>: ao chegar perto de um morador, ele te cumprimenta com duas notinhas — cada um com a sua voz, uma vez por visita! 🦘 <b>Pulinho do Morador</b>: junto das notinhas, ele dá um pulinho alegre quando você chega! 👋 <b>Aceno Duplo do Morador</b>: os dois braços sobem acenando alegres junto do cumprimento! 💨 <b>Poeira do Pouso do Morador</b>: ao pousar do pulinho, duas nuvenzinhas de poeira sobem dos pés dele! 💧 <b>Respingo do Peixe</b>: quando um peixe da lagoa salta, um anel claro nasce na água na saída e outro na entrada, expandindo e apagando! 🔊 <b>Som do Respingo</b>: a saída e a entrada do salto fazem um plip curtinho de água — pertinho da margem ouve-se bem, de longe some! 🌑 <b>Sombra do Pulinho</b>: cada morador tem uma sombrinha aos pés que encolhe e clareia no pico do pulinho do cumprimento e volta ao pousar! 👀 <b>Cabeça que acompanha</b>: cada morador ganhou olhinhos e a cabeça dele te segue com o olhar quando você passa perto — de longe ela balança olhando ao redor! 🌑 <b>Sombra do Mascote</b>: o cristalzinho ganhou uma sombrinha no chão que acompanha o voo — encolhe e clareia no pulinho da quebra e cresce quando ele desce no balanço! 😊 <b>Sorriso do Morador</b>: os moradores ganharam boca — sorrisinho quando você chega perto e um sorrisão no cumprimento, junto das notinhas e do aceno duplo! 🌑 <b>Sombra do Jogador</b>: o minerador ganhou uma sombrinha aos pés que acompanha o balanço do passo — encolhe e clareia quando o corpo sobe e cresce quando ele abaixa! 👁️ <b>Piscada do Morador</b>: os moradores do Vale agora piscam de tempos em tempos, cada um no seu ritmo! 🪨 <b>Sombra da Rocha</b>: cada pedra agora tem a sua sombrinha no chão — maior nas pedras grandes! 👁️ <b>Piscada do Jogador</b>: o minerador agora pisca de tempos em tempos, como gente de verdade! 🌳 <b>Sombra da Árvore</b>: cada árvore do Vale agora tem uma sombrinha macia no chão e não flutua mais! 🎁 <b>Sombra do Baú</b>: cada baú escondido agora tem uma sombrinha macia no chão, por baixo do anel dourado, e não flutua mais! 🏪 <b>Sombra da Praça</b>: as barracas de venda e da loja e a Bancada de Lapidação agora têm uma sombrinha macia e oval no chão e não flutuam mais! 🏛️ <b>Sombra das Estruturas</b>: os montinhos do Canteiro, a base do Cristalário e os pedestais da Galeria agora têm uma sombrinha macia no chão e não flutuam mais! 📜 <b>Sombra do Quadro e das Placas</b>: o Quadro de Missões, a placa da caverna, a placa da Galeria e os portões das regiões agora têm uma sombrinha macia no chão e os postes não flutuam mais! 🌑 <b>Sombra dos Arcos</b>: os pilares e o lintel do arco de entrada da caverna, o arco da câmara secreta e as tochas roxas agora têm uma sombrinha macia no chão e a pedra não flutua mais! 👑 <b>Sombra da Coroa</b>: os aglomerados de cristais e as estalagmites da coroa de cada região agora têm uma sombrinha macia no chão e não flutuam mais! 🪨 <b>Sombra da Borda</b>: os cristais e as pedras que marcam o limite de cada região agora têm uma sombrinha macia no chão e não flutuam mais! 👀 <b>Olhos do Mascote</b>: o cristalzinho ganhou dois olhinhos escuros com brilho, virados para você, e pisca de tempos em tempos no ritmo dele! 😊 <b>Boquinha do Mascote</b>: ele ganhou uma boquinha embaixo dos olhinhos — sorrisinho no voo e sorrisão aberto no pulinho de cada rocha quebrada! 🌸 <b>Bochechas do Mascote</b>: ele ganhou duas bochechinhas rosadas ao lado da boquinha — rosadinho leve no voo e corando forte no pulinho de cada rocha quebrada! 🤨 <b>Sobrancelhas do Mascote</b>: ele ganhou duas sobrancelhinhas acima dos olhinhos — quase retas no voo e subindo inclinadas no pulinho de cada rocha quebrada, carinha de uau! 🤨 <b>Sobrancelhas do Morador</b>: cada morador ganhou duas sobrancelhinhas acima dos olhinhos — retas de longe e subindo inclinadas no cumprimento, junto do sorrisão! 🌸 <b>Bochechas do Morador</b>: cada morador ganhou duas bochechinhas rosadas ao lado da boca — quase invisíveis de longe e corando forte no cumprimento! 😊 <b>Sorriso do Jogador</b>: a boca do minerador agora sorri — sorrisinho a cada fragmento coletado e sorrisão aberto na comemoração, junto dos braços no alto! 🌸 <b>Jardim Aurora</b>: a sudoeste do Vale abriu a 5ª região — chão roxo de amanhecer, cristais rosas e o Cristal Aurora (800 🪙, o mineral mais valioso do jogo); o portão abre no Nv. 12 com a Broca Nv. 3 e a rocha quebra com a Picareta Ancestral! 🌸 Picareta Aurora: lapide na Bancada com 5 fragmentos de Cristal Aurora + 6000 🪙 — dano 535, a mais forte do Vale; a Aurora também entra no mineral em alta, nas coleções e na 11ª vitrine da Galeria!</p>' +
     '<p>⛑️ <b>Equipamento no boneco</b>: o seu equipamento aparece no boneco — compre Capacete, Botas e Luvas na Loja e veja mudar na hora: o capacete troca de cor e a lâmpada cresce a cada nível, as botas vão do couro ao gelo, e as luvas aparecem a partir do Nv. 2. 🔨 <b>O Ferrão observa o seu trabalho</b>: chegue na Bancada de Lapidação e ele vira para olhar, inclinado para frente.</p>' +
     '<p>🧨 <b>Dinamite</b>: compre bastões na <b>Loja</b> (200 🪙 cada, máx. 9) e plante com o botão 🧨 do HUD perto de uma rocha — o pavio queima 1,5 s e a explosão dá 250 de dano em tudo num raio de 4 m, sem crítico e sem ponto fraco; o Guardião Ancestral não sente nada e a trava da picareta continua valendo.</p>' +
     '<p>🧭 <b>Expedições com cota</b>: o Bento encomenda fragmentos no painel de venda — aceite, colete a cota dentro do tempo e volte à barraca para receber o prêmio em moedas e XP; só contam os fragmentos coletados depois de aceitar, e uma expedição por vez.</p>' +
-    '<p>🏛️ <b>Galeria do Colecionador</b>: na praça, ao lado do Nico, doe 1 fragmento de cada mineral para acender as 10 vitrines da Galeria — aos 3, 6 e 10 doações, os marcos pagam moedas e XP!</p>' +
+    '<p>🏛️ <b>Galeria do Colecionador</b>: na praça, ao lado do Nico, doe 1 fragmento de cada mineral para acender as 11 vitrines da Galeria — aos 3, 6, 10 e 11 doações, os marcos pagam moedas e XP!</p>' +
     '<p>💰 <b>Vender</b>: só com o Bento 🧑‍🌾 na barraca 💰 do centro do Vale (ganha +10%) · compre melhorias só na <b>Loja</b> 🛒 da praça.</p>' +
     '<p>Na barraca, escolha o que vender: marque os minerais e as quantidades — o resto fica na mochila.</p>' +
     '<p>🎓 <b>Novo por aqui?</b> O tutorial guia os primeiros passos. 🎁 Baús escondidos guardam tesouros — procure entre as pedras. 🗣️ Os moradores do Vale têm missões — fale com eles! 💎 Complete coleções no catálogo para ganhar prêmios. 🌋 Eventos agitam o vale — chuva, abalos, veios raros e sinais misteriosos!</p>' +
@@ -10012,13 +10031,13 @@ function applyLoadedState(e){
   // picaretas fabricadas (ciclo 93): save sem o mapa reconstrói a partir
   // de e.lapidacao — o registro dela vira o do nível dela e os tiers
   // abaixo nascem com o registro padrão Comum; save com o mapa só é
-  // higienizado (nível fora de 1..10 some, qualidade inválida vira
+  // higienizado (nível fora de 1..11 some, qualidade inválida vira
   // 'comum', temperos que não são array viram []). S.lapidacao continua
   // o espelho da picareta na mão.
   const registroPadraoPicareta = n => ({ nivel:n, perfeitos:0, acertos:0, total:0, estrelas:'', carga:'fraca', qualidade:'comum', temperos:[] });
   if (e.picaretas && typeof e.picaretas === 'object' && !Array.isArray(e.picaretas)){
     const mapaLimpo = {};
-    for (let n = 1; n <= 10; n++){
+    for (let n = 1; n <= 11; n++){
       const reg = e.picaretas[n];
       if (!reg || typeof reg !== 'object' || Array.isArray(reg)) continue;
       const limpo = Object.assign({}, reg);
@@ -10030,7 +10049,7 @@ function applyLoadedState(e){
     S.picaretas = mapaLimpo;
   } else {
     S.picaretas = {};
-    if (S.lapidacao && typeof S.lapidacao.nivel === 'number' && S.lapidacao.nivel >= 1 && S.lapidacao.nivel <= 10){
+    if (S.lapidacao && typeof S.lapidacao.nivel === 'number' && S.lapidacao.nivel >= 1 && S.lapidacao.nivel <= 11){
       const nivelLap = Math.floor(S.lapidacao.nivel);
       for (let n = 1; n < nivelLap; n++) S.picaretas[n] = registroPadraoPicareta(n);
       S.picaretas[nivelLap] = S.lapidacao;
@@ -10038,7 +10057,7 @@ function applyLoadedState(e){
       // save antigo sem lapidação válida, mas com picareta na mão: os
       // tiers até a mão nascem com o registro padrão para não perder o
       // maior nível fabricado das missões m15/m19
-      for (let n = 1; n <= Math.min(10, Math.floor(S.up.picareta)); n++) S.picaretas[n] = registroPadraoPicareta(n);
+      for (let n = 1; n <= Math.min(11, Math.floor(S.up.picareta)); n++) S.picaretas[n] = registroPadraoPicareta(n);
     }
   }
   // estação da Bancada (21d): save antigo sem estacao nasce no Nv. 1 com 0 lapidadas; valor que não é número volta ao padrão e o nível é recalculado pelos degraus — nunca lança e nunca perde o resto do save
